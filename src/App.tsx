@@ -1,5 +1,6 @@
+import { githubStarLabels } from './useGitHubStar';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
-import { translate, setLocale } from './locales';
+import { translate, getLocale, setLocale } from './locales';
 import { motion, AnimatePresence } from 'motion/react';
 import ProcessMatrixModal from './components/ProcessMatrixModal';
 import ShortcutFormModal, { ShortcutDraft } from './components/ShortcutFormModal';
@@ -45,7 +46,7 @@ import {
   Search, Plus, Settings, X, Trash2, Info,
   Pin, Play, ArrowDown, Shrink, MoreHorizontal, Power,
   RefreshCw, Check, Activity, Lock,
-  CheckSquare, Heart, BookOpen, HelpCircle, Tag, Globe, Sliders, History,
+  CheckSquare, Star, ChevronRight, Heart, BookOpen, HelpCircle, Tag, Globe, Sliders, History,
   LayoutGrid, List, Download, Eye, EyeOff
 } from 'lucide-react';
 
@@ -157,6 +158,8 @@ export default function App() {
     updateNoticeTrigger.current = null;
   };
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const [helpMenuOpen, setHelpMenuOpen] = useState(false);
+  useEffect(() => { if (!isMoreMenuOpen) setHelpMenuOpen(false); }, [isMoreMenuOpen]);
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const [notifications, setNotifications] = useState<NotificationState>(emptyNotificationState);
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
@@ -3031,6 +3034,20 @@ export default function App() {
 
                   <div className="h-px bg-white/10 my-1 mx-1.5" />
 
+                  <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
+                    aria-haspopup="menu" aria-expanded={helpMenuOpen} onClick={() => setHelpMenuOpen(!helpMenuOpen)}>
+                    <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{getLocale() === 'es' ? 'Ayuda' : 'Help'}</span>
+                    <ChevronRight className="w-3.5 h-3.5 ml-auto" />
+                  </button>
+                  {helpMenuOpen && <div role="menu" aria-label={getLocale() === 'es' ? 'Ayuda' : 'Help'}
+                    onKeyDown={(event) => { if (event.key === 'ArrowLeft') { setHelpMenuOpen(false); (event.currentTarget.previousElementSibling as HTMLButtonElement)?.focus(); } }}>
+                    <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
+                      onClick={() => { setIsMoreMenuOpen(false); void window.electronAPI!.starRepository().catch(console.error); }}>
+                      <Star className="w-3.5 h-3.5 shrink-0" />
+                      <span>{githubStarLabels[getLocale() === 'es' ? 'es' : 'en'].idle}</span>
+                    </button>
+                    <div className="h-px bg-white/10 my-1 mx-1.5" />
                   <button
                     type="button"
                     onClick={() => {
@@ -3105,6 +3122,7 @@ export default function App() {
                     </button>
                   )}
 
+                  </div>}
                   <div className="h-px bg-white/10 my-1 mx-1.5" />
 
                   <button

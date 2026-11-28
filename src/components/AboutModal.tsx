@@ -1,8 +1,9 @@
+import { useGitHubStar } from '../useGitHubStar';
 import React, { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X, Github, RefreshCw,
-  Tag, ClipboardCopy, Check, Globe, BookOpen, Bug, Heart
+  Tag, ClipboardCopy, Check, Globe, BookOpen, Bug, Star, Heart
 } from 'lucide-react';
 import { translate, TranslationKey, getLocale } from '../locales';
 import { isElectron } from '../lib/appUtils';
@@ -62,6 +63,7 @@ export default function AboutModal({
   const [versions, setVersions] = useState<AppVersions | null>(null);
   const [status, setStatus] = useState<CheckStatus>('idle');
   const [diagCopied, setDiagCopied] = useState(false);
+  const { giveStar, starState, starLabel } = useGitHubStar(() => window.electronAPI!.starRepository(), getLocale() === 'es');
   const [suitePick, setSuitePick] = useState(pickSuiteApps);
 
   useEffect(() => {
@@ -285,6 +287,9 @@ export default function AboutModal({
                 <FooterIconButton label={t('about_docs_tooltip')} onClick={() => openUrl(`${REPO_URL}/wiki`)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
                   <BookOpen className="w-4 h-4" />
                 </FooterIconButton>
+                <FooterIconButton label={starLabel} disabled={starState === 'busy' || starState === 'starred'} onClick={() => void giveStar()} showTooltip={showTooltip} hideTooltip={hideTooltip}>
+                  <Star className="w-4 h-4" fill={starState === 'starred' ? 'currentColor' : 'none'} />
+                </FooterIconButton>
                 <FooterIconButton label={t('about_github_tooltip')} onClick={() => openUrl(REPO_URL)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
                   <Github className="w-4 h-4" />
                 </FooterIconButton>
@@ -319,8 +324,10 @@ function FooterIconButton({
   children,
   showTooltip,
   hideTooltip,
+  disabled = false,
 }: {
   label: string;
+  disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
   showTooltip: (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
@@ -330,6 +337,7 @@ function FooterIconButton({
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       onMouseEnter={(e) => showTooltip(e, label)}
       onMouseLeave={hideTooltip}
       className="group flex items-center justify-center w-[30px] h-[30px] rounded-md hover:bg-white/10 text-slate-400 hover:text-[var(--neon-glow-color)] transition-colors cursor-pointer"

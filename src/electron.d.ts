@@ -74,6 +74,7 @@ declare global {
       installUpdate: (version: string) => Promise<void>;
       setAutoUpdate: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean }>;
       openExternal: (url: string) => Promise<{ success: boolean; error?: string }>;
+      starRepository: () => Promise<'starred' | 'opened'>;
       onUpdateStatus: (callback: (status: PendingUpdate | null) => void) => () => void;
       setDragActive: (active: boolean) => Promise<void>;
       setShelfHold: (reason: string, active: boolean) => Promise<{ success: boolean; held: boolean }>;

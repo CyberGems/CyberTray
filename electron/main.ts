@@ -1,4 +1,6 @@
+import { createGitHubStarAction } from './github-star';
 import { app, BrowserWindow, clipboard, ipcMain, shell, Tray, Menu, globalShortcut, screen, nativeImage, dialog, protocol, powerMonitor } from 'electron';
+
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { exec, execFile } from 'node:child_process';
@@ -43,6 +45,9 @@ import type { NotificationItem } from '../src/lib/notificationCenter';
 
 // Versiones asíncronas: nunca usar execSync en el proceso main, bloquea el
 // tray, la ventana y todo el IPC mientras el hijo de PowerShell corre.
+const starRepository = createGitHubStarAction(() => shell.openExternal('https://github.com/CyberGems/CyberTray'));
+ipcMain.handle('github:star', () => starRepository());
+
 const execFileAsync = promisify(execFile);
 
 // Registrar el protocolo antes de que la app esté lista
@@ -3097,6 +3102,9 @@ function registerIpcHandlers() {
         if (item) launchShortcutFromTray(item);
         break;
       }
+      case 'help-star':
+        void starRepository().catch(console.error);
+        break;
       case 'help-docs':
         void shell.openExternal('https://github.com/CyberGems/CyberTray/wiki');
         break;
