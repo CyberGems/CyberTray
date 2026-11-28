@@ -207,16 +207,23 @@ export default function AboutModal({
                   <div className="h-px flex-1 bg-[var(--neon-glow-color-raw)]/20" />
                 </div>
 
-                {status !== 'idle' && (
+                {status !== 'idle' && (status === 'latest' ? (
+                  <div role="status" className="mb-2.5 text-center">
+                    <div className="text-[11px] font-semibold text-emerald-400">{t('about_up_to_date_headline')}</div>
+                    <div className="mt-1 text-[11px] text-slate-400">
+                      {t('about_up_to_date_detail', { version: appVersion || '…' })}
+                    </div>
+                  </div>
+                ) : (
                   <div
                     role="status"
                     className={`mb-2.5 text-center text-[11px] font-medium ${status === 'available'
                       ? 'text-[var(--neon-glow-color)]'
-                      : status === 'latest' ? 'text-emerald-400' : 'text-slate-400'}`}
+                      : 'text-slate-400'}`}
                   >
                     {t(`about_status_${status}`)}
                   </div>
-                )}
+                ))}
 
                 <div className="grid grid-cols-1 gap-2">
                   <button
