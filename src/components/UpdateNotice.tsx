@@ -6,6 +6,7 @@ import type { PendingUpdate } from '../lib/update';
 
 interface UpdateNoticeProps {
   status: PendingUpdate;
+  installed?: string;
   noticeRef: (element: HTMLDivElement | null) => void;
   onDismiss: () => void;
   onSkip: (version: string) => void;
@@ -19,7 +20,7 @@ const SECONDARY = `${BUTTON} text-slate-300 hover:bg-white/10 hover:text-white`;
 const PRIMARY = `${BUTTON} update-notice-primary`;
 
 export default function UpdateNotice({
-  status, noticeRef, onDismiss, onSkip, onDownload, showTooltip, hideTooltip,
+  status, installed = '', noticeRef, onDismiss, onSkip, onDownload, showTooltip, hideTooltip,
 }: UpdateNoticeProps) {
   const locale = getLocale();
   const { version, releaseUrl, releaseNotes, notesLoading, portableUrl } = status.release;
@@ -80,9 +81,26 @@ export default function UpdateNotice({
         </span>
         <div className="flex flex-1 flex-wrap items-baseline gap-x-2 gap-y-1">
           <h2 id="update-notice-heading" className="font-cyber text-sm font-bold text-slate-100">{title}</h2>
-          <span id="update-notice-version" className="update-notice-version rounded bg-[var(--neon-glow-color-raw)] px-1.5 py-0.5 font-mono text-[11px] font-bold [overflow-wrap:anywhere]">
-            v{version}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {installed && (
+              <span
+                role="img"
+                aria-label={translate('update_installed_version', { version: installed })}
+                className="rounded border border-slate-700 bg-slate-800/60 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-300 [overflow-wrap:anywhere]"
+              >
+                v{installed}
+              </span>
+            )}
+            {installed && <span aria-hidden="true" className="text-slate-500">→</span>}
+            <span
+              id="update-notice-version"
+              role="img"
+              aria-label={translate('update_available_version', { version })}
+              className="update-notice-version rounded bg-[var(--neon-glow-color-raw)] px-1.5 py-0.5 font-mono text-[11px] font-bold [overflow-wrap:anywhere]"
+            >
+              v{version}
+            </span>
+          </div>
         </div>
         <button
           type="button"

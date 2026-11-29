@@ -118,6 +118,16 @@ export default function App() {
   const [showAboutModal, setShowAboutModal] = useState<boolean>(false);
   const [aboutAutoCheckSeq, setAboutAutoCheckSeq] = useState(0);
   const [updateStatus, setUpdateStatus] = useState<PendingUpdate | null>(null);
+  // Installed version for the notice header (installed → available).
+  const [installedVersion, setInstalledVersion] = useState('');
+  useEffect(() => {
+    if (!isElectron) return;
+    let active = true;
+    void window.electronAPI?.getAppVersions?.().then(versions => {
+      if (active && versions?.app) setInstalledVersion(versions.app);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const [manualUpdateVersion, setManualUpdateVersion] = useState<string | null>(null);
   const [hiddenUpdateStage, setHiddenUpdateStage] = useState<string | null>(null);
   const [skippedUpdateVersion, setSkippedUpdateVersion] = useState(() => {
@@ -3579,6 +3589,7 @@ export default function App() {
         <UpdateNotice
           key={updateNoticeStatus.release.version}
           status={updateNoticeStatus}
+          installed={installedVersion}
           noticeRef={attachUpdateNotice}
           onDismiss={dismissUpdateNotice}
           onSkip={version => {
