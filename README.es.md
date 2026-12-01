@@ -79,6 +79,8 @@ La barra de tareas se queda sin sitio, el menú Inicio tarda tres clics y los ar
 
 *Menú de bandeja personalizado con indicador de visibilidad, insignia de atajo y panel flotante de accesos recientes.*
 
+Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cybertray#capturas).
+
 ---
 
 ## 🎯 ¿Por qué CyberTray?

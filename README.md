@@ -79,6 +79,8 @@ Your taskbar runs out of room, the Start menu takes three clicks and the files y
 
 *Custom themed system tray menu with visibility status, shortcut hotkey badge, and quick recent-shortcuts flyout.*
 
+See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cybertray#screenshots).
+
 ---
 
 ## 🎯 Why CyberTray?
