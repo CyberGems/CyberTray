@@ -167,7 +167,7 @@ export interface SettingsPanelProps {
   shortcuts: any[];
   tempBgPath: string;
   setTempBgPath: (v: string) => void;
-  handleChangeLanguage: (lang: 'en' | 'es') => void;
+  handleChangeLanguage: (lang: string) => void;
   handleUpdateConfigSetting: (keyOrUpdates: string | Record<string, any>, value?: any) => void | Promise<void>;
   handleBrowseBgImage: () => void;
   handleApplyCustomBg: () => void;

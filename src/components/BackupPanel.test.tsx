@@ -21,7 +21,7 @@ beforeAll(() => {
 
 const noop = () => undefined;
 
-async function render(config: Record<string, unknown>, lang: 'en' | 'es' = 'es') {
+async function render(config: Record<string, unknown>, lang: string = 'es') {
   setLocale(lang);
   const { default: BackupPanel } = await import('./BackupPanel');
   return renderToString(

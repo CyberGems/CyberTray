@@ -1,6 +1,7 @@
 import { githubStarLabels } from './useGitHubStar';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { translate, translatePlural, getLocale, setLocale } from './locales';
+import { DEFAULT_LANGUAGE } from './shared/languages';
 import { motion, AnimatePresence } from 'motion/react';
 import ProcessMatrixModal from './components/ProcessMatrixModal';
 import ShortcutFormModal, { ShortcutDraft } from './components/ShortcutFormModal';
@@ -705,7 +706,7 @@ export default function App() {
 
   // Monitor e Idioma lists
   const [monitors, setMonitors] = useState<any[]>([]);
-  const [langCode, setLangCode] = useState<'en' | 'es'>('en');
+  const [langCode, setLangCode] = useState<string>(DEFAULT_LANGUAGE);
 
   // Carga Inicial
   useEffect(() => {
@@ -2308,7 +2309,7 @@ export default function App() {
   // vez y no deben capturar un estado obsoleto.
   handleTogglePinRef.current = handleTogglePin;
 
-  const handleChangeLanguage = (lang: 'en' | 'es') => {
+  const handleChangeLanguage = (lang: string) => {
     setLangCode(lang);
     setLocale(lang);
     document.documentElement.lang = lang;

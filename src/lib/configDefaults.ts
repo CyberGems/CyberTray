@@ -1,5 +1,6 @@
 import type { ImportSourceConfig } from './shortcutImport';
 import { DEFAULT_AUTO_BACKUP_HOURS, DEFAULT_AUTO_BACKUP_KEEP } from './backup';
+import { DEFAULT_LANGUAGE, isSupportedLanguage, normalizeLanguage } from '../shared/languages';
 
 /**
  * Configuración por defecto de CyberTray.
@@ -67,7 +68,7 @@ export interface CyberTrayConfig {
   bgGradient: string;
   bgImage: string;
   bgCustomPath: string;
-  language?: 'en' | 'es';
+  language?: string;
   soundEnabled?: boolean;
   soundPath?: string;
   monitorBounds?: { x: number; y: number; width: number; height: number };
@@ -221,7 +222,7 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
   setIfPresent('bgGradient', (v) => keepString(v, 4096, 'preset-1'));
   setIfPresent('bgImage', (v) => keepString(v, 2_000_000, 'preset-1'));
   setIfPresent('bgCustomPath', (v) => keepPath(v, ''));
-  setIfPresent('language', (v) => (v === 'en' || v === 'es' ? v : 'en'));
+  setIfPresent('language', (v) => (isSupportedLanguage(typeof v === 'string' ? v : null) ? normalizeLanguage(typeof v === 'string' ? v : null) : DEFAULT_LANGUAGE));
   setIfPresent('soundEnabled', (v) => keepBoolean(v, true));
   setIfPresent('soundPath', (v) => keepPath(v, ''));
   setIfPresent('sidebarCollapsed', (v) => keepBoolean(v, false));

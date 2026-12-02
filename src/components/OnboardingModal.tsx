@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, LayoutGrid, Monitor, Sparkles, Store, X } from 'lucide-react';
 import { translate } from '../locales';
+import { LANGUAGE_OPTIONS } from '../shared/languages';
 import { isElectron, UNCATEGORIZED_ID } from '../lib/appUtils';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
 import HotkeyInput from './HotkeyInput';
@@ -11,7 +12,7 @@ interface OnboardingModalProps {
   open: boolean;
   langCode: string;
   shortcut: string;
-  onSelectLanguage: (lang: 'en' | 'es') => void;
+  onSelectLanguage: (lang: string) => void;
   onShortcutChange: (combo: string) => void | Promise<void>;
   /** Cierra el asistente y lo marca como completado (también al omitirlo). */
   onFinish: () => void;
@@ -204,16 +205,13 @@ export default function OnboardingModal({
                   <p className="mt-2 text-sm text-slate-400 leading-relaxed">{translate('onboarding_subtitle')}</p>
 
                   <p className="mt-6 text-[10px] font-cyber font-bold text-slate-400 tracking-widest">{translate('onboarding_language')}</p>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {([
-                      { code: 'en' as const, label: 'English' },
-                      { code: 'es' as const, label: 'Español' },
-                    ]).map(option => {
-                      const active = langCode === option.code;
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {LANGUAGE_OPTIONS.map((option) => {
+                      const active = langCode === option.value;
                       return (
                         <button
-                          key={option.code}
-                          onClick={() => onSelectLanguage(option.code)}
+                          key={option.value}
+                          onClick={() => onSelectLanguage(option.value)}
                           className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm transition-all cursor-pointer ${active ? 'border-[var(--neon-glow-color)] bg-slate-900 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'}`}
                         >
                           <span>{option.label}</span>

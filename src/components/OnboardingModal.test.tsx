@@ -5,7 +5,7 @@ import { setLocale } from '../locales';
 
 const noop = () => undefined;
 
-const render = (open: boolean, lang: 'en' | 'es' = 'es') => {
+const render = (open: boolean, lang: string = 'es') => {
   setLocale(lang);
   return renderToString(
     <OnboardingModal

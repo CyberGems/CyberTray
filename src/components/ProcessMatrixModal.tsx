@@ -8,7 +8,7 @@ import ProcessMatrixView from './ProcessMatrixView';
 interface ProcessMatrixModalProps {
   showProcessMatrixModal: boolean;
   setShowProcessMatrixModal: (v: boolean) => void;
-  langCode: 'en' | 'es';
+  langCode: string;
   runningProcesses: Array<{ pid: number; name: string; path: string; memory: number }>;
   setRunningProcesses: (list: Array<{ pid: number; name: string; path: string; memory: number }>) => void;
   processSearchQuery: string;

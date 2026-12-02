@@ -16,7 +16,7 @@ interface ProcessMatrixViewProps {
   setProcessSearchQuery: (q: string) => void;
   processSortOrder: 'memory-desc' | 'memory-asc' | 'name-asc' | 'name-desc' | 'pid-asc' | 'pid-desc';
   setProcessSortOrder: (order: 'memory-desc' | 'memory-asc' | 'name-asc' | 'name-desc' | 'pid-asc' | 'pid-desc') => void;
-  langCode: 'en' | 'es';
+  langCode: string;
   showConfirm: (title: string, message: string, onConfirm: () => void, danger?: boolean) => void;
   playCyberBeep: () => void;
   setRunningProcesses: (list: Process[]) => void;
