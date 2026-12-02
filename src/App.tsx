@@ -39,7 +39,8 @@ import {
   ICON_SIZE_MAX,
 } from './lib/appUtils';
 import { hashPin, verifyPin } from './lib/pin';
-import { createDefaultConfig, applyLegacyDefaults } from './lib/configDefaults';
+import { createDefaultConfig } from './lib/configDefaults';
+import { normalizeLoadedConfig } from './lib/loadedConfig';
 import { localResourceUrl, shortcutIconSrc } from './lib/iconSrc';
 import ShortcutGlyph from './components/ShortcutGlyph';
 import { useBundledAssetUrl } from './lib/useBundledAsset';
@@ -448,20 +449,13 @@ export default function App() {
     setShowImportSync(true);
   }, []);
   // Importar se aplica en el proceso main; el renderer conserva en memoria su
-  // propia copia. Recargarla hace que el estante muestre lo importado sin
-  // reiniciar la ventana (el onboarding importa antes de que exista panel).
+  // propia copia. Recargarla por el mismo camino que el arranque (defaults,
+  // migraciones y PIN incluidos) hace que el estante muestre lo importado sin
+  // reiniciar la ventana: el onboarding importa antes de que exista panel.
   const refreshListsFromDisk = useCallback(async () => {
     if (!isElectron) return;
     try {
-      const loaded = await window.electronAPI!.loadConfig();
-      if (!loaded) return;
-      configRef.current = loaded;
-      setConfig(loaded);
-      const nextCategories = normalizeCategoriesList(loaded.categoriesList || getDefaultCategories());
-      const nextShortcuts = normalizeShortcutsList(loaded.shortcutsList || [], nextCategories);
-      setCategories(nextCategories);
-      setShortcuts(nextShortcuts);
-      shortcutsRef.current = nextShortcuts;
+      await applyLoadedConfig(await window.electronAPI!.loadConfig());
     } catch {
       // Sin recarga, la próxima apertura de la app sí verá los cambios.
     }
@@ -730,91 +724,59 @@ export default function App() {
   // verdad es el catálogo (`getLocale()`), que fija `setLocale`.
   const [monitors, setMonitors] = useState<any[]>([]);
 
+  // Normaliza y aplica una config cargada. El arranque y las recargas
+  // posteriores (importar, deshacer) usan este mismo camino: defaults,
+  // migraciones heredadas, PIN en claro y revisiones se resuelven igual.
+  const applyLoadedConfig = useCallback(async (loadedConfig: any) => {
+    const applied = normalizeLoadedConfig(loadedConfig, appliedConfigRevRef.current);
+    if (!applied) return;
+    if (applied.revision) appliedConfigRevRef.current = applied.revision;
+
+    setConfig(applied.effectiveConfig);
+    if (loadedConfig.alwaysOnTop !== undefined) {
+      setIsPinned(loadedConfig.alwaysOnTop);
+    }
+    if (loadedConfig.language) {
+      // Store the resolved bare code, not the raw setting: the UI compares
+      // against registry codes, so a legacy value such as "pt-BR" or "es-ES"
+      // would otherwise render translated but highlight nothing.
+      setLocale(resolveLanguage(loadedConfig.language));
+    }
+    setCategories(applied.sanitizedCategories);
+    setShortcuts(applied.sanitizedShortcuts);
+    shortcutsRef.current = applied.sanitizedShortcuts;
+
+    if (applied.needsPinDerivation) {
+      try {
+        const derived = await hashPin(applied.legacyPin || LEGACY_DEFAULT_PIN);
+        applied.effectiveConfig.vaultPinHash = derived.hash;
+        applied.effectiveConfig.vaultPinSalt = derived.salt;
+        setConfig({ ...applied.effectiveConfig });
+      } catch (err) {
+        console.error('No se pudo derivar el hash del PIN de la bóveda:', err);
+      }
+    }
+
+    // La config migrada o con PIN recién derivado se devuelve al disco, sin
+    // rebotar la recarga al resto de ventanas.
+    if (applied.needsPinDerivation || applied.needsSchemaUpgrade || applied.needsLegacyDefaults) {
+      await window.electronAPI!.saveConfig({
+        ...applied.effectiveConfig,
+        folderSchemaVersion: FOLDER_SCHEMA_VERSION,
+        categoriesList: applied.sanitizedCategories,
+        shortcutsList: applied.sanitizedShortcuts,
+      }, { broadcastReload: false });
+    }
+  }, []);
+
   // Carga Inicial
   useEffect(() => {
-    const applyConfig = (loadedConfig: any) => {
-      if (!loadedConfig) return;
-      const revision = typeof loadedConfig.__rev === 'number' ? loadedConfig.__rev : 0;
-      if (revision && revision < appliedConfigRevRef.current) return;
-      if (revision) appliedConfigRevRef.current = revision;
-
-      const resolvedAutoUpdate = typeof loadedConfig.autoUpdate === 'boolean'
-        ? loadedConfig.autoUpdate
-        : loadedConfig.autoCheckUpdates !== false;
-      const configWithFolderSchema = {
-        ...createDefaultConfig(),
-        ...loadedConfig,
-        folderSchemaVersion: loadedConfig.folderSchemaVersion || FOLDER_SCHEMA_VERSION,
-        autoUpdate: resolvedAutoUpdate,
-      };
-      // Defaults que cambiaron después de publicarse (p. ej. los 10 s del
-      // aviso): el config guardado los conserva viejos y hay que migrarlos.
-      const legacy = applyLegacyDefaults(configWithFolderSchema);
-      const configWithLegacyDefaults = legacy.config;
-
-      // El PIN de la bóveda solo se guarda hasheado. Si el config viene de
-      // una versión antigua (PIN en claro) o no tiene hash pero la bóveda
-      // está activa, se deriva ahora y se descarta el valor en claro.
-      const legacyPin = typeof configWithFolderSchema.vaultPin === 'string'
-        ? configWithFolderSchema.vaultPin
-        : '';
-      const needsPinDerivation =
-        !configWithFolderSchema.vaultPinHash &&
-        (legacyPin.length > 0 || configWithFolderSchema.vaultPinEnabled === true);
-      const effectiveConfig: any = { ...configWithLegacyDefaults };
-      delete effectiveConfig.vaultPin;
-      delete effectiveConfig.__rev;
-
-      setConfig(effectiveConfig);
-      if (loadedConfig.alwaysOnTop !== undefined) {
-        setIsPinned(loadedConfig.alwaysOnTop);
-      }
-      if (loadedConfig.language) {
-        // Store the resolved bare code, not the raw setting: the UI compares
-        // against registry codes, so a legacy value such as "pt-BR" or
-        // "es-ES" would otherwise render translated but highlight nothing.
-        setLocale(resolveLanguage(loadedConfig.language));
-      }
-      const sanitizedCategories = normalizeCategoriesList(loadedConfig.categoriesList || getDefaultCategories());
-      const sanitizedShortcuts = normalizeShortcutsList(loadedConfig.shortcutsList || [], sanitizedCategories);
-      setCategories(sanitizedCategories);
-      setShortcuts(sanitizedShortcuts);
-      shortcutsRef.current = sanitizedShortcuts;
-      return {
-        effectiveConfig,
-        sanitizedCategories,
-        sanitizedShortcuts,
-        legacyPin,
-        needsPinDerivation,
-        needsSchemaUpgrade: loadedConfig.folderSchemaVersion !== FOLDER_SCHEMA_VERSION,
-        needsLegacyDefaults: legacy.changed,
-      };
-    };
-
     // Cargar Configuración Central y Atajos
     const fetchConfig = async (providedConfig?: any) => {
       if (isElectron) {
         // Cargar config general de Electron
         const loadedConfig = providedConfig ?? await window.electronAPI!.loadConfig();
-        const applied = applyConfig(loadedConfig);
-        if (applied && (applied.needsPinDerivation || applied.needsSchemaUpgrade || applied.needsLegacyDefaults)) {
-          if (applied.needsPinDerivation) {
-            try {
-              const derived = await hashPin(applied.legacyPin || LEGACY_DEFAULT_PIN);
-              applied.effectiveConfig.vaultPinHash = derived.hash;
-              applied.effectiveConfig.vaultPinSalt = derived.salt;
-              setConfig(applied.effectiveConfig);
-            } catch (err) {
-              console.error('No se pudo derivar el hash del PIN de la bóveda:', err);
-            }
-          }
-          await window.electronAPI!.saveConfig({
-            ...applied.effectiveConfig,
-            folderSchemaVersion: FOLDER_SCHEMA_VERSION,
-            categoriesList: applied.sanitizedCategories,
-            shortcutsList: applied.sanitizedShortcuts,
-          }, { broadcastReload: false });
-        }
+        await applyLoadedConfig(loadedConfig);
 
         // Obtener Monitores
         const mons = await window.electronAPI!.getMonitors();
