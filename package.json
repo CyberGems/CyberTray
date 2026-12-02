@@ -17,6 +17,7 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true});require('node:fs').rmSync('dist-electron',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
     "i18n:check": "node scripts/check-i18n.mjs",
+    "installer:check": "node scripts/check-installer-langs.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "installer-graphics": "node scripts/generate-installer-graphics.mjs"
