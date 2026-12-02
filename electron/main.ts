@@ -1666,9 +1666,16 @@ function ensureTrayPinTipWindow(): BrowserWindow {
   return trayPinTipWin;
 }
 
+function isOnboardingCompleted(): boolean {
+  return Boolean(
+    config.onboardingDone ||
+    (Array.isArray(config.shortcutsList) && config.shortcutsList.length > 0),
+  );
+}
+
 function showTrayPinTip(options: { automatic?: boolean } = {}): void {
   const automatic = options.automatic === true;
-  if (automatic && config.hasSeenTrayPinTip) return;
+  if (automatic && (config.hasSeenTrayPinTip || !isOnboardingCompleted())) return;
   trayPinTipAutomatic = automatic;
 
   const win = ensureTrayPinTipWindow();
@@ -1697,13 +1704,18 @@ function hideTrayPinTip(): void {
   }
 }
 
-function scheduleTrayPinTip(): void {
-  if (config.hasSeenTrayPinTip) return;
-  if (trayPinTipTimer) clearTimeout(trayPinTipTimer);
+function scheduleTrayPinTip(delayMs = 2200): void {
+  if (trayPinTipTimer) {
+    clearTimeout(trayPinTipTimer);
+    trayPinTipTimer = null;
+  }
+  if (config.hasSeenTrayPinTip || !isOnboardingCompleted()) return;
   trayPinTipTimer = setTimeout(() => {
     trayPinTipTimer = null;
-    showTrayPinTip({ automatic: true });
-  }, 2200);
+    if (!config.hasSeenTrayPinTip && isOnboardingCompleted()) {
+      showTrayPinTip({ automatic: true });
+    }
+  }, delayMs);
 }
 
 /** Convierte un elemento detectado en una entrada de la bandeja. */
@@ -1959,6 +1971,9 @@ function saveConfig(
     if (watcherChanged) {
       startDesktopWatcherIfEnabled();
       if (!config.watcherEnabled) hideWatcherPrompt();
+    }
+    if (!previous.onboardingDone && config.onboardingDone === true && !config.hasSeenTrayPinTip) {
+      scheduleTrayPinTip(1500);
     }
     return true;
   } catch (err) {
