@@ -17,7 +17,7 @@ import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from
 import { listStartAppIds } from './store-apps';
 import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
 import { formatTrayTooltip } from './tray-tooltip';
-import { resolveLanguage } from '../src/shared/languages';
+import { htmlLang, resolveLanguage } from '../src/shared/languages';
 import { translateIn } from '../src/locales';
 import { applyImportPlan, reconcileImport, type ImportPlan, type ImportSourceConfig, type ScannedShortcut, type ShortcutRecord } from '../src/lib/shortcutImport';
 import type { CyberFolder } from '../src/lib/appUtils';
@@ -1314,6 +1314,7 @@ function buildTrayMenuState(resetView = false) {
   return {
     version: app.getVersion(),
     lang,
+    htmlLang: htmlLang(config.language),
     isVisible: isShelfCurrentlyOpen(),
     shortcut: config.shortcut || '',
     recents: trayRecents.map((item, index) => {
@@ -1521,6 +1522,7 @@ function watcherPromptFolders() {
 function buildWatcherPromptState() {
   return {
     lang: resolveLanguage(config.language),
+    htmlLang: htmlLang(config.language),
     seconds: readWatcherSettings(config).promptSeconds,
     total: watcherPromptTotal,
     items: watcherPromptItems.map(item => ({

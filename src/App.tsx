@@ -1,7 +1,7 @@
 import { githubStarLabel } from './useGitHubStar';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { translate, translatePlural, setLocale } from './locales';
-import { DEFAULT_LANGUAGE } from './shared/languages';
+import { DEFAULT_LANGUAGE, resolveLanguage } from './shared/languages';
 import { motion, AnimatePresence } from 'motion/react';
 import ProcessMatrixModal from './components/ProcessMatrixModal';
 import ShortcutFormModal, { ShortcutDraft } from './components/ShortcutFormModal';
@@ -748,8 +748,12 @@ export default function App() {
         setIsPinned(loadedConfig.alwaysOnTop);
       }
       if (loadedConfig.language) {
-        setLangCode(loadedConfig.language);
-        setLocale(loadedConfig.language);
+        // Store the resolved bare code, not the raw setting: the Settings buttons
+        // compare against registry codes, so a legacy value such as "pt-BR" or
+        // "es-ES" would otherwise render translated but highlight nothing.
+        const activeLanguage = resolveLanguage(loadedConfig.language);
+        setLangCode(activeLanguage);
+        setLocale(activeLanguage);
       }
       const sanitizedCategories = normalizeCategoriesList(loadedConfig.categoriesList || getDefaultCategories());
       const sanitizedShortcuts = normalizeShortcutsList(loadedConfig.shortcutsList || [], sanitizedCategories);

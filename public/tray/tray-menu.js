@@ -643,6 +643,9 @@ function reportSize(prepared) {
 
 function applyState(state) {
   currentState = state || currentState;
+  // Declare the active language so assistive tech and font selection follow it.
+  const active = currentState && I18N[currentState.lang] ? currentState.lang : 'en';
+  document.documentElement.lang = (currentState && currentState.htmlLang) || active;
   if (state && state.resetView) {
     cancelFlyoutTimers();
     activeFlyout = null;

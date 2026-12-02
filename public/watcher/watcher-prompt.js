@@ -336,6 +336,7 @@ window.electronAPI.watcher.onPrompt((next) => {
   closeMenu();
   state = {
     lang: next && I18N[next.lang] ? next.lang : 'en',
+    htmlLang: (next && next.htmlLang) || '',
     seconds: next && Number.isFinite(next.seconds) ? next.seconds : 0,
     total: next && Number.isFinite(next.total) ? next.total : 0,
     items: Array.isArray(next && next.items) ? next.items : [],
@@ -343,6 +344,8 @@ window.electronAPI.watcher.onPrompt((next) => {
     defaultFolderId: (next && next.defaultFolderId) || '',
   };
   selectedFolderId = state.defaultFolderId;
+  // Declare the active language so assistive tech and font selection follow it.
+  document.documentElement.lang = state.htmlLang || state.lang;
   render();
   startCountdown(state.seconds);
 });
