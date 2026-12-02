@@ -49,6 +49,7 @@ const PLURAL_SAMPLES = [0, 1, 2, 5, 1000000, 2000000]
  */
 const SHELL_DICTIONARIES = [
   { file: 'public/tray/tray-menu.js', label: 'Tray menu' },
+  { file: 'public/tray/tray-pin-tip.js', label: 'Tray pin tip' },
   { file: 'public/watcher/watcher-prompt.js', label: 'Watcher prompt' },
 ]
 

@@ -232,4 +232,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ready: (rect: { width: number; height: number; view: string }) => ipcRenderer.send('tray-menu-ready', rect),
     hide: () => ipcRenderer.send('tray-menu-hide'),
   },
+
+  // --- Tray pin tip ---
+  trayPinTip: {
+    onState: (callback: (state: any) => void) => {
+      const handler = (_event: any, state: any) => callback(state);
+      ipcRenderer.on('tray-pin-tip-state', handler);
+      return () => { ipcRenderer.removeListener('tray-pin-tip-state', handler); };
+    },
+    dismiss: (dontShow: boolean) => ipcRenderer.invoke('tray-pin-tip:dismiss', dontShow),
+    openSettings: (dontShow: boolean) => ipcRenderer.invoke('tray-pin-tip:open-settings', dontShow),
+    resize: (height: number) => ipcRenderer.invoke('tray-pin-tip:resize', height),
+  },
 });

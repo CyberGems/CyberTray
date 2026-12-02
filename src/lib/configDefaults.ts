@@ -95,16 +95,15 @@ export interface CyberTrayConfig {
   autoBackupLast?: string | null;
   /** Carpeta de destino personalizada; vacía = carpeta por defecto. */
   autoBackupPath?: string;
-  /**
-   * Vigilante de escritorio: avisa cuando aparece algo nuevo en el escritorio
-   * o en el menú Inicio y ofrece añadirlo a la librería. Apagado de fábrica.
-   */
+  /** Vigilante de escritorio: avisa cuando aparece algo nuevo... */
   watcherEnabled?: boolean;
   watcherWatchDesktop?: boolean;
   watcherWatchStartMenu?: boolean;
   watcherWatchStore?: boolean;
   /** Segundos antes de que el aviso se cierre solo. */
   watcherPromptSeconds?: number;
+  /** Recordatorio animado para mantener visible el icono en la bandeja. */
+  hasSeenTrayPinTip?: boolean;
 }
 
 /**
@@ -161,6 +160,7 @@ const KNOWN_CONFIG_KEYS = new Set<keyof CyberTrayConfig>([
   'watcherWatchStartMenu',
   'watcherWatchStore',
   'watcherPromptSeconds',
+  'hasSeenTrayPinTip',
 ]);
 
 /** Devuelve la configuración sin las claves desconocidas. */
@@ -271,6 +271,7 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
   setIfPresent('watcherWatchStartMenu', (v) => keepBoolean(v, true));
   setIfPresent('watcherWatchStore', (v) => keepBoolean(v, true));
   setIfPresent('watcherPromptSeconds', (v) => clampNumber(v, 3, 120, DEFAULT_WATCHER_PROMPT_SECONDS));
+  setIfPresent('hasSeenTrayPinTip', (v) => keepBoolean(v, false));
 
   for (const [key, value] of Object.entries(out)) {
     if (value === undefined) delete out[key];
@@ -330,5 +331,6 @@ export function createDefaultConfig(): CyberTrayConfig {
     watcherWatchStartMenu: true,
     watcherWatchStore: true,
     watcherPromptSeconds: DEFAULT_WATCHER_PROMPT_SECONDS,
+    hasSeenTrayPinTip: false,
   };
 }

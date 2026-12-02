@@ -1594,6 +1594,118 @@ function hideWatcherPrompt(): void {
   }
 }
 
+const TRAY_PIN_TIP_WIDTH = 380;
+const TRAY_PIN_TIP_HEIGHT = 360;
+const TRAY_PIN_TIP_MARGIN = 12;
+
+let trayPinTipWin: BrowserWindow | null = null;
+let trayPinTipTimer: NodeJS.Timeout | null = null;
+let trayPinTipAutomatic = true;
+
+function getTrayPinTipHtmlPath(): string {
+  const candidates = [
+    path.join(__dirname, '../public/tray/tray-pin-tip.html'),
+    path.join(__dirname, '../dist/tray/tray-pin-tip.html'),
+    path.join(app.getAppPath(), 'public/tray/tray-pin-tip.html'),
+    path.join(app.getAppPath(), 'dist/tray/tray-pin-tip.html'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return candidates[0];
+}
+
+function trayPinTipBounds(height = TRAY_PIN_TIP_HEIGHT) {
+  const display = screen.getPrimaryDisplay();
+  const area = display.workArea;
+  const clampedH = Math.min(Math.max(Math.round(height || TRAY_PIN_TIP_HEIGHT), 260), Math.max(260, area.height - 24));
+  return {
+    x: area.x + area.width - TRAY_PIN_TIP_WIDTH - TRAY_PIN_TIP_MARGIN,
+    y: area.y + area.height - clampedH - TRAY_PIN_TIP_MARGIN,
+    width: TRAY_PIN_TIP_WIDTH,
+    height: clampedH,
+  };
+}
+
+function ensureTrayPinTipWindow(): BrowserWindow {
+  if (trayPinTipWin && !trayPinTipWin.isDestroyed()) return trayPinTipWin;
+
+  trayPinTipWin = new BrowserWindow({
+    width: TRAY_PIN_TIP_WIDTH,
+    height: TRAY_PIN_TIP_HEIGHT,
+    show: false,
+    frame: false,
+    transparent: true,
+    hasShadow: false,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    focusable: true,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.mjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+    },
+  });
+
+  trayPinTipWin.setAlwaysOnTop(true, 'pop-up-menu');
+  lockNavigation(trayPinTipWin);
+  trayPinTipWin.loadFile(getTrayPinTipHtmlPath()).catch((error) => {
+    console.error('[PIN-TIP] the tray pin tip failed to load:', error);
+  });
+
+  trayPinTipWin.on('closed', () => {
+    trayPinTipWin = null;
+  });
+
+  return trayPinTipWin;
+}
+
+function showTrayPinTip(options: { automatic?: boolean } = {}): void {
+  const automatic = options.automatic === true;
+  if (automatic && config.hasSeenTrayPinTip) return;
+  trayPinTipAutomatic = automatic;
+
+  const win = ensureTrayPinTipWindow();
+  win.setBounds(trayPinTipBounds(TRAY_PIN_TIP_HEIGHT));
+
+  const reveal = () => {
+    if (!trayPinTipWin || trayPinTipWin.isDestroyed()) return;
+    trayPinTipWin.webContents.send('tray-pin-tip-state', {
+      lang: resolveLanguage(config.language),
+      theme: config.theme || 'cyan',
+      automatic: trayPinTipAutomatic,
+    });
+    trayPinTipWin.showInactive();
+  };
+
+  if (win.webContents.isLoading()) {
+    win.webContents.once('did-finish-load', reveal);
+  } else {
+    reveal();
+  }
+}
+
+function hideTrayPinTip(): void {
+  if (trayPinTipWin && !trayPinTipWin.isDestroyed() && trayPinTipWin.isVisible()) {
+    trayPinTipWin.hide();
+  }
+}
+
+function scheduleTrayPinTip(): void {
+  if (config.hasSeenTrayPinTip) return;
+  if (trayPinTipTimer) clearTimeout(trayPinTipTimer);
+  trayPinTipTimer = setTimeout(() => {
+    trayPinTipTimer = null;
+    showTrayPinTip({ automatic: true });
+  }, 2200);
+}
+
 /** Convierte un elemento detectado en una entrada de la bandeja. */
 function toNotificationItem(item: ScannedShortcut): NotificationItem {
   return {
@@ -3221,6 +3333,9 @@ function registerIpcHandlers() {
       case 'check-updates':
         triggerOpenAbout(true);
         break;
+      case 'show-tray-pin-tip':
+        showTrayPinTip({ automatic: false });
+        break;
       case 'quit':
         isQuitting = true;
         app.quit();
@@ -3714,6 +3829,30 @@ function registerIpcHandlers() {
       watcherPromptTimer = null;
       hideWatcherPrompt();
     }, seconds * 1000);
+    return true;
+  });
+
+  ipcMain.handle('tray-pin-tip:dismiss', (_event, dontShow: unknown) => {
+    if (trayPinTipAutomatic && dontShow === true && !config.hasSeenTrayPinTip) {
+      saveConfig({ hasSeenTrayPinTip: true });
+    }
+    hideTrayPinTip();
+    return { success: true };
+  });
+
+  ipcMain.handle('tray-pin-tip:open-settings', (_event, dontShow: unknown) => {
+    if (trayPinTipAutomatic && dontShow === true && !config.hasSeenTrayPinTip) {
+      saveConfig({ hasSeenTrayPinTip: true });
+    }
+    hideTrayPinTip();
+    void shell.openExternal('ms-settings:taskbar').catch(console.error);
+    return { success: true };
+  });
+
+  ipcMain.handle('tray-pin-tip:resize', (_event, height: unknown) => {
+    if (!trayPinTipWin || trayPinTipWin.isDestroyed()) return false;
+    const targetH = Math.round(Number(height) || TRAY_PIN_TIP_HEIGHT);
+    trayPinTipWin.setBounds(trayPinTipBounds(targetH));
     return true;
   });
 
@@ -4263,6 +4402,7 @@ app.whenReady().then(async () => {
   fetchVramInfoInBackground(); // Carga de VRAM asíncrona en segundo plano al iniciar
   createWindows();
   createTray();
+  scheduleTrayPinTip();
   // Pasada única sobre los accesos que siguen apuntando a un `.lnk` porque su
   // destino vive en la carpeta protegida de las apps de Store. Se difiere para
   // no competir con el arranque de la ventana.
@@ -4361,6 +4501,11 @@ app.on('window-all-closed', () => {
 app.on('will-quit', () => {
   isQuitting = true;
   if (trayMenuPrewarmTimer) { clearTimeout(trayMenuPrewarmTimer); trayMenuPrewarmTimer = null; }
+  if (trayPinTipTimer) { clearTimeout(trayPinTipTimer); trayPinTipTimer = null; }
+  if (trayPinTipWin && !trayPinTipWin.isDestroyed()) {
+    try { trayPinTipWin.destroy(); } catch { /* ignore */ }
+    trayPinTipWin = null;
+  }
   globalShortcut.unregisterAll();
   unregisterShortcutHotkeys();
   stopHotspotPolling();
