@@ -15,4 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run i18n:check
+      - run: npm test
       - run: node scripts/smoke.mjs
