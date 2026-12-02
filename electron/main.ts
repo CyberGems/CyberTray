@@ -17,6 +17,8 @@ import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from
 import { listStartAppIds } from './store-apps';
 import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
 import { formatTrayTooltip } from './tray-tooltip';
+import { resolveLanguage } from '../src/shared/languages';
+import { translateIn } from '../src/locales';
 import { applyImportPlan, reconcileImport, type ImportPlan, type ImportSourceConfig, type ScannedShortcut, type ShortcutRecord } from '../src/lib/shortcutImport';
 import type { CyberFolder } from '../src/lib/appUtils';
 import { UNCATEGORIZED_ID } from '../src/lib/appUtils';
@@ -786,11 +788,31 @@ function migrateGenericUrlIcons(): void {
 }
 
 /**
- * Textos de los diálogos nativos de Windows (menú de edición, selectores de
- * archivo). Son la única parte de la UI que no pasa por el renderer, así que
- * necesitan su propia traducción.
+ * Text for the native Windows dialogs (edit menu, file pickers). They are the
+ * only part of the UI that never reaches the renderer, so they carry their own
+ * table instead of reading the renderer catalog.
  */
-const NATIVE_TRANSLATIONS = {
+export interface NativeStrings {
+  cut: string;
+  copy: string;
+  paste: string;
+  delete: string;
+  selectAll: string;
+  executables: string;
+  allFiles: string;
+  images: string;
+  audioFiles: string;
+  exportTitle: string;
+  importTitle: string;
+  selectBackground: string;
+  selectSound: string;
+  selectFolder: string;
+  vaultFolder: string;
+  backupFolder: string;
+  storeApp: string;
+}
+
+const NATIVE_TRANSLATIONS: Record<string, NativeStrings> = {
   en: {
     cut: 'Cut',
     copy: 'Copy',
@@ -829,12 +851,86 @@ const NATIVE_TRANSLATIONS = {
     vaultFolder: 'Seleccionar carpeta de la bóveda',
     backupFolder: 'Seleccionar carpeta de respaldos',
   },
-} as const;
-
-type NativeStrings = (typeof NATIVE_TRANSLATIONS)["en"] | (typeof NATIVE_TRANSLATIONS)["es"];
+  de: {
+    cut: 'Ausschneiden',
+    copy: 'Kopieren',
+    paste: 'Einfügen',
+    delete: 'Löschen',
+    selectAll: 'Alles auswählen',
+    executables: 'Programme',
+    allFiles: 'Alle Dateien',
+    images: 'Bilder',
+    audioFiles: 'Audiodateien',
+    exportTitle: 'Konfiguration exportieren',
+    importTitle: 'Konfiguration importieren',
+    selectBackground: 'Hintergrundbild auswählen',
+    selectSound: 'Audiodatei auswählen',
+    selectFolder: 'Ordner auswählen',
+    vaultFolder: 'Dateien-Ordner auswählen',
+    backupFolder: 'Sicherungsordner auswählen',
+    storeApp: 'Microsoft-Store-App',
+  },
+  fr: {
+    cut: 'Couper',
+    copy: 'Copier',
+    paste: 'Coller',
+    delete: 'Supprimer',
+    selectAll: 'Tout sélectionner',
+    executables: 'Exécutables',
+    allFiles: 'Tous les fichiers',
+    images: 'Images',
+    audioFiles: 'Fichiers audio',
+    exportTitle: 'Exporter la configuration',
+    importTitle: 'Importer la configuration',
+    selectBackground: "Choisir une image d'arrière-plan",
+    selectSound: 'Choisir un fichier audio',
+    selectFolder: 'Choisir un dossier',
+    vaultFolder: 'Choisir le dossier Fichiers',
+    backupFolder: 'Choisir le dossier de sauvegarde',
+    storeApp: 'Application Microsoft Store',
+  },
+  it: {
+    cut: 'Taglia',
+    copy: 'Copia',
+    paste: 'Incolla',
+    delete: 'Elimina',
+    selectAll: 'Seleziona tutto',
+    executables: 'Eseguibili',
+    allFiles: 'Tutti i file',
+    images: 'Immagini',
+    audioFiles: 'File audio',
+    exportTitle: 'Esporta configurazione',
+    importTitle: 'Importa configurazione',
+    selectBackground: 'Seleziona immagine di sfondo',
+    selectSound: 'Seleziona file audio',
+    selectFolder: 'Seleziona cartella',
+    vaultFolder: 'Seleziona cartella File',
+    backupFolder: 'Seleziona cartella dei backup',
+    storeApp: 'App di Microsoft Store',
+  },
+  pt: {
+    cut: 'Recortar',
+    copy: 'Copiar',
+    paste: 'Colar',
+    delete: 'Excluir',
+    selectAll: 'Selecionar tudo',
+    executables: 'Executáveis',
+    allFiles: 'Todos os arquivos',
+    images: 'Imagens',
+    audioFiles: 'Arquivos de áudio',
+    exportTitle: 'Exportar configuração',
+    importTitle: 'Importar configuração',
+    selectBackground: 'Selecionar imagem de fundo',
+    selectSound: 'Selecionar arquivo de áudio',
+    selectFolder: 'Selecionar pasta',
+    vaultFolder: 'Selecionar pasta de Arquivos',
+    backupFolder: 'Selecionar pasta de backups',
+    storeApp: 'App da Microsoft Store',
+  },
+};
 
 function nativeStrings(): NativeStrings {
-  return config.language === 'es' ? NATIVE_TRANSLATIONS.es : NATIVE_TRANSLATIONS.en;
+  return NATIVE_TRANSLATIONS[resolveLanguage(config.language)] || NATIVE_TRANSLATIONS.en;
 }
 
 type TrayRecentItem = {
@@ -1214,7 +1310,7 @@ function schedulePrewarmTrayMenuWin(): void {
 }
 
 function buildTrayMenuState(resetView = false) {
-  const lang = config.language === 'es' ? 'es' : 'en';
+  const lang = resolveLanguage(config.language);
   return {
     version: app.getVersion(),
     lang,
@@ -1424,7 +1520,7 @@ function watcherPromptFolders() {
 
 function buildWatcherPromptState() {
   return {
-    lang: config.language === 'es' ? 'es' : 'en',
+    lang: resolveLanguage(config.language),
     seconds: readWatcherSettings(config).promptSeconds,
     total: watcherPromptTotal,
     items: watcherPromptItems.map(item => ({
@@ -1807,10 +1903,9 @@ const backupService = createBackupService({
   // panel en ese mismo momento.
   onFailed: (payload) => {
     if (payload.reason === 'manual') return;
-    const es = config.language === 'es';
     pushNotificationMessage({
-      title: es ? 'Falló el respaldo automático' : 'Automatic backup failed',
-      detail: `${es ? 'Motivo' : 'Reason'}: ${payload.error}`,
+      title: translateIn(config.language, 'notif_backup_failed_title'),
+      detail: `${translateIn(config.language, 'notif_reason_label')}: ${payload.error}`,
       level: 'error',
       dedupeKey: 'backup-failed',
     });
@@ -2916,18 +3011,19 @@ function notifyStartupSync(
 ): void {
   const changed = created + updated;
   if (changed === 0 && errors.length === 0) return;
-  const es = config.language === 'es';
+  const language = config.language;
 
   const parts: string[] = [];
-  if (created > 0) parts.push(es ? `${created} añadidos` : `${created} added`);
-  if (updated > 0) parts.push(es ? `${updated} actualizados` : `${updated} updated`);
+  if (created > 0) parts.push(translateIn(language, 'notif_sync_added', { count: String(created) }));
+  if (updated > 0) parts.push(translateIn(language, 'notif_sync_updated', { count: String(updated) }));
 
   pushNotificationMessage({
-    title: errors.length
-      ? (es ? 'Sincronización al arrancar con problemas' : 'Startup sync had problems')
-      : (es ? 'Sincronización al arrancar' : 'Startup sync'),
+    title: translateIn(
+      language,
+      errors.length ? 'notif_startup_sync_problems_title' : 'notif_startup_sync_title',
+    ),
     detail: errors.length
-      ? [...parts, `${es ? 'Fuentes con error' : 'Sources with errors'}: ${errors.length}`].join(' · ')
+      ? [...parts, `${translateIn(language, 'notif_sources_with_errors')}: ${errors.length}`].join(' · ')
       : parts.join(' · '),
     level: errors.length > 0 ? 'warning' : 'info',
     dedupeKey: 'startup-sync',
@@ -3002,12 +3098,9 @@ async function upgradePackagedShortcuts(): Promise<void> {
   saveConfig({ shortcutsList: next });
   console.log(`[STORE] ${changed} desktop shortcuts now point at their Microsoft Store app id`);
 
-  const es = config.language === 'es';
   pushNotificationMessage({
-    title: es ? 'Apps de Microsoft Store detectadas' : 'Microsoft Store apps detected',
-    detail: es
-      ? `${changed} accesos del escritorio ahora se lanzan como apps de Store`
-      : `${changed} desktop shortcuts now launch as Store apps`,
+    title: translateIn(config.language, 'notif_store_apps_title'),
+    detail: translateIn(config.language, 'notif_store_apps_detail', { count: String(changed) }),
     level: 'info',
     dedupeKey: 'store-lnk-upgrade',
   });
@@ -3537,7 +3630,7 @@ function registerIpcHandlers() {
       const backup = backupService.run('manual');
       const defaults: CyberTrayConfig = {
         ...createDefaultConfig(),
-        language: config.language === 'es' ? 'es' : 'en',
+        language: resolveLanguage(config.language),
         vaultPath: config.vaultPath || '',
         shortcutsList: [],
         categoriesList: [],

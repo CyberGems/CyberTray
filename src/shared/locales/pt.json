@@ -623,5 +623,20 @@
   "onboarding_replay_desc": "Reabre o assistente de primeira execução para revisar idioma, importação e atalho.",
   "onboarding_replay_btn": "ABRIR",
   "backup_import_error_title": "Erro de importação",
-  "backup_import_error_desc": "Não foi possível ler o arquivo de backup."
+  "backup_import_error_desc": "Não foi possível ler o arquivo de backup.",
+  "menu_help": "Ajuda",
+  "github_star_idle": "Dar uma estrela no GitHub",
+  "github_star_busy": "Enviando estrela…",
+  "github_star_starred": "Estrela adicionada, obrigado",
+  "github_star_opened": "Conclua sua estrela no GitHub",
+  "github_star_error": "Não foi possível abrir o GitHub. Tentar novamente",
+  "notif_backup_failed_title": "Falha no backup automático",
+  "notif_reason_label": "Motivo",
+  "notif_startup_sync_problems_title": "Sincronização na inicialização com problemas",
+  "notif_startup_sync_title": "Sincronização na inicialização",
+  "notif_sync_added": "{count} adicionados",
+  "notif_sync_updated": "{count} atualizados",
+  "notif_sources_with_errors": "Origens com erro",
+  "notif_store_apps_title": "Apps da Microsoft Store detectadas",
+  "notif_store_apps_detail": "{count} atalhos da área de trabalho agora abrem como apps da Store"
 }

@@ -623,5 +623,20 @@
   "onboarding_replay_desc": "Reabre el asistente de primer inicio para revisar idioma, importación y atajo.",
   "onboarding_replay_btn": "ABRIR",
   "backup_import_error_title": "Error de importación",
-  "backup_import_error_desc": "No se pudo leer el archivo de respaldo."
+  "backup_import_error_desc": "No se pudo leer el archivo de respaldo.",
+  "menu_help": "Ayuda",
+  "github_star_idle": "Dar una estrella en GitHub",
+  "github_star_busy": "Enviando estrella…",
+  "github_star_starred": "Estrella añadida, gracias",
+  "github_star_opened": "Completa la estrella en GitHub",
+  "github_star_error": "No se pudo abrir GitHub. Reintentar",
+  "notif_backup_failed_title": "Falló el respaldo automático",
+  "notif_reason_label": "Motivo",
+  "notif_startup_sync_problems_title": "Sincronización al arrancar con problemas",
+  "notif_startup_sync_title": "Sincronización al arrancar",
+  "notif_sync_added": "{count} añadidos",
+  "notif_sync_updated": "{count} actualizados",
+  "notif_sources_with_errors": "Fuentes con error",
+  "notif_store_apps_title": "Apps de Microsoft Store detectadas",
+  "notif_store_apps_detail": "{count} accesos del escritorio ahora se lanzan como apps de Store"
 }

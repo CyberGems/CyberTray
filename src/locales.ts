@@ -81,6 +81,20 @@ export function translate(key: TranslationKey, variables?: Record<string, string
 }
 
 /**
+ * Text for a key in a specific language, for call sites outside the renderer
+ * (the main process), where there is no active UI language to read.
+ */
+export function translateIn(
+  language: string | null | undefined,
+  key: TranslationKey,
+  variables?: Record<string, string>
+): string {
+  const dict = catalogFor(resolveLanguage(language))
+  const text = lookup(dict, key) ?? lookup(translations[DEFAULT_LANGUAGE], key) ?? String(key)
+  return interpolate(text, variables)
+}
+
+/**
  * Counted text for a `<base>_<category>` family.
  *
  * The category comes from `Intl.PluralRules` for the active language, never from

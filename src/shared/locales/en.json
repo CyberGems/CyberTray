@@ -617,5 +617,20 @@
   "onboarding_replay_desc": "Reopen the first-run assistant to review language, import and hotkey.",
   "onboarding_replay_btn": "OPEN",
   "backup_import_error_title": "Import error",
-  "backup_import_error_desc": "Could not read the backup file."
+  "backup_import_error_desc": "Could not read the backup file.",
+  "menu_help": "Help",
+  "github_star_idle": "Star on GitHub",
+  "github_star_busy": "Starring…",
+  "github_star_starred": "Starred, thank you",
+  "github_star_opened": "Complete your star on GitHub",
+  "github_star_error": "Could not open GitHub. Retry",
+  "notif_backup_failed_title": "Automatic backup failed",
+  "notif_reason_label": "Reason",
+  "notif_startup_sync_problems_title": "Startup sync had problems",
+  "notif_startup_sync_title": "Startup sync",
+  "notif_sync_added": "{count} added",
+  "notif_sync_updated": "{count} updated",
+  "notif_sources_with_errors": "Sources with errors",
+  "notif_store_apps_title": "Microsoft Store apps detected",
+  "notif_store_apps_detail": "{count} desktop shortcuts now launch as Store apps"
 }

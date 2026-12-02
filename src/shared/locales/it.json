@@ -623,5 +623,20 @@
   "onboarding_replay_desc": "Riapri la procedura guidata del primo avvio per rivedere lingua, importazione e scorciatoia.",
   "onboarding_replay_btn": "APRI",
   "backup_import_error_title": "Errore di importazione",
-  "backup_import_error_desc": "Impossibile leggere il file di backup."
+  "backup_import_error_desc": "Impossibile leggere il file di backup.",
+  "menu_help": "Aiuto",
+  "github_star_idle": "Metti una stella su GitHub",
+  "github_star_busy": "Aggiunta in corso…",
+  "github_star_starred": "Stella aggiunta, grazie",
+  "github_star_opened": "Completa la stella su GitHub",
+  "github_star_error": "Impossibile aprire GitHub. Riprova",
+  "notif_backup_failed_title": "Backup automatico non riuscito",
+  "notif_reason_label": "Motivo",
+  "notif_startup_sync_problems_title": "Sincronizzazione all'avvio con problemi",
+  "notif_startup_sync_title": "Sincronizzazione all'avvio",
+  "notif_sync_added": "{count} aggiunti",
+  "notif_sync_updated": "{count} aggiornati",
+  "notif_sources_with_errors": "Sorgenti con errori",
+  "notif_store_apps_title": "App di Microsoft Store rilevate",
+  "notif_store_apps_detail": "{count} scorciatoie del desktop ora si avviano come app dello Store"
 }

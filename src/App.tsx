@@ -1,6 +1,6 @@
-import { githubStarLabels } from './useGitHubStar';
+import { githubStarLabel } from './useGitHubStar';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
-import { translate, translatePlural, getLocale, setLocale } from './locales';
+import { translate, translatePlural, setLocale } from './locales';
 import { DEFAULT_LANGUAGE } from './shared/languages';
 import { motion, AnimatePresence } from 'motion/react';
 import ProcessMatrixModal from './components/ProcessMatrixModal';
@@ -2312,7 +2312,6 @@ export default function App() {
   const handleChangeLanguage = (lang: string) => {
     setLangCode(lang);
     setLocale(lang);
-    document.documentElement.lang = lang;
     handleUpdateConfigSetting('language', lang);
     playCyberBeep();
   };
@@ -3042,15 +3041,15 @@ export default function App() {
                   <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
                     aria-haspopup="menu" aria-expanded={helpMenuOpen} onClick={() => setHelpMenuOpen(!helpMenuOpen)}>
                     <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{getLocale() === 'es' ? 'Ayuda' : 'Help'}</span>
+                    <span>{translate('menu_help')}</span>
                     <ChevronRight className="w-3.5 h-3.5 ml-auto" />
                   </button>
-                  {helpMenuOpen && <div role="menu" aria-label={getLocale() === 'es' ? 'Ayuda' : 'Help'}
+                  {helpMenuOpen && <div role="menu" aria-label={translate('menu_help')}
                     onKeyDown={(event) => { if (event.key === 'ArrowLeft') { setHelpMenuOpen(false); (event.currentTarget.previousElementSibling as HTMLButtonElement)?.focus(); } }}>
                     <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
                       onClick={() => { setIsMoreMenuOpen(false); void window.electronAPI!.starRepository().catch(console.error); }}>
                       <Star className="w-3.5 h-3.5 shrink-0" />
-                      <span>{githubStarLabels[getLocale() === 'es' ? 'es' : 'en'].idle}</span>
+                      <span>{githubStarLabel('idle')}</span>
                     </button>
                     <div className="h-px bg-white/10 my-1 mx-1.5" />
                   <button

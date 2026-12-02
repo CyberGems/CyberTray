@@ -617,5 +617,20 @@
   "onboarding_replay_desc": "Öffnet den Assistenten für den ersten Start erneut, um Sprache, Import und Hotkey zu prüfen.",
   "onboarding_replay_btn": "ÖFFNEN",
   "backup_import_error_title": "Importfehler",
-  "backup_import_error_desc": "Die Sicherungsdatei konnte nicht gelesen werden."
+  "backup_import_error_desc": "Die Sicherungsdatei konnte nicht gelesen werden.",
+  "menu_help": "Hilfe",
+  "github_star_idle": "Auf GitHub mit Stern markieren",
+  "github_star_busy": "Wird markiert…",
+  "github_star_starred": "Markiert, danke",
+  "github_star_opened": "Schließe den Stern auf GitHub ab",
+  "github_star_error": "GitHub konnte nicht geöffnet werden. Erneut versuchen",
+  "notif_backup_failed_title": "Automatische Sicherung fehlgeschlagen",
+  "notif_reason_label": "Grund",
+  "notif_startup_sync_problems_title": "Startabgleich mit Problemen",
+  "notif_startup_sync_title": "Startabgleich",
+  "notif_sync_added": "{count} hinzugefügt",
+  "notif_sync_updated": "{count} aktualisiert",
+  "notif_sources_with_errors": "Quellen mit Fehlern",
+  "notif_store_apps_title": "Microsoft-Store-Apps erkannt",
+  "notif_store_apps_detail": "{count} Desktop-Verknüpfungen starten jetzt als Store-Apps"
 }

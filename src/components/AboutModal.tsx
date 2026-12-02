@@ -63,7 +63,7 @@ export default function AboutModal({
   const [versions, setVersions] = useState<AppVersions | null>(null);
   const [status, setStatus] = useState<CheckStatus>('idle');
   const [diagCopied, setDiagCopied] = useState(false);
-  const { giveStar, starState, starLabel } = useGitHubStar(() => window.electronAPI!.starRepository(), getLocale() === 'es');
+  const { giveStar, starState, starLabel } = useGitHubStar(() => window.electronAPI!.starRepository());
   const [suitePick, setSuitePick] = useState(pickSuiteApps);
 
   useEffect(() => {

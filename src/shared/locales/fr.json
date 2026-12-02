@@ -623,5 +623,20 @@
   "onboarding_replay_desc": "Rouvre l'assistant de premier démarrage pour revoir la langue, l'import et le raccourci.",
   "onboarding_replay_btn": "OUVRIR",
   "backup_import_error_title": "Erreur d'import",
-  "backup_import_error_desc": "Impossible de lire le fichier de sauvegarde."
+  "backup_import_error_desc": "Impossible de lire le fichier de sauvegarde.",
+  "menu_help": "Aide",
+  "github_star_idle": "Ajouter une étoile sur GitHub",
+  "github_star_busy": "Ajout en cours…",
+  "github_star_starred": "Étoile ajoutée, merci",
+  "github_star_opened": "Termine ton étoile sur GitHub",
+  "github_star_error": "Impossible d'ouvrir GitHub. Réessayer",
+  "notif_backup_failed_title": "Échec de la sauvegarde automatique",
+  "notif_reason_label": "Raison",
+  "notif_startup_sync_problems_title": "Synchronisation au démarrage avec des problèmes",
+  "notif_startup_sync_title": "Synchronisation au démarrage",
+  "notif_sync_added": "{count} ajoutés",
+  "notif_sync_updated": "{count} mis à jour",
+  "notif_sources_with_errors": "Sources en erreur",
+  "notif_store_apps_title": "Applications Microsoft Store détectées",
+  "notif_store_apps_detail": "{count} raccourcis du bureau se lancent désormais comme applications Store"
 }

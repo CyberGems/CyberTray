@@ -7,6 +7,7 @@ import {
   Timer, Trash2, Upload, Volume2, X, type LucideIcon,
 } from 'lucide-react';
 import { translate } from '../locales';
+import { LANGUAGE_OPTIONS } from '../shared/languages';
 import { isElectron, getDefaultCategories } from '../lib/appUtils';
 import {
   DEFAULT_WATCHER_PROMPT_SECONDS,
@@ -399,19 +400,16 @@ export default function SettingsPanel({
                     {/* Idioma */}
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5">
                       <SectionHead icon={Globe} title={translate('general_language')} desc={translate('general_language_desc')} />
-                      <div className="flex gap-2">
-                        <button 
-                          onClick={() => handleChangeLanguage('en')}
-                          className={`px-4 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold cursor-pointer ${langCode === 'en' ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
-                        >
-                          ENGLISH
-                        </button>
-                        <button 
-                          onClick={() => handleChangeLanguage('es')}
-                          className={`px-4 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold cursor-pointer ${langCode === 'es' ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
-                        >
-                          ESPAÑOL
-                        </button>
+                      <div className="flex flex-wrap gap-2">
+                        {LANGUAGE_OPTIONS.map((option) => (
+                          <button
+                            key={option.value}
+                            onClick={() => handleChangeLanguage(option.value)}
+                            className={`px-4 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold uppercase cursor-pointer ${langCode === option.value ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
+                          >
+                            {option.label}
+                          </button>
+                        ))}
                       </div>
                     </div>
 
