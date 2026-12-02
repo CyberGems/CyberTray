@@ -15,7 +15,8 @@
  *  - The installer language list against the registry.
  *  - The tray menu and watcher prompt dictionaries, which ship inside browser
  *    scripts instead of the JSON catalog: languages, key parity, empty values
- *    and placeholders against the reference language.
+ *    and placeholders against the reference language, plus every key their
+ *    `t('...')` calls read.
  *
  * The language list is read from `src/shared/languages.json`, the same file the
  * app, the main process and the installer use, so the guard and the runtime
@@ -126,6 +127,103 @@ function pluralReference(reference, base, category) {
   const other = sameFamily.find(([key]) => key.endsWith('_other'))
   if (other) return other[1]
   return sameFamily[0][1]
+}
+
+/**
+ * Reference text for a catalog key. A plural form whose exact category the
+ * reference language lacks falls back to its family, so the placeholder
+ * comparison stays meaningful.
+ */
+function expectedCatalogValue(reference) {
+  return (key) => {
+    if (reference.has(key)) return reference.get(key)
+    const base = pluralBase(key)
+    if (base === null) return undefined
+    return pluralReference(reference, base, key.slice(base.length + 1))
+  }
+}
+
+/**
+ * Compares one shipped language table against the reference table. Both the JSON
+ * catalog and the dictionaries embedded in the tray and watcher scripts ship
+ * strings the same way, so these four failure modes live here once:
+ *  - keys the reference has and this table lost;
+ *  - keys this table kept after the reference removed them;
+ *  - empty values, which render as blank labels;
+ *  - interpolation tokens a translation dropped or renamed.
+ *
+ * `expectedFor` resolves the reference text for a key, and `isExtraKey` lets a
+ * table carry grammar the reference lacks (the catalog's extra plural forms).
+ * Returns true when the table has no problem.
+ */
+function checkLanguageValues({
+  name,
+  code,
+  values,
+  reference,
+  referenceCode,
+  expectedFor,
+  isExtraKey = () => false,
+  categoryPrefix = '',
+}) {
+  let ok = true
+  const available = new Set(values.keys())
+
+  const missing = [...reference.keys()]
+    .filter((key) => !available.has(key) && !isExtraKey(key))
+    .sort()
+  if (missing.length > 0) {
+    console.error(`i18n:check: ${name} is missing ${missing.length} key(s):`)
+    for (const key of missing) console.error(`  - ${key}`)
+    recordFailure(`${categoryPrefix}Missing keys`, missing.length)
+    ok = false
+  }
+
+  const orphaned = [...available]
+    .filter((key) => !reference.has(key) && !isExtraKey(key))
+    .sort()
+  if (orphaned.length > 0) {
+    console.error(
+      `i18n:check: ${name} has ${orphaned.length} orphaned key(s) (not in ${referenceCode}):`
+    )
+    for (const key of orphaned) console.error(`  - ${key}`)
+    recordFailure(`${categoryPrefix}Orphaned keys`, orphaned.length)
+    ok = false
+  }
+
+  const empty = [...values.entries()]
+    .filter(([, value]) => value.trim() === '')
+    .map(([key]) => key)
+    .sort()
+  if (empty.length > 0) {
+    console.error(`i18n:check: ${name} has ${empty.length} empty value(s):`)
+    for (const key of empty) console.error(`  - ${key}`)
+    recordFailure(`${categoryPrefix}Empty values`, empty.length)
+    ok = false
+  }
+
+  const brokenPlaceholders = [...values.entries()]
+    .map(([key, value]) => ({ key, actual: value, expected: expectedFor(key) }))
+    .filter((entry) => entry.expected !== undefined)
+    .filter((entry) => placeholders(entry.expected) !== placeholders(entry.actual))
+    .map((entry) => ({
+      key: entry.key,
+      expected: placeholders(entry.expected),
+      actual: placeholders(entry.actual),
+    }))
+    .sort((a, b) => a.key.localeCompare(b.key))
+  if (brokenPlaceholders.length > 0) {
+    console.error(`i18n:check: ${name} has ${brokenPlaceholders.length} placeholder mismatch(es):`)
+    for (const entry of brokenPlaceholders) {
+      console.error(
+        `  - ${entry.key}: ${referenceCode} has [${entry.expected}], ${code} has [${entry.actual}]`
+      )
+    }
+    recordFailure(`${categoryPrefix}Placeholder mismatches`, brokenPlaceholders.length)
+    ok = false
+  }
+
+  return ok
 }
 
 function* sourceFiles(dir, extensions) {
@@ -240,14 +338,14 @@ function readShellDictionary(relativePath) {
   if (start === -1 || end === -1) throw new Error('cannot delimit the "const I18N" table')
   const table = vm.runInNewContext(`(${text.slice(start, end + 2)})`, {}, { timeout: 1000 })
   if (!table || typeof table !== 'object') throw new Error('the I18N table is not an object')
-  return table
+  return { table, source: text }
 }
 
 /**
  * The tray menu and the watcher prompt each ship their own table. They must
  * still speak every registered language with the same keys and placeholders as
- * the reference language, so a string added there cannot silently miss a
- * translation.
+ * the reference language, and every literal key their `t('...')` calls read has
+ * to exist there, so a string added in one place cannot silently drift.
  */
 function checkShellDictionaries(codes, referenceCode) {
   let failed = false
@@ -255,8 +353,9 @@ function checkShellDictionaries(codes, referenceCode) {
   for (const dictionary of SHELL_DICTIONARIES) {
     const name = dictionary.file
     let table
+    let source
     try {
-      table = readShellDictionary(name)
+      ({ table, source } = readShellDictionary(name))
     } catch (error) {
       console.error(`i18n:check: cannot read ${name}: ${error.message}`)
       recordFailure('Unread shell dictionary')
@@ -280,75 +379,60 @@ function checkShellDictionaries(codes, referenceCode) {
       failed = true
     }
 
-    const reference = table[referenceCode]
-    if (!reference || typeof reference !== 'object') {
+    const referenceTable = table[referenceCode]
+    if (!referenceTable || typeof referenceTable !== 'object') {
       console.error(`i18n:check: ${name} has no ${referenceCode} table, so nothing can be compared`)
       recordFailure(`${dictionary.label}: missing reference table`)
       failed = true
       continue
     }
-    const referenceKeys = Object.keys(reference)
+    const reference = flattenValues(referenceTable)
     let complete = true
 
     for (const code of codes) {
-      const values = table[code]
-      if (!values || typeof values !== 'object') {
+      if (!table[code] || typeof table[code] !== 'object') {
         complete = false
         continue
       }
-      const available = Object.keys(values)
-
-      const missing = referenceKeys.filter((key) => !available.includes(key)).sort()
-      if (missing.length > 0) {
-        console.error(`i18n:check: ${name} ${code} is missing ${missing.length} key(s):`)
-        for (const key of missing) console.error(`  - ${key}`)
-        recordFailure(`${dictionary.label}: missing keys`, missing.length)
-        failed = true
-        complete = false
-      }
-
-      const orphaned = available.filter((key) => !referenceKeys.includes(key)).sort()
-      if (orphaned.length > 0) {
-        console.error(
-          `i18n:check: ${name} ${code} has ${orphaned.length} key(s) not in ${referenceCode}:`
-        )
-        for (const key of orphaned) console.error(`  - ${key}`)
-        recordFailure(`${dictionary.label}: orphaned keys`, orphaned.length)
-        failed = true
-        complete = false
-      }
-
-      const empty = available.filter((key) => String(values[key]).trim() === '').sort()
-      if (empty.length > 0) {
-        console.error(`i18n:check: ${name} ${code} has ${empty.length} empty value(s):`)
-        for (const key of empty) console.error(`  - ${key}`)
-        recordFailure(`${dictionary.label}: empty values`, empty.length)
-        failed = true
-        complete = false
-      }
-
-      const brokenPlaceholders = available
-        .filter((key) => referenceKeys.includes(key))
-        .filter((key) => placeholders(reference[key]) !== placeholders(values[key]))
-        .sort()
-      if (brokenPlaceholders.length > 0) {
-        console.error(
-          `i18n:check: ${name} ${code} has ${brokenPlaceholders.length} placeholder mismatch(es):`
-        )
-        for (const key of brokenPlaceholders) {
-          console.error(
-            `  - ${key}: ${referenceCode} has [${placeholders(reference[key])}], ${code} has [${placeholders(values[key])}]`
-          )
-        }
-        recordFailure(`${dictionary.label}: placeholder mismatches`, brokenPlaceholders.length)
+      const valuesOk = checkLanguageValues({
+        name: `${name} ${code}`,
+        code,
+        values: flattenValues(table[code]),
+        reference,
+        referenceCode,
+        expectedFor: (key) => reference.get(key),
+        categoryPrefix: `${dictionary.label}: `,
+      })
+      if (!valuesOk) {
         failed = true
         complete = false
       }
     }
 
+    // Every literal key the script asks for must be in the reference table, so
+    // a renamed or forgotten string fails here instead of rendering its key.
+    const used = [...source.matchAll(/\bt\(\s*['"]([A-Za-z0-9_]+)['"]/g)].map((match) => match[1])
+    const usedKeys = [...new Set(used)].sort()
+    if (usedKeys.length === 0) {
+      console.error(`i18n:check: ${name} calls t() with no literal key, so nothing was verified`)
+      recordFailure(`${dictionary.label}: unread t() calls`)
+      failed = true
+      complete = false
+    }
+    const unknown = usedKeys.filter((key) => !reference.has(key))
+    if (unknown.length > 0) {
+      console.error(
+        `i18n:check: ${name} asks for ${unknown.length} key(s) missing from ${referenceCode}:`
+      )
+      for (const key of unknown) console.error(`  - ${key}`)
+      recordFailure(`${dictionary.label}: unknown t() keys`, unknown.length)
+      failed = true
+      complete = false
+    }
+
     if (complete) {
       console.log(
-        `i18n:check: ${name} covers all ${referenceKeys.length} keys in ${codes.length} languages`
+        `i18n:check: ${name} covers all ${reference.size} keys in ${codes.length} languages and every t() key exists`
       )
     }
   }
@@ -399,78 +483,23 @@ function main() {
       failed = true
       continue
     }
-    const available = new Set(flattenValues(parsed).keys())
     const values = flattenValues(parsed)
 
-    // Key parity. The reference defines the shape; a translation may carry extra
+    // Key parity, orphaned keys, empty values and placeholders: the same checks
+    // the tray and watcher dictionaries get. A translation may carry extra
     // plural categories but nothing else.
-    const missing = [...reference.keys()]
-      .filter((key) => !available.has(key) && !isExtraPluralForm(key, reference))
-      .sort()
-    if (missing.length > 0) {
-      console.error(`i18n:check: ${missing.length} key(s) missing in ${code}.json:`)
-      for (const key of missing) console.error(`  - ${key}`)
-      recordFailure('Missing keys', missing.length)
-      failed = true
-    } else {
+    const valuesOk = checkLanguageValues({
+      name: `${code}.json`,
+      code,
+      values,
+      reference,
+      referenceCode,
+      expectedFor: expectedCatalogValue(reference),
+      isExtraKey: (key) => isExtraPluralForm(key, reference),
+    })
+    if (valuesOk) {
       console.log(`i18n:check: ${code}.json covers all ${reference.size} reference keys`)
-    }
-
-    const orphaned = [...available]
-      .filter((key) => !reference.has(key) && !isExtraPluralForm(key, reference))
-      .sort()
-    if (orphaned.length > 0) {
-      console.error(
-        `i18n:check: ${orphaned.length} orphaned key(s) in ${code}.json (not in ${referenceCode}.json):`
-      )
-      for (const key of orphaned) console.error(`  - ${key}`)
-      recordFailure('Orphaned keys', orphaned.length)
-      failed = true
-    }
-
-    // Empty values render as blank labels: treat them as missing.
-    const empty = [...values.entries()]
-      .filter(([, value]) => value.trim() === '')
-      .map(([key]) => key)
-      .sort()
-    if (empty.length > 0) {
-      console.error(`i18n:check: ${empty.length} empty value(s) in ${code}.json:`)
-      for (const key of empty) console.error(`  - ${key}`)
-      recordFailure('Empty values', empty.length)
-      failed = true
-    }
-
-    // A translation that drops or renames an interpolation token renders a
-    // literal {placeholder} or loses the value entirely.
-    const brokenPlaceholders = [...values.keys()]
-      .map((key) => {
-        if (reference.has(key)) return { key, expected: reference.get(key) }
-        const base = pluralBase(key)
-        if (base !== null) {
-          const category = key.slice(base.length + 1)
-          const sibling = pluralReference(reference, base, category)
-          if (sibling !== undefined) return { key, expected: sibling }
-        }
-        return null
-      })
-      .filter((entry) => entry !== null)
-      .filter((entry) => placeholders(entry.expected) !== placeholders(values.get(entry.key)))
-      .map((entry) => ({
-        key: entry.key,
-        expected: placeholders(entry.expected),
-        actual: placeholders(values.get(entry.key)),
-      }))
-      .sort((a, b) => a.key.localeCompare(b.key))
-    if (brokenPlaceholders.length > 0) {
-      console.error(
-        `i18n:check: ${brokenPlaceholders.length} placeholder mismatch(es) in ${code}.json:`
-      )
-      for (const entry of brokenPlaceholders) {
-        console.error(
-          `  - ${entry.key}: ${referenceCode} has [${entry.expected}], ${code} has [${entry.actual}]`
-        )
-      }
-      recordFailure('Placeholder mismatches', brokenPlaceholders.length)
+    } else {
       failed = true
     }
 
