@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Check, ChevronRight, Clock, Edit, Folder, ListFilter, Lock, Plus, Search, Star } from 'lucide-react';
-import { translate } from '../locales';
+import { translate, translatePlural } from '../locales';
 import { shortcutIconSrc } from '../lib/iconSrc';
 import MarqueeText from './MarqueeText';
 import ShortcutGlyph from './ShortcutGlyph';
@@ -407,16 +407,10 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
 
     const parts: string[] = [];
     if (shortcutCount > 0) {
-      parts.push(translate(
-        shortcutCount === 1 ? 'explorer_folder_items_one' : 'explorer_folder_items_many',
-        { count: String(shortcutCount) },
-      ));
+      parts.push(translatePlural('explorer_folder_items', shortcutCount));
     }
     if (childCount > 0) {
-      parts.push(translate(
-        childCount === 1 ? 'explorer_folder_children_one' : 'explorer_folder_children_many',
-        { count: String(childCount) },
-      ));
+      parts.push(translatePlural('explorer_folder_children', childCount));
     }
     return parts.join(' · ');
   };
@@ -826,10 +820,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
               )}
               {item.usageCount > 0 && !isSmallGrid && (
                 <span className="text-[8px] font-ui tracking-wide text-slate-500/75 whitespace-nowrap">
-                  {translate(
-                    item.usageCount === 1 ? 'launch_count_one' : 'launch_count_many',
-                    { count: String(item.usageCount) }
-                  )}
+                  {translatePlural('launch_count', item.usageCount)}
                 </span>
               )}
             </div>

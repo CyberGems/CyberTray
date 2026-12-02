@@ -1,15 +1,22 @@
+import { DEFAULT_LANGUAGE, languageInfo } from '../shared/languages';
+
 const DETAILS = /<details\b[^>]*>[\s\S]*?<\/details>/gi;
 const TECHNICAL_HEADING = /^#{1,6}\s.*(?:before you install|antes de instalar|downloads|descargas|virustotal|sha256|checksums)/i;
 const HIGHLIGHTS_HEADING = /^#{1,6}\s.*(?:highlights|features|what.s new|novedades|cambios)/i;
 const BULLET = /^\s*(?:[-*+]\s+|\d+[.)]\s+)/;
 
-export function peekReleaseNotes(body: string | undefined, language: 'en' | 'es'): string[] {
+export function peekReleaseNotes(body: string | undefined, language?: string): string[] {
   if (!body) return [];
   let section = body.replace(DETAILS, '');
-  if (language === 'es') {
+  // Release bodies carry one collapsible section per language, labelled with the
+  // language's own name. Match the active language against those labels instead
+  // of testing for a fixed code, so a body written in any shipped language is
+  // picked up and one that has no section falls back to the main text.
+  const sectionName = languageInfo(language).nativeName
+  if (sectionName !== languageInfo(DEFAULT_LANGUAGE).nativeName) {
     for (const [details] of body.matchAll(DETAILS)) {
       const summary = details.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i);
-      if (summary && /español|spanish/i.test(summary[1])) {
+      if (summary && summary[1].toLowerCase().includes(sectionName.toLowerCase())) {
         section = details.slice(summary.index! + summary[0].length, details.lastIndexOf('</'));
         break;
       }

@@ -1,6 +1,6 @@
 import { githubStarLabels } from './useGitHubStar';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
-import { translate, getLocale, setLocale } from './locales';
+import { translate, translatePlural, getLocale, setLocale } from './locales';
 import { motion, AnimatePresence } from 'motion/react';
 import ProcessMatrixModal from './components/ProcessMatrixModal';
 import ShortcutFormModal, { ShortcutDraft } from './components/ShortcutFormModal';
@@ -1375,15 +1375,11 @@ export default function App() {
 
     // Feedback de la acción del sistema vía toast.
     if (added > 0) {
-      const addedMsg = added === 1
-        ? translate('toast_added_one')
-        : translate('toast_added_many', { count: String(added) });
-      const extra = updated > 0 ? ` · ${translate('toast_updated_many', { count: String(updated) })}` : '';
+      const addedMsg = translatePlural('toast_added', added);
+      const extra = updated > 0 ? ` · ${translatePlural('toast_updated', updated)}` : '';
       pushToast('success', addedMsg + extra);
     } else if (updated > 0) {
-      pushToast('success', updated === 1
-        ? translate('toast_updated_one')
-        : translate('toast_updated_many', { count: String(updated) }));
+      pushToast('success', translatePlural('toast_updated', updated));
     } else if (duplicates > 0) {
       pushToast('info', translate('toast_none_added'));
     } else if (resolveFailures > 0) {
@@ -1913,7 +1909,7 @@ export default function App() {
       translate('delete_one_confirm_desc', { name: String(item.name || '') }),
       async () => {
         await handleDeleteShortcut(id);
-        pushToast('success', translate('toast_deleted_one'));
+        pushToast('success', translatePlural('toast_deleted', 1));
       },
       true
     );
@@ -1980,9 +1976,7 @@ export default function App() {
         await saveDataToConfig(remaining, categories);
         exitSelectionMode();
         playCyberBeep();
-        const msg = count === 1
-          ? translate('toast_deleted_one')
-          : translate('toast_deleted_many', { count: String(count) });
+        const msg = translatePlural('toast_deleted', count);
         pushToast('success', msg, {
           actionLabel: translate('toast_undo'),
           onAction: async () => {
