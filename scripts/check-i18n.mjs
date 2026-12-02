@@ -13,6 +13,9 @@
  *  - Coverage: how many keys the source actually reads, so a guard that scanned
  *    nothing cannot pass.
  *  - The installer language list against the registry.
+ *  - The tray menu and watcher prompt dictionaries, which ship inside browser
+ *    scripts instead of the JSON catalog: languages, key parity, empty values
+ *    and placeholders against the reference language.
  *
  * The language list is read from `src/shared/languages.json`, the same file the
  * app, the main process and the installer use, so the guard and the runtime
@@ -22,6 +25,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import vm from 'node:vm'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
@@ -37,6 +41,15 @@ const PLACEHOLDER_RE = /\{\{?\s*([a-zA-Z0-9_.]+)\s*\}?/g
 const PLURAL_SUFFIX_RE = /^(.*)_(zero|one|two|few|many|other)$/
 /** Sample counts that exercise the categories each shipped language selects. */
 const PLURAL_SAMPLES = [0, 1, 2, 5, 1000000, 2000000]
+
+/**
+ * Small windows with their own language table inside a browser script. They are
+ * not part of the JSON catalog, but they ship in the same six languages.
+ */
+const SHELL_DICTIONARIES = [
+  { file: 'public/tray/tray-menu.js', label: 'Tray menu' },
+  { file: 'public/watcher/watcher-prompt.js', label: 'Watcher prompt' },
+]
 
 /**
  * Per-category failure counts. One summary at the end instead of scattered
@@ -214,6 +227,135 @@ function checkUsedKeys(reference) {
   )
 }
 
+/**
+ * Reads the `const I18N = {...}` table of a browser script without running the
+ * rest of it: only the object literal is evaluated, in a throwaway context.
+ */
+function readShellDictionary(relativePath) {
+  const text = fs.readFileSync(path.join(root, relativePath), 'utf8')
+  const declaration = text.indexOf('const I18N = ')
+  if (declaration === -1) throw new Error('no "const I18N =" table')
+  const start = text.indexOf('{', declaration)
+  const end = start === -1 ? -1 : text.indexOf('\n};', start)
+  if (start === -1 || end === -1) throw new Error('cannot delimit the "const I18N" table')
+  const table = vm.runInNewContext(`(${text.slice(start, end + 2)})`, {}, { timeout: 1000 })
+  if (!table || typeof table !== 'object') throw new Error('the I18N table is not an object')
+  return table
+}
+
+/**
+ * The tray menu and the watcher prompt each ship their own table. They must
+ * still speak every registered language with the same keys and placeholders as
+ * the reference language, so a string added there cannot silently miss a
+ * translation.
+ */
+function checkShellDictionaries(codes, referenceCode) {
+  let failed = false
+
+  for (const dictionary of SHELL_DICTIONARIES) {
+    const name = dictionary.file
+    let table
+    try {
+      table = readShellDictionary(name)
+    } catch (error) {
+      console.error(`i18n:check: cannot read ${name}: ${error.message}`)
+      recordFailure('Unread shell dictionary')
+      failed = true
+      continue
+    }
+
+    const present = Object.keys(table)
+    const missingLanguages = codes.filter((code) => !present.includes(code))
+    const orphanLanguages = present.filter((code) => !codes.includes(code))
+    if (missingLanguages.length > 0) {
+      console.error(`i18n:check: ${name} has no table for: ${missingLanguages.join(', ')}`)
+      recordFailure(`${dictionary.label}: missing languages`, missingLanguages.length)
+      failed = true
+    }
+    if (orphanLanguages.length > 0) {
+      console.error(
+        `i18n:check: ${name} has tables for unregistered codes: ${orphanLanguages.join(', ')}`
+      )
+      recordFailure(`${dictionary.label}: orphan languages`, orphanLanguages.length)
+      failed = true
+    }
+
+    const reference = table[referenceCode]
+    if (!reference || typeof reference !== 'object') {
+      console.error(`i18n:check: ${name} has no ${referenceCode} table, so nothing can be compared`)
+      recordFailure(`${dictionary.label}: missing reference table`)
+      failed = true
+      continue
+    }
+    const referenceKeys = Object.keys(reference)
+    let complete = true
+
+    for (const code of codes) {
+      const values = table[code]
+      if (!values || typeof values !== 'object') {
+        complete = false
+        continue
+      }
+      const available = Object.keys(values)
+
+      const missing = referenceKeys.filter((key) => !available.includes(key)).sort()
+      if (missing.length > 0) {
+        console.error(`i18n:check: ${name} ${code} is missing ${missing.length} key(s):`)
+        for (const key of missing) console.error(`  - ${key}`)
+        recordFailure(`${dictionary.label}: missing keys`, missing.length)
+        failed = true
+        complete = false
+      }
+
+      const orphaned = available.filter((key) => !referenceKeys.includes(key)).sort()
+      if (orphaned.length > 0) {
+        console.error(
+          `i18n:check: ${name} ${code} has ${orphaned.length} key(s) not in ${referenceCode}:`
+        )
+        for (const key of orphaned) console.error(`  - ${key}`)
+        recordFailure(`${dictionary.label}: orphaned keys`, orphaned.length)
+        failed = true
+        complete = false
+      }
+
+      const empty = available.filter((key) => String(values[key]).trim() === '').sort()
+      if (empty.length > 0) {
+        console.error(`i18n:check: ${name} ${code} has ${empty.length} empty value(s):`)
+        for (const key of empty) console.error(`  - ${key}`)
+        recordFailure(`${dictionary.label}: empty values`, empty.length)
+        failed = true
+        complete = false
+      }
+
+      const brokenPlaceholders = available
+        .filter((key) => referenceKeys.includes(key))
+        .filter((key) => placeholders(reference[key]) !== placeholders(values[key]))
+        .sort()
+      if (brokenPlaceholders.length > 0) {
+        console.error(
+          `i18n:check: ${name} ${code} has ${brokenPlaceholders.length} placeholder mismatch(es):`
+        )
+        for (const key of brokenPlaceholders) {
+          console.error(
+            `  - ${key}: ${referenceCode} has [${placeholders(reference[key])}], ${code} has [${placeholders(values[key])}]`
+          )
+        }
+        recordFailure(`${dictionary.label}: placeholder mismatches`, brokenPlaceholders.length)
+        failed = true
+        complete = false
+      }
+    }
+
+    if (complete) {
+      console.log(
+        `i18n:check: ${name} covers all ${referenceKeys.length} keys in ${codes.length} languages`
+      )
+    }
+  }
+
+  return failed
+}
+
 function main() {
   const registry = readRegistry()
   const codes = checkRegistry(registry)
@@ -363,12 +505,14 @@ function main() {
   }
 
   if (failed) process.exitCode = 1
+  if (checkShellDictionaries(codes, referenceCode)) process.exitCode = 1
   checkUsedKeys(reference)
   checkInstallerLanguages(registry)
   printFailureSummary()
   if (filesOk && !failed && failures.size === 0) {
     console.log(
-      `i18n:check: ${codes.length} locale(s) verified against ${referenceCode}.json (${reference.size} keys)`
+      `i18n:check: ${codes.length} locale(s) verified against ${referenceCode}.json (${reference.size} keys),` +
+        ' tray menu and watcher prompt dictionaries included'
     )
   }
 }
