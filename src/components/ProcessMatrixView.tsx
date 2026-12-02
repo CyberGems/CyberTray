@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { translate } from '../locales';
+import { getLocale, translate } from '../locales';
 import { Search, X, RefreshCw } from 'lucide-react';
 
 interface Process {
@@ -16,7 +16,6 @@ interface ProcessMatrixViewProps {
   setProcessSearchQuery: (q: string) => void;
   processSortOrder: 'memory-desc' | 'memory-asc' | 'name-asc' | 'name-desc' | 'pid-asc' | 'pid-desc';
   setProcessSortOrder: (order: 'memory-desc' | 'memory-asc' | 'name-asc' | 'name-desc' | 'pid-asc' | 'pid-desc') => void;
-  langCode: string;
   showConfirm: (title: string, message: string, onConfirm: () => void, danger?: boolean) => void;
   playCyberBeep: () => void;
   setRunningProcesses: (list: Process[]) => void;
@@ -36,7 +35,6 @@ export default function ProcessMatrixView({
   setProcessSearchQuery,
   processSortOrder,
   setProcessSortOrder,
-  langCode,
   showConfirm,
   playCyberBeep,
   setRunningProcesses,
@@ -50,9 +48,9 @@ export default function ProcessMatrixView({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isElectron = !!window.electronAPI;
   // translate() lee el idioma del módulo, así que basta con re-renderizar.
-  // Antes esto se resolvía remontando el componente con key={langCode}, lo que
-  // reiniciaba el virtualizador y perdía el scroll al cambiar de idioma.
-  const locale = langCode;
+  // Antes esto se resolvía remontando el componente con una key de idioma, lo
+  // que reiniciaba el virtualizador y perdía el scroll al cambiar de idioma.
+  const locale = getLocale();
 
   const handleKillProcess = (pid: number) => {
     showConfirm(

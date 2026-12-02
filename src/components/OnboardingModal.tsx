@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, LayoutGrid, Monitor, Sparkles, Store, X } from 'lucide-react';
-import { translate } from '../locales';
+import { getLocale, translate } from '../locales';
 import { LANGUAGE_OPTIONS } from '../shared/languages';
 import { isElectron, UNCATEGORIZED_ID } from '../lib/appUtils';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
@@ -10,12 +10,13 @@ import type { ImportSourceConfig } from '../lib/shortcutImport';
 
 interface OnboardingModalProps {
   open: boolean;
-  langCode: string;
   shortcut: string;
   onSelectLanguage: (lang: string) => void;
   onShortcutChange: (combo: string) => void | Promise<void>;
   /** Cierra el asistente y lo marca como completado (también al omitirlo). */
   onFinish: () => void;
+  /** Recarga los accesos después de importar, para que el estante los muestre. */
+  onImported?: () => void | Promise<void>;
   playCyberBeep: () => void;
 }
 
@@ -32,11 +33,11 @@ const STEP_COUNT = 3;
  */
 export default function OnboardingModal({
   open,
-  langCode,
   shortcut,
   onSelectLanguage,
   onShortcutChange,
   onFinish,
+  onImported,
   playCyberBeep,
 }: OnboardingModalProps) {
   const [step, setStep] = useState(0);
@@ -133,6 +134,7 @@ export default function OnboardingModal({
         updated: applied.updated || 0,
         failedSources: errors.length,
       });
+      await onImported?.();
       playCyberBeep();
       setStep(2);
     } catch (err) {
@@ -207,11 +209,12 @@ export default function OnboardingModal({
                   <p className="mt-6 text-[10px] font-cyber font-bold text-slate-400 tracking-widest">{translate('onboarding_language')}</p>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     {LANGUAGE_OPTIONS.map((option) => {
-                      const active = langCode === option.value;
+                      const active = getLocale() === option.value;
                       return (
                         <button
                           key={option.value}
                           onClick={() => onSelectLanguage(option.value)}
+                          aria-pressed={active}
                           className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm transition-all cursor-pointer ${active ? 'border-[var(--neon-glow-color)] bg-slate-900 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'}`}
                         >
                           <span>{option.label}</span>

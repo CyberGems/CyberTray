@@ -7,7 +7,6 @@ import { hasExtractableIcon, isStoreAppId } from '../lib/shortcutKind';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
 
 interface ShelfOverlaysProps {
-  langCode: string;
   shortcuts: any[];
   categories: any[];
   playCyberBeep: () => void;

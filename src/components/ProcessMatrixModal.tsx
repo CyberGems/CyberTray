@@ -8,7 +8,6 @@ import ProcessMatrixView from './ProcessMatrixView';
 interface ProcessMatrixModalProps {
   showProcessMatrixModal: boolean;
   setShowProcessMatrixModal: (v: boolean) => void;
-  langCode: string;
   runningProcesses: Array<{ pid: number; name: string; path: string; memory: number }>;
   setRunningProcesses: (list: Array<{ pid: number; name: string; path: string; memory: number }>) => void;
   processSearchQuery: string;
@@ -27,7 +26,6 @@ interface ProcessMatrixModalProps {
 export default function ProcessMatrixModal({
   showProcessMatrixModal,
   setShowProcessMatrixModal,
-  langCode,
   runningProcesses,
   setRunningProcesses,
   processSearchQuery,
@@ -112,7 +110,7 @@ export default function ProcessMatrixModal({
                 setProcessSearchQuery={setProcessSearchQuery}
                 processSortOrder={processSortOrder}
                 setProcessSortOrder={setProcessSortOrder}
-                langCode={langCode}
+
                 showConfirm={showConfirm}
                 playCyberBeep={playCyberBeep}
                 setRunningProcesses={setRunningProcesses}

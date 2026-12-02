@@ -6,7 +6,7 @@ import {
   Lock, Monitor, MousePointer2, Palette, Pin, Power, Radar, RefreshCw, RotateCcw, Settings, Shield, Sparkles, Store, Terminal,
   Timer, Trash2, Upload, Volume2, X, type LucideIcon,
 } from 'lucide-react';
-import { translate } from '../locales';
+import { getLocale, translate } from '../locales';
 import { LANGUAGE_OPTIONS } from '../shared/languages';
 import { isElectron, getDefaultCategories } from '../lib/appUtils';
 import {
@@ -162,7 +162,6 @@ export interface SettingsPanelProps {
   settingsTab: SettingsTab;
   setSettingsTab: (v: SettingsTab) => void;
   settingsSaved: boolean;
-  langCode: string;
   config: any;
   monitors: any[];
   shortcuts: any[];
@@ -224,7 +223,6 @@ export default function SettingsPanel({
   settingsTab,
   setSettingsTab,
   settingsSaved,
-  langCode,
   config,
   monitors,
   shortcuts,
@@ -401,15 +399,19 @@ export default function SettingsPanel({
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5">
                       <SectionHead icon={Globe} title={translate('general_language')} desc={translate('general_language_desc')} />
                       <div className="flex flex-wrap gap-2">
-                        {LANGUAGE_OPTIONS.map((option) => (
-                          <button
-                            key={option.value}
-                            onClick={() => handleChangeLanguage(option.value)}
-                            className={`px-4 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold uppercase cursor-pointer ${langCode === option.value ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
-                          >
-                            {option.label}
-                          </button>
-                        ))}
+                        {LANGUAGE_OPTIONS.map((option) => {
+                          const active = getLocale() === option.value;
+                          return (
+                            <button
+                              key={option.value}
+                              onClick={() => handleChangeLanguage(option.value)}
+                              aria-pressed={active}
+                              className={`px-4 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold uppercase cursor-pointer ${active ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
+                            >
+                              {option.label}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 

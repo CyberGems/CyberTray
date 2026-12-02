@@ -1,7 +1,7 @@
 import { githubStarLabel } from './useGitHubStar';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { translate, translatePlural, setLocale } from './locales';
-import { DEFAULT_LANGUAGE, resolveLanguage } from './shared/languages';
+import { resolveLanguage } from './shared/languages';
 import { motion, AnimatePresence } from 'motion/react';
 import ProcessMatrixModal from './components/ProcessMatrixModal';
 import ShortcutFormModal, { ShortcutDraft } from './components/ShortcutFormModal';
@@ -447,6 +447,26 @@ export default function App() {
     setShowSettings(false);
     setShowImportSync(true);
   }, []);
+  // Importar se aplica en el proceso main; el renderer conserva en memoria su
+  // propia copia. Recargarla hace que el estante muestre lo importado sin
+  // reiniciar la ventana (el onboarding importa antes de que exista panel).
+  const refreshListsFromDisk = useCallback(async () => {
+    if (!isElectron) return;
+    try {
+      const loaded = await window.electronAPI!.loadConfig();
+      if (!loaded) return;
+      configRef.current = loaded;
+      setConfig(loaded);
+      const nextCategories = normalizeCategoriesList(loaded.categoriesList || getDefaultCategories());
+      const nextShortcuts = normalizeShortcutsList(loaded.shortcutsList || [], nextCategories);
+      setCategories(nextCategories);
+      setShortcuts(nextShortcuts);
+      shortcutsRef.current = nextShortcuts;
+    } catch {
+      // Sin recarga, la próxima apertura de la app sí verá los cambios.
+    }
+  }, []);
+
   // Deshacer también desde el aviso posterior: el panel del importador se cierra
   // al aplicar, así que si el botón solo viviera ahí habría que reabrirlo y
   // volver a escanear para poder arrepentirse.
@@ -455,13 +475,15 @@ export default function App() {
     try {
       const res = await window.electronAPI!.undoLastImport();
       if (!res?.success) throw new Error(res?.error || '');
+      await refreshListsFromDisk();
       pushToast('success', translate('import_undone'));
     } catch {
       pushToast('error', translate('import_undo_error'));
     }
-  }, []);
+  }, [refreshListsFromDisk]);
 
-  const handleImportApplied = useCallback((result: { created?: number; updated?: number; removed?: number; undone?: boolean }) => {
+  const handleImportApplied = useCallback(async (result: { created?: number; updated?: number; removed?: number; undone?: boolean }) => {
+    await refreshListsFromDisk();
     if (result.undone) {
       pushToast('success', translate('import_undone'));
       return;
@@ -474,7 +496,7 @@ export default function App() {
       actionLabel: translate('import_undo_short'),
       onAction: () => { void handleUndoLastImport(); },
     });
-  }, []);
+  }, [refreshListsFromDisk, handleUndoLastImport]);
 
   // ── Selección múltiple / borrado en masa ──
   const [selectionMode, setSelectionMode] = useState<boolean>(false);
@@ -704,9 +726,9 @@ export default function App() {
   const [isPinFlashing, setIsPinFlashing] = useState<boolean>(false);
   const [processSearchQuery, setProcessSearchQuery] = useState<string>('');
 
-  // Monitor e Idioma lists
+  // Monitor list. El idioma activo no se duplica en estado: la fuente de
+  // verdad es el catálogo (`getLocale()`), que fija `setLocale`.
   const [monitors, setMonitors] = useState<any[]>([]);
-  const [langCode, setLangCode] = useState<string>(DEFAULT_LANGUAGE);
 
   // Carga Inicial
   useEffect(() => {
@@ -748,12 +770,10 @@ export default function App() {
         setIsPinned(loadedConfig.alwaysOnTop);
       }
       if (loadedConfig.language) {
-        // Store the resolved bare code, not the raw setting: the Settings buttons
-        // compare against registry codes, so a legacy value such as "pt-BR" or
+        // Store the resolved bare code, not the raw setting: the UI compares
+        // against registry codes, so a legacy value such as "pt-BR" or
         // "es-ES" would otherwise render translated but highlight nothing.
-        const activeLanguage = resolveLanguage(loadedConfig.language);
-        setLangCode(activeLanguage);
-        setLocale(activeLanguage);
+        setLocale(resolveLanguage(loadedConfig.language));
       }
       const sanitizedCategories = normalizeCategoriesList(loadedConfig.categoriesList || getDefaultCategories());
       const sanitizedShortcuts = normalizeShortcutsList(loadedConfig.shortcutsList || [], sanitizedCategories);
@@ -2314,7 +2334,6 @@ export default function App() {
   handleTogglePinRef.current = handleTogglePin;
 
   const handleChangeLanguage = (lang: string) => {
-    setLangCode(lang);
     setLocale(lang);
     handleUpdateConfigSetting('language', lang);
     playCyberBeep();
@@ -3393,7 +3412,6 @@ export default function App() {
         settingsTab={settingsTab}
         setSettingsTab={setSettingsTab}
         settingsSaved={settingsSaved}
-        langCode={langCode}
         config={config}
         monitors={monitors}
         shortcuts={shortcuts}
@@ -3464,18 +3482,17 @@ export default function App() {
 
       <OnboardingModal
         open={showOnboarding}
-        langCode={langCode}
         shortcut={config.shortcut || ''}
         onSelectLanguage={handleChangeLanguage}
         onShortcutChange={(combo) => handleUpdateConfigSetting('shortcut', combo)}
         onFinish={handleFinishOnboarding}
+        onImported={refreshListsFromDisk}
         playCyberBeep={playCyberBeep}
       />
 
       <ProcessMatrixModal
         showProcessMatrixModal={showProcessMatrixModal}
         setShowProcessMatrixModal={setShowProcessMatrixModal}
-        langCode={langCode}
         runningProcesses={runningProcesses}
         setRunningProcesses={setRunningProcesses}
         processSearchQuery={processSearchQuery}
@@ -3537,7 +3554,6 @@ export default function App() {
       />
 
       <ShelfOverlays
-        langCode={langCode}
         shortcuts={shortcuts}
         categories={categories}
         playCyberBeep={playCyberBeep}

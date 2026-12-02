@@ -10,7 +10,6 @@ const render = (open: boolean, lang: string = 'es') => {
   return renderToString(
     <OnboardingModal
       open={open}
-      langCode={lang}
       shortcut="Alt+Shift+T"
       onSelectLanguage={noop}
       onShortcutChange={noop}
@@ -18,6 +17,12 @@ const render = (open: boolean, lang: string = 'es') => {
       playCyberBeep={noop}
     />
   );
+};
+
+// El botón del idioma activo es el único con aria-pressed="true".
+const pressedLanguages = (html: string) => {
+  const matches = [...html.matchAll(/<button[^>]*aria-pressed="true"[^>]*>([\s\S]*?)<\/button>/g)];
+  return matches.map(match => match[1].replace(/<[^>]+>/g, '').trim());
 };
 
 describe('OnboardingModal', () => {
@@ -44,5 +49,10 @@ describe('OnboardingModal', () => {
     expect(html).toContain('CONTINUAR');
     expect(html).not.toContain('Trae tus accesos');
     expect(html).not.toContain('Tu atajo global');
+  });
+
+  it('resalta el idioma del catálogo, no un valor heredado del config', () => {
+    const html = render(true, 'de');
+    expect(pressedLanguages(html)).toEqual(['Deutsch']);
   });
 });
