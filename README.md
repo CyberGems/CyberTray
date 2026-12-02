@@ -41,6 +41,7 @@
 - [🧭 Using the App](#-using-the-app)
 - [🛠️ Tech Stack & Architecture](#️-tech-stack--architecture)
 - [⌨️ Keyboard Shortcuts](#️-keyboard-shortcuts)
+- [⭐ Give CyberTray a Star](#-give-cybertray-a-star)
 - [❤️ Donate](#️-donate)
 - [📄 License](#-license)
 - [❓ FAQ](#-faq)
@@ -329,6 +330,18 @@ npm test       # unit tests (Vitest)
 | `Ctrl+A` | Select all shortcuts | Selection mode |
 
 For the full shortcut reference, see the [Keyboard Shortcuts wiki](https://github.com/CyberGems/CyberTray/wiki/Keyboard-Shortcuts).
+
+---
+
+## ⭐ Give CyberTray a Star
+
+Enjoying **CyberTray**? Leave a ⭐ on GitHub to support development and help others find it.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberTray">
+    <img src="https://cybergems.org/media/star/cybertray-star-en.gif" alt="Give CyberTray a Star on GitHub" width="680" />
+  </a>
+</p>
 
 ---
 

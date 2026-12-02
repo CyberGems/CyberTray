@@ -41,6 +41,7 @@
 - [🧭 Cómo usar la app](#-cómo-usar-la-app)
 - [🛠️ Stack tecnológico y arquitectura](#️-stack-tecnológico-y-arquitectura)
 - [⌨️ Atajos de teclado](#️-atajos-de-teclado)
+- [⭐ Dale una estrella a CyberTray](#-dale-una-estrella-a-cybertray)
 - [❤️ Donar](#️-donar)
 - [📄 Licencia](#-licencia)
 - [❓ Preguntas frecuentes](#-preguntas-frecuentes)
@@ -328,6 +329,18 @@ npm test       # pruebas unitarias (Vitest)
 | `Ctrl+A` | Seleccionar todos los accesos | Modo de selección |
 
 Para la referencia completa de atajos, consulta la [wiki de Atajos de teclado](https://github.com/CyberGems/CyberTray/wiki/Keyboard-Shortcuts-es).
+
+---
+
+## ⭐ Dale una estrella a CyberTray
+
+¿Te sirve **CyberTray**? Deja una ⭐ en GitHub para apoyar el desarrollo y ayudar a más personas a encontrarla.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberTray">
+    <img src="https://cybergems.org/media/star/cybertray-star-es.gif" alt="Dale una estrella a CyberTray en GitHub" width="680" />
+  </a>
+</p>
 
 ---
 
