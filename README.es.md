@@ -168,8 +168,10 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 - **Respaldos automáticos**: copias programadas de tu configuración (cada 6 h, 12 h, 24 h o 7 días), conservando 1, 3, 5 o 7 copias — 3 por defecto. Elige cualquier carpeta de destino, restaura cualquier copia en un clic y cada restauración guarda antes el estado actual para poder deshacerla.
 - **Copia de seguridad y restauración**: exporta e importa la configuración como JSON (con iconos integrados)
 - **Actualizaciones en la app**: comprueba, descarga e instala desde Acerca de mediante GitHub Releases (`electron-updater`). La comprobación automática al arrancar te avisa; la instalación siempre se confirma.
-- **Interfaz bilingüe**: interfaz completa en inglés y español
+- **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil)
 - **Accesible por diseño**: foco visible, diálogos reales, avisos para lectores de pantalla y control total por teclado
+
+> El alemán, el francés, el italiano y el portugués no tienen revisor nativo registrado. Su redacción se publica sin verificar hasta que un hablante la revise.
 
 ---
 
@@ -243,7 +245,8 @@ CyberTray/
 ├── src/
 │   ├── App.tsx           Componente principal de la aplicación
 │   ├── main.tsx          Punto de entrada de React
-│   ├── locales.ts        i18n (inglés / español)
+│   ├── locales.ts        ensamblador de i18n y selección de plurales
+│   ├── shared/locales/   Un catálogo por idioma (en, es, de, fr, it, pt)
 │   ├── lib/
 │   │   ├── appUtils.ts        Utilidades de carpetas y accesos
 │   │   ├── configDefaults.ts  Configuración por defecto compartida

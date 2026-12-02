@@ -169,8 +169,10 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 - **Automatic Backups**: Scheduled copies of your configuration (every 6 h, 12 h, 24 h or 7 days), keeping 1, 3, 5 or 7 copies — 3 by default. Pick any destination folder, restore any copy in one click, and every restore saves the current state first so it can be undone.
 - **Backup & Restore**: Export/import configuration as JSON (with embedded icons)
 - **In-app Updates**: Check, download, and install from About via GitHub Releases (`electron-updater`). Auto-check on boot notifies you; install is always confirmed.
-- **Bilingual UI**: Full English and Spanish interface
+- **Six languages**: Complete interface in English, Spanish, German, French, Italian and Portuguese (Brazil)
 - **Accessible by design**: Visible focus, real dialogs, screen reader announcements and full keyboard control
+
+> German, French, Italian and Portuguese have no native reviewer on record. Their wording ships unverified until a native speaker revises it.
 
 ---
 
@@ -244,7 +246,8 @@ CyberTray/
 ├── src/
 │   ├── App.tsx           Main application component
 │   ├── main.tsx          React entry point
-│   ├── locales.ts        i18n (English / Spanish)
+│   ├── locales.ts        i18n assembler and plural selection
+│   ├── shared/locales/   One catalog per language (en, es, de, fr, it, pt)
 │   ├── lib/
 │   │   ├── appUtils.ts        Folder and shortcut helpers
 │   │   ├── configDefaults.ts  Shared default configuration
