@@ -65,11 +65,18 @@ process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true';
 // Forzar nombre único para userData
 app.setName('CyberTray');
 
-// Modo portable: aislar los datos de usuario en una subcarpeta 'data' junto al
-// ejecutable portable, de modo que la instalación completa viaje junta.
-// Debe ejecutarse antes de cualquier getPath('userData') (constantes de módulo incluidas).
+// Aislar perfil de datos para capturas/demos automatizadas con Playwright
 const PORTABLE_EXECUTABLE_FILE = process.env.PORTABLE_EXECUTABLE_FILE || '';
-if (process.env.PORTABLE_EXECUTABLE_DIR) {
+if (process.env.CYBERTRAY_USER_DATA_DIR) {
+  const mediaUserDataPath = path.resolve(process.env.CYBERTRAY_USER_DATA_DIR);
+  try {
+    fs.mkdirSync(mediaUserDataPath, { recursive: true });
+  } catch (err) {
+    console.error('[MEDIA] Failed to create media data directory:', err);
+  }
+  app.setPath('userData', mediaUserDataPath);
+  app.setName('CyberTray Media');
+} else if (process.env.PORTABLE_EXECUTABLE_DIR) {
   const portableUserDataPath = path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'data');
   try {
     fs.mkdirSync(portableUserDataPath, { recursive: true });
@@ -2247,6 +2254,7 @@ function createWindows() {
   shelfWindow.on('restore', rejectUnexpectedReveal);
 
   shelfWindow.on('blur', () => {
+    if (process.env.CYBERTRAY_USER_DATA_DIR) return;
     if (!shelfWindow || shelfWindow.isDestroyed()) return;
 
     // Alt+Tab (or any other focus loss) swallows the Alt keyup, so a stale flag
@@ -2909,6 +2917,7 @@ function getCursorHotspotState({ x, y }: Electron.Point, corners: string[]): Hot
 }
 
 function startHotspotPolling() {
+  if (process.env.CYBERTRAY_USER_DATA_DIR) return;
   resetHotspotGesture();
   const isWindows = process.platform === 'win32';
   // Keep the existing secure-desktop auto-hide when the shelf is open without hotspots.
@@ -4510,6 +4519,12 @@ app.whenReady().then(async () => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     // Mantener corriendo en tray
+  }
+});
+
+app.on('before-quit', () => {
+  if (process.env.CYBERTRAY_USER_DATA_DIR) {
+    isQuitting = true;
   }
 });
 

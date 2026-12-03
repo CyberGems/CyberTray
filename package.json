@@ -20,7 +20,9 @@
     "installer:check": "node scripts/check-installer-langs.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "installer-graphics": "node scripts/generate-installer-graphics.mjs"
+    "installer-graphics": "node scripts/generate-installer-graphics.mjs",
+    "shots": "node scripts/capture-shots.mjs",
+    "demo": "node scripts/record-demo.mjs"
   },
   "build": {
     "artifactBuildStarted": "./scripts/fix-nsis-process-close.mjs",
@@ -116,6 +118,7 @@
     "vite": "^6.2.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
