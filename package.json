@@ -91,7 +91,8 @@
         "pt"
       ],
       "multiLanguageInstaller": true,
-      "shortcutName": "CyberTray"
+      "shortcutName": "CyberTray",
+      "displayLanguageSelector": true
     },
     "publish": {
       "provider": "github",
