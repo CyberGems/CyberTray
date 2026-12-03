@@ -155,6 +155,16 @@ function main() {
     process.exitCode = 1
     return
   }
+  // The languages are compiled in either way, but without the selector the
+  // wizard silently takes the Windows language and the user never gets to pick
+  // one. electron-builder defaults it to off, so losing this line is silent.
+  if (readPackage().build?.nsis?.displayLanguageSelector !== true) {
+    console.error(
+      'installer:check failed: package.json build.nsis.displayLanguageSelector must be true, or the shipped languages are never offered'
+    )
+    process.exitCode = 1
+    return
+  }
 
   const { problems, resolved, expectedLcids } = analyze({
     configured,
