@@ -171,8 +171,6 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil)
 - **Accesible por diseño**: foco visible, diálogos reales, avisos para lectores de pantalla y control total por teclado
 
-> El alemán, el francés, el italiano y el portugués no tienen revisor nativo registrado. Su redacción se publica sin verificar hasta que un hablante la revise.
-
 ---
 
 ## ⬇️ Instalación

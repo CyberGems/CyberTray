@@ -172,8 +172,6 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 - **Six languages**: Complete interface in English, Spanish, German, French, Italian and Portuguese (Brazil)
 - **Accessible by design**: Visible focus, real dialogs, screen reader announcements and full keyboard control
 
-> German, French, Italian and Portuguese have no native reviewer on record. Their wording ships unverified until a native speaker revises it.
-
 ---
 
 ## ⬇️ Installation
