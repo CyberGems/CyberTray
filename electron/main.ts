@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import { HotspotGesture, type HotspotPosition } from './hotspot-gesture';
 import { createWindowsHotspotCursor } from './windows-hotspot-cursor';
 import { initUpdater } from './updater';
+import { openTaskbarIconSettings } from './taskbar-settings';
 import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../src/lib/configDefaults';
 import { scanImportSources } from './importScanner';
 import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from './store-app-launch';
@@ -3869,7 +3870,13 @@ function registerIpcHandlers() {
       saveConfig({ hasSeenTrayPinTip: true });
     }
     hideTrayPinTip();
-    void shell.openExternal('ms-settings:taskbar').catch(console.error);
+    void openTaskbarIconSettings({
+      packaged: app.isPackaged,
+      resourcesPath: process.resourcesPath || '',
+      appPath: app.getAppPath(),
+      mainDirectory: __dirname,
+      openExternal: (uri) => shell.openExternal(uri).catch(console.error),
+    });
     return { success: true };
   });
 

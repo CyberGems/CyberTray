@@ -11,8 +11,9 @@
   "scripts": {
     "dev": "vite --port=3001 --host=0.0.0.0",
     "build": "vite build",
-    "build:electron": "npm run build:store-launcher && vite build && electron-builder",
+    "build:electron": "npm run build:store-launcher && npm run build:taskbar-settings && vite build && electron-builder",
     "build:store-launcher": "node scripts/build-store-launcher.mjs",
+    "build:taskbar-settings": "node scripts/build-taskbar-settings.mjs",
     "preview": "vite preview",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true});require('node:fs').rmSync('dist-electron',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
@@ -44,6 +45,10 @@
       {
         "from": "electron/hotspot-cursor.exe",
         "to": "hotspot-cursor.exe"
+      },
+      {
+        "from": "electron/open-taskbar-settings.exe",
+        "to": "open-taskbar-settings.exe"
       }
     ],
     "win": {
