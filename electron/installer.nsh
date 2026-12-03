@@ -3,18 +3,10 @@
   !insertmacro MUI_PAGE_WELCOME
 !macroend
 
-; The installer language dialog. MUI defaults the title to "Installer
-; Language" and the text to a single English line, so both are set here
-; for every shipped locale. The text uses two lines because LangDLL
-; reserves a 140x27 box above the dropdown and draws at its top, which
-; leaves a visible gap with one short line.
-LangString CT_LANGDLL_TITLE 1033 "CyberTray Setup"
-LangString CT_LANGDLL_TITLE 1031 "CyberTray-Installation"
-LangString CT_LANGDLL_TITLE 1036 "Installation de CyberTray"
-LangString CT_LANGDLL_TITLE 1040 "Installazione di CyberTray"
-LangString CT_LANGDLL_TITLE 1046 "Instalador do CyberTray"
-LangString CT_LANGDLL_TITLE 3082 "Instalador de CyberTray"
-!define MUI_LANGDLL_WINDOWTITLE "$(CT_LANGDLL_TITLE)"
+; The dialog title is a fixed literal, not a LangString: NSIS resolves
+; `$(Name)` once when the installer starts and caches it, so a translated
+; title would keep the launch language even after a choice in this dialog.
+!define MUI_LANGDLL_WINDOWTITLE "CyberTray"
 
 LangString CT_LANGDLL_INFO 1033 "Select the installer language.$\r$\nIt applies to the installer only."
 LangString CT_LANGDLL_INFO 1031 "Wählen Sie die Sprache des Installers.$\r$\nSie gilt nur für den Installer."
