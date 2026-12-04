@@ -610,6 +610,7 @@ function main() {
   if (failed) process.exitCode = 1
   if (checkShellDictionaries(codes, referenceCode)) process.exitCode = 1
   checkUsedKeys(reference)
+  if (checkInlineLanguageMaps()) process.exitCode = 1
   checkInstallerLanguages(registry)
   printFailureSummary()
   if (filesOk && !failed && failures.size === 0) {
@@ -618,6 +619,45 @@ function main() {
         ' tray menu and watcher prompt dictionaries included'
     )
   }
+}
+
+/**
+ * A user-facing string kept as an inline `{ es, en }` map bypasses the catalog.
+ *
+ * Two apps in the suite shipped one, and both read it with a language index:
+ * the other four shipped languages got undefined and rendered nothing. The
+ * string never reaches a key, so no other check can see it.
+ *
+ * A two-letter property is also how a keyword table is written, so a file whose
+ * per-language terms are data rather than text is skipped by name with the
+ * reason next to it. The map is empty because this repo has none.
+ */
+const INLINE_LANGUAGE_MAP_SKIP = new Map()
+const INLINE_LANGUAGE_MAP_RE =
+  /\{\s*(?:es|en)\s*:\s*['"`][^'"`]*['"`]\s*,\s*(?:es|en)\s*:\s*['"`]/g
+
+function checkInlineLanguageMaps() {
+  const files = [...sourceFiles(path.join(root, 'src'), ['.ts', '.tsx'])].filter(
+    (file) => !/\.test\.tsx?$/.test(file)
+  )
+  const problems = []
+  for (const file of files) {
+    const relative = path.relative(root, file).split(path.sep).join('/')
+    if (INLINE_LANGUAGE_MAP_SKIP.has(relative)) continue
+    const source = fs.readFileSync(file, 'utf8')
+    // A comment can quote the shape; only look at code.
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+    for (const match of code.matchAll(INLINE_LANGUAGE_MAP_RE)) {
+      const line = code.slice(0, match.index).split('\n').length
+      problems.push(`${relative}:${line}`)
+    }
+  }
+  if (problems.length === 0) return false
+  console.error(`i18n:check: ${problems.length} inline { es, en } literal(s) bypass the catalog:`)
+  for (const problem of problems) console.error(`  - ${problem}`)
+  console.error('  Move the text into every shipped catalog.')
+  recordFailure('Inline language maps', problems.length)
+  return true
 }
 
 /**
