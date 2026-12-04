@@ -68,6 +68,8 @@ Your taskbar runs out of room, the Start menu takes three clicks and the files y
 
 - **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberTray does not send your data anywhere by itself. The only automatic connections are listed there, and none of them carries personal data.
 
+> 🌐 The interface supports multiple languages. See [Languages and localization](https://github.com/CyberGems/CyberTray/wiki/Languages-and-Localization) for the current list and how to switch.
+
 ---
 
 ## 🖼️ Screenshots

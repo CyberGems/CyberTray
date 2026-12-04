@@ -68,6 +68,8 @@ La barra de tareas se queda sin sitio, el menú Inicio tarda tres clics y los ar
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberTray no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
 
+> 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberTray/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
+
 ---
 
 ## 🖼️ Capturas
