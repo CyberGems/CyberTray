@@ -408,29 +408,6 @@ function renderHead() {
   };
 }
 
-function makeFlyoutHead(iconKey, titleText) {
-  const head = document.createElement('div');
-  head.className = 'flyout-head';
-
-  const title = document.createElement('span');
-  title.className = 'flyout-head-title';
-  const ico = document.createElement('span');
-  ico.className = 'flyout-head-ico';
-  ico.innerHTML = ICONS[iconKey] || ICONS.help;
-  const text = document.createElement('span');
-  text.textContent = titleText;
-  title.appendChild(ico);
-  title.appendChild(text);
-  head.appendChild(title);
-  return head;
-}
-
-function makeFlyoutDivider() {
-  const div = document.createElement('div');
-  div.className = 'divider';
-  return div;
-}
-
 function recentItem(r, label, shortcut, inMainCard = false) {
   return makeItem({
     action: 'recent',
@@ -562,11 +539,7 @@ function renderHelpFlyout() {
     makeSeparator(),
     makeItem({ action: 'show-tray-pin-tip', icon: 'pin', label: t('pinTray') })
   );
-  flyoutHelpEl.replaceChildren(
-    makeFlyoutHead('help', t('help')),
-    makeFlyoutDivider(),
-    group
-  );
+  flyoutHelpEl.replaceChildren(group);
 }
 
 function renderRecentsFlyout() {
@@ -589,11 +562,7 @@ function renderRecentsFlyout() {
     group.replaceChildren(...items);
   }
 
-  flyoutRecentsEl.replaceChildren(
-    makeFlyoutHead('recent', t('recentsTitle')),
-    makeFlyoutDivider(),
-    group
-  );
+  flyoutRecentsEl.replaceChildren(group);
 }
 
 function renderView(prepared = false) {

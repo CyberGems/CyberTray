@@ -374,6 +374,10 @@ html, body {
   padding: 4px 6px 6px;
 }
 
+.flyout > .group-bottom:first-child {
+  padding-top: 6px;
+}
+
 .section-label {
   padding: 7px 10px 3px;
   font-size: 9.5px;
