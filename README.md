@@ -375,7 +375,7 @@ Enjoying **CyberTray**? Leave a ⭐ on GitHub to support development and help ot
 <div align="center">
 
 <details>
-<summary><b>Crypto donations (BTC, ETH, USDT, LTC): click to view addresses</b></summary>
+<summary><b>Crypto donations (BTC, ETH, USDT, LTC, DOGE): click to view addresses</b></summary>
 
 <div align="left">
 
@@ -387,6 +387,7 @@ Enjoying **CyberTray**? Leave a ⭐ on GitHub to support development and help ot
 | <img src="assets/donate/usdt.svg" width="18" height="18" valign="middle" alt="USDT" />&nbsp;&nbsp;**USDT** | BNB Smart Chain (BEP20) | `0x79b703Ec0f77493679Fcd280aF3b983E20c580B8` | ![USDT BEP20 QR](assets/donate/qr-eth.png) |
 | <img src="assets/donate/usdt.svg" width="18" height="18" valign="middle" alt="USDT" />&nbsp;&nbsp;**USDT** | Tron (TRC20) | `TSVbSk1HSyZ1NprCnAYiw56ECwXgH887mD` | ![USDT TRC20 QR](assets/donate/qr-usdt-tron.png) |
 | <img src="assets/donate/ltc.svg" width="18" height="18" valign="middle" alt="LTC" />&nbsp;&nbsp;**LTC** | Litecoin | `LWGnEHgcFCE2BRkzLnsdPDD8Y8ZeDK577X` | ![LTC QR](assets/donate/qr-ltc.png) |
+| <img src="assets/donate/doge.svg" width="18" height="18" valign="middle" alt="DOGE" />&nbsp;&nbsp;**DOGE** | Dogecoin | `DRJ8XKP6PiSZ2amMWDeBawkfD2Sy2WTBsy` | ![DOGE QR](assets/donate/qr-doge.png) |
 
 > ⚠️ Send only the selected asset on the indicated network. Using the wrong network will result in permanent loss of funds.
 
