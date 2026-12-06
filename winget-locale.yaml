@@ -5,7 +5,7 @@ PackageLocale: en-US
 Publisher: CyberGems
 PackageName: CyberTray
 PackageUrl: https://cybergems.org/apps/cybertray/
-License: GPL-3.0-or-later
+License: GPL-3.0-only
 LicenseUrl: https://github.com/CyberGems/CyberTray/blob/main/LICENSE
 Copyright: Copyright (C) 2026 CyberGems
 ShortDescription: Tray launchpad with live system telemetry and a desktop vault
