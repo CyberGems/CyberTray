@@ -36,4 +36,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+        env:
+          DEBUG: vite:transform,vite:esbuild
       - run: npm run build
