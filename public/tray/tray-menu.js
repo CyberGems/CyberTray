@@ -37,7 +37,7 @@ const flyoutRecentsEl = document.getElementById('flyoutRecents');
 const flyoutHelpEl = document.getElementById('flyoutHelp');
 
 let currentState = {
-  version: '1.9.0',
+  version: '1.10.0',
   lang: 'en',
   isVisible: false,
   shortcut: 'Alt+Shift+T',
@@ -371,7 +371,7 @@ function makeItem(def) {
 function renderHead() {
   headEl.replaceChildren();
   headDividerEl.style.display = 'block';
-  const version = (currentState && currentState.version) || '1.9.0';
+  const version = (currentState && currentState.version) || '1.10.0';
   headEl.className = 'head';
   headEl.setAttribute('role', 'button');
   headEl.setAttribute('tabindex', '0');
