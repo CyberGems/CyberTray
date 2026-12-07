@@ -165,6 +165,12 @@ describe('normalizeBackupFolder', () => {
     expect(normalizeBackupFolder('\\\\servidor\\copias')).toBe('\\\\servidor\\copias');
   });
 
+  it('acepta rutas absolutas POSIX para las pruebas en Linux', () => {
+    expect(normalizeBackupFolder('/tmp/respaldos')).toBe('/tmp/respaldos');
+    expect(normalizeBackupFolder('/tmp/respaldos/')).toBe('/tmp/respaldos');
+    expect(normalizeBackupFolder('/')).toBe('/');
+  });
+
   it('descarta rutas relativas o vacías', () => {
     expect(normalizeBackupFolder('')).toBe('');
     expect(normalizeBackupFolder('   ')).toBe('');

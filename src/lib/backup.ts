@@ -109,7 +109,8 @@ export function selectBackupsToPrune(files: string[], keep: number): string[] {
 
 /**
  * Valida una ruta de carpeta absoluta sin depender de `node:path`.
- * Acepta `C:\carpeta`, `C:/carpeta` y rutas UNC `\\servidor\recurso`.
+ * Acepta `C:\carpeta`, `C:/carpeta`, rutas UNC `\\servidor\recurso` y rutas
+ * absolutas POSIX (necesarias para las pruebas que corren en Linux).
  */
 export function normalizeBackupFolder(value: unknown): string {
   if (typeof value !== 'string') return '';
@@ -117,8 +118,10 @@ export function normalizeBackupFolder(value: unknown): string {
   if (!trimmed) return '';
   const isUnc = /^\\\\[^\\]+\\[^\\]+/.test(trimmed);
   const isDrive = /^[a-zA-Z]:[\\/]/.test(trimmed);
-  if (!isUnc && !isDrive) return '';
+  const isPosix = trimmed.startsWith('/');
+  if (!isUnc && !isDrive && !isPosix) return '';
   // Sin separador final, salvo que sea la raíz de una unidad ("C:\").
   if (/^[a-zA-Z]:[\\/]$/.test(trimmed)) return trimmed.replace('/', '\\');
+  if (isPosix) return trimmed.replace(/\/+$/, '') || '/';
   return trimmed.replace(/[\\/]+$/, '');
 }
