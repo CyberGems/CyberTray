@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/apps/cybertray/">
+    <img src="https://cybergems.org/featured/cybertray-en.webp" alt="CyberTray featured desktop preview" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents

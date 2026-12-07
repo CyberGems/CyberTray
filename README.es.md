@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/es/apps/cybertray/">
+    <img src="https://cybergems.org/featured/cybertray-es.webp" alt="Vista destacada de CyberTray en escritorio" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Índice
