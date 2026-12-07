@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * i18n guard: fails when a shipped locale and the catalog the UI reads disagree.
  *

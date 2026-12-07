@@ -23,7 +23,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Refresh About icons from official app repositories
         uses: CyberGems/CyberSnap/.github/actions/sync-suite-icons@80266c5b4ad7fa4c5768e2543a4c7c7a461fc8f7
         with:
@@ -36,6 +36,4 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-        env:
-          DEBUG: vite:transform,vite:esbuild
       - run: npm run build
