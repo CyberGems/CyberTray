@@ -1,6 +1,6 @@
 # Privacy — CyberTray
 
-CyberTray runs on your PC and keeps your data on your PC. It has **no account, no telemetry, no analytics SDK and no ads**. It never sends your shortcuts, notifications or vault files to its author or to anyone else.
+CyberTray runs on your PC and keeps your data on your PC. It has **no account, no network telemetry, no analytics SDK and no ads**. Its system metrics are read from your PC and stay on your screen. It never sends your shortcuts, notifications or vault files to its author or to anyone else.
 
 Everything it knows (shortcuts, notifications or vault files) stays in `%APPDATA%\CyberTray\` (configuration, backups, cached icons, notifications and `CyberTray_files\`). Portable builds use a `data` folder next to the executable. The installer does not remove app data; the data folder is kept.
 
@@ -12,7 +12,13 @@ These are all the connections CyberTray makes by itself. None of them sends your
 |---|---|---|---|
 | 8 seconds after launch | GitHub Releases, with release notes from `api.github.com` | Check for a newer version | `autoUpdate`; portable builds disable the updater |
 
-A link you click inside the app, or a web page you open in your browser, is your own action and is not a connection the app makes by itself.
+## Connections you trigger
+
+| When | Where | What for | How to avoid it |
+|---|---|---|---|
+| When you press Star in About, Help or the tray menu | `github.com` through the GitHub CLI (`gh api --method PUT user/starred/CyberGems/CyberTray`) | Star the repository with your own GitHub session; if the CLI is missing or not signed in, the repository page opens in your browser | Do not press Star |
+
+A link you click inside the app, or a web page you open in your browser, is your own action. Pressing Star is also your own action, but after you press it the app makes an authenticated request through your GitHub CLI session.
 
 ## What CyberTray reads on your PC
 

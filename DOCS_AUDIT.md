@@ -6,6 +6,8 @@
 **Alcance web (segunda pasada, solo lectura):** `src/data/apps/cybertray.json`, `public/suite.json`, entrada `cybertray` de `src/data/translation-status.json`, fila CyberTray de `src/data/suite-i18n.md`, `docs/screenshots.md`, `docs/screenshots-log.md` y `public/screenshots/cybertray/*`.
 **Naturaleza:** solo lectura. No se ha modificado código, no se ha abierto la aplicación y no se han aplicado las correcciones propuestas. Se hizo `git fetch --all --prune` en los tres repositorios antes de empezar. En `_Website` no se ha editado ni stageado absolutamente nada; allí no habrá commit.
 
+**Actualización posterior a la autorización (2026-12-06):** Carlos autorizó todos los ajustes salvo P-12 (WinGet). Se aplicaron P-01 a P-11 y P-13 a P-18 en el repo, la wiki y `_Website`, con un commit por repositorio. P-10 se abrió como `1.10.0` sin cambiar `package.json`, que sigue en 1.9.3 hasta la publicación. P-18 se resolvió con la nota histórica del log, sin regenerar capturas: hoy 1.9.3 sigue siendo la versión publicada, así que una nueva captura mostraría la misma cadena. P-12 permanece intacto y WinGet queda excluido hasta nueva orden.
+
 ## Método y límites
 
 Cada afirmación se contrastó con el código, los catálogos de los seis idiomas, los manifiestos, los workflows y los artefactos reales. La verificación es estática: lectura de fuentes, `grep`, `git log`, `npm run i18n:check`, `npm run installer:check`, `node --test .github/scripts/submit-winget.checks.mjs` y `node .github/scripts/validate-release-summary.mjs`.

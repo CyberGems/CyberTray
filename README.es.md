@@ -31,7 +31,7 @@
 
 ---
 
-## 📑 Table of Contents
+## 📑 Índice
 
 - [👋 Introducción](#-introducción)
 - [🖼️ Capturas](#️-capturas)
@@ -48,7 +48,7 @@
 - [🔗 Ver también](#-ver-también)
 
 <details>
-<summary><strong>🔗 Related links (outside this README)</strong></summary>
+<summary><strong>🔗 Enlaces relacionados (fuera de este README)</strong></summary>
 
 - 🌐 [CyberTray en la web](https://cybergems.org/es/apps/cybertray/) — resumen, descarga y guía de SmartScreen
 - 📚 [Documentación y FAQ — Wiki](https://github.com/CyberGems/CyberTray/wiki/Home-es) — solución de problemas y guías detalladas
@@ -61,12 +61,12 @@
 
 ## 👋 Introducción
 
-La barra de tareas se queda sin sitio, el menú Inicio tarda tres clics y los archivos que de verdad usas acaban enterrados en carpetas. CyberTray mantiene un lanzador a un clic en la bandeja del sistema: un estante de apps, archivos, carpetas y URLs con búsqueda, categorías y arrastrar y soltar, que se invoca con un atajo global o una esquina de la pantalla y se esconde en cuanto terminas. Al lado, telemetría en vivo de RAM, CPU, disco y VRAM, un visor de procesos que puede terminar lo que se desboca y una bóveda con PIN a la que puedes barrer el escritorio. El modo portátil y las copias automáticas mantienen todo el conjunto contigo. Construido con **Electron 42**, **React 19** y **TypeScript**.
+La barra de tareas se queda sin sitio, el menú Inicio tarda tres clics y los archivos que de verdad usas acaban enterrados en carpetas. CyberTray mantiene un lanzador a un clic en la bandeja del sistema: un estante de apps, archivos, carpetas y URLs con búsqueda, categorías y arrastrar y soltar, que se invoca con un atajo global o una esquina de la pantalla y se esconde en cuanto terminas. Al lado, métricas locales de RAM, CPU, disco y VRAM, llamadas Telemetría neuronal en la interfaz, un visor de procesos que puede terminar lo que se desboca y una bóveda con PIN a la que puedes barrer el escritorio. El modo portátil y las copias automáticas mantienen todo el conjunto contigo. Construido con **Electron 42**, **React 19** y **TypeScript**.
 
-*Gratuito y de código abierto: sin anuncios, sin rastreo, sin telemetría y sin SDK de analítica. Solo disfrútalo.*
+*Gratuito y de código abierto: sin anuncios, sin rastreo, sin telemetría de red y sin SDK de analítica. Solo disfrútalo.*
 
 
-- **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberTray no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
+- **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberTray no envía tus datos por su cuenta. La única conexión automática está listada ahí. La acción opcional de estrella usa tu propia sesión de GitHub CLI.
 
 > 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberTray/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
 
@@ -162,7 +162,7 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 - **Modos de vista**: disposición en cuadrícula o lista
 
 ### 🔊 Sistema de sonido
-- **Sonido de lanzamiento**: campanada predeterminada al lanzar un atajo
+- **Sonido al abrir**: campanada predeterminada al abrir el estante; elige un archivo MP3 o WAV, previsualízalo o restaura el predeterminado
 - **Audio personalizado**: soporte de MP3, WAV, OGG, AAC y M4A
 - **Sonidos de navegación de carpetas**: retroalimentación de audio al navegar por categorías
 
@@ -171,6 +171,7 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 - **Copia de seguridad y restauración**: exporta e importa la configuración como JSON (con iconos integrados)
 - **Actualizaciones en la app**: comprueba, descarga e instala desde Acerca de mediante GitHub Releases (`electron-updater`). La comprobación automática al arrancar te avisa; la instalación siempre se confirma.
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil)
+- El alemán, el francés, el italiano y el portugués (Brasil) no tienen revisor nativo registrado, así que considera su redacción sin verificar.
 - **Accesible por diseño**: foco visible, diálogos reales, avisos para lectores de pantalla y control total por teclado
 
 ---
@@ -284,7 +285,7 @@ Solo necesario si quieres modificar CyberTray o compilarlo tú mismo; los usuari
 
 #### Requisitos previos
 
-- [Node.js](https://nodejs.org/) v22+
+- [Node.js](https://nodejs.org/) 22.22.2+ (CI usa la última 22.x y 24.x)
 - npm
 - Windows con el compilador C# de .NET Framework incluido en Windows 10/11 (solo para recompilar el activador de apps de Microsoft Store)
 

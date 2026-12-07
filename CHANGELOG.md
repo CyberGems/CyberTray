@@ -2,6 +2,30 @@
 
 All notable changes to CyberTray are documented here.
 
+## [1.10.0] - 2026-12-06
+
+### 🇺🇸 English
+
+- Ship the interface in English, Spanish, German, French, Italian and Portuguese (Brazil), with six installer languages, a localized language dialog and guards that fail when a catalog or a native table drifts.
+- Add the optional GitHub Star action in About, Help and the tray, using your own GitHub CLI session or opening the repository when the CLI is unavailable.
+- Move update notices into a floating panel with a setting to allow or suppress automatic notifications; installing still requires confirmation.
+- Quit with Alt+F4 instead of hiding the shelf, and keep the tray tooltip in sync with the configured global hotkey.
+- Show a tray pinning guide tip after onboarding and align its typography and checkbox with the suite pattern.
+- Add the bilingual Star section, screenshot links, AI disclosure, per-app privacy links and translation contribution guidance to both READMEs.
+- Publish bilingual main and tray screenshots in the repository and the website gallery.
+- Add Dogecoin to the crypto donation table.
+
+### 🇪🇸 Español
+
+- Publica la interfaz en inglés, español, alemán, francés, italiano y portugués (Brasil), con seis idiomas en el instalador, un diálogo de idioma localizado y guardias que fallan si un catálogo o una tabla nativa se desincroniza.
+- Añade la acción opcional de estrella en GitHub desde Acerca de, Ayuda y la bandeja, con tu sesión de GitHub CLI o abriendo el repositorio si la CLI no está disponible.
+- Traslada los avisos de actualización a un panel flotante con un ajuste para permitir o suprimir las notificaciones automáticas; instalar sigue requiriendo confirmación.
+- Permite salir con Alt+F4 en lugar de ocultar el estante y mantiene el tooltip de la bandeja sincronizado con el atajo global configurado.
+- Muestra una punta de fijación en bandeja tras la bienvenida y alinea su tipografía y casilla con el patrón de la suite.
+- Añade a ambos README la sección bilingüe de Star, enlaces a capturas, declaración de IA, enlace a la privacidad de la app y guía para contribuir traducciones.
+- Publica capturas principales y del menú de bandeja en inglés y español en el repositorio y en la galería web.
+- Añade Dogecoin a la tabla de donaciones.
+
 ## [1.9.3] - 2026-11-19
 
 ### 🇺🇸 English

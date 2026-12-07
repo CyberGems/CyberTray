@@ -9,33 +9,37 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Eliminates system tray menu flicker on repeated opens and position jumps across mixed-DPI monitors using a fresh prewarmed tray window with two-step reveal, aligns the flyout gap to 4px, and adds Exit to the titlebar More menu.
+Ships the interface and installer in six languages, adds the optional GitHub Star action, refines update notices and tray pinning guidance, and lets Alt+F4 quit the app.
 <!-- changelog-summary:end -->
 
-> **New to CyberTray?** A system tray launchpad for Windows with a searchable shelf of apps, files and links, live system telemetry, a process viewer, and a PIN-protected vault.
+> **New to CyberTray?** A system tray launchpad for Windows with a searchable shelf of apps, files and links, live system metrics, a process viewer, and a PIN-protected vault.
 
 ---
 
 ### ✨ Key Features & Highlights
 
-- 🪟 **Flicker-free multi-monitor tray menu**: Replaced window hide/reuse with a fresh prewarmed tray window and two-step transparent reveal so repeated clicks and mixed-DPI monitor switches open cleanly with a `4px` flyout gap.
-- 🚪 **Exit from the titlebar menu**: Added an `Exit CyberTray` item to the titlebar More menu for quick full shutdown without using the system tray.
+- 🌍 **Six shipped languages**: The interface, the installer and the language dialog are available in English, Spanish, German, French, Italian and Portuguese (Brazil). Guard checks fail when a catalog or a native table drifts.
+- ⭐ **Optional GitHub Star**: About, Help and the tray menu can star the repository through your own GitHub CLI session, or open the repository page when the CLI is unavailable.
+- 🔔 **Update notices you control**: Update checks now show a floating notice with a setting to allow or suppress automatic notifications. Installing still requires confirmation.
+- ⌨️ **Quit and pinning details**: `Alt+F4` now quits CyberTray, the tray tooltip stays in sync with the global hotkey, and a pinning guide tip appears after onboarding.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Elimina el parpadeo del menú de bandeja en aperturas repetidas y los saltos de posición entre monitores con DPI mixto mediante una ventana precalentada con revelado en dos pasos, ajusta el espacio de flyouts a 4px y añade Salir al menú Más.
+Publica la interfaz y el instalador en seis idiomas, añade la acción opcional de estrella en GitHub, mejora los avisos de actualización y la guía de fijación en bandeja, y permite salir con Alt+F4.
 
-> **¿Nuevo en CyberTray?** Un lanzador desde la bandeja del sistema para Windows, con una estantería con búsqueda de apps, archivos y enlaces, telemetría del sistema en vivo, visor de procesos y bóveda protegida con PIN.
+> **¿Nuevo en CyberTray?** Un lanzador desde la bandeja del sistema para Windows, con una estantería con búsqueda de apps, archivos y enlaces, métricas del sistema en vivo, visor de procesos y bóveda protegida con PIN.
 
 ---
 
 ### ✨ Novedades destacadas
 
-- 🪟 **Menú de bandeja sin parpadeos en multimonitor**: Se reemplazó la reutilización tras ocultar por una ventana precalentada con revelado transparente en dos pasos para abrir sin parpadeos ni saltos entre monitores con DPI mixto y con un espacio de `4px` entre flyouts.
-- 🚪 **Opción Salir en la barra de título**: Se agregó `Salir de CyberTray` al menú Más de la barra de título para cerrar la aplicación por completo sin pasar por la bandeja del sistema.
+- 🌍 **Seis idiomas incluidos**: La interfaz, el instalador y el diálogo de idioma están disponibles en inglés, español, alemán, francés, italiano y portugués (Brasil). Las guardias fallan si un catálogo o una tabla nativa se desincroniza.
+- ⭐ **Estrella opcional en GitHub**: Acerca de, Ayuda y el menú de bandeja pueden marcar el repositorio con tu propia sesión de GitHub CLI, o abrir la página del repositorio si la CLI no está disponible.
+- 🔔 **Avisos de actualización bajo tu control**: Las comprobaciones muestran ahora un aviso flotante con un ajuste para permitir o suprimir las notificaciones automáticas. Instalar sigue requiriendo confirmación.
+- ⌨️ **Salida y fijación**: `Alt+F4` cierra CyberTray, el tooltip de la bandeja sigue sincronizado con el atajo global y aparece una punta de fijación tras la bienvenida.
 
 ### ℹ️ Antes de instalar
 

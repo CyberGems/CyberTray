@@ -61,12 +61,12 @@
 
 ## 👋 Introduction
 
-Your taskbar runs out of room, the Start menu takes three clicks and the files you actually use end up buried in folders. CyberTray keeps a launchpad one click away in the system tray: a shelf of apps, files, folders and URLs with search, categories and drag-and-drop, summoned by a global hotkey or a screen corner and hidden again the moment you are done. Beside it, real-time RAM, CPU, disk and VRAM telemetry, a process viewer that can end what is misbehaving, and a PIN-protected vault you can sweep the desktop into. Portable mode and automatic backups keep the whole setup with you. Built with **Electron 42**, **React 19** and **TypeScript**.
+Your taskbar runs out of room, the Start menu takes three clicks and the files you actually use end up buried in folders. CyberTray keeps a launchpad one click away in the system tray: a shelf of apps, files, folders and URLs with search, categories and drag-and-drop, summoned by a global hotkey or a screen corner and hidden again the moment you are done. Beside it, live RAM, CPU, disk and VRAM system metrics, shown as Neural Telemetry in the interface, a process viewer that can end what is misbehaving, and a PIN-protected vault you can sweep the desktop into. Portable mode and automatic backups keep the whole setup with you. Built with **Electron 42**, **React 19** and **TypeScript**.
 
-*Free and open source: no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it.*
+*Free and open source: no ads, no tracking, no network telemetry and no analytics SDK. Just enjoy it.*
 
 
-- **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberTray does not send your data anywhere by itself. The only automatic connections are listed there, and none of them carries personal data.
+- **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberTray does not send your data anywhere by itself. The only automatic connection is listed there. The optional Star action uses your own GitHub CLI session.
 
 > 🌐 The interface supports multiple languages. See [Languages and localization](https://github.com/CyberGems/CyberTray/wiki/Languages-and-Localization) for the current list and how to switch.
 
@@ -163,7 +163,7 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 - **View Modes**: Grid or list layout
 
 ### 🔊 Sound System
-- **Launch Sound**: Default chime on shortcut launch
+- **Open Sound**: Default chime when the shelf opens; choose an MP3 or WAV file, preview it or restore the default
 - **Custom Audio**: MP3, WAV, OGG, AAC, M4A support
 - **Folder Navigation Sounds**: Audio feedback when browsing categories
 
@@ -172,6 +172,7 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 - **Backup & Restore**: Export/import configuration as JSON (with embedded icons)
 - **In-app Updates**: Check, download, and install from About via GitHub Releases (`electron-updater`). Auto-check on boot notifies you; install is always confirmed.
 - **Six languages**: Complete interface in English, Spanish, German, French, Italian and Portuguese (Brazil)
+- German, French, Italian and Portuguese (Brazil) have no native reviewer on record, so treat their wording as unverified.
 - **Accessible by design**: Visible focus, real dialogs, screen reader announcements and full keyboard control
 
 ---
@@ -285,7 +286,7 @@ Only needed if you want to work on CyberTray or build it yourself; regular users
 
 #### Prerequisites
 
-- [Node.js](https://nodejs.org/) v22+
+- [Node.js](https://nodejs.org/) 22.22.2+ (CI uses the latest 22.x and 24.x)
 - npm
 - Windows with the .NET Framework C# compiler included with Windows 10/11 (only needed to rebuild the Microsoft Store activation helper)
 
