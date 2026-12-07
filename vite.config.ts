@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig, type Plugin } from 'vitest/config';
+import { defineConfig, type Plugin } from 'vite';
 import electron from 'vite-plugin-electron/simple';
 
 /**
@@ -72,11 +72,6 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
-    },
-    test: {
-      // Both i18n rule suites import the same guard module. Running files in
-      // parallel can leave a freshly transformed copy unreadable on Windows CI.
-      fileParallelism: false,
     },
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',
