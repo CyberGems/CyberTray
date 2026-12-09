@@ -499,7 +499,6 @@
   "update_portable_hint": "Chiudi CyberTray prima di sostituire l'eseguibile portatile.",
   "update_notes_loading": "Caricamento note di rilascio...",
   "update_notes_unavailable": "Le note di rilascio non sono disponibili in questo avviso.",
-  "update_more_notes": "+{count} altre nelle note di rilascio complete",
   "update_open_failed": "Impossibile aprire il link.",
   "update_download_failed": "Impossibile scaricare l'aggiornamento. Puoi riprovare.",
   "update_cancel_failed": "Impossibile annullare il download.",

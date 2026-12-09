@@ -1,7 +1,7 @@
 import { useMemo, useState, type MouseEvent } from 'react';
 import { ExternalLink, RefreshCw, Rocket, Sparkles, X } from 'lucide-react';
 import { getLocale, translate } from '../locales';
-import { peekReleaseNotes } from '../lib/releaseNotes';
+import { releaseNotesHighlights } from '../lib/releaseNotes';
 import type { PendingUpdate } from '../lib/update';
 
 interface UpdateNoticeProps {
@@ -25,7 +25,7 @@ export default function UpdateNotice({
   const locale = getLocale();
   const { version, releaseUrl, releaseNotes, notesLoading, portableUrl } = status.release;
   const [actionError, setActionError] = useState<{ state: PendingUpdate['state']; message: string } | null>(null);
-  const notes = useMemo(() => peekReleaseNotes(releaseNotes, locale), [releaseNotes, locale]);
+  const notes = useMemo(() => releaseNotesHighlights(releaseNotes, locale), [releaseNotes, locale]);
   const installing = status.state === 'installing';
   const downloading = status.state === 'downloading';
   const title = {
@@ -120,13 +120,8 @@ export default function UpdateNotice({
         {notes.length > 0 ? (
           <>
             <ul className="selectable-text custom-scrollbar mt-1 max-h-28 list-disc space-y-1 overflow-auto pl-4 text-xs leading-relaxed text-slate-200 [overflow-wrap:anywhere] marker:text-[var(--neon-glow-color)]">
-              {notes.slice(0, 4).map((note, index) => <li key={index}>{note}</li>)}
+              {notes.map((note, index) => <li key={index}>{note}</li>)}
             </ul>
-            {notes.length > 4 && (
-              <p className="mt-1 text-[11px] text-slate-400">
-                {translate('update_more_notes', { count: String(notes.length - 4) })}
-              </p>
-            )}
           </>
         ) : (
           <p className="mt-1 text-xs text-slate-400">

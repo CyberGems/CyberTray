@@ -499,7 +499,6 @@
   "update_portable_hint": "Quitte CyberTray avant de remplacer l'exécutable portable.",
   "update_notes_loading": "Chargement des notes de version...",
   "update_notes_unavailable": "Les notes de version ne sont pas disponibles dans cette notification.",
-  "update_more_notes": "+{count} autres dans les notes de version complètes",
   "update_open_failed": "Le lien n'a pas pu être ouvert.",
   "update_download_failed": "La mise à jour n'a pas pu être téléchargée. Tu peux réessayer.",
   "update_cancel_failed": "Le téléchargement n'a pas pu être annulé.",

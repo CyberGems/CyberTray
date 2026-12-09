@@ -493,7 +493,6 @@
   "update_portable_hint": "Quit CyberTray before replacing the portable executable.",
   "update_notes_loading": "Loading release notes…",
   "update_notes_unavailable": "Release notes are unavailable in this notice.",
-  "update_more_notes": "+{count} more in full release notes",
   "update_open_failed": "The link could not be opened.",
   "update_download_failed": "The update could not be downloaded. You can try again.",
   "update_cancel_failed": "The download could not be canceled.",

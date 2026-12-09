@@ -493,7 +493,6 @@
   "update_portable_hint": "Beende CyberTray, bevor du die portable EXE ersetzt.",
   "update_notes_loading": "Versionshinweise werden geladen...",
   "update_notes_unavailable": "Versionshinweise sind in diesem Hinweis nicht verfügbar.",
-  "update_more_notes": "+{count} weitere in den vollständigen Versionshinweisen",
   "update_open_failed": "Der Link konnte nicht geöffnet werden.",
   "update_download_failed": "Das Update konnte nicht heruntergeladen werden. Du kannst es erneut versuchen.",
   "update_cancel_failed": "Der Download konnte nicht abgebrochen werden.",
