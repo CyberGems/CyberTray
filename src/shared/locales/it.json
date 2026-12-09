@@ -478,6 +478,7 @@
   "about_status_error": "Impossibile verificare gli aggiornamenti",
   "about_release_notes": "NOVITÀ",
   "update_open_notice": "Apri avviso di aggiornamento",
+  "update_titlebar_button": "Aggiornamento disponibile: v{version}",
   "update_available": "Aggiornamento disponibile",
   "update_installed_version": "Versione installata {version}",
   "update_available_version": "Versione disponibile {version}",

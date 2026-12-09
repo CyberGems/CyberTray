@@ -472,6 +472,7 @@
   "about_status_error": "Could not check for updates",
   "about_release_notes": "WHAT'S NEW",
   "update_open_notice": "Open update notice",
+  "update_titlebar_button": "Update available: v{version}",
   "update_available": "Update available",
   "update_installed_version": "Installed version {version}",
   "update_available_version": "Available version {version}",

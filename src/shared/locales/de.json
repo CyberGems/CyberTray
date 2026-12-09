@@ -472,6 +472,7 @@
   "about_status_error": "Updates konnten nicht geprüft werden",
   "about_release_notes": "NEUIGKEITEN",
   "update_open_notice": "Update-Hinweis öffnen",
+  "update_titlebar_button": "Update verfügbar: v{version}",
   "update_available": "Update verfügbar",
   "update_installed_version": "Installierte Version {version}",
   "update_available_version": "Verfügbare Version {version}",

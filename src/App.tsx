@@ -2909,12 +2909,12 @@ export default function App() {
             <button
               type="button"
               onClick={() => { openUpdateNotice(); playCyberBeep(); hideTooltip(); }}
-              onMouseEnter={(e) => showTooltip(e, translate('update_open_notice'), `v${updateNoticeStatus.release.version}`)}
+              onMouseEnter={(e) => showTooltip(e, translate('update_titlebar_button', { version: updateNoticeStatus.release.version }))}
               onMouseLeave={hideTooltip}
-              aria-label={translate('update_open_notice')}
-              className="relative flex items-center justify-center w-7 h-7 rounded-full bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-border)] border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] transition-colors cursor-pointer"
+              aria-label={translate('update_titlebar_button', { version: updateNoticeStatus.release.version })}
+              className="group relative flex items-center justify-center w-7 h-7 rounded-md bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-border)] border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] transition-colors cursor-pointer"
             >
-              <ArrowDown className={`w-4 h-4 ${updateNoticeStatus.state === 'downloading' ? 'motion-safe:animate-bounce' : ''}`} aria-hidden="true" />
+              <ArrowDown className={`w-4 h-4 transition-transform duration-200 motion-safe:group-hover:scale-110 motion-safe:group-focus-visible:scale-110 ${updateNoticeStatus.state === 'downloading' ? 'motion-safe:animate-bounce' : ''}`} aria-hidden="true" />
             </button>
           )}
 
