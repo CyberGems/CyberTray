@@ -5,7 +5,7 @@ const TECHNICAL_HEADING = /^#{1,6}\s.*(?:before you install|antes de instalar|do
 const HIGHLIGHTS_HEADING = /^#{1,6}\s.*(?:highlights|features|what.s new|novedades|cambios)/i;
 const BULLET = /^\s*(?:[-*+]\s+|\d+[.)]\s+)/;
 
-export function peekReleaseNotes(body: string | undefined, language?: string): string[] {
+export function releaseNotesHighlights(body: string | undefined, language?: string): string[] {
   if (!body) return [];
   let section = body.replace(DETAILS, '');
   // Release bodies carry one collapsible section per language, labelled with the

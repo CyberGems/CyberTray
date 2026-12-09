@@ -499,7 +499,6 @@
   "update_portable_hint": "Cierra CyberTray antes de reemplazar el ejecutable portable.",
   "update_notes_loading": "Cargando notas de la versión…",
   "update_notes_unavailable": "Las notas de esta versión no están disponibles en el aviso.",
-  "update_more_notes": "+{count} más en las notas completas",
   "update_open_failed": "No se pudo abrir el enlace.",
   "update_download_failed": "No se pudo descargar la actualización. Puedes volver a intentarlo.",
   "update_cancel_failed": "No se pudo cancelar la descarga.",
