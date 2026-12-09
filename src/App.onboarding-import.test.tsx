@@ -96,11 +96,13 @@ const click = async (label: string) => {
   });
 };
 
+// Every wait moves the fake clock installed by the test instead of sleeping
+// on wall time, so the flow cannot flake into a timeout on a loaded machine.
 const waitFor = async (predicate: () => boolean, label: string) => {
-  for (let attempt = 0; attempt < 200; attempt += 1) {
+  for (let attempt = 0; attempt < 600; attempt += 1) {
     if (predicate()) return;
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await vi.advanceTimersByTimeAsync(50);
     });
   }
   throw new Error(`Timed out waiting for ${label}. Body: ${text().slice(0, 600)}`);
@@ -109,6 +111,7 @@ const waitFor = async (predicate: () => boolean, label: string) => {
 const originalDescriptor = Object.getOwnPropertyDescriptor(window, 'electronAPI');
 
 afterAll(() => {
+  vi.useRealTimers();
   if (originalDescriptor) Object.defineProperty(window, 'electronAPI', originalDescriptor);
   else delete (window as any).electronAPI;
 });
@@ -116,6 +119,13 @@ afterAll(() => {
 describe('App · onboarding import', () => {
   it('shows the imported shortcuts on the shelf without restarting', async () => {
     (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+    // Fake only the clock APIs the flow depends on. rAF, performance and the
+    // microtask queue stay real: React's scheduler and promise-based bridge
+    // calls must keep working, and the app reads performance.now() for the
+    // boot minimum duration.
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+    });
     const bridge = setupBridge();
 
     window.matchMedia = ((query: string) => ({
@@ -182,5 +192,7 @@ describe('App · onboarding import', () => {
       root.unmount();
     });
     container.remove();
-  }, 20000);
+    // The flow itself no longer consumes wall time; the budget only covers
+    // CPU-bound jsdom rendering on slow CI runners.
+  }, 30000);
 });
