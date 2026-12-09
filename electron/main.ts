@@ -12,7 +12,7 @@ import { createWindowsHotspotCursor } from './windows-hotspot-cursor';
 import { initUpdater } from './updater';
 import { openTaskbarIconSettings } from './taskbar-settings';
 import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../src/lib/configDefaults';
-import { scanImportSources } from './importScanner';
+import { createImportPipeline, normalizeImportSources, validateImportPlan } from './importPipeline';
 import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from './store-app-launch';
 import { listStartAppIds } from './store-apps';
 import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
@@ -33,8 +33,7 @@ import {
 } from './systemTelemetry';
 import { htmlLang, resolveLanguage } from '../src/shared/languages';
 import { translateIn } from '../src/locales';
-import { applyImportPlan, reconcileImport, type ImportPlan, type ImportSourceConfig, type ScannedShortcut, type ShortcutRecord } from '../src/lib/shortcutImport';
-import type { CyberFolder } from '../src/lib/appUtils';
+import { type ScannedShortcut } from '../src/lib/shortcutImport';
 import { UNCATEGORIZED_ID } from '../src/lib/appUtils';
 import { isUrlPath } from '../src/lib/shortcutPath';
 import {
@@ -2811,79 +2810,15 @@ function startHotspotPolling() {
   schedule(100);
 }
 
-function normalizeImportSources(input: unknown): ImportSourceConfig[] {
-  if (!Array.isArray(input)) return [];
-  return input.slice(0, 32).flatMap((raw) => {
-    if (!raw || typeof raw !== 'object') return [];
-    const source = raw as Partial<ImportSourceConfig>;
-    if (!['desktop', 'start-menu', 'folder', 'store'].includes(String(source.kind))) return [];
-    const kind = source.kind as ImportSourceConfig['kind'];
-    const sourcePath = typeof source.path === 'string' ? source.path.trim() : '';
-    if (kind === 'folder' && (!sourcePath || !path.isAbsolute(sourcePath))) return [];
-    return [{
-      id: String(source.id || `${kind}:${sourcePath || source.scope || 'user'}`).slice(0, 500),
-      kind,
-      ...(sourcePath ? { path: path.normalize(sourcePath) } : {}),
-      scope: source.scope === 'common' ? 'common' as const : 'user' as const,
-      ...(source.label ? { label: String(source.label).slice(0, 240) } : {}),
-      targetCategory: String(source.targetCategory || UNCATEGORIZED_ID).slice(0, 200),
-      preserveFolders: source.preserveFolders !== false,
-      skipUninstallers: source.skipUninstallers !== false,
-      includeFiles: source.includeFiles === true,
-    }];
-  });
-}
-
-function currentImportCategories(): CyberFolder[] {
-  if (Array.isArray(config.categoriesList) && config.categoriesList.length) return config.categoriesList;
-  // Sin carpetas guardadas solo existe la vista raíz: los accesos importados
-  // caen en la bandeja sin categoría, que no es una carpeta.
-  return [{ id: 'all', name: 'All', color: '#a1a1a1', parentId: null, order: -1 }];
-}
-
-async function scanAndPlanImport(
-  sources: ImportSourceConfig[],
-  options: { signal?: AbortSignal; onProgress?: (progress: { completed: number; total: number; sourceId: string }) => void } = {},
-) {
-  const scan = await scanImportSources(sources, resolveFullFileInfo, {
-    ...options,
-    prefetch: prefetchImportIcons,
-  });
-  const plan = reconcileImport(
-    (config.shortcutsList || []) as ShortcutRecord[],
-    currentImportCategories(),
-    scan.items,
-    scan.scannedSourceIds,
-  );
-  return { plan, errors: scan.errors };
-}
-
-function commitImportPlan(plan: ImportPlan, sources: ImportSourceConfig[]) {
-  const result = applyImportPlan(
-    (config.shortcutsList || []) as ShortcutRecord[],
-    currentImportCategories(),
-    plan,
-  );
-  const removedIds = new Set(plan.items.filter(item => item.action === 'missing' && item.selected).map(item => item.existingId));
-  const taskbarIds = (config.taskbarIds || []).filter(id => !removedIds.has(id) && result.shortcuts.some(item => item.id === id));
-  // Copia fiel del estado anterior. No sirve un `copyFileSync` del archivo tal
-  // cual: una instalación reciente puede no tener aún la clave `shortcutsList`
-  // en el JSON, y la restauración la exigiría. Se normaliza al escribir.
-  const snapshot = JSON.stringify({
-    ...config,
-    shortcutsList: config.shortcutsList || [],
-    categoriesList: config.categoriesList || [],
-  }, null, 2);
-  fs.writeFileSync(IMPORT_BACKUP_FILE, snapshot, 'utf-8');
-  const success = saveConfig({
-    shortcutsList: result.shortcuts,
-    categoriesList: result.categories,
-    taskbarIds,
-    importSources: sources,
-  });
-  if (!success) throw new Error('Could not save the imported shortcuts.');
-  return { success: true, created: result.created, updated: result.updated, removed: result.removed, missing: result.missing };
-}
+// La lógica pura y la orquestación del pipeline viven en importPipeline; aquí
+// solo se cablean las dependencias del proceso main.
+const importPipeline = createImportPipeline({
+  getConfig: () => config,
+  saveConfig,
+  backupFile: IMPORT_BACKUP_FILE,
+  resolveFileInfo: resolveFullFileInfo,
+  prefetchIcons: prefetchImportIcons,
+});
 
 /**
  * Deja constancia de la sincronización de arranque en el centro. Corre sola y
@@ -2996,9 +2931,9 @@ async function runStartupImportSync() {
   if (!config.autoSyncOnStartup || !config.importSources?.length) return;
   const sources = normalizeImportSources(config.importSources);
   if (!sources.length) return;
-  const { plan, errors } = await scanAndPlanImport(sources);
+  const { plan, errors } = await importPipeline.scanAndPlanImport(sources);
   if (errors.length) console.warn('[IMPORT] Startup scan completed with source errors:', errors);
-  const result = commitImportPlan(plan, sources);
+  const result = importPipeline.commitImportPlan(plan, sources);
   console.log(`[IMPORT] Startup sync: ${result.created} added, ${result.updated} updated, ${result.missing} missing`);
   notifyStartupSync(result.created, result.updated, errors);
 }
@@ -3340,7 +3275,7 @@ function registerIpcHandlers() {
     const controller = new AbortController();
     importScans.set(event.sender.id, controller);
     try {
-      return await scanAndPlanImport(sources, {
+      return await importPipeline.scanAndPlanImport(sources, {
         signal: controller.signal,
         onProgress: progress => {
           if (!event.sender.isDestroyed()) event.sender.send('import:progress', progress);
@@ -3357,42 +3292,18 @@ function registerIpcHandlers() {
 
   ipcMain.handle('import:apply', async (_, input) => {
     const sources = normalizeImportSources(input?.sources);
-    const plan = input?.plan as ImportPlan | undefined;
-    if (!plan || !Array.isArray(plan.items) || plan.items.length > 30000) {
+    const plan = validateImportPlan(input?.plan);
+    if (!plan) {
       return { success: false, error: 'Invalid import plan.' };
     }
     try {
-      return commitImportPlan(plan, sources);
+      return importPipeline.commitImportPlan(plan, sources);
     } catch (error) {
       return { success: false, error: error instanceof Error ? error.message : String(error) };
     }
   });
-  ipcMain.handle('import:backup-status', async () => ({ available: fs.existsSync(IMPORT_BACKUP_FILE) }));
-  ipcMain.handle('import:undo', async () => {
-    try {
-      if (!fs.existsSync(IMPORT_BACKUP_FILE)) return { success: false, error: 'No import backup is available.' };
-      const backup = JSON.parse(await fs.promises.readFile(IMPORT_BACKUP_FILE, 'utf-8')) as Record<string, unknown>;
-      // Una instalación nueva guarda el JSON sin `shortcutsList`: ausencia no
-      // es corrupción, significa "no había accesos". Un arreglo roto (no array,
-      // o un tamaño imposible) sí se rechaza.
-      const shortcutsList = Array.isArray(backup.shortcutsList) ? backup.shortcutsList : [];
-      const categoriesList = Array.isArray(backup.categoriesList) ? backup.categoriesList : [];
-      if (shortcutsList.length > 100000 || categoriesList.length > 20000) {
-        throw new Error('The import backup is invalid.');
-      }
-      const success = saveConfig({
-        shortcutsList,
-        categoriesList,
-        taskbarIds: Array.isArray(backup.taskbarIds) ? backup.taskbarIds : [],
-        importSources: normalizeImportSources(backup.importSources),
-      });
-      if (!success) throw new Error('Could not restore the import backup.');
-      await fs.promises.unlink(IMPORT_BACKUP_FILE).catch(() => undefined);
-      return { success: true, shortcuts: shortcutsList.length };
-    } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
-    }
-  });
+  ipcMain.handle('import:backup-status', async () => ({ available: importPipeline.backupAvailable() }));
+  ipcMain.handle('import:undo', async () => importPipeline.restoreBackup());
 
   // Restablecer a fábrica: nunca es irreversible. Se guarda una copia del
   // estado actual en la carpeta de respaldos antes de escribir los valores
