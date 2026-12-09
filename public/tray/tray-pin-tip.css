@@ -92,7 +92,10 @@ html, body {
 .title-icon {
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  /* No border-radius here: icon.png is a rounded square whose own corners
+     (≈15% of the side) are the silhouette. Any CSS radius larger than the
+     artwork clips into those corners and the icon looks cut off. The same
+     applies to the animated tiles and the drag chip below. */
   object-fit: contain;
   flex: 0 0 auto;
 }
@@ -322,7 +325,6 @@ html, body {
 .tray-pin-anim-tile.is-source img {
   width: 14px;
   height: 14px;
-  border-radius: 3px;
   object-fit: contain;
   display: block;
 }
@@ -380,7 +382,6 @@ html, body {
 .tray-pin-anim-slot-target img {
   width: 14px;
   height: 14px;
-  border-radius: 3px;
   object-fit: contain;
   display: block;
   animation: trayPinTarget 5.2s ease-in-out infinite;
@@ -429,7 +430,6 @@ html, body {
 .tray-pin-anim-drag img {
   width: 14px;
   height: 14px;
-  border-radius: 3px;
   object-fit: contain;
   display: block;
 }
