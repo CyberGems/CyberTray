@@ -48,8 +48,10 @@ describe('normalizeImportSources', () => {
   it('requires an absolute path for folder sources', () => {
     expect(normalizeImportSources([{ kind: 'folder', path: 'relative' }])).toEqual([]);
     expect(normalizeImportSources([{ kind: 'folder' }])).toEqual([]);
-    const [folder] = normalizeImportSources([{ kind: 'folder', path: 'C:\\Tools' }]);
-    expect(folder.path).toBe(path.normalize('C:\\Tools'));
+    // Absolute on both platforms: CI runs on ubuntu, where 'C:\...' is relative.
+    const absolute = path.join(path.sep, 'Tools');
+    const [folder] = normalizeImportSources([{ kind: 'folder', path: absolute }]);
+    expect(folder.path).toBe(path.normalize(absolute));
   });
 
   it('applies defaults and truncation limits', () => {
