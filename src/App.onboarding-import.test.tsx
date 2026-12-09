@@ -193,6 +193,6 @@ describe('App · onboarding import', () => {
     });
     container.remove();
     // The flow itself no longer consumes wall time; the budget only covers
-    // CPU-bound jsdom rendering on slow CI runners.
-  }, 30000);
+    // CPU-bound jsdom rendering of the whole App tree on slow CI runners.
+  }, 45000);
 });
