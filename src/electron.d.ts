@@ -40,6 +40,7 @@ declare global {
       undoLastImport: () => Promise<{ success: boolean; shortcuts?: number; error?: string }>;
       openFileLocation: (filePath: string) => Promise<{ success: boolean; error?: string }>;
       copyToClipboard: (text: string) => Promise<{ success: boolean; error?: string }>;
+      readClipboardText: () => Promise<{ success: boolean; text: string; error?: string }>;
       openFolder: (targetPath: string) => Promise<{ success: boolean; error?: string }>;
       openInTerminal: (targetPath: string) => Promise<{ success: boolean; error?: string }>;
       getPathForFile: (file: File) => string;
@@ -53,7 +54,6 @@ declare global {
       getConfigPath: () => Promise<string>;
       openDataFolder: () => Promise<void>;
       onReloadConfig: (callback: (nextConfig?: any) => void) => () => void;
-      showTextContextMenu: (x: number, y: number) => Promise<void>;
       setAlwaysOnTop: (enabled: boolean) => Promise<{ success: boolean }>;
       onAlwaysOnTopBlurAttempt: (callback: () => void) => () => void;
       onOpenSettings: (callback: () => void) => () => void;

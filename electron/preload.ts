@@ -55,6 +55,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   undoLastImport: () => ipcRenderer.invoke('import:undo'),
   openFileLocation: (filePath: string) => ipcRenderer.invoke('open-file-location', filePath),
   copyToClipboard: (text: string) => ipcRenderer.invoke('copy-to-clipboard', text),
+  readClipboardText: () => ipcRenderer.invoke('clipboard:read-text'),
   openFolder: (targetPath: string) => ipcRenderer.invoke('open-folder', targetPath),
   openInTerminal: (targetPath: string) => ipcRenderer.invoke('open-in-terminal', targetPath),
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
@@ -64,9 +65,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // --- DevTools ---
   openDevTools: () => ipcRenderer.invoke('open-dev-tools'),
-
-  // --- Native Text Context Menu ---
-  showTextContextMenu: (x: number, y: number) => ipcRenderer.invoke('show-text-context-menu', { x, y }),
 
   // --- Export/Import Centralized Config ---
   exportConfig: (jsonData: string) => ipcRenderer.invoke('export-config', jsonData),

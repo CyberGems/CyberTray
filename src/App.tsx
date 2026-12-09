@@ -14,6 +14,7 @@ import PinPadModal from './components/PinPadModal';
 import AboutModal from './components/AboutModal';
 import UpdateNotice from './components/UpdateNotice';
 import ShelfOverlays from './components/ShelfOverlays';
+import TextFieldContextMenu from './components/TextFieldContextMenu';
 import ImportSyncModal from './components/ImportSyncModal';
 import OnboardingModal from './components/OnboardingModal';
 import BootLoader from './components/BootLoader';
@@ -1123,24 +1124,9 @@ export default function App() {
     setTempBgPath(config.bgCustomPath || '');
   }, [config.bgCustomPath]);
 
-  // Efecto global para menú contextual en todos los campos de texto
-  useEffect(() => {
-    const handleGlobalContextMenu = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        (target.tagName === 'INPUT' && 
-          ['text', 'number', 'password', 'search', 'url'].includes((target as HTMLInputElement).type)) ||
-        target.tagName === 'TEXTAREA'
-      ) {
-        if (isElectron) {
-          e.preventDefault();
-          window.electronAPI!.showTextContextMenu(e.clientX, e.clientY);
-        }
-      }
-    };
-    window.addEventListener('contextmenu', handleGlobalContextMenu);
-    return () => window.removeEventListener('contextmenu', handleGlobalContextMenu);
-  }, []);
+  // El menú contextual de los campos de texto lo gestiona TextFieldContextMenu
+  // (componente montado más abajo): escucha el documento y cubre todos los
+  // campos editables, incluidos los que agregue la app en el futuro.
 
   // Efecto global para sincronizar el estado de drag-and-drop con Electron
   useEffect(() => {
@@ -3549,6 +3535,8 @@ export default function App() {
         confirmModal={confirmModal}
         setConfirmModal={setConfirmModal}
       />
+
+      <TextFieldContextMenu />
 
       <AboutModal
         showAboutModal={showAboutModal}
