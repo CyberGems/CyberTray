@@ -1,4 +1,5 @@
 import type { ImportPlan, ImportSourceConfig } from './lib/shortcutImport';
+import type { CyberTrayConfig } from './lib/configDefaults';
 import type { BackupItem, BackupResult, BackupStatus } from './lib/backup';
 import type { PendingUpdate, UpdateCheckResult } from './lib/update';
 
@@ -48,7 +49,7 @@ declare global {
       openDevTools: () => Promise<{ success: boolean }>;
       exportConfig: (jsonData: string) => Promise<string | null>;
       importConfig: () => Promise<string | null>;
-      saveConfig: (config: any, options?: { broadcastReload?: boolean }) => Promise<{ success: boolean; revision: number }>;
+      saveConfig: (config: Partial<CyberTrayConfig>, options?: { broadcastReload?: boolean }) => Promise<{ success: boolean; revision: number }>;
       loadConfig: () => Promise<any | null>;
       resetConfig: () => Promise<{ success: boolean; backup?: string | null; error?: string }>;
       getConfigPath: () => Promise<string>;

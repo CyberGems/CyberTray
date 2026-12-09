@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
+import type { CyberTrayConfig } from '../src/lib/configDefaults';
 
 // =====================================
 // Electron API Bridge for CyberTray
@@ -71,7 +72,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   importConfig: () => ipcRenderer.invoke('import-config'),
 
   // --- Persistent Storage ---
-  saveConfig: (config: any, options?: { broadcastReload?: boolean }) =>
+  // Partial, exactly like the main-process saveConfig: callers persist
+  // single settings or the whole config.
+  saveConfig: (config: Partial<CyberTrayConfig>, options?: { broadcastReload?: boolean }) =>
     ipcRenderer.invoke('saveConfig', config, options),
   loadConfig: () => ipcRenderer.invoke('loadConfig'),
   resetConfig: () => ipcRenderer.invoke('config:reset'),

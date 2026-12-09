@@ -796,119 +796,6 @@ function migrateGenericUrlIcons(): void {
   }
 }
 
-/**
- * Text for the native Windows dialogs (file pickers, export/import). They are
- * the only part of the UI that never reaches the renderer, so they carry their
- * own table instead of reading the renderer catalog. The text-field edit menu
- * used to live here too; it is now the renderer's own themed menu and reads
- * the JSON catalog like everything else.
- */
-export interface NativeStrings {
-  executables: string;
-  allFiles: string;
-  images: string;
-  audioFiles: string;
-  exportTitle: string;
-  importTitle: string;
-  selectBackground: string;
-  selectSound: string;
-  selectFolder: string;
-  vaultFolder: string;
-  backupFolder: string;
-  storeApp: string;
-}
-
-const NATIVE_TRANSLATIONS: Record<string, NativeStrings> = {
-  en: {
-    executables: 'Executables',
-    allFiles: 'All Files',
-    images: 'Images',
-    audioFiles: 'Audio Files',
-    exportTitle: 'Export Configuration',
-    importTitle: 'Import Configuration',
-    selectBackground: 'Select background image',
-    selectSound: 'Select sound file',
-    selectFolder: 'Select folder',
-    vaultFolder: 'Select vault folder',
-    backupFolder: 'Select backup folder',
-    storeApp: 'Microsoft Store app',
-  },
-  es: {
-    executables: 'Ejecutables',
-    allFiles: 'Todos los archivos',
-    images: 'Imágenes',
-    audioFiles: 'Archivos de audio',
-    exportTitle: 'Exportar Configuración',
-    importTitle: 'Importar Configuración',
-    selectBackground: 'Seleccionar imagen de fondo',
-    selectSound: 'Seleccionar archivo de sonido',
-    selectFolder: 'Seleccionar carpeta',
-    storeApp: 'App de Microsoft Store',
-    vaultFolder: 'Seleccionar carpeta de la bóveda',
-    backupFolder: 'Seleccionar carpeta de respaldos',
-  },
-  de: {
-    executables: 'Programme',
-    allFiles: 'Alle Dateien',
-    images: 'Bilder',
-    audioFiles: 'Audiodateien',
-    exportTitle: 'Konfiguration exportieren',
-    importTitle: 'Konfiguration importieren',
-    selectBackground: 'Hintergrundbild auswählen',
-    selectSound: 'Audiodatei auswählen',
-    selectFolder: 'Ordner auswählen',
-    vaultFolder: 'Dateien-Ordner auswählen',
-    backupFolder: 'Sicherungsordner auswählen',
-    storeApp: 'Microsoft-Store-App',
-  },
-  fr: {
-    executables: 'Exécutables',
-    allFiles: 'Tous les fichiers',
-    images: 'Images',
-    audioFiles: 'Fichiers audio',
-    exportTitle: 'Exporter la configuration',
-    importTitle: 'Importer la configuration',
-    selectBackground: "Choisir une image d'arrière-plan",
-    selectSound: 'Choisir un fichier audio',
-    selectFolder: 'Choisir un dossier',
-    vaultFolder: 'Choisir le dossier Fichiers',
-    backupFolder: 'Choisir le dossier de sauvegarde',
-    storeApp: 'Application Microsoft Store',
-  },
-  it: {
-    executables: 'Eseguibili',
-    allFiles: 'Tutti i file',
-    images: 'Immagini',
-    audioFiles: 'File audio',
-    exportTitle: 'Esporta configurazione',
-    importTitle: 'Importa configurazione',
-    selectBackground: 'Seleziona immagine di sfondo',
-    selectSound: 'Seleziona file audio',
-    selectFolder: 'Seleziona cartella',
-    vaultFolder: 'Seleziona cartella File',
-    backupFolder: 'Seleziona cartella dei backup',
-    storeApp: 'App di Microsoft Store',
-  },
-  pt: {
-    executables: 'Executáveis',
-    allFiles: 'Todos os arquivos',
-    images: 'Imagens',
-    audioFiles: 'Arquivos de áudio',
-    exportTitle: 'Exportar configuração',
-    importTitle: 'Importar configuração',
-    selectBackground: 'Selecionar imagem de fundo',
-    selectSound: 'Selecionar arquivo de áudio',
-    selectFolder: 'Selecionar pasta',
-    vaultFolder: 'Selecionar pasta de Arquivos',
-    backupFolder: 'Selecionar pasta de backups',
-    storeApp: 'App da Microsoft Store',
-  },
-};
-
-function nativeStrings(): NativeStrings {
-  return NATIVE_TRANSLATIONS[resolveLanguage(config.language)] || NATIVE_TRANSLATIONS.en;
-}
-
 type TrayRecentItem = {
   name: string;
   path: string;
@@ -1302,7 +1189,7 @@ function buildTrayMenuState(resetView = false) {
         // El tooltip nativo del menú muestra el destino; un AUMID ahí es un
         // identificador incomprensible, así que las apps de Store muestran su
         // origen.
-        title: isStoreAppUserModelId(item.path) ? nativeStrings().storeApp : item.path,
+        title: isStoreAppUserModelId(item.path) ? translateIn(config.language, 'dialog_store_app') : item.path,
         icon: icon ? icon.toDataURL() : '',
       };
     }),
@@ -3370,12 +3257,11 @@ function registerIpcHandlers() {
 
   ipcMain.handle('select-file', async (_, options) => {
     isDialogOpen = true;
-    const t = nativeStrings();
     const res = await dialog.showOpenDialog(shelfWindow!, {
       properties: ['openFile'],
       filters: options?.filters ?? [
-        { name: t.executables, extensions: ['exe', 'lnk', 'url', 'bat', 'cmd', 'appx', 'msc', 'appref-ms'] },
-        { name: t.allFiles, extensions: ['*'] },
+        { name: translateIn(config.language, 'dialog_filter_executables'), extensions: ['exe', 'lnk', 'url', 'bat', 'cmd', 'appx', 'msc', 'appref-ms'] },
+        { name: translateIn(config.language, 'dialog_filter_all_files'), extensions: ['*'] },
       ],
     });
     isDialogOpen = false;
@@ -3390,9 +3276,9 @@ function registerIpcHandlers() {
   ipcMain.handle('select-image', async () => {
     isDialogOpen = true;
     const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: nativeStrings().selectBackground,
+      title: translateIn(config.language, 'dialog_select_background'),
       properties: ['openFile'],
-      filters: [{ name: nativeStrings().images, extensions: ['jpg', 'png', 'jpeg', 'gif', 'webp'] }],
+      filters: [{ name: translateIn(config.language, 'dialog_filter_images'), extensions: ['jpg', 'png', 'jpeg', 'gif', 'webp'] }],
     });
     isDialogOpen = false;
     showShelf();
@@ -3405,9 +3291,9 @@ function registerIpcHandlers() {
   ipcMain.handle('select-audio', async () => {
     isDialogOpen = true;
     const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: nativeStrings().selectSound,
+      title: translateIn(config.language, 'dialog_select_sound'),
       properties: ['openFile'],
-      filters: [{ name: nativeStrings().audioFiles, extensions: ['mp3', 'wav', 'ogg', 'aac', 'm4a'] }],
+      filters: [{ name: translateIn(config.language, 'dialog_filter_audio'), extensions: ['mp3', 'wav', 'ogg', 'aac', 'm4a'] }],
     });
     isDialogOpen = false;
     showShelf();
@@ -3420,7 +3306,7 @@ function registerIpcHandlers() {
   ipcMain.handle('select-folder', async () => {
     isDialogOpen = true;
     const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: nativeStrings().selectFolder,
+      title: translateIn(config.language, 'dialog_select_folder'),
       properties: ['openDirectory', 'createDirectory'],
     });
     isDialogOpen = false;
@@ -3929,7 +3815,7 @@ function registerIpcHandlers() {
   ipcMain.handle('backup:select-folder', async () => {
     isDialogOpen = true; // Bypasa el autohide (hideOnBlur) mientras el diálogo tiene el foco
     const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: nativeStrings().backupFolder,
+      title: translateIn(config.language, 'dialog_backup_folder'),
       defaultPath: backupService.status().folder,
       properties: ['openDirectory', 'createDirectory'],
     });
@@ -4023,7 +3909,7 @@ function registerIpcHandlers() {
   ipcMain.handle('export-config', async (_, jsonData) => {
     isDialogOpen = true;
     const res = await dialog.showSaveDialog(shelfWindow!, {
-      title: nativeStrings().exportTitle,
+      title: translateIn(config.language, 'dialog_export_title'),
       defaultPath: 'cyber-tray-backup.json',
       filters: [{ name: 'JSON', extensions: ['json'] }]
     });
@@ -4039,7 +3925,7 @@ function registerIpcHandlers() {
   ipcMain.handle('import-config', async () => {
     isDialogOpen = true;
     const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: nativeStrings().importTitle,
+      title: translateIn(config.language, 'dialog_import_title'),
       filters: [{ name: 'JSON', extensions: ['json'] }],
       properties: ['openFile']
     });
@@ -4219,7 +4105,7 @@ function registerIpcHandlers() {
   ipcMain.handle('select-vault-folder', async () => {
     isDialogOpen = true; // Bypasa el autohide (hideOnBlur) mientras el diálogo nativo tiene el foco
     const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: nativeStrings().vaultFolder,
+      title: translateIn(config.language, 'dialog_vault_folder'),
       defaultPath: getVaultPath(),
       properties: ['openDirectory', 'createDirectory'],
     });
