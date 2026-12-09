@@ -6,7 +6,6 @@ import path from 'node:path';
 import { exec, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import fs from 'node:fs';
-import os from 'node:os';
 import crypto from 'node:crypto';
 import { HotspotGesture, type HotspotPosition } from './hotspot-gesture';
 import { createWindowsHotspotCursor } from './windows-hotspot-cursor';
@@ -19,6 +18,19 @@ import { listStartAppIds } from './store-apps';
 import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
 import { formatTrayTooltip } from './tray-tooltip';
 import { cmdFallbackArgs, sanitizePid, windowsTerminalArgs } from './launchGuards';
+import {
+  computeTrayMenuPlacement,
+  TRAY_MENU_EST_HEIGHT,
+  TRAY_MENU_WINDOW_WIDTH,
+  type TrayPoint,
+} from './trayMenuGeometry';
+import {
+  fetchVramInfoInBackground,
+  getDiskInfo,
+  getRunningProcesses,
+  getSystemInfo,
+  invalidateProcessCache,
+} from './systemTelemetry';
 import { htmlLang, resolveLanguage } from '../src/shared/languages';
 import { translateIn } from '../src/locales';
 import { applyImportPlan, reconcileImport, type ImportPlan, type ImportSourceConfig, type ScannedShortcut, type ShortcutRecord } from '../src/lib/shortcutImport';
@@ -959,14 +971,6 @@ function launchShortcutFromTray(item: TrayRecentItem): void {
   })();
 }
 
-const TRAY_MENU_CARD_WIDTH = 292;
-const TRAY_MENU_FLYOUT_WIDTH = 292;
-const TRAY_MENU_FLYOUT_GAP = 4;
-const TRAY_MENU_FLYOUT_SPAN = TRAY_MENU_FLYOUT_GAP + TRAY_MENU_FLYOUT_WIDTH;
-const TRAY_MENU_SHADOW_PAD = 24;
-const TRAY_MENU_WINDOW_WIDTH = TRAY_MENU_CARD_WIDTH + TRAY_MENU_FLYOUT_SPAN + 2 * TRAY_MENU_SHADOW_PAD;
-const TRAY_MENU_EST_HEIGHT = 520;
-
 let trayMenuWin: BrowserWindow | null = null;
 let trayMenuLoaded = false;
 let trayMenuPrewarmTimer: NodeJS.Timeout | null = null;
@@ -994,75 +998,32 @@ function getTrayMenuHtmlPath(): string {
   return candidates[0];
 }
 
+// The placement math lives in trayMenuGeometry (pure and unit-tested); this
+// wrapper only resolves the icon bounds and the monitor work area.
 function trayMenuGeometry(iconBounds: any, _windowW: number, windowH: number) {
-  let b = (iconBounds && typeof iconBounds.x === 'number')
+  const anchor: TrayPoint | null = (iconBounds && typeof iconBounds.x === 'number')
     ? { x: iconBounds.x, y: iconBounds.y, width: iconBounds.width || 0, height: iconBounds.height || 0 }
     : null;
-  if (!b) {
-    let p: any = null;
-    try { p = screen.getCursorScreenPoint(); } catch (_) { p = { x: 0, y: 0 }; }
-    b = { x: p.x, y: p.y, width: 0, height: 0 };
+  let cursor: TrayPoint | null = null;
+  try {
+    const p = screen.getCursorScreenPoint();
+    cursor = { x: p.x, y: p.y, width: 0, height: 0 };
+  } catch {
+    cursor = null;
   }
-  const cx = b.x + b.width / 2;
-  const cy = b.y + b.height / 2;
+  const base = anchor ?? cursor ?? { x: 0, y: 0, width: 0, height: 0 };
+  const cx = base.x + base.width / 2;
+  const cy = base.y + base.height / 2;
   let display: any;
   try { display = screen.getDisplayNearestPoint({ x: cx, y: cy }); }
   catch (_) { display = screen.getPrimaryDisplay(); }
   const work = (display && display.workArea) || { x: 0, y: 0, width: TRAY_MENU_WINDOW_WIDTH, height: windowH };
 
-  const gap = 4;
-  const pad = TRAY_MENU_SHADOW_PAD;
-  const cardW = TRAY_MENU_CARD_WIDTH;
-  const cardH = windowH - 2 * pad;
+  const placement = computeTrayMenuPlacement(anchor, cursor, work, windowH);
+  trayMenuFlyoutSide = placement.flyoutSide;
+  trayMenuVerticalAlign = placement.verticalAlign;
 
-  let cardX: number, cardY: number;
-  let verticalAlign: 'bottom' | 'top' = 'bottom';
-  const dLeft = cx - work.x;
-  const dRight = (work.x + work.width) - cx;
-  const dTop = cy - work.y;
-  const dBottom = (work.y + work.height) - cy;
-
-  if (dBottom <= dLeft && dBottom <= dRight && dBottom <= dTop) {
-    cardX = cx - cardW / 2;
-    cardY = b.y - gap - cardH;
-    verticalAlign = 'bottom';
-  } else if (dTop <= dLeft && dTop <= dRight) {
-    cardX = cx - cardW / 2;
-    cardY = b.y + b.height + gap;
-    verticalAlign = 'top';
-  } else if (dLeft <= dRight) {
-    cardX = b.x + b.width + gap;
-    cardY = cy - cardH / 2;
-    verticalAlign = 'bottom';
-  } else {
-    cardX = b.x - gap - cardW;
-    cardY = cy - cardH / 2;
-    verticalAlign = 'bottom';
-  }
-
-  cardX = Math.min(Math.max(cardX, work.x + 4), work.x + work.width - cardW - 4);
-  cardY = Math.min(Math.max(cardY, work.y + 4), work.y + work.height - cardH - 4);
-
-  const spaceLeft = cardX - work.x;
-  const spaceRight = (work.x + work.width) - (cardX + cardW);
-  const preferLeft = cx >= work.x + work.width / 2;
-  const flyoutSide: 'left' | 'right' = preferLeft
-    ? ((spaceLeft >= TRAY_MENU_FLYOUT_SPAN || spaceLeft >= spaceRight) ? 'left' : 'right')
-    : ((spaceRight >= TRAY_MENU_FLYOUT_SPAN || spaceRight >= spaceLeft) ? 'right' : 'left');
-
-  const mainWindowX = cardX - pad;
-  const rawWindowX = flyoutSide === 'left' ? mainWindowX - TRAY_MENU_FLYOUT_SPAN : mainWindowX;
-  const minWindowX = work.x - pad;
-  const maxWindowX = Math.max(minWindowX, work.x + work.width + pad - TRAY_MENU_WINDOW_WIDTH);
-  const windowX = Math.min(Math.max(rawWindowX, minWindowX), maxWindowX);
-  const minWindowY = work.y - pad;
-  const maxWindowY = Math.max(minWindowY, work.y + work.height + pad - windowH);
-  const windowY = Math.min(Math.max(cardY - pad, minWindowY), maxWindowY);
-
-  trayMenuFlyoutSide = flyoutSide;
-  trayMenuVerticalAlign = verticalAlign;
-
-  return { x: Math.round(windowX), y: Math.round(windowY), width: Math.round(TRAY_MENU_WINDOW_WIDTH), height: Math.round(windowH) };
+  return { x: placement.x, y: placement.y, width: placement.width, height: placement.height };
 }
 
 /**
@@ -2850,76 +2811,6 @@ function startHotspotPolling() {
   schedule(100);
 }
 
-let vramCache: { data: { total: number; name: string } | null; ts: number } | null = null;
-let isFetchingVram = false;
-
-/**
- * VRAM de la GPU.
- *
- * `Win32_VideoController.AdapterRAM` es un entero de 32 bits: en cualquier GPU
- * con más de 4 GB devuelve 4 GB. Por eso se pregunta primero a nvidia-smi
- * (fuente exacta) y solo se recurre a CIM cuando no hay GPU NVIDIA.
- */
-function fetchVramInfoInBackground() {
-  if (isFetchingVram) return;
-  isFetchingVram = true;
-
-  const storeFallback = () => {
-    isFetchingVram = false;
-    if (!vramCache) {
-      vramCache = { data: null, ts: Date.now() };
-    }
-  };
-
-  // 1) nvidia-smi: valor real de VRAM.
-  execFile('nvidia-smi', ['--query-gpu=name,memory.total', '--format=csv,noheader,nounits'], {
-    timeout: 5000,
-    encoding: 'utf-8',
-  }, (err, stdout) => {
-    if (!err && stdout) {
-      const line = String(stdout).split(/\r?\n/).map((l) => l.trim()).find(Boolean);
-      if (line) {
-        const parts = line.split(',').map((p) => p.trim());
-        const totalMb = parseFloat(parts[parts.length - 1]);
-        const name = parts.slice(0, -1).join(',').trim();
-        if (!isNaN(totalMb) && totalMb > 0) {
-          vramCache = {
-            data: {
-              total: Math.round((totalMb / 1024) * 10) / 10,
-              name: name || 'GPU',
-            },
-            ts: Date.now(),
-          };
-          isFetchingVram = false;
-          return;
-        }
-      }
-    }
-
-    // 2) Fallback CIM (valor limitado a 4 GB en GPU modernas).
-    const psCommand = `Get-CimInstance Win32_VideoController | Where-Object { $_.AdapterRAM -gt 0 } | Select-Object -First 1 Name,@{N='AdapterRAM';E={[math]::Round($_.AdapterRAM / 1GB, 2)}} | ConvertTo-Json`;
-    exec(psCommand, { encoding: 'utf-8', timeout: 8000 }, (psErr, psOut) => {
-      if (!psErr && psOut) {
-        try {
-          const gpuData = JSON.parse(psOut);
-          if (gpuData && gpuData.AdapterRAM > 0) {
-            vramCache = {
-              data: {
-                total: gpuData.AdapterRAM,
-                name: gpuData.Name?.trim() || 'GPU',
-              },
-              ts: Date.now(),
-            };
-          }
-        } catch (e) {
-          // ignore JSON parse error
-        }
-      }
-      storeFallback();
-    });
-  });
-}
-
 function normalizeImportSources(input: unknown): ImportSourceConfig[] {
   if (!Array.isArray(input)) return [];
   return input.slice(0, 32).flatMap((raw) => {
@@ -3407,142 +3298,12 @@ function registerIpcHandlers() {
     return { success: true, enabled };
   });
 
-  ipcMain.handle('get-system-info', async () => {
-    // RAM Info
-    const totalMem = os.totalmem();
-    const freeMem = os.freemem();
-    const usedMem = totalMem - freeMem;
-    const memPercent = (usedMem / totalMem) * 100;
-    
-    // CPU Info
-    const cpus = os.cpus();
-    const cpuModel = cpus.length > 0 ? cpus[0].model : 'Unknown';
-    const cpuCores = cpus.length;
+  // Telemetría del sistema: la lógica y las cachés viven en systemTelemetry.
+  ipcMain.handle('get-system-info', async () => getSystemInfo());
 
-    // VRAM Info (cached permanently once successfully loaded, fetched in background)
-    if (!vramCache) {
-      fetchVramInfoInBackground();
-    }
-    const vramInfo = vramCache ? vramCache.data : null;
+  ipcMain.handle('get-disk-info', async () => getDiskInfo());
 
-    return {
-      memory: {
-        total: totalMem / (1024 * 1024 * 1024),
-        used: usedMem / (1024 * 1024 * 1024),
-        percent: memPercent
-      },
-      cpu: {
-        model: cpuModel,
-        cores: cpuCores
-      },
-      vram: vramInfo,
-      uptime: os.uptime()
-    };
-  });
-  let diskCache: { data: any[], ts: number } | null = null;
-  let driveListCache: { drives: string[]; ts: number } | null = null;
-
-  // Lista de unidades locales. wmic está obsoleto y ausente en Windows 11 24H2+,
-  // así que se usa CIM, que sigue disponible.
-  const listLocalDrives = async (): Promise<string[]> => {
-    if (driveListCache && (Date.now() - driveListCache.ts) < 300000) {
-      return driveListCache.drives;
-    }
-    try {
-      const psCommand = `Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Select-Object -ExpandProperty DeviceID`;
-      const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-Command', psCommand], {
-        windowsHide: true,
-        timeout: 8000,
-        encoding: 'utf-8',
-      });
-      const drives = String(stdout || '')
-        .split(/\r?\n/)
-        .map((s) => s.trim())
-        .filter((s) => /^[A-Z]:$/.test(s));
-      driveListCache = { drives, ts: Date.now() };
-      return drives;
-    } catch {
-      return driveListCache?.drives || [];
-    }
-  };
-
-  // Espacio real de la unidad vía statfs: sin procesos hijos y sin datos inventados.
-  const readDriveSpace = async (drive: string) => {
-    try {
-      const stats = await fs.promises.statfs(drive);
-      const totalBytes = stats.blocks * stats.bsize;
-      const freeBytes = stats.bavail * stats.bsize;
-      if (!totalBytes) return null;
-      const usedBytes = totalBytes - freeBytes;
-      const toGb = (bytes: number) => Math.round((bytes / (1024 * 1024 * 1024)) * 10) / 10;
-      return {
-        drive,
-        total: toGb(totalBytes),
-        free: toGb(freeBytes),
-        used: toGb(usedBytes),
-        percent: Math.round((usedBytes / totalBytes) * 100),
-      };
-    } catch {
-      return null;
-    }
-  };
-
-  ipcMain.handle('get-disk-info', async () => {
-    if (diskCache && (Date.now() - diskCache.ts) < 60000) {
-      return diskCache.data;
-    }
-    const drives = await listLocalDrives();
-    const disks = (await Promise.all(drives.map(readDriveSpace))).filter(Boolean);
-    const data = disks as Array<{ drive: string; total: number; free: number; used: number; percent: number }>;
-    diskCache = { data, ts: Date.now() };
-    return data;
-  });
-
-  let processesCache: { data: any[], ts: number } | null = null;
-
-  ipcMain.handle('get-running-processes', async () => {
-    if (processesCache && (Date.now() - processesCache.ts) < 3000) {
-      return processesCache.data;
-    }
-    return new Promise((resolve) => {
-      execFile('tasklist.exe', ['/FO', 'CSV', '/NH'], { timeout: 5000, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }, (err, stdout) => {
-        if (err || !stdout) {
-          resolve(processesCache?.data || []);
-          return;
-        }
-        const lines = stdout.split(/\r?\n/);
-        const processes: Array<{ pid: number, name: string, path: string, memory: number }> = [];
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed) {
-            continue;
-          }
-          const matches = trimmed.match(/"([^"]*)"/g);
-          if (matches && matches.length >= 5) {
-            const name = matches[0].replace(/"/g, '');
-            const pidStr = matches[1].replace(/"/g, '');
-            const memStr = matches[4].replace(/"/g, '');
-
-            const pid = parseInt(pidStr, 10);
-            const cleanedMem = memStr.replace(/[^\d]/g, '');
-            const memoryKb = parseInt(cleanedMem, 10);
-            const memory = isNaN(memoryKb) ? 0 : memoryKb * 1024;
-
-            if (!isNaN(pid) && name) {
-              processes.push({
-                pid,
-                name,
-                path: '',
-                memory
-              });
-            }
-          }
-        }
-        processesCache = { data: processes, ts: Date.now() };
-        resolve(processes);
-      });
-    });
-  });
+  ipcMain.handle('get-running-processes', async () => getRunningProcesses());
 
   ipcMain.handle('kill-process', async (_, pid) => {
     // El pid llega del renderer sin tipos en runtime: se valida antes de
@@ -3556,7 +3317,7 @@ function registerIpcHandlers() {
         if (err) {
           resolve({ success: false, error: err.message });
         } else {
-          processesCache = null; // Invalidate cache immediately on process kill
+          invalidateProcessCache(); // Invalidate cache immediately on process kill
           resolve({ success: true });
         }
       });
