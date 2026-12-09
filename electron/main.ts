@@ -18,6 +18,7 @@ import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from
 import { listStartAppIds } from './store-apps';
 import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
 import { formatTrayTooltip } from './tray-tooltip';
+import { cmdFallbackArgs, sanitizePid, windowsTerminalArgs } from './launchGuards';
 import { htmlLang, resolveLanguage } from '../src/shared/languages';
 import { translateIn } from '../src/locales';
 import { applyImportPlan, reconcileImport, type ImportPlan, type ImportSourceConfig, type ScannedShortcut, type ShortcutRecord } from '../src/lib/shortcutImport';
@@ -3680,8 +3681,14 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle('kill-process', async (_, pid) => {
+    // El pid llega del renderer sin tipos en runtime: se valida antes de
+    // spawning y viaja como argv discreto, nunca interpolado en un comando.
+    const safePid = sanitizePid(pid);
+    if (safePid === null) {
+      return { success: false, error: 'Invalid pid' };
+    }
     return new Promise((resolve) => {
-      exec(`taskkill /F /PID ${pid}`, { windowsHide: true }, (err) => {
+      execFile('taskkill.exe', ['/F', '/PID', String(safePid)], { windowsHide: true }, (err) => {
         if (err) {
           resolve({ success: false, error: err.message });
         } else {
@@ -3994,12 +4001,19 @@ function registerIpcHandlers() {
       if (!fs.existsSync(dir)) {
         return { success: false, error: 'Folder does not exist' };
       }
-      // Windows Terminal si está instalado; si no, la consola clásica.
+      // Windows Terminal si está instalado; si no, la consola clásica. Las
+      // rutas pueden venir de un config importado, así que van como argv
+      // discreto (execFile) o como EncodedCommand: nada se interpola en un
+      // comando de shell.
       execFile('where.exe', ['wt.exe'], { windowsHide: true }, (err) => {
         if (!err) {
-          exec(`wt.exe -d "${dir}"`, { windowsHide: true });
+          execFile('wt.exe', windowsTerminalArgs(dir), { windowsHide: true }, (spawnErr) => {
+            if (spawnErr) console.warn('[TERMINAL] Windows Terminal launch failed:', spawnErr.message);
+          });
         } else {
-          exec(`cmd.exe /c start "" /d "${dir}" cmd.exe`, { windowsHide: true });
+          execFile('powershell.exe', cmdFallbackArgs(dir), { windowsHide: true }, (spawnErr) => {
+            if (spawnErr) console.warn('[TERMINAL] Console fallback launch failed:', spawnErr.message);
+          });
         }
       });
       return { success: true };
