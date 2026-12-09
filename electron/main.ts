@@ -1,5 +1,5 @@
 import { createGitHubStarAction } from './github-star';
-import { app, BrowserWindow, clipboard, ipcMain, shell, Tray, Menu, globalShortcut, screen, nativeImage, dialog, protocol, powerMonitor } from 'electron';
+import { app, BrowserWindow, clipboard, ipcMain, shell, Tray, globalShortcut, screen, nativeImage, dialog, protocol, powerMonitor } from 'electron';
 
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -797,16 +797,13 @@ function migrateGenericUrlIcons(): void {
 }
 
 /**
- * Text for the native Windows dialogs (edit menu, file pickers). They are the
- * only part of the UI that never reaches the renderer, so they carry their own
- * table instead of reading the renderer catalog.
+ * Text for the native Windows dialogs (file pickers, export/import). They are
+ * the only part of the UI that never reaches the renderer, so they carry their
+ * own table instead of reading the renderer catalog. The text-field edit menu
+ * used to live here too; it is now the renderer's own themed menu and reads
+ * the JSON catalog like everything else.
  */
 export interface NativeStrings {
-  cut: string;
-  copy: string;
-  paste: string;
-  delete: string;
-  selectAll: string;
   executables: string;
   allFiles: string;
   images: string;
@@ -823,11 +820,6 @@ export interface NativeStrings {
 
 const NATIVE_TRANSLATIONS: Record<string, NativeStrings> = {
   en: {
-    cut: 'Cut',
-    copy: 'Copy',
-    paste: 'Paste',
-    delete: 'Delete',
-    selectAll: 'Select All',
     executables: 'Executables',
     allFiles: 'All Files',
     images: 'Images',
@@ -842,11 +834,6 @@ const NATIVE_TRANSLATIONS: Record<string, NativeStrings> = {
     storeApp: 'Microsoft Store app',
   },
   es: {
-    cut: 'Cortar',
-    copy: 'Copiar',
-    paste: 'Pegar',
-    delete: 'Eliminar',
-    selectAll: 'Seleccionar todo',
     executables: 'Ejecutables',
     allFiles: 'Todos los archivos',
     images: 'Imágenes',
@@ -861,11 +848,6 @@ const NATIVE_TRANSLATIONS: Record<string, NativeStrings> = {
     backupFolder: 'Seleccionar carpeta de respaldos',
   },
   de: {
-    cut: 'Ausschneiden',
-    copy: 'Kopieren',
-    paste: 'Einfügen',
-    delete: 'Löschen',
-    selectAll: 'Alles auswählen',
     executables: 'Programme',
     allFiles: 'Alle Dateien',
     images: 'Bilder',
@@ -880,11 +862,6 @@ const NATIVE_TRANSLATIONS: Record<string, NativeStrings> = {
     storeApp: 'Microsoft-Store-App',
   },
   fr: {
-    cut: 'Couper',
-    copy: 'Copier',
-    paste: 'Coller',
-    delete: 'Supprimer',
-    selectAll: 'Tout sélectionner',
     executables: 'Exécutables',
     allFiles: 'Tous les fichiers',
     images: 'Images',
@@ -899,11 +876,6 @@ const NATIVE_TRANSLATIONS: Record<string, NativeStrings> = {
     storeApp: 'Application Microsoft Store',
   },
   it: {
-    cut: 'Taglia',
-    copy: 'Copia',
-    paste: 'Incolla',
-    delete: 'Elimina',
-    selectAll: 'Seleziona tutto',
     executables: 'Eseguibili',
     allFiles: 'Tutti i file',
     images: 'Immagini',
@@ -918,11 +890,6 @@ const NATIVE_TRANSLATIONS: Record<string, NativeStrings> = {
     storeApp: 'App di Microsoft Store',
   },
   pt: {
-    cut: 'Recortar',
-    copy: 'Copiar',
-    paste: 'Colar',
-    delete: 'Excluir',
-    selectAll: 'Selecionar tudo',
     executables: 'Executáveis',
     allFiles: 'Todos os arquivos',
     images: 'Imagens',
@@ -3982,6 +3949,16 @@ function registerIpcHandlers() {
     }
   });
 
+  // El menú contextual de campos de texto del renderer lee el portapapeles
+  // para saber si Pegar aplica y para insertar su contenido.
+  ipcMain.handle('clipboard:read-text', () => {
+    try {
+      return { success: true, text: clipboard.readText() };
+    } catch (e: any) {
+      return { success: false, text: '', error: e?.message || e };
+    }
+  });
+
   ipcMain.handle('open-folder', async (_, targetPath) => {
     try {
       const dir = path.dirname(String(targetPath || ''));
@@ -4030,19 +4007,6 @@ function registerIpcHandlers() {
   ipcMain.handle('open-dev-tools', async () => {
     shelfWindow?.webContents.openDevTools({ mode: 'detach' });
     return { success: true };
-  });
-
-  ipcMain.handle('show-text-context-menu', async (_, { x, y }) => {
-    const t = nativeStrings();
-    const menu = Menu.buildFromTemplate([
-      { label: t.cut, role: 'cut' },
-      { label: t.copy, role: 'copy' },
-      { label: t.paste, role: 'paste' },
-      { label: t.delete, role: 'delete' },
-      { type: 'separator' },
-      { label: t.selectAll, role: 'selectAll' }
-    ]);
-    menu.popup({ window: shelfWindow!, x, y });
   });
 
   ipcMain.handle('export-config', async (_, jsonData) => {
