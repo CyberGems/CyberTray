@@ -3431,21 +3431,32 @@ function registerIpcHandlers() {
     return null;
   });
 
+  // Allowlist for get-image-data: this channel turns a renderer-supplied path
+  // into file contents, so it only serves real image formats. Paths with any
+  // other extension (or none) return null instead of acting as an arbitrary
+  // file-read primitive for a compromised renderer or a crafted config.
+  const IMAGE_MIME_BY_EXT: Record<string, string> = {
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.gif': 'image/gif',
+    '.webp': 'image/webp',
+    '.svg': 'image/svg+xml',
+    '.bmp': 'image/bmp',
+    '.ico': 'image/x-icon',
+    '.avif': 'image/avif',
+  };
+
   ipcMain.handle('get-image-data', async (_, filePath) => {
     try {
-      if (fs.existsSync(filePath)) {
-        const buf = fs.readFileSync(filePath);
-        // El MIME debe corresponder al archivo: declararlo siempre como PNG
-        // rompe la previsualización de los JPG que elige el usuario.
-        const ext = path.extname(String(filePath)).toLowerCase();
-        let mime = 'image/png';
-        if (ext === '.jpg' || ext === '.jpeg') mime = 'image/jpeg';
-        else if (ext === '.gif') mime = 'image/gif';
-        else if (ext === '.webp') mime = 'image/webp';
-        else if (ext === '.svg') mime = 'image/svg+xml';
-        else if (ext === '.bmp') mime = 'image/bmp';
-        return `data:${mime};base64,${buf.toString('base64')}`;
-      }
+      const ext = path.extname(String(filePath)).toLowerCase();
+      const mime = IMAGE_MIME_BY_EXT[ext];
+      if (!mime) return null;
+      if (!fs.existsSync(filePath)) return null;
+      const buf = fs.readFileSync(filePath);
+      // El MIME debe corresponder al archivo: declararlo siempre como PNG
+      // rompe la previsualización de los JPG que elige el usuario.
+      return `data:${mime};base64,${buf.toString('base64')}`;
     } catch {}
     return null;
   });
