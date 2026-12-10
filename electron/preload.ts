@@ -223,11 +223,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.on('tray-menu-show', handler);
       return () => { ipcRenderer.removeListener('tray-menu-show', handler); };
     },
-    onReset: (callback: () => void) => {
-      const handler = () => callback();
-      ipcRenderer.on('tray-menu-reset', handler);
-      return () => { ipcRenderer.removeListener('tray-menu-reset', handler); };
-    },
     action: (action: string, payload?: unknown) => ipcRenderer.send('tray-menu-action', action, payload),
     ready: (rect: { width: number; height: number; view: string }) => ipcRenderer.send('tray-menu-ready', rect),
     hide: () => ipcRenderer.send('tray-menu-hide'),

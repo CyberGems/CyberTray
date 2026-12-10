@@ -734,11 +734,5 @@ if (api) {
       });
     });
   }
-  if (api.onReset) {
-    api.onReset(() => {
-      cancelPendingReveal();
-      cancelFlyoutTimers();
-      setActiveFlyout(null);
-    });
-  }
+
 }
