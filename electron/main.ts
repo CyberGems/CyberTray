@@ -13,6 +13,7 @@ import { initUpdater } from './updater';
 import { openTaskbarIconSettings } from './taskbar-settings';
 import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../src/lib/configDefaults';
 import { createImportPipeline, normalizeImportSources, validateImportPlan } from './importPipeline';
+import { createShortcutRegistry } from './shortcutRegistry';
 import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from './store-app-launch';
 import { listStartAppIds } from './store-apps';
 import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
@@ -1752,7 +1753,9 @@ function saveConfig(
     const hotkeySignature = (list?: any[]) =>
       JSON.stringify((list || []).map((s: any) => `${s?.id ?? ''}:${s?.hotkey || ''}:${s?.path || ''}:${s?.arguments || ''}:${s?.cwd || ''}:${s?.isAdmin ? 1 : 0}`));
     if (hotkeySignature(previous.shortcutsList) !== hotkeySignature(config.shortcutsList)) {
-      registerShortcutHotkeys(config.shortcutsList || []);
+      shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
+    void launchShortcutByHotkey(item);
+  });
     }
     fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), 'utf-8');
 
@@ -1827,7 +1830,9 @@ function applyRestoredConfig(): void {
   loadConfig();
   configRevision += 1;
   registerGlobalShortcutKey(config.shortcut);
-  registerShortcutHotkeys(config.shortcutsList || []);
+  shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
+    void launchShortcutByHotkey(item);
+  });
   startHotspotPolling();
   createTray();
   broadcastConfig();
@@ -2287,48 +2292,17 @@ function registerGlobalShortcutKey(shortcut: string): boolean {
 }
 
 // ── ATAJOS POR ACCESO DIRECTO ──
-/**
- * Cada acceso puede tener su propio atajo global. Se registran y liberan
- * junto con la lista de accesos, y si uno está ocupado por otra aplicación se
- * avisa al renderer en lugar de fallar en silencio.
- */
-const registeredShortcutHotkeys = new Map<string, any>();
-
-function normalizeAccelerator(shortcut: string): string {
-  return String(shortcut || '').replace(/Meta/g, 'Super').replace(/Ctrl/g, 'CommandOrControl').trim();
-}
-
-function unregisterShortcutHotkeys(): void {
-  for (const accelerator of registeredShortcutHotkeys.keys()) {
-    globalShortcut.unregister(accelerator);
-  }
-  registeredShortcutHotkeys.clear();
-}
-
-function registerShortcutHotkeys(shortcuts: any[]): void {
-  unregisterShortcutHotkeys();
-  if (!Array.isArray(shortcuts)) return;
-
-  for (const item of shortcuts) {
-    if (!item || !item.hotkey) continue;
-    const accelerator = normalizeAccelerator(item.hotkey);
-    if (!accelerator) continue;
-
-    try {
-      const registered = globalShortcut.register(accelerator, () => {
-        void launchShortcutByHotkey(item);
-      });
-      if (registered) {
-        registeredShortcutHotkeys.set(accelerator, item);
-      } else {
-        notifyHotkeyConflict(item, item.hotkey);
-      }
-    } catch (err) {
-      console.warn(`No se pudo registrar el atajo ${accelerator}:`, err);
-      notifyHotkeyConflict(item, item.hotkey);
-    }
-  }
-}
+// La orquestación de los atajos globales por acceso vive en shortcutRegistry
+// (pura y testeable); aquí solo se cablean las llamadas de Windows y el aviso
+// al renderer cuando un atajo está ocupado.
+const shortcutRegistry = createShortcutRegistry({
+  register: (accelerator, callback) => globalShortcut.register(accelerator, callback),
+  unregister: (accelerator) => globalShortcut.unregister(accelerator),
+  onConflict: (item, hotkey) => notifyHotkeyConflict(item, hotkey),
+  onRegisterError: (accelerator, error) => {
+    console.warn(`No se pudo registrar el atajo ${accelerator}:`, error);
+  },
+});
 
 function notifyHotkeyConflict(item: any, hotkey: string): void {
   console.warn(`Atajo ocupado: ${hotkey} (${item?.name || 'acceso'})`);
@@ -3972,10 +3946,14 @@ app.whenReady().then(async () => {
   // si se dejara para la primera importación, bloquearía a todos los workers.
   setTimeout(() => { void getGenericShortcutIconHashes(); }, 1500);
   registerGlobalShortcutKey(config.shortcut);
-  registerShortcutHotkeys(config.shortcutsList || []);
+  shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
+    void launchShortcutByHotkey(item);
+  });
   // Se repite el registro unos segundos después: el renderer todavía no está
   // escuchando al arrancar, y así los conflictos de atajo se pueden notificar.
-  setTimeout(() => registerShortcutHotkeys(config.shortcutsList || []), 2500);
+  setTimeout(() => shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
+    void launchShortcutByHotkey(item);
+  }), 2500);
   updateCachedDisplays();
   startHotspotPolling();
   startDesktopWatcherIfEnabled();
@@ -4072,7 +4050,7 @@ app.on('will-quit', () => {
     trayPinTipWin = null;
   }
   globalShortcut.unregisterAll();
-  unregisterShortcutHotkeys();
+  shortcutRegistry.unregisterAll();
   stopHotspotPolling();
   stopDesktopWatcher();
   backupService.stop();

@@ -3,6 +3,7 @@ import { RotateCcw, X } from 'lucide-react';
 import { translate } from '../locales';
 import { isElectron } from '../lib/appUtils';
 import { DEFAULT_GLOBAL_SHORTCUT } from '../lib/configDefaults';
+import { isRecordableChord } from '../lib/shortcutChords';
 
 interface HotkeyInputProps {
   /** Atajo actual, cadena vacía si está desactivado. */
@@ -65,14 +66,15 @@ export default function HotkeyInput({ value, onChange, label, playBeep, classNam
     if (event.shiftKey) parts.push('Shift');
     if (event.metaKey) parts.push('Meta');
 
-    if (parts.length === 0) {
+    const rawKey = event.key === ' ' ? 'Space' : event.key;
+    const mainKey = rawKey.length === 1 ? rawKey.toUpperCase() : rawKey;
+    const chord = [...parts, mainKey].join('+');
+    // La regla de acordes de la suite vive en un solo sitio: lib/shortcutChords.
+    if (!isRecordableChord(chord)) {
       setError(translate('general_shortcut_invalid'));
       return;
     }
-
-    const rawKey = event.key === ' ' ? 'Space' : event.key;
-    const mainKey = rawKey.length === 1 ? rawKey.toUpperCase() : rawKey;
-    await applyShortcut([...parts, mainKey].join('+'));
+    await applyShortcut(chord);
   };
 
   const isDefault = value === DEFAULT_GLOBAL_SHORTCUT;
