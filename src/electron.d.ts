@@ -54,7 +54,7 @@ declare global {
       resetConfig: () => Promise<{ success: boolean; backup?: string | null; error?: string }>;
       getConfigPath: () => Promise<string>;
       openDataFolder: () => Promise<void>;
-      onReloadConfig: (callback: (nextConfig?: any) => void) => () => void;
+      onReloadConfig: (callback: (nextConfig?: CyberTrayConfig) => void) => () => void;
       setAlwaysOnTop: (enabled: boolean) => Promise<{ success: boolean }>;
       onAlwaysOnTopBlurAttempt: (callback: () => void) => () => void;
       onOpenSettings: (callback: () => void) => () => void;

@@ -1,5 +1,8 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { CyberTrayConfig } from '../src/lib/configDefaults';
+import type { PendingUpdate } from '../src/lib/update';
+import type { NotificationState } from '../src/lib/notificationCenter';
+import type { TrayMenuState } from './trayMenuState';
 
 // =====================================
 // Electron API Bridge for CyberTray
@@ -80,7 +83,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   resetConfig: () => ipcRenderer.invoke('config:reset'),
   getConfigPath: () => ipcRenderer.invoke('get-config-path'),
   openDataFolder: () => ipcRenderer.invoke('open-data-folder'),
-  onReloadConfig: (callback: (nextConfig?: any) => void) => {
+  onReloadConfig: (callback: (nextConfig?: CyberTrayConfig) => void) => {
     const handler = (_event: any, nextConfig?: any) => {
       callback(nextConfig);
     };
@@ -134,7 +137,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setAutoUpdate: (enabled: boolean) => ipcRenderer.invoke('set-auto-update', enabled),
   openExternal: (url: string) => ipcRenderer.invoke('open-external', url),
   starRepository: () => ipcRenderer.invoke('github:star'),
-  onUpdateStatus: (callback: (status: any) => void) => {
+  onUpdateStatus: (callback: (status: PendingUpdate | null) => void) => {
     const handler = (_event: any, status: any) => callback(status);
     ipcRenderer.on('update:status', handler);
     return () => { ipcRenderer.removeListener('update:status', handler); };
@@ -200,7 +203,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     clear: () => ipcRenderer.invoke('notifications:clear'),
     addItems: (payload: { keys: string[]; categoryId: string }) => ipcRenderer.invoke('notifications:add-items', payload),
     openCenter: () => ipcRenderer.invoke('notifications:open-center'),
-    onChanged: (callback: (state: any) => void) => {
+    onChanged: (callback: (state: NotificationState) => void) => {
       const handler = (_event: any, state: any) => callback(state);
       ipcRenderer.on('notifications:changed', handler);
       return () => { ipcRenderer.removeListener('notifications:changed', handler); };
@@ -214,7 +217,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // --- Custom tray menu ---
   trayMenu: {
-    onState: (callback: (state: any) => void) => {
+    onState: (callback: (state: TrayMenuState) => void) => {
       const handler = (_event: any, state: any) => callback(state);
       ipcRenderer.on('tray-menu-state', handler);
       return () => { ipcRenderer.removeListener('tray-menu-state', handler); };
