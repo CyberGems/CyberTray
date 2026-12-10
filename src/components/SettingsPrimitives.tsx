@@ -1,0 +1,142 @@
+/**
+ * Shared building blocks of the settings tabs: tone badges, section heads,
+ * toggle cards, background presets and action rows. They live apart from
+ * SettingsPanel so each tab component imports them without a cycle.
+ */
+import type { Attributes, ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import { useBundledAssetUrl } from '../lib/useBundledAsset';
+import Toggle from './Toggle';
+
+const ICON_TONES = {
+  cyan: { wrap: 'bg-cyan-500/10 border-cyan-500/20', icon: 'text-cyan-400', toggle: 'bg-cyan-500', ring: 'focus-visible:ring-cyan-500/50' },
+  blue: { wrap: 'bg-blue-500/10 border-blue-500/20', icon: 'text-blue-400', toggle: 'bg-blue-500', ring: 'focus-visible:ring-blue-500/50' },
+  amber: { wrap: 'bg-amber-500/10 border-amber-500/20', icon: 'text-amber-400', toggle: 'bg-amber-500', ring: 'focus-visible:ring-amber-500/50' },
+  purple: { wrap: 'bg-purple-500/10 border-purple-500/20', icon: 'text-purple-400', toggle: 'bg-purple-500', ring: 'focus-visible:ring-purple-500/50' },
+  slate: { wrap: 'bg-slate-500/10 border-slate-500/20', icon: 'text-slate-400', toggle: 'bg-slate-500', ring: 'focus-visible:ring-slate-500/50' },
+  emerald: { wrap: 'bg-emerald-500/10 border-emerald-500/20', icon: 'text-emerald-400', toggle: 'bg-emerald-500', ring: 'focus-visible:ring-emerald-500/50' },
+  red: { wrap: 'bg-red-500/10 border-red-500/20', icon: 'text-red-400', toggle: 'bg-red-500', ring: 'focus-visible:ring-red-500/50' },
+} as const;
+
+export type IconTone = keyof typeof ICON_TONES;
+
+export function BadgeIcon({ icon: Icon, tone }: { icon: LucideIcon; tone: IconTone }) {
+  const t = ICON_TONES[tone];
+  return (
+    <div className={`p-2 rounded-lg border shrink-0 ${t.wrap}`}>
+      <Icon className={`w-4 h-4 ${t.icon}`} />
+    </div>
+  );
+}
+
+export function SectionHead({
+  icon: Icon,
+  title,
+  desc,
+}: {
+  icon: LucideIcon;
+  title: string;
+  desc?: string;
+}) {
+  return (
+    <div className="flex items-start gap-2 mb-3">
+      <Icon className="w-4 h-4 text-slate-500 mt-px shrink-0" />
+      <div className="min-w-0">
+        <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{title}</h4>
+        {desc && <p className="text-xs text-slate-500 mt-1">{desc}</p>}
+      </div>
+    </div>
+  );
+}
+
+export function ToggleCard({
+  icon,
+  tone,
+  title,
+  desc,
+  on,
+  onClick,
+  children,
+}: {
+  icon: LucideIcon;
+  tone: IconTone;
+  title: string;
+  desc: string;
+  on: boolean;
+  onClick: () => void;
+  children?: ReactNode;
+}) {
+  const t = ICON_TONES[tone];
+  return (
+    <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
+      <div className="flex items-start gap-3">
+        <BadgeIcon icon={icon} tone={tone} />
+        <div className="min-w-0 flex-1">
+          <h5 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight">{title}</h5>
+          <p className="text-xs text-slate-400 mt-1 leading-snug">{desc}</p>
+        </div>
+        <Toggle on={on} onClick={onClick} colorClass={t.toggle} ringClass={t.ring} ariaLabel={title} className="mt-0.5" />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function BackgroundPreset({
+  id,
+  name,
+  path,
+  selected,
+  onSelect,
+}: {
+  id: string;
+  name: string;
+  path: string;
+  selected: boolean;
+  onSelect: () => void;
+} & Attributes) {
+  const src = useBundledAssetUrl(path);
+  return (
+    <button
+      onClick={onSelect}
+      aria-pressed={selected}
+      data-preset={id}
+      className={`h-20 rounded-xl border relative overflow-hidden transition-all text-left flex flex-col justify-end p-2 cursor-pointer group ${
+        selected
+          ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] scale-[1.02] shadow-[0_0_10px_var(--neon-glow-color-raw)]'
+          : 'border-slate-950 hover:border-slate-900'
+      }`}
+    >
+      <img src={src} alt={name} className="absolute inset-0 w-full h-full object-cover z-0 group-hover:scale-105 transition-transform duration-300" />
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent z-1" />
+      <span className="text-[9px] font-cyber font-extrabold text-white tracking-widest relative z-2 uppercase">{name}</span>
+    </button>
+  );
+}
+
+export function ActionRow({
+  icon,
+  tone,
+  title,
+  desc,
+  children,
+}: {
+  icon: LucideIcon;
+  tone: IconTone;
+  title: string;
+  desc: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 bg-black/40 p-4 rounded-xl border border-white/5">
+      <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
+        <BadgeIcon icon={icon} tone={tone} />
+        <div className="min-w-0">
+          <h4 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight">{title}</h4>
+          <p className="text-xs text-slate-500 mt-1 leading-relaxed">{desc}</p>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
