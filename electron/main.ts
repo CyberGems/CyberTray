@@ -3,8 +3,7 @@ import { app, BrowserWindow, ipcMain, shell, Tray, globalShortcut, screen, nativ
 
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { exec, execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { exec } from 'node:child_process';
 import fs from 'node:fs';
 import { HotspotGesture, type HotspotPosition } from './hotspot-gesture';
 import { createWindowsHotspotCursor } from './windows-hotspot-cursor';
@@ -34,7 +33,6 @@ import {
   type TrayRecentItem,
 } from './trayRecents';
 import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from './store-app-launch';
-import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
 import { formatTrayTooltip } from './tray-tooltip';
 import {
   fetchVramInfoInBackground,
@@ -43,12 +41,13 @@ import { htmlLang, resolveLanguage } from '../src/shared/languages';
 import { translateIn } from '../src/locales';
 import { type ScannedShortcut } from '../src/lib/shortcutImport';
 import { UNCATEGORIZED_ID, type CyberFolder } from '../src/lib/appUtils';
+import { protocolScheme } from '../src/lib/shortcutPath';
 import { createBackupService } from './backups';
 import { createTrayMenuWindow } from './trayMenuWindow';
+import { createShortcutResolver } from './shortcutResolver';
 import { lockNavigation } from './windowSecurity';
 import {
   createIconPipeline,
-  SMALL_ICON_PX,
   type StoredShortcut,
 } from './iconPipeline';
 import type { IpcContext, LibraryCandidate } from './ipc/context';
@@ -76,8 +75,6 @@ import type { NotificationItem } from '../src/lib/notificationCenter';
 // tray, la ventana y todo el IPC mientras el hijo de PowerShell corre.
 const starRepository = createGitHubStarAction(() => shell.openExternal('https://github.com/CyberGems/CyberTray'));
 ipcMain.handle('github:star', () => starRepository());
-
-const execFileAsync = promisify(execFile);
 
 // Registrar el protocolo antes de que la app esté lista
 protocol.registerSchemesAsPrivileged([
@@ -195,10 +192,7 @@ const {
   embedIconsInBackupPayload,
   iconKeyForPath,
   persistPngBuffer,
-  persistNativeIcon,
-  requestIconPng,
-  extractIconPngWithPowerShell,
-  isGenericShortcutIcon,
+
   resolvePackagedAppLogos,
   packagedIdentityFromLnk,
   prefetchImportIcons,
@@ -207,6 +201,16 @@ const {
   migrateConfigIconsToDisk,
   migrateGenericUrlIcons,
 } = iconPipeline;
+
+// La resolución de accesos vive en shortcutResolver (Electron inyectado).
+const shortcutResolver = createShortcutResolver({
+  readShortcutLink: (linkPath) => shell.readShortcutLink(linkPath),
+  getFileIcon: (targetPath, options) => app.getFileIcon(targetPath, options),
+  createImageFromBuffer: (buffer) => nativeImage.createFromBuffer(buffer),
+  createImageFromPath: (filePath) => nativeImage.createFromPath(filePath),
+  icons: iconPipeline,
+});
+const { resolveFullFileInfo, refreshShortcutIcon } = shortcutResolver;
 
 // El menú de bandeja vive en trayMenuWindow (estado y ciclo de vida propios).
 const trayMenuWindow = createTrayMenuWindow({
@@ -230,15 +234,6 @@ function setTrayRecents(items: unknown[]): void {
   lastTrayRecentsKey = key;
   trayRecents = next;
   rebuildTrayMenu();
-}
-
-/**
- * Protocolo de un destino (`steam://`, `https://`, `mailto:`), o cadena vacía si
- * es una ruta. Se exigen dos letras o más para no confundir la unidad `C:`.
- */
-function protocolScheme(target: string): string {
-  const match = String(target || '').trim().match(/^([a-z][a-z0-9+.\-]+):/i);
-  return match ? match[1].toLowerCase() : '';
 }
 
 async function launchAppInternal(
@@ -1318,328 +1313,6 @@ async function launchShortcutByHotkey(item: LaunchableShortcut): Promise<void> {
   // El renderer lleva la cuenta de usos, igual que con el menú del tray.
   if (shelfWindow && !shelfWindow.isDestroyed()) {
     shelfWindow.webContents.send('shortcut-launched', { path: item.path, name: item.name });
-  }
-}
-
-// ── FILE RESOLUTION & POWERSHELL LNK RESOLVER ──
-async function resolveFullFileInfo(filePath: string) {
-  try {
-    let normalized = path.resolve(filePath.trim().replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1'));
-    let ext = path.extname(normalized).toLowerCase();
-    let resolvedPath = normalized;
-    let resolvedName = path.basename(normalized, ext);
-    let resolvedArgs = '';
-    let resolvedCwd = '';
-    let iconFileUrl = '';
-    let iconSourcePath = '';
-    const iconStartedAt = Date.now();
-    let iconDebugStep = '';
-    // Destino real del acceso. Se guarda aparte de `resolvedPath` porque los
-    // accesos de apps empaquetadas apuntan a un AUMID (que sirve para lanzar
-    // pero no es un archivo del que extraer un icono).
-    let iconTargetPath = '';
-    // Un acceso de Steam resuelto a su ejecutable: el icono del `.exe` manda
-    // sobre el `.ico` que declara el propio acceso.
-    let preferTargetIcon = false;
-    let targetExists = true;
-    // App empaquetada resuelta a su AUMID: el icono ya no puede salir del
-    // destino (un AUMID no es un archivo), así que se usa el logo del paquete.
-    let packagedFamily = '';
-
-    if (ext === '.lnk') {
-      // Conservar el nombre propio del acceso (ej. "factorio SeaBlock") en vez del
-      // basename del ejecutable destino, que seria identico para todos los .lnk.
-      const lnkName = resolvedName;
-      try {
-        const shortcut = shell.readShortcutLink(normalized);
-        // Capturar argumentos y directorio de trabajo del acceso para poder
-        // relanzarlo tal cual (clave para apps como Factorio con flags de mod).
-        resolvedArgs = shortcut.args || '';
-        resolvedCwd = shortcut.cwd || '';
-        iconSourcePath = shortcut.icon || '';
-        if (shortcut.target && fs.existsSync(shortcut.target)) {
-          iconTargetPath = path.resolve(shortcut.target);
-        }
-        // Un AUMID con `!` identifica un paquete instalado y es la única forma
-        // de lanzarlo, así que se respeta. Las apps Electron escriben en cambio
-        // identificadores sueltos ("bot.cline.app", "com.pais.walkie") que no
-        // apuntan a ningún archivo: ahí interesa la ruta real del ejecutable,
-        // que es además lo que el usuario espera leer bajo el nombre.
-        const shortcutAumid = String(shortcut.appUserModelId || '').trim();
-        const isPackagedAumid = shortcutAumid.includes('!');
-        if (isPackagedAumid) {
-          resolvedPath = shortcutAumid;
-          packagedFamily = shortcutAumid.split('!')[0];
-          targetExists = true;
-        } else if (iconTargetPath) {
-          resolvedPath = iconTargetPath;
-        } else if (shortcutAumid) {
-          resolvedPath = shortcutAumid;
-          targetExists = true;
-        } else {
-          // App empaquetada importada del escritorio: su destino vive en
-          // `C:\Program Files\WindowsApps`, que el proceso no puede leer, así
-          // que el shell no da ni target ni AUMID. La identidad del paquete sí
-          // está escrita en el propio `.lnk`; con ella el acceso se guarda
-          // como app de Store y deja de depender del archivo original.
-          const packaged = await packagedIdentityFromLnk(normalized);
-          if (packaged) {
-            resolvedPath = packaged.aumid;
-            packagedFamily = packaged.family;
-            targetExists = true;
-          } else {
-            // Fallback con PowerShell (asíncrono para no bloquear el proceso main).
-            const escapedPath = normalized.replace(/'/g, "''");
-            const psCommand = `$s = New-Object -ComObject WScript.Shell; $s.CreateShortcut('${escapedPath}').TargetPath`;
-            const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-Command', psCommand], {
-              windowsHide: true,
-              timeout: 8000,
-              encoding: 'utf-8',
-            });
-            const output = String(stdout || '').trim();
-            if (output && fs.existsSync(output)) {
-              resolvedPath = path.resolve(output);
-              iconTargetPath = resolvedPath;
-              targetExists = true;
-            } else {
-              targetExists = false;
-            }
-          }
-        }
-        // El target solo se usa para lanzar y extraer el icono; el nombre visible
-        // sigue siendo el del .lnk.
-        ext = path.extname(resolvedPath).toLowerCase();
-        resolvedName = lnkName;
-        // Una app de Store no admite directorio de trabajo: conservarlo haría
-        // que el lanzamiento fallara.
-        if (isStoreAppUserModelId(resolvedPath)) resolvedCwd = '';
-      } catch (e) {
-        console.error('Error resolving .lnk file:', e);
-      }
-    } else if (ext === '.url') {
-      const content = await fs.promises.readFile(normalized, 'utf8');
-      const url = content.match(/^\s*URL\s*=\s*(.+)\s*$/im)?.[1]?.trim();
-      if (!url) return null;
-      const customIcon = content.match(/^\s*IconFile\s*=\s*(.+)\s*$/im)?.[1]?.trim();
-      if (customIcon) {
-        iconSourcePath = customIcon.replace(/%([^%]+)%/g, (match, name) => process.env[String(name)] || match);
-      }
-      resolvedName = path.basename(normalized, ext);
-      resolvedPath = url;
-      targetExists = true;
-
-      // Steam guarda sus accesos como `steam://rungameid/<id>`: es una orden de
-      // lanzamiento, no una ruta, así que bajo el nombre no informa de nada y no
-      // permite abrir la carpeta. Se busca el ejecutable real en los manifiestos
-      // del cliente; si el juego ya no está instalado se conserva la URL, que
-      // sigue siendo lanzable.
-      const steamAppId = steamAppIdFromUrl(url);
-      if (steamAppId) {
-        const executable = await resolveSteamGameExecutable(steamAppId, { iconPath: iconSourcePath });
-        if (executable) {
-          resolvedPath = executable;
-          ext = '.exe';
-          // El `.ico` de Steam a veces solo trae 32 px; el ejecutable del juego
-          // suele tener el icono a resolución completa.
-          preferTargetIcon = true;
-        }
-      }
-    }
-
-    const iconKey = iconKeyForPath(resolvedPath);
-    if (iconSourcePath) {
-      // Los accesos guardan el icono como "archivo.ico,0": el índice no forma
-      // parte de la ruta y pasarlo a nativeImage haría fallar la extracción.
-      iconSourcePath = iconSourcePath.trim().replace(/^"(.*)"$/, '$1').replace(/,\s*-?\d+$/, '');
-      if (!path.isAbsolute(iconSourcePath)) {
-        iconSourcePath = path.resolve(path.dirname(normalized), iconSourcePath);
-      }
-      if (!fs.existsSync(iconSourcePath)) iconSourcePath = '';
-    }
-
-    // Un `.url` sin IconFile propio solo puede devolver el globo 3D genérico
-    // de Windows. No se extrae: la interfaz dibuja un glifo vectorial.
-    const skipGenericUrlIcon = ext === '.url' && !iconSourcePath;
-
-    // El icono se busca en el icono propio del acceso, luego en el destino real
-    // y solo al final en el propio `.lnk` (que para las apps empaquetadas es lo
-    // único que hay, y Windows resuelve ahí el logo del paquete).
-    const targetIsFile = fs.existsSync(resolvedPath) && !resolvedPath.toLowerCase().endsWith('.lnk');
-    const iconLookupSource = (preferTargetIcon && targetIsFile)
-      ? resolvedPath
-      : (iconSourcePath || iconTargetPath || (fs.existsSync(resolvedPath) ? resolvedPath : normalized));
-
-    // 1) Icono propio declarado por el acceso (`.ico`): suele traer 256 px.
-    let pendingSmallIconPath = '';
-    if (!skipGenericUrlIcon && iconSourcePath) {
-      try {
-        const icon = nativeImage.createFromPath(iconSourcePath);
-        if (icon && !icon.isEmpty() && !(await isGenericShortcutIcon(icon))) {
-          const size = icon.getSize();
-          if (preferTargetIcon && Math.max(size.width, size.height) < SMALL_ICON_PX) {
-            // Demasiado pequeño para el estante: se guarda como último recurso
-            // y se deja pasar antes al icono del ejecutable.
-            pendingSmallIconPath = iconSourcePath;
-          } else {
-            iconFileUrl = persistNativeIcon(icon, iconKey);
-            iconDebugStep = 'ico';
-          }
-        }
-      } catch (e) {
-        console.warn('Error reading shortcut icon file:', e);
-      }
-    }
-
-    // 2) Icono del ejecutable real a 256 px con transparencia. Se salta los
-    // `.lnk` porque `PrivateExtractIcons` no resuelve su destino y solo
-    // devolvería el icono del propio acceso.
-    if (!iconFileUrl && !skipGenericUrlIcon && fs.existsSync(iconLookupSource)
-      && !iconLookupSource.toLowerCase().endsWith('.lnk')) {
-      try {
-        const cachedHit = iconPipeline.hasIconPngCached(iconLookupSource);
-        const png = await requestIconPng(iconLookupSource);
-        if (png) {
-          const candidate = nativeImage.createFromBuffer(png);
-          if (!(await isGenericShortcutIcon(candidate))) {
-            iconFileUrl = persistPngBuffer(png, iconKey);
-            iconDebugStep = cachedHit ? '256' : '256-late';
-          }
-        }
-      } catch (e) {
-        console.warn('Error extracting high resolution icon:', e);
-      }
-    }
-
-    // 2b) App empaquetada sin destino: el logo del paquete es el único que
-    // existe a resolución completa y sin la flecha de acceso.
-    if (!iconFileUrl && !skipGenericUrlIcon && !iconTargetPath && (packagedFamily || ext === '.lnk')) {
-      const cacheKey = resolvedName.toLowerCase();
-      if (packagedFamily && !iconPipeline.hasPackagedLogo(cacheKey) && !iconPipeline.isPackagedLogoMiss(cacheKey)) {
-        iconPipeline.markPackagedLogoMiss(cacheKey);
-        await resolvePackagedAppLogos([{ name: resolvedName, family: packagedFamily }]);
-      }
-      const packaged = iconPipeline.getPackagedLogo(cacheKey);
-      if (packaged) {
-        const candidate = nativeImage.createFromBuffer(packaged);
-        if (!candidate.isEmpty() && !(await isGenericShortcutIcon(candidate))) {
-          iconFileUrl = persistPngBuffer(packaged, iconKey);
-          iconDebugStep = 'pkg';
-        }
-      }
-    }
-
-    // 3) Icono de 32 px del shell, para lo que no tiene archivo propio.
-    if (!iconFileUrl && !skipGenericUrlIcon && fs.existsSync(iconLookupSource)) {
-      try {
-        let icon = await app.getFileIcon(iconLookupSource, { size: 'large' });
-        if (!icon || icon.isEmpty()) {
-          icon = await app.getFileIcon(iconLookupSource, { size: 'normal' });
-        }
-        if (icon && !icon.isEmpty() && !(await isGenericShortcutIcon(icon))) {
-          iconFileUrl = persistNativeIcon(icon, iconKey);
-        }
-      } catch (e) {
-        console.warn('Error getFileIcon:', e);
-      }
-    }
-
-    // 4) Último recurso con PowerShell: es la vía que sí devuelve el logo real
-    // cuando `getFileIcon` solo sabe dar la ventana genérica.
-    if (!iconFileUrl && !skipGenericUrlIcon) {
-      try {
-        const pngBuffer = await extractIconPngWithPowerShell(iconLookupSource);
-        if (pngBuffer) {
-          const candidate = nativeImage.createFromBuffer(pngBuffer);
-          if (!(await isGenericShortcutIcon(candidate))) {
-            iconFileUrl = persistPngBuffer(pngBuffer, iconKey);
-            iconDebugStep = 'ps32';
-          }
-        }
-      } catch (psErr) {
-        console.warn('PowerShell icon fallback failed:', psErr);
-      }
-    }
-
-    // 5) Último recurso: el `.ico` que declaraba el acceso aunque sea pequeño.
-    // Mejor su logo real a 32 px que un glifo o un icono ajeno.
-    if (!iconFileUrl && pendingSmallIconPath) {
-      try {
-        const icon = nativeImage.createFromPath(pendingSmallIconPath);
-        if (icon && !icon.isEmpty()) {
-          iconFileUrl = persistNativeIcon(icon, iconKey);
-          iconDebugStep = 'ico-small';
-        }
-      } catch (e) {
-        console.warn('Error reading small shortcut icon:', e);
-      }
-    }
-
-    if (process.env.CYBERTRAY_ICON_DEBUG) {
-      console.log(`[icons] ${path.basename(normalized)} -> ${iconDebugStep || 'glyph'} (${Date.now() - iconStartedAt}ms)`);
-    }
-
-    const resolvedScheme = protocolScheme(resolvedPath);
-    return {
-      name: resolvedName,
-      path: resolvedPath,
-      ext,
-      // Un destino con protocolo no es un archivo: existe mientras el sistema
-      // sepa abrirlo (es el caso de `steam://` de un juego desinstalado).
-      exists: targetExists && (
-        isStoreAppUserModelId(resolvedPath)
-        || (resolvedScheme !== '' && resolvedScheme !== 'file')
-        || fs.existsSync(resolvedPath)
-      ),
-      iconPath: iconFileUrl,
-      arguments: resolvedArgs,
-      cwd: resolvedCwd,
-    };
-  } catch (err) {
-    console.error('Error resolveFullFileInfo:', err);
-    return null;
-  }
-}
-
-/**
- * Vuelve a extraer el icono de un acceso ya guardado.
- *
- * Sirve para el caso en que la aplicación cambia su logo después de una
- * actualización: la copia persistida en `userData/icons` sigue siendo válida,
- * así que nada la reemplaza por sí solo. Aquí se descarta lo memorizado y se
- * repite la resolución, que vuelve a guardar el PNG con un nombre nuevo (lleva
- * un resumen del contenido), de modo que la interfaz pide la imagen otra vez.
- */
-async function refreshShortcutIcon(
-  targetPath: string,
-  shortcutName: string,
-): Promise<{ success: boolean; iconPath?: string; error?: string }> {
-  const raw = String(targetPath || '').trim();
-  if (!raw) return { success: false, error: 'empty-path' };
-
-  try {
-    // Una app de Store no tiene archivo del que extraer nada: su logo sale del
-    // manifiesto del paquete y solo se puede volver a pedir por su familia.
-    if (isStoreAppUserModelId(raw)) {
-      const family = raw.split('!')[0];
-      const name = String(shortcutName || '').trim() || family.split('_')[0];
-      const cacheKey = name.toLowerCase();
-      iconPipeline.deletePackagedLogo(cacheKey);
-      iconPipeline.forgetPackagedLogoMiss(cacheKey);
-      await resolvePackagedAppLogos([{ name, family }]);
-      const buffer = iconPipeline.getPackagedLogo(cacheKey);
-      if (!buffer) return { success: false, error: 'not-found' };
-      return { success: true, iconPath: persistPngBuffer(buffer, iconKeyForPath(raw)) };
-    }
-
-    // La extracción a 256 px también está memorizada por ruta: sin vaciarla, un
-    // cambio de logo en el mismo ejecutable devolvería el PNG antiguo.
-    iconPipeline.clearIconPngCache();
-    const info = await resolveFullFileInfo(raw);
-    if (!info || !info.iconPath) return { success: false, error: 'not-found' };
-    return { success: true, iconPath: info.iconPath };
-  } catch (error) {
-    console.error('Error refreshing shortcut icon:', error);
-    return { success: false, error: String((error as Error)?.message || error) };
   }
 }
 
