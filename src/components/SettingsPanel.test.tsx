@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import SettingsPanel from './SettingsPanel';
 import { LANGUAGE_OPTIONS, resolveLanguage } from '../shared/languages';
 import { setLocale } from '../locales';
+import { createDefaultConfig } from '../lib/configDefaults';
 
 const noop = () => undefined;
 
@@ -31,6 +32,7 @@ const props = {
   setSettingsTab: noop,
   settingsSaved: false,
   config: {
+    ...createDefaultConfig(),
     monitorId: 'follow-cursor',
     shortcut: 'Alt+Shift+T',
     hideOnBlur: true,

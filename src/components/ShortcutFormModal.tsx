@@ -5,7 +5,7 @@ import {
   SlidersHorizontal, Star, Trash2, Upload, X,
 } from 'lucide-react';
 import { translate } from '../locales';
-import { isElectron } from '../lib/appUtils';
+import { isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
 import { shortcutIconSrc } from '../lib/iconSrc';
 import ShortcutGlyph from './ShortcutGlyph';
@@ -17,9 +17,9 @@ export type ShortcutDraft = { name: string; path: string; iconPath?: string };
 type ShowTooltipFn = (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
 
 interface ShortcutFormModalProps {
-  shortcutModal: { open: boolean; item?: any; batchItems?: ShortcutDraft[] };
-  setShortcutModal: (v: { open: boolean; item?: any; batchItems?: ShortcutDraft[] }) => void;
-  categories: any[];
+  shortcutModal: { open: boolean; item?: LibraryShortcut; batchItems?: ShortcutDraft[] };
+  setShortcutModal: (v: { open: boolean; item?: LibraryShortcut; batchItems?: ShortcutDraft[] }) => void;
+  categories: CyberFolder[];
   formName: string;
   setFormName: (v: string) => void;
   formPath: string;
@@ -503,7 +503,7 @@ export default function ShortcutFormModal({
                 {isEdit ? (
                   <button
                     type="button"
-                    onClick={() => handleDeleteShortcut(shortcutModal.item.id)}
+                    onClick={() => { const item = shortcutModal.item; if (item) handleDeleteShortcut(item.id); }}
                     className="px-3 py-2.5 rounded-xl text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 border border-red-500/20 transition-colors cursor-pointer inline-flex items-center gap-1.5 outline-none focus:outline-none"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

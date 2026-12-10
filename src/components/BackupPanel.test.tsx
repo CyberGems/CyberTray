@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { setLocale } from '../locales';
+import { createDefaultConfig } from '../lib/configDefaults';
 
 // `isElectron` se evalúa al importar `appUtils`, así que el mock debe existir
 // antes de cargar el componente: por eso se importa de forma dinámica.
@@ -26,7 +27,7 @@ async function render(config: Record<string, unknown>, lang: string = 'es') {
   const { default: BackupPanel } = await import('./BackupPanel');
   return renderToString(
     <BackupPanel
-      config={{ autoBackupEnabled: true, autoBackupHours: 24, autoBackupKeep: 3, autoBackupPath: '', ...config }}
+      config={{ ...createDefaultConfig(), autoBackupEnabled: true, autoBackupHours: 24, autoBackupKeep: 3, autoBackupPath: '', ...config }}
       handleUpdateConfigSetting={noop}
       playCyberBeep={noop}
       showAlert={noop}

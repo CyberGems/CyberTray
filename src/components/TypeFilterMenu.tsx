@@ -54,7 +54,7 @@ export default function TypeFilterMenu({ value, counts, total, onChange, showToo
 
   const active = value !== 'all';
   const activeIcon = active ? KIND_ICONS[value as ShortcutKind] : null;
-  const activeLabel = active ? translate(SHORTCUT_KIND_LABEL_KEYS[value] as any) : '';
+  const activeLabel = active ? translate(SHORTCUT_KIND_LABEL_KEYS[value]) : '';
   const ActiveIcon = activeIcon;
 
   const select = (next: ShortcutKindFilter) => {
@@ -115,7 +115,7 @@ export default function TypeFilterMenu({ value, counts, total, onChange, showToo
                 <FilterRow
                   key={kind}
                   icon={Icon}
-                  label={translate(SHORTCUT_KIND_LABEL_KEYS[kind] as any)}
+                  label={translate(SHORTCUT_KIND_LABEL_KEYS[kind])}
                   count={count}
                   checked={value === kind}
                   disabled={count === 0}

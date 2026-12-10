@@ -15,6 +15,11 @@ import AboutModal from './components/AboutModal';
 import UpdateNotice from './components/UpdateNotice';
 import ShelfOverlays from './components/ShelfOverlays';
 import TextFieldContextMenu from './components/TextFieldContextMenu';
+
+/** Safari pre-14 exposed the audio context under the webkit prefix. */
+interface LegacyAudioWindow extends Window {
+  webkitAudioContext?: typeof AudioContext;
+}
 import ImportSyncModal from './components/ImportSyncModal';
 import OnboardingModal from './components/OnboardingModal';
 import BootLoader from './components/BootLoader';
@@ -38,11 +43,14 @@ import {
   UNCATEGORIZED_ID,
   ICON_SIZE_MIN,
   ICON_SIZE_MAX,
+  type CyberFolder,
+  type LibraryShortcut,
 } from './lib/appUtils';
 import { hashPin, verifyPin } from './lib/pin';
 import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryPolling';
 import { useTooltipManager } from './lib/useTooltipManager';
-import { createDefaultConfig } from './lib/configDefaults';
+import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
+import { createDefaultConfig, type CyberTrayConfig } from './lib/configDefaults';
 import { normalizeLoadedConfig } from './lib/loadedConfig';
 import { localResourceUrl, shortcutIconSrc } from './lib/iconSrc';
 import ShortcutGlyph from './components/ShortcutGlyph';
@@ -90,7 +98,7 @@ const DEBOUNCED_CONFIG_KEYS = new Set(['iconSize', 'opacity', 'blurLevel', 'hots
 
 export default function App() {
   // Configuración de la App (defaults compartidos con el proceso main)
-  const [config, setConfig] = useState<any>(createDefaultConfig());
+  const [config, setConfig] = useState<CyberTrayConfig>(createDefaultConfig());
 
 
   // Base de datos de Accesos Directos y Categorías
@@ -302,16 +310,16 @@ export default function App() {
   };
   
   // Modales
-  const [shortcutModal, setShortcutModal] = useState<{ open: boolean; item?: any; batchItems?: ShortcutDraft[] }>({ open: false });
+  const [shortcutModal, setShortcutModal] = useState<{ open: boolean; item?: LibraryShortcut; batchItems?: ShortcutDraft[] }>({ open: false });
   const [newCatModal, setNewCatModal] = useState<boolean>(false);
-  const [renameCatModal, setRenameCatModal] = useState<{ open: boolean; category?: any }>({ open: false });
+  const [renameCatModal, setRenameCatModal] = useState<{ open: boolean; category?: CyberFolder }>({ open: false });
   const [renameCatName, setRenameCatName] = useState<string>('');
   const [tempBgPath, setTempBgPath] = useState<string>('');
   const [categoryMenu, setCategoryMenu] = useState<{
     visible: boolean;
     x: number;
     y: number;
-    category: any;
+    category: CyberFolder;
   } | null>(null);
 
   const [dragOverCategoryId, setDragOverCategoryId] = useState<string | null>(null);
@@ -434,17 +442,17 @@ export default function App() {
     visible: boolean;
     x: number;
     y: number;
-    item: any;
+    item: LibraryShortcut;
   } | null>(null);
 
   // Refs
-  const configRef = useRef<any>(config);
+  const configRef = useRef<CyberTrayConfig>(config);
   const usagePersistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const configSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Última revisión de configuración aplicada. Permite descartar recargas
   // obsoletas que habrían revertido un cambio más reciente.
   const appliedConfigRevRef = useRef(0);
-  const pendingUsageRef = useRef<{ shortcuts: any[]; totalLaunches: number } | null>(null);
+  const pendingUsageRef = useRef<{ shortcuts: LibraryShortcut[]; totalLaunches: number } | null>(null);
   const shortcutsRef = useRef<any[]>(shortcuts);
   const pendingLaunchTimersRef = useRef<Set<ReturnType<typeof setInterval>>>(new Set());
   const handleTogglePinRef = useRef<(() => void | Promise<void>) | null>(null);
@@ -636,13 +644,13 @@ export default function App() {
   const [newCatParentId, setNewCatParentId] = useState<string | null>(null);
 
   // Neural Telemetry States
-  const [systemInfo, setSystemInfo] = useState<any>({
+  const [systemInfo, setSystemInfo] = useState<SystemInfo>({
     memory: { total: 16, used: 8, percent: 50 },
     cpu: { model: 'AMD Ryzen Core', cores: 8 },
     vram: null as { total: number; name: string } | null,
     uptime: 3600,
   });
-  const [disks, setDisks] = useState<any[]>([]);
+  const [disks, setDisks] = useState<DiskInfo[]>([]);
   const [activeTasksCount, setActiveTasksCount] = useState<number>(0);
   const [runningProcesses, setRunningProcesses] = useState<Array<{ pid: number; name: string; path: string; memory: number }>>([]);
   const [isShelfVisible, setIsShelfVisible] = useState<boolean>(false);
@@ -651,14 +659,14 @@ export default function App() {
 
   // Monitor list. El idioma activo no se duplica en estado: la fuente de
   // verdad es el catálogo (`getLocale()`), que fija `setLocale`.
-  const [monitors, setMonitors] = useState<any[]>([]);
+  const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
 
   // Normaliza y aplica una config cargada. El arranque y las recargas
   // posteriores (importar, deshacer) usan este mismo camino: defaults,
   // migraciones heredadas, PIN en claro y revisiones se resuelven igual.
-  const applyLoadedConfig = useCallback(async (loadedConfig: any) => {
+  const applyLoadedConfig = useCallback(async (loadedConfig: CyberTrayConfig | null) => {
     const applied = normalizeLoadedConfig(loadedConfig, appliedConfigRevRef.current);
-    if (!applied) return;
+    if (!applied || !loadedConfig) return;
     if (applied.revision) appliedConfigRevRef.current = applied.revision;
 
     setConfig(applied.effectiveConfig);
@@ -701,7 +709,7 @@ export default function App() {
   // Carga Inicial
   useEffect(() => {
     // Cargar Configuración Central y Atajos
-    const fetchConfig = async (providedConfig?: any) => {
+    const fetchConfig = async (providedConfig?: CyberTrayConfig | null) => {
       if (isElectron) {
         // Cargar config general de Electron
         const loadedConfig = providedConfig ?? await window.electronAPI!.loadConfig();
@@ -855,7 +863,7 @@ export default function App() {
 
 
   // Helper to get active process info for a shortcut
-  const getShortcutProcess = useCallback((item: any) => {
+  const getShortcutProcess = useCallback((item: LibraryShortcut) => {
     if (!item.path || item.path.startsWith('http://') || item.path.startsWith('https://')) {
       return null;
     }
@@ -1015,6 +1023,7 @@ export default function App() {
         setSystemInfo({
           memory: { total: 16, used: 7.5 + Math.random(), percent: 45 + Math.random() * 5 },
           cpu: { model: 'Intel i9-14900K', cores: 24 },
+          vram: null,
           uptime: (osUptimeMockRef.current += 5),
         });
       }
@@ -1082,7 +1091,7 @@ export default function App() {
     pendingUsageRef.current = null;
   }, []);
 
-  const scheduleUsagePersist = useCallback((newShortcuts: any[], totalLaunches: number) => {
+  const scheduleUsagePersist = useCallback((newShortcuts: LibraryShortcut[], totalLaunches: number) => {
     pendingUsageRef.current = { shortcuts: newShortcuts, totalLaunches };
     if (usagePersistTimerRef.current) {
       clearTimeout(usagePersistTimerRef.current);
@@ -1108,7 +1117,7 @@ export default function App() {
   }, []);
 
   // Persistencia de Atajos y Categorías
-  const saveDataToConfig = async (newShortcuts: any[], newCategories: any[]) => {
+  const saveDataToConfig = async (newShortcuts: LibraryShortcut[], newCategories: CyberFolder[]) => {
     const normalizedCategories = normalizeCategoriesList(newCategories);
     const normalizedShortcuts = normalizeShortcutsList(newShortcuts, normalizedCategories);
 
@@ -1120,7 +1129,7 @@ export default function App() {
     setCategories(normalizedCategories);
 
     const prevTaskbar = Array.isArray(configRef.current.taskbarIds) ? configRef.current.taskbarIds : [];
-    const taskbarIds = prevTaskbar.filter((id: number) => normalizedShortcuts.some((s: any) => s.id === id));
+    const taskbarIds = prevTaskbar.filter((id: number) => normalizedShortcuts.some((s: LibraryShortcut) => s.id === id));
     const nextCfg = {
       ...configRef.current,
       shortcutsList: normalizedShortcuts,
@@ -1141,12 +1150,12 @@ export default function App() {
     e.preventDefault();
   };
 
-  const handleShortcutDragStart = (e: React.DragEvent, item: any) => {
+  const handleShortcutDragStart = (e: React.DragEvent, item: LibraryShortcut) => {
     e.dataTransfer.setData('text/plain', `shortcut:${item.id}`);
     e.dataTransfer.effectAllowed = 'move';
   };
 
-  const handleCategoryDragStart = (e: React.DragEvent, cat: any) => {
+  const handleCategoryDragStart = (e: React.DragEvent, cat: CyberFolder) => {
     if (cat.id === 'all') {
       e.preventDefault();
       return;
@@ -1314,7 +1323,7 @@ export default function App() {
     }
   };
 
-  const handleCategoryDrop = async (e: React.DragEvent, cat: any) => {
+  const handleCategoryDrop = async (e: React.DragEvent, cat: CyberFolder) => {
     e.preventDefault();
     e.stopPropagation();
     setDragOverCategoryId(null);
@@ -1456,7 +1465,7 @@ export default function App() {
   };
 
   // Lanzar Acceso Directo
-  const handleLaunch = async (item: any) => {
+  const handleLaunch = async (item: LibraryShortcut) => {
     if (item.delay && item.delay > 0) {
       // Lanzamiento retardado con temporizador visual
       let delayLeft = item.delay;
@@ -1477,7 +1486,7 @@ export default function App() {
     }
   };
 
-  const executeLaunch = async (item: any) => {
+  const executeLaunch = async (item: LibraryShortcut) => {
     let launched = true;
 
     if (isElectron) {
@@ -1620,14 +1629,14 @@ export default function App() {
     setShortcutModal({ open: true });
   };
 
-  const handleOpenEditModal = (item: any, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleOpenEditModal = (item: LibraryShortcut, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     setFormName(item.name);
     setFormPath(item.path);
     setFormArgs(item.arguments || '');
     setFormCwd(item.cwd || '');
     setFormDelay(item.delay || 0);
-    setFormCategory(item.category);
+    setFormCategory(item.category ?? '');
     setFormAdmin(!!item.isAdmin);
     setFormHotkey(item.hotkey || '');
     setFormIconPath(item.iconPath || '');
@@ -1817,7 +1826,7 @@ export default function App() {
   };
 
   const handleSelectAll = () => {
-    setSelectedIds(new Set(getFilteredShortcuts().map((s: any) => s.id)));
+    setSelectedIds(new Set(getFilteredShortcuts().map((s: LibraryShortcut) => s.id)));
   };
 
   const handleClearSelection = () => {
@@ -1826,7 +1835,7 @@ export default function App() {
   };
 
   // Gallery-style: click toggles, Shift-click fills the range from the last item.
-  const handleItemSelect = (item: any, index: number, e: React.MouseEvent) => {
+  const handleItemSelect = (item: LibraryShortcut, index: number, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     const list = getFilteredShortcuts();
@@ -1865,7 +1874,7 @@ export default function App() {
           onAction: async () => {
             // Restaurar usando el estado MÁS reciente (ref), no el del closure.
             const current = shortcutsRef.current || [];
-            const presentIds = new Set(current.map((s: any) => s.id));
+            const presentIds = new Set(current.map((s: LibraryShortcut) => s.id));
             const toRestore = removed.filter(s => !presentIds.has(s.id));
             if (toRestore.length > 0) {
               await saveDataToConfig([...current, ...toRestore], categories);
@@ -1993,7 +2002,7 @@ export default function App() {
   };
 
   // Menú contextual de categorías
-  const handleCategoryContextMenu = (e: React.MouseEvent, cat: any) => {
+  const handleCategoryContextMenu = (e: React.MouseEvent, cat: CyberFolder) => {
     e.preventDefault();
     setCategoryMenu({
       visible: true,
@@ -2013,13 +2022,14 @@ export default function App() {
 
   // Renombrar categoría
   const handleRenameCategory = async () => {
-    if (!renameCatName.trim() || !renameCatModal.category) return;
-    const catId = renameCatModal.category.id;
+    const category = renameCatModal.category;
+    if (!renameCatName.trim() || !category) return;
+    const catId = category.id;
     const newName = renameCatName.trim().toUpperCase();
 
     if (categories.some(
       folder => folder.id !== catId
-        && folder.parentId === renameCatModal.category.parentId
+        && folder.parentId === category.parentId
         && folder.name.trim().toLowerCase() === newName.toLowerCase()
     )) {
       showAlert(
@@ -2042,7 +2052,7 @@ export default function App() {
   };
 
   // Menú contextual para accesos directos
-  const handleShortcutContextMenu = (e: React.MouseEvent, item: any) => {
+  const handleShortcutContextMenu = (e: React.MouseEvent, item: LibraryShortcut) => {
     e.preventDefault();
     e.stopPropagation();
     setShortcutMenu({
@@ -2116,9 +2126,9 @@ export default function App() {
 
   // Modificar e interactuar con Config General
   // Siempre leer configRef.current para evitar perder propiedades por closures desactualizados
-  const handleUpdateConfigSetting = async (keyOrUpdates: string | Record<string, any>, value?: any) => {
+  const handleUpdateConfigSetting = async (keyOrUpdates: string | Record<string, unknown>, value?: unknown) => {
     const current = configRef.current;
-    let updated: any;
+    let updated: CyberTrayConfig;
     if (typeof keyOrUpdates === 'string') {
       updated = { ...current, [keyOrUpdates]: value };
     } else {
@@ -2209,7 +2219,7 @@ export default function App() {
   // Backup y Diagnóstico
   const handleExportBackup = async () => {
     if (!isElectron) return;
-    const backupConfig: any = { ...configRef.current, folderSchemaVersion: FOLDER_SCHEMA_VERSION };
+    const backupConfig: CyberTrayConfig & { vaultPin?: string } = { ...configRef.current, folderSchemaVersion: FOLDER_SCHEMA_VERSION };
     // El PIN de la bóveda es un secreto local: nunca sale en un backup.
     delete backupConfig.vaultPin;
     delete backupConfig.vaultPinHash;
@@ -2267,7 +2277,7 @@ export default function App() {
         if (Array.isArray(rawShortcuts) && Array.isArray(rawCategories)) {
           const importedCategories = normalizeCategoriesList(rawCategories);
           const importedShortcuts = normalizeShortcutsList(rawShortcuts, importedCategories);
-          const importedConfig: any = {
+          const importedConfig: CyberTrayConfig & { vaultPin?: string } = {
             ...configRef.current,
             ...(data.config || {}),
             folderSchemaVersion: FOLDER_SCHEMA_VERSION,
@@ -2319,7 +2329,7 @@ export default function App() {
   const playCyberBeep = () => {
     try {
       if (!globalAudioCtx) {
-        globalAudioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        globalAudioCtx = new (window.AudioContext || (window as LegacyAudioWindow).webkitAudioContext!)();
       }
       if (globalAudioCtx.state === 'suspended') {
         globalAudioCtx.resume();
@@ -2378,7 +2388,7 @@ export default function App() {
   const playPinBlockSound = () => {
     try {
       if (!globalAudioCtx) {
-        globalAudioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        globalAudioCtx = new (window.AudioContext || (window as LegacyAudioWindow).webkitAudioContext!)();
       }
       if (globalAudioCtx.state === 'suspended') {
         globalAudioCtx.resume();
@@ -2490,7 +2500,7 @@ export default function App() {
   // no el de la vista filtrada que se está pintando.
   const folderShortcutCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    (shortcuts || []).forEach((item: any) => {
+    (shortcuts || []).forEach((item: LibraryShortcut) => {
       if (!item?.category) return;
       counts.set(item.category, (counts.get(item.category) || 0) + 1);
     });
@@ -3174,7 +3184,7 @@ export default function App() {
                   {translate('recent_shortcuts')}
                 </span>
               </span>
-              {recentShortcuts.map((item: any) => (
+              {recentShortcuts.map((item: LibraryShortcut) => (
                 <button
                   key={`recent-${item.id}`}
                   type="button"

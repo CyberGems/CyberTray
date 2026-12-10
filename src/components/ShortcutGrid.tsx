@@ -12,8 +12,10 @@ import {
   ROOT_FOLDER_ID,
   UNCATEGORIZED_ID,
   type CyberFolder,
+  type LibraryShortcut,
 } from '../lib/appUtils';
 import { SHORTCUT_KIND_LABEL_KEYS, isStoreAppId, type ShortcutKindFilter } from '../lib/shortcutKind';
+import type { CyberTrayConfig } from '../lib/configDefaults';
 import VaultPanel from './VaultPanel';
 
 type ShowTooltipFn = (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
@@ -21,11 +23,11 @@ type ShowTooltipFn = (e: React.MouseEvent, text: string, subText?: string, borde
 type ShortcutRow =
   | { kind: 'header'; key: string; letter: string }
   | { kind: 'folders'; key: string; folders: CyberFolder[] }
-  | { kind: 'items'; key: string; items: { item: any; index: number }[] };
+  | { kind: 'items'; key: string; items: { item: LibraryShortcut; index: number }[] };
 
 const ROW_GAP = 16;
 
-const alphaLabel = (item: any) => {
+const alphaLabel = (item: LibraryShortcut) => {
   const firstLetter = item.name.charAt(0).toUpperCase();
   return firstLetter.match(/[A-Z0-9]/i) ? firstLetter : '#';
 };
@@ -34,12 +36,12 @@ interface ShortcutGridProps {
   gridScrollRef: React.RefObject<HTMLElement | null>;
   selectionMode: boolean;
   lassoRect: { x: number; y: number; w: number; h: number } | null;
-  filteredShortcutsList: any[];
+  filteredShortcutsList: LibraryShortcut[];
   searchQuery: string;
   viewMode: 'grid' | 'list';
   iconSortOrder: 'alpha' | 'recent' | 'added';
-  config: any;
-  categories: any[];
+  config: CyberTrayConfig;
+  categories: CyberFolder[];
   activeCategory: string;
   selectedIds: Set<number>;
   showVaultHelp: boolean;
@@ -47,13 +49,13 @@ interface ShortcutGridProps {
   handleLassoMouseDown: (e: React.MouseEvent) => void;
   handleLassoMouseMove: (e: React.MouseEvent) => void;
   handleLassoMouseUp: () => void;
-  handleItemSelect: (item: any, index: number, e: React.MouseEvent) => void;
-  handleLaunch: (item: any) => void;
-  handleShortcutContextMenu: (e: React.MouseEvent, item: any) => void;
-  handleShortcutDragStart: (e: React.DragEvent, item: any) => void;
-  handleOpenEditModal: (item: any, e: React.MouseEvent) => void;
+  handleItemSelect: (item: LibraryShortcut, index: number, e: React.MouseEvent) => void;
+  handleLaunch: (item: LibraryShortcut) => void;
+  handleShortcutContextMenu: (e: React.MouseEvent, item: LibraryShortcut) => void;
+  handleShortcutDragStart: (e: React.DragEvent, item: LibraryShortcut) => void;
+  handleOpenEditModal: (item: LibraryShortcut, e: React.MouseEvent) => void;
   handleDeleteShortcut: (id: number) => void;
-  handleUpdateConfigSetting: (key: string, value: any) => void;
+  handleUpdateConfigSetting: (key: string, value: unknown) => void;
   playFolderSound: () => void;
   playCyberBeep: () => void;
   showTooltip: ShowTooltipFn;
@@ -194,11 +196,11 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
    * origen, con una etiqueta corta porque la columna de la rejilla no da para
    * más; el identificador sigue a mano en el diálogo de edición.
    */
-  const displayTarget = (shortcut: any): string =>
+  const displayTarget = (shortcut: LibraryShortcut): string =>
     isStoreAppId(shortcut?.path) ? translate('store_app_short') : String(shortcut?.path || '');
 
   /** En el tooltip sí cabe la explicación completa. */
-  const tooltipTarget = (shortcut: any): string =>
+  const tooltipTarget = (shortcut: LibraryShortcut): string =>
     isStoreAppId(shortcut?.path) ? translate('store_app_location') : String(shortcut?.path || '');
 
   useEffect(() => {
@@ -228,7 +230,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
       });
     }
 
-    let pendingItems: { item: any; index: number }[] = [];
+    let pendingItems: { item: LibraryShortcut; index: number }[] = [];
 
     const flushItems = () => {
       if (pendingItems.length === 0) return;
@@ -298,13 +300,13 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
   // Si el elemento activo deja de estar visible, se suelta el foco.
   useEffect(() => {
     if (activeId === null) return;
-    if (!filteredShortcutsList.some((item: any) => item.id === activeId)) {
+    if (!filteredShortcutsList.some((item: LibraryShortcut) => item.id === activeId)) {
       pendingFocusRef.current = null;
       setActiveId(null);
     }
   }, [filteredShortcutsList, activeId]);
 
-  const focusItem = useCallback((item: any) => {
+  const focusItem = useCallback((item: LibraryShortcut) => {
     if (!item) return;
     setActiveId(item.id);
     if (!selectionMode) {
@@ -317,7 +319,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
 
   // Roving tabindex: solo un elemento es alcanzable con Tab, el resto se
   // recorre con las flechas. Si no hay ninguno activo, lo es el primero.
-  const isTabbable = useCallback((item: any, index: number) => {
+  const isTabbable = useCallback((item: LibraryShortcut, index: number) => {
     if (activeId !== null) return item.id === activeId;
     return index === 0;
   }, [activeId]);
@@ -326,7 +328,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     const items = filteredShortcutsList;
     if (!items || items.length === 0) return;
 
-    const currentIndex = activeId !== null ? items.findIndex((item: any) => item.id === activeId) : -1;
+    const currentIndex = activeId !== null ? items.findIndex((item: LibraryShortcut) => item.id === activeId) : -1;
 
     // Escritura directa: salta al primer acceso que empiece por lo tecleado.
     if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey && e.key !== ' ') {
@@ -334,7 +336,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
       const state = typeaheadRef.current;
       const text = now - state.at > 800 ? e.key : state.text + e.key;
       typeaheadRef.current = { text, at: now };
-      const match = items.find((item: any) =>
+      const match = items.find((item: LibraryShortcut) =>
         String(item.name || '').toLowerCase().startsWith(text.toLowerCase())
       );
       if (match) {
@@ -402,7 +404,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
   /** "12 accesos · 3 subcarpetas": lo que el Explorador resuelve en columnas. */
   const folderSubtitle = (folder: CyberFolder): string => {
     const shortcutCount = folderShortcutCounts?.get(folder.id) || 0;
-    const childCount = categories.filter((candidate: any) => candidate.parentId === folder.id).length;
+    const childCount = categories.filter((candidate: CyberFolder) => candidate.parentId === folder.id).length;
     if (shortcutCount === 0 && childCount === 0) return translate('explorer_folder_empty');
 
     const parts: string[] = [];
@@ -576,7 +578,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     );
   };
 
-  const renderShortcut = (item: any, index: number) => {
+  const renderShortcut = (item: LibraryShortcut, index: number) => {
     if (viewMode === 'list') {
       return (
         <div
@@ -646,7 +648,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
 
           <div className="flex items-center gap-1.5 flex-shrink-0 z-10">
             {activeCategory === 'all' && (() => {
-              const catObj = categories.find((c: any) => c.id === item.category);
+              const catObj = categories.find((c: CyberFolder) => c.id === item.category);
               if (!catObj) return null;
               return (
                 <span
@@ -677,10 +679,10 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
                 {translate('shortcut_admin_tag')}
               </span>
             )}
-            {item.delay > 0 && (
+            {(item.delay ?? 0) > 0 && (
               <span className="text-[8px] font-mono text-cyan-400 bg-cyan-950/20 px-1 py-0.2 rounded flex items-center gap-0.5">
                 <Clock className="w-2.5 h-2.5" />
-                {item.delay}s
+                {(item.delay ?? 0)}s
               </span>
             )}
 
@@ -787,7 +789,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
           {(!isSmallGrid || (activeCategory === 'all')) && (
             <div className={`flex items-center gap-1.5 mt-0.5 flex-wrap ${isSmallGrid ? 'justify-center' : 'justify-start'}`}>
               {activeCategory === 'all' && (() => {
-                const catObj = categories.find((c: any) => c.id === item.category);
+                const catObj = categories.find((c: CyberFolder) => c.id === item.category);
                 if (!catObj) return null;
                 return (
                   <span
@@ -812,15 +814,15 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
                   {translate('shortcut_admin_tag')}
                 </span>
               )}
-              {item.delay > 0 && !isSmallGrid && (
+              {(item.delay ?? 0) > 0 && !isSmallGrid && (
                 <span className="text-[8px] font-mono text-cyan-400 bg-cyan-950/20 px-1 py-0.2 rounded flex items-center gap-0.5">
                   <Clock className="w-2.5 h-2.5" />
                   {item.delay}s
                 </span>
               )}
-              {item.usageCount > 0 && !isSmallGrid && (
+              {(item.usageCount ?? 0) > 0 && !isSmallGrid && (
                 <span className="text-[8px] font-ui tracking-wide text-slate-500/75 whitespace-nowrap">
-                  {translatePlural('launch_count', item.usageCount)}
+                  {translatePlural('launch_count', item.usageCount ?? 0)}
                 </span>
               )}
             </div>
@@ -895,7 +897,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
         icon: <ListFilter className="w-11 h-11" strokeWidth={1.5} />,
         title: translate('empty_filter_title'),
         body: translate('filter_type_empty', {
-          kind: translate(SHORTCUT_KIND_LABEL_KEYS[kindFilter] as any).toLowerCase(),
+          kind: translate(SHORTCUT_KIND_LABEL_KEYS[kindFilter]).toLowerCase(),
         }),
         action: onClearKindFilter ? (
           <button

@@ -24,6 +24,34 @@ export interface CyberFolder {
   order: number;
 }
 
+/**
+ * A library shortcut as the renderer moves it around: the fields the UI and
+ * the launch paths read, plus an open index for the rest of the stored
+ * record (sources, sync state, per-app extras).
+ */
+export interface LibraryShortcut {
+  id: number;
+  name: string;
+  path: string;
+  category?: string;
+  iconPath?: string;
+  arguments?: string;
+  cwd?: string;
+  isAdmin?: boolean;
+  isFavorite?: boolean;
+  delay?: number;
+  hotkey?: string;
+  usageCount?: number;
+  lastLaunchAt?: number;
+  managed?: boolean;
+  sourceId?: string;
+  sourcePath?: string;
+  sourceName?: string;
+  sourceIconPath?: string;
+  syncState?: 'active' | 'missing';
+  [key: string]: unknown;
+}
+
 export const INITIAL_CATEGORIES = [
   { id: 'all', name: 'All', color: '#a1a1a1', parentId: null, order: -1 },
   { id: 'ai', name: 'Tools', color: '#34d399', parentId: null, order: 0 },
