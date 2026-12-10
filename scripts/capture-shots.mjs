@@ -21,7 +21,9 @@ const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
  * WebP at fixed gallery dimensions (1920x1043 and 954x773). `--seed` fills a
  * throwaway profile with CyberGems-branded sample data so the shelf is rich,
  * then captures main + tray per language; `--webp <dir>` also writes the
- * published WebP pair into that directory.
+ * published WebP pair into that directory. The default gallery mode seeds the
+ * same profile after the onboarding capture, so theme shots show a rich shelf
+ * instead of an empty placeholder state.
  */
 const WEBSITE_MAIN_SIZE = { width: 1536, height: 835 };
 /** Published gallery dimensions; the PNGs are resized to these exactly.
@@ -364,7 +366,7 @@ async function captureLang(lang, opts, outDir, manifest) {
       env,
     });
 
-    const page = await waitForMainWindow(app);
+    let page = await waitForMainWindow(app);
     const onboarding = page.locator('[role="dialog"]').first();
     await onboarding.waitFor({ state: 'visible' });
     await configureBounds(app, 1280, 800);
@@ -379,7 +381,22 @@ async function captureLang(lang, opts, outDir, manifest) {
     await onboarding.waitFor({ state: 'hidden' });
     await page.waitForTimeout(450);
 
-    // 2. Capture shelf and Settings -> Appearance across requested themes.
+    // 2. Theme shots need a rich shelf (SUITE-CAPTURES forbids empty
+    // placeholder states): relaunch the same throwaway profile seeded with
+    // the CyberGems sample data; the wizard is already captured, so the
+    // seeded onboardingDone flag keeps it out of the way.
+    await app.close();
+    app = null;
+    await writeWebsiteSeedConfig(dataDir, lang);
+    app = await electron.launch({
+      args: [path.resolve(import.meta.dirname, '..')],
+      env,
+    });
+    page = await waitForMainWindow(app);
+    await configureBounds(app, 1280, 800);
+    await page.waitForTimeout(450);
+
+    // 3. Capture shelf and Settings -> Appearance across requested themes.
     for (const theme of opts.themes) {
       const themeIndex = THEMES.indexOf(theme);
       await openSettingsAppearance(page);
