@@ -1,5 +1,5 @@
 import { createGitHubStarAction } from './github-star';
-import { app, BrowserWindow, clipboard, ipcMain, shell, Tray, globalShortcut, screen, nativeImage, dialog, protocol, powerMonitor } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, Tray, globalShortcut, screen, nativeImage, dialog, protocol, powerMonitor } from 'electron';
 
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -10,9 +10,8 @@ import crypto from 'node:crypto';
 import { HotspotGesture, type HotspotPosition } from './hotspot-gesture';
 import { createWindowsHotspotCursor } from './windows-hotspot-cursor';
 import { initUpdater } from './updater';
-import { openTaskbarIconSettings } from './taskbar-settings';
 import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../src/lib/configDefaults';
-import { createImportPipeline, normalizeImportSources, validateImportPlan } from './importPipeline';
+import { createImportPipeline, normalizeImportSources } from './importPipeline';
 import { createShortcutRegistry } from './shortcutRegistry';
 import {
   buildWatcherPromptStatePayload,
@@ -24,8 +23,6 @@ import {
 } from './watcherPrompt';
 import {
   computeTrayPinTipBounds,
-  resolvePinTipHeight,
-  shouldRememberDismissal,
   shouldShowAutomaticPinTip,
   TRAY_PIN_TIP_HEIGHT,
   TRAY_PIN_TIP_WIDTH,
@@ -53,7 +50,6 @@ import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from
 import { listStartAppIds } from './store-apps';
 import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
 import { formatTrayTooltip } from './tray-tooltip';
-import { cmdFallbackArgs, sanitizePid, windowsTerminalArgs } from './launchGuards';
 import {
   computeTrayMenuPlacement,
   TRAY_MENU_EST_HEIGHT,
@@ -62,10 +58,6 @@ import {
 } from './trayMenuGeometry';
 import {
   fetchVramInfoInBackground,
-  getDiskInfo,
-  getRunningProcesses,
-  getSystemInfo,
-  invalidateProcessCache,
 } from './systemTelemetry';
 import { htmlLang, resolveLanguage } from '../src/shared/languages';
 import { translateIn } from '../src/locales';
@@ -78,17 +70,19 @@ import {
   packageIdentityFromLnkText,
 } from '../src/lib/packagedApp';
 import { createBackupService } from './backups';
+import type { IpcContext, LibraryCandidate } from './ipc/context';
+import { registerBackupIpc } from './ipc/backup';
+import { registerDialogsIpc } from './ipc/dialogs';
+import { registerFilesIpc } from './ipc/files';
+import { registerImportIpc } from './ipc/import';
+import { registerNotificationsIpc } from './ipc/notifications';
+import { registerTelemetryIpc } from './ipc/telemetry';
+import { registerWatcherIpc } from './ipc/watcher';
 import { normalizeBackupFolder, parseBackupHours, parseBackupKeep } from '../src/lib/backup';
-import { refreshDesktopWatcher, markWatcherItemsHandled, stopDesktopWatcher, resetDesktopWatcherBaseline } from './desktop-watcher';
+import { refreshDesktopWatcher, markWatcherItemsHandled, stopDesktopWatcher } from './desktop-watcher';
 import { readWatcherSettings, limitWatcherItems, watcherSourceFromId, type WatcherPromptState } from '../src/lib/desktopWatcher';
 import {
-  clearNotificationState,
-  deleteNotificationItems,
-  deleteNotifications,
-  findNotificationItems,
-  getNotificationState,
   initNotificationStore,
-  markNotificationsRead,
   pushNotificationItems,
   pushNotificationMessage,
 } from './notification-store';
@@ -1558,15 +1552,6 @@ function showWatcherPrompt(items: ScannedShortcut[]): void {
 }
 
 /** Candidato a entrar en la librería, venga del aviso o del centro. */
-interface LibraryCandidate {
-  key: string;
-  name: string;
-  path: string;
-  iconPath?: string;
-  args?: string;
-  cwd?: string;
-}
-
 /**
  * Añade a la librería los elementos elegidos.
  *
@@ -2887,6 +2872,43 @@ function allowedLaunchTargets(): Set<string> {
 
 // ── IPC INTERACTIVE COMMS BINDERS ──
 function registerIpcHandlers() {
+  // Estado compartido y funciones de main.ts que los dominios extraídos
+  // consumen; la fuente única de verdad sigue siendo este archivo.
+  const ipcCtx: IpcContext = {
+    backupService,
+    importPipeline,
+    mainDirectory: __dirname,
+    getShelfWindow: () => shelfWindow,
+    getConfig: () => config,
+    getIsDialogOpen: () => isDialogOpen,
+    setIsDialogOpen: (open) => { isDialogOpen = open; },
+    getWatcherPromptWin: () => watcherPromptWin,
+    getWatcherPromptItems: () => watcherPromptItems,
+    getWatcherPromptEntryId: () => watcherPromptEntryId,
+    getWatcherPromptTimer: () => watcherPromptTimer,
+    setWatcherPromptTimer: (timer) => { watcherPromptTimer = timer; },
+    getTrayPinTipWin: () => trayPinTipWin,
+    isTrayPinTipAutomatic: () => trayPinTipAutomatic,
+    showShelf,
+    saveConfig,
+    hideWatcherPrompt,
+    hideTrayPinTip,
+    trayPinTipBounds,
+    addShortcutsToLibrary,
+    resolveFullFileInfo,
+    refreshShortcutIcon,
+  };
+
+  // Dominios extraídos: diálogos, telemetría, importación, notificaciones,
+  // vigilante y pin tip, respaldo y operaciones de archivo.
+  registerDialogsIpc(ipcCtx);
+  registerTelemetryIpc();
+  registerImportIpc(ipcCtx);
+  registerNotificationsIpc(ipcCtx);
+  registerWatcherIpc(ipcCtx);
+  registerBackupIpc(ipcCtx);
+  registerFilesIpc(ipcCtx);
+
   ipcMain.handle('launch-app', async (_, appPath, isAdmin, args, cwd) => {
     // El renderer manda el destino crudo, así que solo se lanza lo que está
     // en la librería o en los recientes: un renderer comprometido no puede
@@ -3001,98 +3023,6 @@ function registerIpcHandlers() {
     }
   });
 
-  ipcMain.handle('select-file', async (_, options) => {
-    isDialogOpen = true;
-    const res = await dialog.showOpenDialog(shelfWindow!, {
-      properties: ['openFile'],
-      filters: options?.filters ?? [
-        { name: translateIn(config.language, 'dialog_filter_executables'), extensions: ['exe', 'lnk', 'url', 'bat', 'cmd', 'appx', 'msc', 'appref-ms'] },
-        { name: translateIn(config.language, 'dialog_filter_all_files'), extensions: ['*'] },
-      ],
-    });
-    isDialogOpen = false;
-    showShelf();
-    if (!res.canceled && res.filePaths.length > 0) {
-      const info = await resolveFullFileInfo(res.filePaths[0]);
-      return info;
-    }
-    return null;
-  });
-
-  ipcMain.handle('select-image', async () => {
-    isDialogOpen = true;
-    const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: translateIn(config.language, 'dialog_select_background'),
-      properties: ['openFile'],
-      filters: [{ name: translateIn(config.language, 'dialog_filter_images'), extensions: ['jpg', 'png', 'jpeg', 'gif', 'webp'] }],
-    });
-    isDialogOpen = false;
-    showShelf();
-    if (!res.canceled && res.filePaths.length > 0) {
-      return res.filePaths[0];
-    }
-    return null;
-  });
-
-  ipcMain.handle('select-audio', async () => {
-    isDialogOpen = true;
-    const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: translateIn(config.language, 'dialog_select_sound'),
-      properties: ['openFile'],
-      filters: [{ name: translateIn(config.language, 'dialog_filter_audio'), extensions: ['mp3', 'wav', 'ogg', 'aac', 'm4a'] }],
-    });
-    isDialogOpen = false;
-    showShelf();
-    if (!res.canceled && res.filePaths.length > 0) {
-      return res.filePaths[0];
-    }
-    return null;
-  });
-
-  ipcMain.handle('select-folder', async () => {
-    isDialogOpen = true;
-    const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: translateIn(config.language, 'dialog_select_folder'),
-      properties: ['openDirectory', 'createDirectory'],
-    });
-    isDialogOpen = false;
-    showShelf();
-    if (!res.canceled && res.filePaths.length > 0) {
-      return res.filePaths[0];
-    }
-    return null;
-  });
-
-  // Allowlist for get-image-data: this channel turns a renderer-supplied path
-  // into file contents, so it only serves real image formats. Paths with any
-  // other extension (or none) return null instead of acting as an arbitrary
-  // file-read primitive for a compromised renderer or a crafted config.
-  const IMAGE_MIME_BY_EXT: Record<string, string> = {
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.gif': 'image/gif',
-    '.webp': 'image/webp',
-    '.svg': 'image/svg+xml',
-    '.bmp': 'image/bmp',
-    '.ico': 'image/x-icon',
-    '.avif': 'image/avif',
-  };
-
-  ipcMain.handle('get-image-data', async (_, filePath) => {
-    try {
-      const ext = path.extname(String(filePath)).toLowerCase();
-      const mime = IMAGE_MIME_BY_EXT[ext];
-      if (!mime) return null;
-      if (!fs.existsSync(filePath)) return null;
-      const buf = fs.readFileSync(filePath);
-      // El MIME debe corresponder al archivo: declararlo siempre como PNG
-      // rompe la previsualización de los JPG que elige el usuario.
-      return `data:${mime};base64,${buf.toString('base64')}`;
-    } catch {}
-    return null;
-  });
-
   ipcMain.handle('get-monitors', async () => {
     const displays = screen.getAllDisplays();
     const primaryId = screen.getPrimaryDisplay().id.toString();
@@ -3153,78 +3083,6 @@ function registerIpcHandlers() {
     return { success: true, enabled };
   });
 
-  // Telemetría del sistema: la lógica y las cachés viven en systemTelemetry.
-  ipcMain.handle('get-system-info', async () => getSystemInfo());
-
-  ipcMain.handle('get-disk-info', async () => getDiskInfo());
-
-  ipcMain.handle('get-running-processes', async () => getRunningProcesses());
-
-  ipcMain.handle('kill-process', async (_, pid) => {
-    // El pid llega del renderer sin tipos en runtime: se valida antes de
-    // spawning y viaja como argv discreto, nunca interpolado en un comando.
-    const safePid = sanitizePid(pid);
-    if (safePid === null) {
-      return { success: false, error: 'Invalid pid' };
-    }
-    return new Promise((resolve) => {
-      execFile('taskkill.exe', ['/F', '/PID', String(safePid)], { windowsHide: true }, (err) => {
-        if (err) {
-          resolve({ success: false, error: err.message });
-        } else {
-          invalidateProcessCache(); // Invalidate cache immediately on process kill
-          resolve({ success: true });
-        }
-      });
-    });
-  });
-
-  ipcMain.handle('resolve-file-path', async (_, filePath) => {
-    return await resolveFullFileInfo(filePath);
-  });
-
-  ipcMain.handle('shortcut:refresh-icon', async (_, targetPath, shortcutName) => {
-    return await refreshShortcutIcon(targetPath, shortcutName);
-  });
-
-  const importScans = new Map<number, AbortController>();
-  ipcMain.handle('import:scan', async (event, input) => {
-    const sources = normalizeImportSources(input);
-    if (!sources.length) return { plan: { items: [], scannedSourceIds: [] }, errors: [] };
-    importScans.get(event.sender.id)?.abort();
-    const controller = new AbortController();
-    importScans.set(event.sender.id, controller);
-    try {
-      return await importPipeline.scanAndPlanImport(sources, {
-        signal: controller.signal,
-        onProgress: progress => {
-          if (!event.sender.isDestroyed()) event.sender.send('import:progress', progress);
-        },
-      });
-    } finally {
-      if (importScans.get(event.sender.id) === controller) importScans.delete(event.sender.id);
-    }
-  });
-  ipcMain.handle('import:cancel', async (event) => {
-    importScans.get(event.sender.id)?.abort();
-    return { success: true };
-  });
-
-  ipcMain.handle('import:apply', async (_, input) => {
-    const sources = normalizeImportSources(input?.sources);
-    const plan = validateImportPlan(input?.plan);
-    if (!plan) {
-      return { success: false, error: 'Invalid import plan.' };
-    }
-    try {
-      return importPipeline.commitImportPlan(plan, sources);
-    } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
-    }
-  });
-  ipcMain.handle('import:backup-status', async () => ({ available: importPipeline.backupAvailable() }));
-  ipcMain.handle('import:undo', async () => importPipeline.restoreBackup());
-
   // Restablecer a fábrica: nunca es irreversible. Se guarda una copia del
   // estado actual en la carpeta de respaldos antes de escribir los valores
   // por defecto, y se conservan el idioma y la carpeta de archivos del
@@ -3252,240 +3110,6 @@ function registerIpcHandlers() {
     } catch (error) {
       return { success: false, error: error instanceof Error ? error.message : String(error) };
     }
-  });
-
-  // --- Vigilante de escritorio y menú Inicio ---
-  ipcMain.handle('watcher:add', (_event, payload: { keys?: unknown; categoryId?: unknown }) => {
-    const keys = Array.isArray(payload?.keys) ? payload!.keys.filter((key): key is string => typeof key === 'string') : [];
-    const categoryId = typeof payload?.categoryId === 'string' ? payload.categoryId : UNCATEGORIZED_ID;
-    const chosen = watcherPromptItems.filter(item => keys.includes(item.key));
-    const result = addShortcutsToLibrary(chosen, categoryId);
-    deleteNotificationItems(result.keys);
-    hideWatcherPrompt();
-    return { success: result.added > 0, added: result.added, folderId: result.folderId };
-  });
-
-  ipcMain.handle('watcher:dismiss', () => {
-    // "Ahora no" sí es haberlo visto: se queda en el centro, pero sin marcar
-    // como pendiente, porque ya se decidió dejarlo para después.
-    if (watcherPromptEntryId) markNotificationsRead([watcherPromptEntryId]);
-    markWatcherItemsHandled(watcherPromptItems.map(item => item.key));
-    hideWatcherPrompt();
-    return { success: true };
-  });
-
-  /** Fuerza un ciclo del vigilante; usado por el botón "Comprobar ahora". */
-  ipcMain.handle('watcher:check-now', () => {
-    resetDesktopWatcherBaseline();
-    return { success: true };
-  });
-
-  ipcMain.handle('watcher:status', () => {
-    const settings = readWatcherSettings(config);
-    return {
-      ...settings,
-      promptVisible: Boolean(watcherPromptWin && !watcherPromptWin.isDestroyed() && watcherPromptWin.isVisible()),
-    };
-  });
-
-  /**
-   * Crece o encoge el aviso manteniendo su borde inferior: el desplegable de
-   * carpeta necesita sitio hacia arriba y no cabe en el alto original.
-   */
-  ipcMain.handle('watcher:resize', (_event, delta: unknown) => {
-    const win = watcherPromptWin;
-    if (!win || win.isDestroyed()) return false;
-    const amount = Math.max(-400, Math.min(400, Math.round(Number(delta) || 0)));
-    if (!amount) return true;
-    const bounds = win.getBounds();
-    const height = Math.max(120, bounds.height + amount);
-    win.setBounds({ x: bounds.x, y: bounds.y - (height - bounds.height), width: bounds.width, height });
-    return true;
-  });
-
-  /** Pausa la cuenta regresiva mientras el puntero está sobre el aviso. */
-  ipcMain.handle('watcher:hold', (_event, hold: unknown) => {
-    if (watcherPromptTimer) { clearTimeout(watcherPromptTimer); watcherPromptTimer = null; }
-    if (hold === true || watcherPromptItems.length === 0) return true;
-    const seconds = readWatcherSettings(config).promptSeconds;
-    watcherPromptTimer = setTimeout(() => {
-      watcherPromptTimer = null;
-      hideWatcherPrompt();
-    }, seconds * 1000);
-    return true;
-  });
-
-  ipcMain.handle('tray-pin-tip:dismiss', (_event, dontShow: unknown) => {
-    if (shouldRememberDismissal(trayPinTipAutomatic, dontShow, config.hasSeenTrayPinTip)) {
-      saveConfig({ hasSeenTrayPinTip: true });
-    }
-    hideTrayPinTip();
-    return { success: true };
-  });
-
-  ipcMain.handle('tray-pin-tip:open-settings', (_event, dontShow: unknown) => {
-    if (shouldRememberDismissal(trayPinTipAutomatic, dontShow, config.hasSeenTrayPinTip)) {
-      saveConfig({ hasSeenTrayPinTip: true });
-    }
-    hideTrayPinTip();
-    void openTaskbarIconSettings({
-      packaged: app.isPackaged,
-      resourcesPath: process.resourcesPath || '',
-      appPath: app.getAppPath(),
-      mainDirectory: __dirname,
-      openExternal: (uri) => shell.openExternal(uri).catch(console.error),
-    });
-    return { success: true };
-  });
-
-  ipcMain.handle('tray-pin-tip:resize', (_event, height: unknown) => {
-    if (!trayPinTipWin || trayPinTipWin.isDestroyed()) return false;
-    const targetH = resolvePinTipHeight(height);
-    trayPinTipWin.setBounds(trayPinTipBounds(targetH));
-    return true;
-  });
-
-  // --- Centro de notificaciones ---
-  ipcMain.handle('notifications:list', () => getNotificationState());
-
-  ipcMain.handle('notifications:mark-seen', (_event, ids: unknown) => {
-    const list = Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
-    return markNotificationsRead(list);
-  });
-
-  ipcMain.handle('notifications:remove', (_event, ids: unknown) => {
-    const list = Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
-    return deleteNotifications(list);
-  });
-
-  ipcMain.handle('notifications:clear', () => clearNotificationState());
-
-  ipcMain.handle('notifications:add-items', (_event, payload: { keys?: unknown; categoryId?: unknown }) => {
-    const keys = Array.isArray(payload?.keys) ? payload!.keys.filter((key): key is string => typeof key === 'string') : [];
-    const categoryId = typeof payload?.categoryId === 'string' ? payload.categoryId : UNCATEGORIZED_ID;
-    const result = addShortcutsToLibrary(findNotificationItems(keys), categoryId);
-    deleteNotificationItems(result.keys);
-    return { success: result.added > 0, added: result.added, folderId: result.folderId };
-  });
-
-  ipcMain.handle('notifications:open-center', () => {
-    // Cerrar el aviso aquí no marca nada como leído: el lote sigue pendiente
-    // hasta que se vea en el centro.
-    hideWatcherPrompt();
-    showShelf();
-    setTimeout(() => {
-      if (shelfWindow && !shelfWindow.isDestroyed()) {
-        shelfWindow.webContents.send('open-notification-center');
-      }
-    }, 300);
-    return { success: true };
-  });
-
-  // --- Respaldo automático de la configuración ---
-  ipcMain.handle('backup:status', () => backupService.status());
-  ipcMain.handle('backup:now', () => backupService.run('manual'));
-  ipcMain.handle('backup:list', () => backupService.list());
-  ipcMain.handle('backup:delete', (_event, fileName) => backupService.remove(String(fileName || '')));
-  ipcMain.handle('backup:restore', (_event, fileName) => backupService.restore(String(fileName || '')));
-
-  ipcMain.handle('backup:open-folder', async () => {
-    try {
-      const { folder } = backupService.status();
-      fs.mkdirSync(folder, { recursive: true });
-      const failure = await shell.openPath(folder);
-      return failure ? { success: false, error: failure } : { success: true, folder };
-    } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
-    }
-  });
-
-  ipcMain.handle('backup:select-folder', async () => {
-    isDialogOpen = true; // Bypasa el autohide (hideOnBlur) mientras el diálogo tiene el foco
-    const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: translateIn(config.language, 'dialog_backup_folder'),
-      defaultPath: backupService.status().folder,
-      properties: ['openDirectory', 'createDirectory'],
-    });
-    isDialogOpen = false;
-    showShelf();
-    if (!res.canceled && res.filePaths.length > 0) return res.filePaths[0];
-    return null;
-  });
-
-  ipcMain.handle('open-file-location', async (_, filePath) => {
-    try {
-      if (fs.existsSync(filePath)) {
-        shell.showItemInFolder(filePath);
-        return { success: true };
-      }
-      return { success: false, error: 'File does not exist' };
-    } catch (e) {
-      return { success: false, error: e instanceof Error ? e.message : String(e) };
-    }
-  });
-
-  ipcMain.handle('copy-to-clipboard', async (_, text) => {
-    try {
-      clipboard.writeText(String(text ?? ''));
-      return { success: true };
-    } catch (e) {
-      return { success: false, error: e instanceof Error ? e.message : String(e) };
-    }
-  });
-
-  // El menú contextual de campos de texto del renderer lee el portapapeles
-  // para saber si Pegar aplica y para insertar su contenido.
-  ipcMain.handle('clipboard:read-text', () => {
-    try {
-      return { success: true, text: clipboard.readText() };
-    } catch (e) {
-      return { success: false, text: '', error: e instanceof Error ? e.message : String(e) };
-    }
-  });
-
-  ipcMain.handle('open-folder', async (_, targetPath) => {
-    try {
-      const dir = path.dirname(String(targetPath || ''));
-      if (!fs.existsSync(dir)) {
-        return { success: false, error: 'Folder does not exist' };
-      }
-      const failure = await shell.openPath(dir);
-      return failure ? { success: false, error: failure } : { success: true };
-    } catch (e) {
-      return { success: false, error: e instanceof Error ? e.message : String(e) };
-    }
-  });
-
-  ipcMain.handle('open-in-terminal', async (_, targetPath) => {
-    try {
-      const dir = path.dirname(String(targetPath || ''));
-      if (!fs.existsSync(dir)) {
-        return { success: false, error: 'Folder does not exist' };
-      }
-      // Windows Terminal si está instalado; si no, la consola clásica. Las
-      // rutas pueden venir de un config importado, así que van como argv
-      // discreto (execFile) o como EncodedCommand: nada se interpola en un
-      // comando de shell.
-      execFile('where.exe', ['wt.exe'], { windowsHide: true }, (err) => {
-        if (!err) {
-          execFile('wt.exe', windowsTerminalArgs(dir), { windowsHide: true }, (spawnErr) => {
-            if (spawnErr) console.warn('[TERMINAL] Windows Terminal launch failed:', spawnErr.message);
-          });
-        } else {
-          execFile('powershell.exe', cmdFallbackArgs(dir), { windowsHide: true }, (spawnErr) => {
-            if (spawnErr) console.warn('[TERMINAL] Console fallback launch failed:', spawnErr.message);
-          });
-        }
-      });
-      return { success: true };
-    } catch (e) {
-      return { success: false, error: e instanceof Error ? e.message : String(e) };
-    }
-  });
-
-  ipcMain.handle('set-hotspots', async (_, corners, delay) => {
-    saveConfig({ hotspotCorners: corners, hotspotDelay: delay });
-    return { success: true };
   });
 
   ipcMain.handle('open-dev-tools', async () => {
