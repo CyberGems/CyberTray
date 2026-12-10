@@ -38,10 +38,31 @@ describe('watchElectronAlive', () => {
   it('stays silent until the app has been seen once', () => {
     // A cold start outlasts the grace window: relaunching mid-boot would
     // interrupt the very app being watched.
-    const { onDead, log, stop } = setup([false]);
+    const { onDead, log, stop } = setup([false], { neverSeenPolls: 100 });
     vi.advanceTimersByTime(100);
     expect(onDead).not.toHaveBeenCalled();
     expect(log).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('warns once when the app never comes up, and never relaunches', () => {
+    const { onDead, log, stop } = setup([false], { neverSeenPolls: 3 });
+    vi.advanceTimersByTime(30);
+    const warnings = log.mock.calls.map((c) => c[0]).filter((line) => line.includes('has not come up'));
+    expect(warnings).toHaveLength(1);
+    // The minute figure has a floor of 1 even for absurdly small test windows.
+    expect(warnings[0]).toContain('~1 min');
+    vi.advanceTimersByTime(100);
+    expect(log.mock.calls.filter((c) => String(c[0]).includes('has not come up'))).toHaveLength(1);
+    expect(onDead).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('does not warn when the app booted before the silence', () => {
+    // armed first, then gone: the dead-app path logs misses, not the boot notice.
+    const { log, stop } = setup([true, false, false, false], { neverSeenPolls: 2 });
+    vi.advanceTimersByTime(40);
+    expect(log.mock.calls.map((c) => c[0]).some((line) => line.includes('has not come up'))).toBe(false);
     stop();
   });
 

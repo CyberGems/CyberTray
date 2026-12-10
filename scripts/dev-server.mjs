@@ -39,6 +39,10 @@ const WINDOW_MS = 10 * 60 * 1000;
 // failed poll counts as alive rather than relaunching.
 const ELECTRON_POLL_MS = 5000;
 const ELECTRON_MISSING_POLLS = 3;
+// If the app never comes up at all (~3 min of polling), warn once instead of
+// relaunching: a failing build is fixed in the editor, not by restarting the
+// server. The watch keeps polling so a late boot still arms it.
+const ELECTRON_NEVER_SEEN_POLLS = 36;
 
 let relaunches = 0;
 let windowStart = Date.now();
@@ -69,23 +73,28 @@ export function isTaskkillRace(stderrText) {
  * consecutive misses — but only once the app has been seen alive at least
  * once. A cold start (vite boot, main/preload builds, electron launch) can
  * outlast the grace window, and relaunching vite mid-boot would interrupt
- * the very app being watched; a boot that never produces electron is the
- * build's failure to surface, not the watch's to fix. Pure timer logic:
- * tests drive it with fake polls. Returns the stop function; a throwing
- * probe is treated as alive.
+ * the very app being watched. A boot that never produces electron warns once
+ * after `neverSeenPolls` polls and keeps watching: the failing build belongs
+ * to the developer, not to the supervisor. Pure timer logic: tests drive it
+ * with fake polls. Returns the stop function; a throwing probe is treated as
+ * alive.
  */
 export function watchElectronAlive({
   poll,
   intervalMs = ELECTRON_POLL_MS,
   missingPolls = ELECTRON_MISSING_POLLS,
+  neverSeenPolls = ELECTRON_NEVER_SEEN_POLLS,
   onDead,
   log = () => {},
 }) {
   let missing = 0;
   let armed = false;
+  let polls = 0;
+  let neverSeenWarned = false;
   let stopped = false;
   const timer = setInterval(() => {
     if (stopped) return;
+    polls += 1;
     let alive = false;
     try {
       alive = poll();
@@ -97,7 +106,14 @@ export function watchElectronAlive({
       missing = 0;
       return;
     }
-    if (!armed) return;
+    if (!armed) {
+      if (!neverSeenWarned && polls >= neverSeenPolls) {
+        neverSeenWarned = true;
+        const minutes = Math.max(1, Math.round((neverSeenPolls * intervalMs) / 60_000));
+        log(`[dev-server] the app has not come up after ~${minutes} min of watching; a failing build is the usual cause (no relaunch: it never booted)`);
+      }
+      return;
+    }
     missing += 1;
     log(`[dev-server] electron process not seen (${missing}/${missingPolls})`);
     if (missing >= missingPolls) {
