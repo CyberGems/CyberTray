@@ -78,6 +78,9 @@ import { registerImportIpc } from './ipc/import';
 import { registerNotificationsIpc } from './ipc/notifications';
 import { registerTelemetryIpc } from './ipc/telemetry';
 import { registerWatcherIpc } from './ipc/watcher';
+import { registerTrayIpc } from './ipc/tray';
+import { registerWindowIpc } from './ipc/window';
+import { registerConfigIpc } from './ipc/configIpc';
 import { normalizeBackupFolder, parseBackupHours, parseBackupKeep } from '../src/lib/backup';
 import { refreshDesktopWatcher, markWatcherItemsHandled, stopDesktopWatcher } from './desktop-watcher';
 import { readWatcherSettings, limitWatcherItems, watcherSourceFromId, type WatcherPromptState } from '../src/lib/desktopWatcher';
@@ -1838,7 +1841,6 @@ function updateCachedDisplays() {
 // --- Monitores e Identificación ---
 /** Special monitorId: open the shelf on the display under the cursor (hotkey / hotspot / tray). */
 import {
-  MONITOR_FOLLOW_CURSOR,
   isFollowCursorMonitor,
   overlayBoundsWithFloor,
   pickTargetDisplay,
@@ -2897,6 +2899,43 @@ function registerIpcHandlers() {
     addShortcutsToLibrary,
     resolveFullFileInfo,
     refreshShortcutIcon,
+    getTrayMenuWin: () => trayMenuWin,
+    getTrayRecents: () => trayRecents,
+    getTrayMenuAnchor: () => trayMenuAnchor,
+    getTrayMenuShowPending: () => trayMenuShowPending,
+    getTrayMenuPendingGeo: () => trayMenuPendingGeo,
+    setTrayMenuPendingGeo: (geo) => { trayMenuPendingGeo = geo; },
+    getMainViewHeight: () => mainViewHeight,
+    setMainViewHeight: (height) => { mainViewHeight = height; },
+    setLastTrayMenuHeight: (height) => { lastTrayMenuHeight = height; },
+    setIsQuitting: (quitting) => { isQuitting = quitting; },
+    getIsDragActive: () => isDragActive,
+    setIsDragActive: (active) => { isDragActive = active; },
+    getConfigRevision: () => configRevision,
+    getShelfHoldReasons: () => shelfHoldReasons,
+    getConfigFilePath: () => CONFIG_FILE,
+    toggleShelf,
+    hideShelf,
+    hideCustomTrayMenu,
+    revealTrayMenuWin,
+    applyTrayBounds,
+    trayMenuGeometry,
+    launchAppInternal,
+    launchShortcutFromTray,
+    setTrayRecents,
+    allowedLaunchTargets,
+    normalizedLaunchTarget,
+    starRepository,
+    triggerOpenAbout,
+    showTrayPinTip,
+    registerGlobalShortcutKey,
+    applyAutoLaunchSettings,
+    alignWindows,
+    applyRestoredConfig,
+    loadConfig,
+    getBundledAssetUrl,
+    embedIconsInBackupPayload,
+    isShelfHeld,
   };
 
   // Dominios extraídos: diálogos, telemetría, importación, notificaciones,
@@ -2908,308 +2947,9 @@ function registerIpcHandlers() {
   registerWatcherIpc(ipcCtx);
   registerBackupIpc(ipcCtx);
   registerFilesIpc(ipcCtx);
-
-  ipcMain.handle('launch-app', async (_, appPath, isAdmin, args, cwd) => {
-    // El renderer manda el destino crudo, así que solo se lanza lo que está
-    // en la librería o en los recientes: un renderer comprometido no puede
-    // pedir un ejecutable o un esquema que no esté ya en la configuración.
-    const target = typeof appPath === 'string' ? appPath.trim() : '';
-    if (!target) {
-      return { success: false, error: 'Empty target' };
-    }
-    if (!allowedLaunchTargets().has(normalizedLaunchTarget(target))) {
-      return { success: false, error: 'Target is not in the launcher library' };
-    }
-    return launchAppInternal(target, isAdmin, args, cwd);
-  });
-
-  ipcMain.handle('tray:set-recents', (_event, items: unknown) => {
-    setTrayRecents(Array.isArray(items) ? items : []);
-    return { success: true };
-  });
-
-  ipcMain.on('tray-menu-action', (_event, action: string, payload?: unknown) => {
-    hideCustomTrayMenu();
-
-    switch (action) {
-      case 'toggle':
-        toggleShelf();
-        break;
-      case 'new-shortcut':
-        showShelf();
-        setTimeout(() => {
-          if (shelfWindow && !shelfWindow.isDestroyed()) {
-            shelfWindow.webContents.send('open-add-shortcut');
-          }
-        }, 300);
-        break;
-      case 'settings':
-        showShelf();
-        setTimeout(() => {
-          if (shelfWindow && !shelfWindow.isDestroyed()) {
-            shelfWindow.webContents.send('open-settings');
-          }
-        }, 300);
-        break;
-      case 'recent': {
-        const index = Number(payload);
-        const item = Number.isInteger(index) ? trayRecents[index] : undefined;
-        if (item) launchShortcutFromTray(item);
-        break;
-      }
-      case 'help-star':
-        void starRepository().catch(console.error);
-        break;
-      case 'help-docs':
-        void shell.openExternal('https://github.com/CyberGems/CyberTray/wiki');
-        break;
-      case 'help-faq':
-        void shell.openExternal('https://github.com/CyberGems/CyberTray/wiki/FAQ');
-        break;
-      case 'help-changelog':
-        void shell.openExternal('https://github.com/CyberGems/CyberTray/releases');
-        break;
-      case 'help-website':
-        void shell.openExternal('https://cybergems.org/apps/cybertray/');
-        break;
-      case 'help-donate':
-        void shell.openExternal('https://github.com/CyberGems/CyberTray#%EF%B8%8F-donate');
-        break;
-      case 'about':
-        triggerOpenAbout(false);
-        break;
-      case 'check-updates':
-        triggerOpenAbout(true);
-        break;
-      case 'show-tray-pin-tip':
-        showTrayPinTip({ automatic: false });
-        break;
-      case 'quit':
-        isQuitting = true;
-        app.quit();
-        break;
-    }
-  });
-
-  ipcMain.on('tray-menu-hide', () => {
-    hideCustomTrayMenu();
-  });
-
-  ipcMain.on('tray-menu-ready', (event, rect) => {
-    if (!trayMenuWin || trayMenuWin.isDestroyed() || event.sender !== trayMenuWin.webContents || !rect) return;
-    const targetW = TRAY_MENU_WINDOW_WIDTH;
-    const rawH = Math.round(rect.height || TRAY_MENU_EST_HEIGHT);
-    const isMain = rect.view === 'main' || !rect.view;
-    const desiredH = isMain ? rawH : Math.max(rawH, mainViewHeight);
-    const clampedH = Math.min(Math.max(desiredH, 350), 750);
-
-    if (isMain) {
-      mainViewHeight = clampedH;
-      lastTrayMenuHeight = clampedH;
-    }
-
-    if (trayMenuAnchor) {
-      const geo = trayMenuGeometry(trayMenuAnchor, targetW, clampedH);
-      trayMenuPendingGeo = geo;
-      if (trayMenuShowPending && rect.prepared) {
-        revealTrayMenuWin();
-        return;
-      }
-      if (trayMenuWin.isVisible()) {
-        applyTrayBounds(trayMenuWin, geo);
-      }
-    } else if (trayMenuShowPending && rect.prepared) {
-      revealTrayMenuWin();
-    }
-  });
-
-  ipcMain.handle('get-monitors', async () => {
-    const displays = screen.getAllDisplays();
-    const primaryId = screen.getPrimaryDisplay().id.toString();
-    return displays.map(d => ({
-      id: d.id.toString(),
-      label: `${d.label || 'Display'} [${d.bounds.width}x${d.bounds.height}]`,
-      isPrimary: d.id.toString() === primaryId,
-      bounds: d.bounds,
-      size: d.size
-    }));
-  });
-
-  ipcMain.handle('set-monitor', async (_, monitorId) => {
-    if (monitorId === MONITOR_FOLLOW_CURSOR) {
-      saveConfig({ monitorId: MONITOR_FOLLOW_CURSOR, monitorBounds: undefined });
-      alignWindows();
-      return;
-    }
-    const displays = screen.getAllDisplays();
-    const target = displays.find(d => d.id.toString() === monitorId);
-    const monitorBounds = target ? { x: target.bounds.x, y: target.bounds.y, width: target.bounds.width, height: target.bounds.height } : undefined;
-    saveConfig({ monitorId, monitorBounds });
-    alignWindows();
-  });
-
-  ipcMain.handle('register-shortcut', async (_, shortcut) => {
-    const registered = registerGlobalShortcutKey(shortcut);
-    if (registered) {
-      saveConfig({ shortcut });
-      return { success: true, shortcut };
-    }
-    // El atajo anterior sigue activo: no se guarda un valor que no funciona.
-    return { success: false, shortcut, error: 'shortcut_conflict' };
-  });
-
-  ipcMain.handle('window-hide-to-tray', async () => {
-    hideShelf();
-  });
-
-  ipcMain.handle('get-bundled-asset-url', async (_event, relativePath: string) => {
-    return getBundledAssetUrl(relativePath);
-  });
-
-  ipcMain.handle('set-auto-launch', async (_, enabled) => {
-    saveConfig({ autoLaunch: enabled });
-    applyAutoLaunchSettings(enabled);
-    return { success: true, enabled };
-  });
-
-  ipcMain.handle('set-hide-on-blur', async (_, enabled) => {
-    saveConfig({ hideOnBlur: enabled });
-    return { success: true, enabled };
-  });
-
-  ipcMain.handle('set-show-taskbar-icon', async (_, enabled) => {
-    saveConfig({ showTaskbarIcon: enabled });
-    alignWindows();
-    return { success: true, enabled };
-  });
-
-  // Restablecer a fábrica: nunca es irreversible. Se guarda una copia del
-  // estado actual en la carpeta de respaldos antes de escribir los valores
-  // por defecto, y se conservan el idioma y la carpeta de archivos del
-  // usuario: un reinicio de ajustes no debe traducir la interfaz ni dejar
-  // sus archivos fuera de alcance.
-  ipcMain.handle('config:reset', async () => {
-    try {
-      const backup = backupService.run('manual');
-      const defaults: CyberTrayConfig = {
-        ...createDefaultConfig(),
-        language: resolveLanguage(config.language),
-        shortcutsList: [],
-        categoriesList: [],
-        taskbarIds: [],
-        importSources: [],
-        monitorBounds: undefined,
-        onboardingDone: false,
-      };
-      if (!saveConfig(defaults)) throw new Error('Could not write the default configuration.');
-      applyRestoredConfig();
-      return {
-        success: true,
-        backup: backup.ok && backup.file && backup.folder ? path.join(backup.folder, backup.file) : null,
-      };
-    } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
-    }
-  });
-
-  ipcMain.handle('open-dev-tools', async () => {
-    shelfWindow?.webContents.openDevTools({ mode: 'detach' });
-    return { success: true };
-  });
-
-  ipcMain.handle('export-config', async (_, jsonData) => {
-    isDialogOpen = true;
-    const res = await dialog.showSaveDialog(shelfWindow!, {
-      title: translateIn(config.language, 'dialog_export_title'),
-      defaultPath: 'cyber-tray-backup.json',
-      filters: [{ name: 'JSON', extensions: ['json'] }]
-    });
-    isDialogOpen = false;
-    showShelf();
-    if (!res.canceled && res.filePath) {
-      fs.writeFileSync(res.filePath, embedIconsInBackupPayload(jsonData), 'utf-8');
-      return res.filePath;
-    }
-    return null;
-  });
-
-  ipcMain.handle('import-config', async () => {
-    isDialogOpen = true;
-    const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: translateIn(config.language, 'dialog_import_title'),
-      filters: [{ name: 'JSON', extensions: ['json'] }],
-      properties: ['openFile']
-    });
-    isDialogOpen = false;
-    showShelf();
-    if (!res.canceled && res.filePaths.length > 0) {
-      return fs.readFileSync(res.filePaths[0], 'utf-8');
-    }
-    return null;
-  });
-
-  // --- Almacenamiento Dinámico Independiente ---
-  ipcMain.handle('saveConfig', async (_, newConfig, options?: { broadcastReload?: boolean }) => {
-    const success = saveConfig(newConfig, options);
-    if (success && options?.broadcastReload !== false) {
-      alignWindows();
-    }
-    return { success, revision: configRevision };
-  });
-
-  ipcMain.handle('loadConfig', async () => {
-    loadConfig();
-    return config;
-  });
-
-  ipcMain.handle('get-config-path', async () => {
-    return CONFIG_FILE;
-  });
-
-  ipcMain.handle('open-data-folder', async () => {
-    shell.openPath(app.getPath('userData'));
-  });
-
-  ipcMain.handle('set-always-on-top', async (_, enabled) => {
-    saveConfig({ alwaysOnTop: enabled });
-    alignWindows();
-    return { success: true };
-  });
-
-  // Retención del panel: mientras haya un motivo activo el panel no se oculta
-  // al perder el foco. Lo usa la UI para las vistas con estado en memoria que
-  // se perdería al desmontarse (el escaneo de importación, por ejemplo). No
-  // bloquea el cierre manual: botón, atajo global, bandeja y UAC siguen
-  // ocultando el panel con normalidad.
-  ipcMain.handle('set-shelf-hold', async (_, reason, active) => {
-    const key = String(reason || 'default');
-    if (active) {
-      shelfHoldReasons.add(key);
-    } else {
-      shelfHoldReasons.delete(key);
-    }
-    if (!isShelfHeld() && shelfWindow && !shelfWindow.isDestroyed() && shelfWindow.isVisible() && !shelfWindow.isFocused() && config.hideOnBlur) {
-      setTimeout(() => {
-        if (isShelfHeld() || isDragActive || isDialogOpen) return;
-        if (shelfWindow && !shelfWindow.isDestroyed() && !shelfWindow.isFocused()) {
-          hideShelf();
-        }
-      }, 200);
-    }
-    return { success: true, held: isShelfHeld() };
-  });
-
-  // --- Canales de CyberTray ---
-  ipcMain.handle('set-drag-active', async (_, active) => {
-    isDragActive = active;
-    if (!active && shelfWindow && !shelfWindow.isDestroyed() && !shelfWindow.isFocused() && config.hideOnBlur) {
-      setTimeout(() => {
-        if (!isDragActive && shelfWindow && !shelfWindow.isFocused()) {
-          hideShelf();
-        }
-      }, 200);
-    }
-  });
+  registerTrayIpc(ipcCtx);
+  registerWindowIpc(ipcCtx);
+  registerConfigIpc(ipcCtx);
 
 }
 

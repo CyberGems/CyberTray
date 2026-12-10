@@ -9,6 +9,9 @@ import type { CyberTrayConfig } from '../../src/lib/configDefaults';
 import type { ScannedShortcut } from '../../src/lib/shortcutImport';
 import type { BackupService } from '../backups';
 import type { createImportPipeline } from '../importPipeline';
+import type { Rect } from '../trayMenuState';
+import type { TrayRecentItem } from '../trayRecents';
+import type { GitHubStarResult } from '../github-star';
 
 export type ImportPipeline = ReturnType<typeof createImportPipeline>;
 
@@ -62,4 +65,47 @@ export interface IpcContext {
   addShortcutsToLibrary(items: LibraryCandidate[], requestedFolderId: string): { added: number; folderId: string; keys: string[] };
   resolveFullFileInfo(filePath: string): Promise<ResolvedFileInfo | null>;
   refreshShortcutIcon(targetPath: string, shortcutName: string): Promise<{ success: boolean; iconPath?: string; error?: string }>;
+
+  // Tray, launch, window and config state (accessors keep main.ts the single
+  // source of truth for the mutable variables).
+  getTrayMenuWin(): BrowserWindow | null;
+  getTrayRecents(): TrayRecentItem[];
+  getTrayMenuAnchor(): Rect | null;
+  getTrayMenuShowPending(): boolean;
+  getTrayMenuPendingGeo(): Electron.Rectangle | null;
+  setTrayMenuPendingGeo(geo: Electron.Rectangle | null): void;
+  getMainViewHeight(): number;
+  setMainViewHeight(height: number): void;
+  setLastTrayMenuHeight(height: number): void;
+  setIsQuitting(quitting: boolean): void;
+  getIsDragActive(): boolean;
+  setIsDragActive(active: boolean): void;
+  getConfigRevision(): number;
+  /** The shared hold-reason set; mutating it here mutates main.ts's set. */
+  getShelfHoldReasons(): Set<string>;
+  getConfigFilePath(): string;
+
+  // Tray, launch, window and config functions.
+  toggleShelf(): void;
+  hideShelf(): void;
+  hideCustomTrayMenu(): void;
+  revealTrayMenuWin(): void;
+  applyTrayBounds(win: BrowserWindow, geo: Electron.Rectangle): void;
+  trayMenuGeometry(iconBounds: Rect | null | undefined, windowW: number, windowH: number): Electron.Rectangle;
+  launchAppInternal(appPath: string, isAdmin?: boolean, args?: string, cwd?: string): Promise<{ success: boolean; error?: string }>;
+  launchShortcutFromTray(item: TrayRecentItem): void;
+  setTrayRecents(items: unknown[]): void;
+  allowedLaunchTargets(): Set<string>;
+  normalizedLaunchTarget(target: string): string;
+  starRepository(): Promise<GitHubStarResult>;
+  triggerOpenAbout(checkUpdates?: boolean): void;
+  showTrayPinTip(options?: { automatic?: boolean }): void;
+  registerGlobalShortcutKey(shortcut: string): boolean;
+  applyAutoLaunchSettings(enabled: boolean): void;
+  alignWindows(): void;
+  applyRestoredConfig(): void;
+  loadConfig(): void;
+  getBundledAssetUrl(relativePath: string): string | null;
+  embedIconsInBackupPayload(jsonData: string): string;
+  isShelfHeld(): boolean;
 }
