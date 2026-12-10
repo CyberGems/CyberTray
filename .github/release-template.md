@@ -12,7 +12,7 @@
 Ships the interface and installer in six languages, adds the optional GitHub Star action, refines update notices and tray pinning guidance, and lets Alt+F4 quit the app.
 <!-- changelog-summary:end -->
 
-> **New to CyberTray?** A system tray launchpad for Windows with a searchable shelf of apps, files and links, live system metrics, a process viewer, and a PIN-protected vault.
+> **New to CyberTray?** A system tray launchpad for Windows with a searchable shelf of apps, files and links, live system metrics, a process viewer.
 
 ---
 
@@ -30,7 +30,7 @@ Ships the interface and installer in six languages, adds the optional GitHub Sta
 
 Publica la interfaz y el instalador en seis idiomas, añade la acción opcional de estrella en GitHub, mejora los avisos de actualización y la guía de fijación en bandeja, y permite salir con Alt+F4.
 
-> **¿Nuevo en CyberTray?** Un lanzador desde la bandeja del sistema para Windows, con una estantería con búsqueda de apps, archivos y enlaces, métricas del sistema en vivo, visor de procesos y bóveda protegida con PIN.
+> **¿Nuevo en CyberTray?** Un lanzador desde la bandeja del sistema para Windows, con una estantería con búsqueda de apps, archivos y enlaces, métricas del sistema en vivo, visor de procesos.
 
 ---
 
