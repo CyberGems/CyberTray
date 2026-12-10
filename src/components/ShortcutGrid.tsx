@@ -1,11 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ChevronRight, Folder, ListFilter, Lock, Plus, Search, Star } from 'lucide-react';
-import { translate, translatePlural } from '../locales';
-import MarqueeText from './MarqueeText';
+import { ListFilter, Lock, Plus, Search, Star } from 'lucide-react';
+import { translate } from '../locales';
 import {
-  densityFromIconSize,
-  getFolderPath,
   ROOT_FOLDER_ID,
   UNCATEGORIZED_ID,
   type CyberFolder,
@@ -20,7 +17,14 @@ import {
   estimateRowSize,
   type ShortcutRow,
 } from '../lib/shortcutView';
+import {
+  advanceTypeahead,
+  computeRovingTabbable,
+  nextIndexAfterStep,
+  resolveTypeaheadMatch,
+} from '../lib/gridSelection';
 import ShortcutCard from './ShortcutCard';
+import ShortcutFolderTile from './ShortcutFolderTile';
 import type { CyberTrayConfig } from '../lib/configDefaults';
 import VaultPanel from './VaultPanel';
 
@@ -123,7 +127,6 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     onCreateShortcut,
   } = props;
 
-  const density = densityFromIconSize(config.iconSize);
 
   // ── Navegación por teclado ──
   // La rejilla se puede recorrer entera con el teclado: flechas para moverse,
@@ -264,8 +267,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
   // Roving tabindex: solo un elemento es alcanzable con Tab, el resto se
   // recorre con las flechas. Si no hay ninguno activo, lo es el primero.
   const isTabbable = useCallback((item: LibraryShortcut, index: number) => {
-    if (activeId !== null) return item.id === activeId;
-    return index === 0;
+    return computeRovingTabbable(activeId, item.id, index);
   }, [activeId]);
 
   const handleGridKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -277,12 +279,9 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     // Escritura directa: salta al primer acceso que empiece por lo tecleado.
     if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey && e.key !== ' ') {
       const now = Date.now();
-      const state = typeaheadRef.current;
-      const text = now - state.at > 800 ? e.key : state.text + e.key;
-      typeaheadRef.current = { text, at: now };
-      const match = items.find((item: LibraryShortcut) =>
-        String(item.name || '').toLowerCase().startsWith(text.toLowerCase())
-      );
+      const state = advanceTypeahead(typeaheadRef.current, e.key, now);
+      typeaheadRef.current = state;
+      const match = resolveTypeaheadMatch(items, state.text);
       if (match) {
         e.preventDefault();
         focusItem(match);
@@ -297,9 +296,12 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
       case 'ArrowUp': {
         e.preventDefault();
         const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? columnCount : -columnCount;
-        const nextIndex = currentIndex < 0
-          ? (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? items.length - 1 : 0)
-          : Math.max(0, Math.min(items.length - 1, currentIndex + step));
+        const nextIndex = nextIndexAfterStep(
+          currentIndex,
+          items.length,
+          step,
+          e.key === 'ArrowLeft' || e.key === 'ArrowUp',
+        );
         focusItem(items[nextIndex]);
         return;
       }
@@ -346,182 +348,6 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
   );
 
   /** "12 accesos · 3 subcarpetas": lo que el Explorador resuelve en columnas. */
-  const folderSubtitle = (folder: CyberFolder): string => {
-    const shortcutCount = folderShortcutCounts?.get(folder.id) || 0;
-    const childCount = categories.filter((candidate: CyberFolder) => candidate.parentId === folder.id).length;
-    if (shortcutCount === 0 && childCount === 0) return translate('explorer_folder_empty');
-
-    const parts: string[] = [];
-    if (shortcutCount > 0) {
-      parts.push(translatePlural('explorer_folder_items', shortcutCount));
-    }
-    if (childCount > 0) {
-      parts.push(translatePlural('explorer_folder_children', childCount));
-    }
-    return parts.join(' · ');
-  };
-
-  const renderFolderTile = (folder: CyberFolder, index: number) => {
-    const isSmallGrid = config.iconSize < 48;
-    const subtitle = folderSubtitle(folder);
-    const isDropTarget = dropFolderId === folder.id;
-    const isDragging = draggingFolderId === folder.id;
-    const tabbable = activeFolderId !== null ? activeFolderId === folder.id : index === 0;
-
-    const open = () => {
-      if (selectionMode) return;
-      hideTooltip();
-      onOpenFolder?.(folder.id);
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        e.stopPropagation();
-        open();
-        return;
-      }
-
-      const step = e.key === 'ArrowRight' ? 1
-        : e.key === 'ArrowLeft' ? -1
-          : e.key === 'ArrowDown' ? columnCount
-            : e.key === 'ArrowUp' ? -columnCount
-              : e.key === 'Home' ? -folderTiles.length
-                : e.key === 'End' ? folderTiles.length
-                  : 0;
-      if (step === 0) return;
-
-      const target = e.key === 'Home' ? 0 : e.key === 'End' ? folderTiles.length - 1 : index + step;
-      // Al agotarse la franja, las flechas siguen su curso natural hacia los
-      // accesos: la rejilla recibe la tecla y enfoca el primero o el último.
-      if (target < 0 || target >= folderTiles.length || target === index) return;
-      e.preventDefault();
-      e.stopPropagation();
-      focusFolder(folderTiles[target]);
-    };
-
-    const dragProps = {
-      draggable: !selectionMode,
-      onDragStart: (e: React.DragEvent) => onFolderDragStart?.(e, folder),
-      onDragEnd: () => onFolderDragEnd?.(),
-      onDragOver: (e: React.DragEvent) => {
-        if (selectionMode) return;
-        e.preventDefault();
-        e.stopPropagation();
-        e.dataTransfer.dropEffect = 'move';
-        onDropFolderChange?.(folder.id);
-      },
-      onDragLeave: () => onDropFolderChange?.(null),
-      onDrop: (e: React.DragEvent) => {
-        if (selectionMode) return;
-        onFolderDrop?.(e, folder);
-        onDropFolderChange?.(null);
-      },
-    };
-
-    const sharedProps = {
-      role: 'button' as const,
-      tabIndex: selectionMode ? -1 : tabbable ? 0 : -1,
-      'aria-label': `${translate('explorer_open_folder')}: ${folder.name}`,
-      onFocus: () => setActiveFolderId(folder.id),
-      onClick: open,
-      onKeyDown: handleKeyDown,
-      onContextMenu: (e: React.MouseEvent) => {
-        if (selectionMode) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-        onFolderContextMenu?.(e, folder);
-      },
-      onMouseEnter: (e: React.MouseEvent) => {
-        const path = getFolderPath(categories as CyberFolder[], folder.id).map(step => step.name).join(' / ');
-        showTooltip(e, folder.name, path);
-      },
-      onMouseLeave: hideTooltip,
-      ...dragProps,
-    };
-
-    const stateClasses = `${isDropTarget ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)]' : 'border-white/5'} ${
-      isDragging ? 'opacity-40' : ''
-    } ${selectionMode ? 'cursor-default opacity-70' : 'cursor-pointer hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98]'}`;
-
-    const iconBox = (size: number) => (
-      <div
-        className="flex-shrink-0 rounded-lg flex items-center justify-center overflow-hidden border transition-colors duration-150"
-        style={{
-          width: `${size}px`,
-          height: `${size}px`,
-          backgroundColor: `${folder.color}14`,
-          borderColor: isDropTarget ? undefined : `${folder.color}38`,
-        }}
-      >
-        <Folder
-          className="transition-transform duration-150 group-hover:scale-105"
-          style={{ width: '56%', height: '56%', color: folder.color }}
-          strokeWidth={1.7}
-        />
-      </div>
-    );
-
-    if (viewMode === 'list') {
-      return (
-        <div
-          key={folder.id}
-          {...sharedProps}
-          ref={(node) => registerFolder(folder.id, node)}
-          className={`rounded-xl p-2.5 flex items-center justify-between gap-3 relative group bg-black/20 backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses}`}
-        >
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            {iconBox(density.listIconPx)}
-            <div className="min-w-0 flex-1 text-left">
-              <h4
-                className="font-ui font-bold text-white tracking-wide group-hover:text-[var(--neon-glow-color)]"
-                style={{ fontSize: `${density.titlePx}px` }}
-              >
-                <MarqueeText text={folder.name} />
-              </h4>
-              <MarqueeText
-                className="font-sans tracking-tight w-full text-slate-500"
-                style={{ fontSize: `${density.pathPx}px` }}
-                text={subtitle}
-              />
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-[var(--neon-glow-color)] transition-colors shrink-0" />
-        </div>
-      );
-    }
-
-    return (
-      <div
-        key={folder.id}
-        {...sharedProps}
-        ref={(node) => registerFolder(folder.id, node)}
-        className={`rounded-2xl relative group bg-black/20 backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses} ${
-          isSmallGrid
-            ? 'p-2 flex flex-col items-center justify-center gap-1.5 text-center'
-            : 'p-3 flex items-center gap-3.5 text-left'
-        }`}
-      >
-        {iconBox(config.iconSize)}
-        <div className={`min-w-0 ${isSmallGrid ? 'w-full text-center flex flex-col items-center' : 'flex-1 text-left'}`}>
-          <h4
-            className="font-ui font-bold text-white tracking-wide group-hover:text-[var(--neon-glow-color)]"
-            style={{ fontSize: `${density.titlePx}px`, width: '100%' }}
-          >
-            <MarqueeText text={folder.name} />
-          </h4>
-          <MarqueeText
-            className="font-sans tracking-tight w-full text-slate-500"
-            style={{ fontSize: `${density.pathPx}px` }}
-            text={subtitle}
-          />
-        </div>
-      </div>
-    );
-  };
-
   const renderEmptyState = () => {
     const frame = (content: {
       icon: React.ReactNode;
@@ -657,7 +483,33 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
         >
           {selectionMode ? (
             <>
-              {folderTiles.map((folder, index) => renderFolderTile(folder, index))}
+              {folderTiles.map((folder, index) => (
+              <ShortcutFolderTile
+                folder={folder}
+                index={index}
+                viewMode={viewMode}
+                config={config}
+                categories={categories}
+                folderShortcutCounts={folderShortcutCounts}
+                folderTiles={folderTiles}
+                selectionMode={selectionMode}
+                columnCount={columnCount}
+                dropFolderId={dropFolderId}
+                draggingFolderId={draggingFolderId}
+                tabbable={computeRovingTabbable(activeFolderId, folder.id, folderTiles.indexOf(folder))}
+                showTooltip={showTooltip}
+                hideTooltip={hideTooltip}
+                onOpenFolder={onOpenFolder}
+                onFocusFolder={focusFolder}
+                onFolderDragStart={onFolderDragStart}
+                onFolderDragEnd={onFolderDragEnd}
+                onDropFolderChange={onDropFolderChange}
+                onFolderDrop={onFolderDrop}
+                onFolderContextMenu={onFolderContextMenu}
+                setActiveFolderId={setActiveFolderId}
+                registerFolder={registerFolder}
+              />
+              ))}
               {filteredShortcutsList.flatMap((item, index) => {
                 const elements: React.ReactNode[] = [];
                 if (viewMode === 'list' && iconSortOrder === 'alpha') {
@@ -707,7 +559,33 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
                   <div className="grid gap-4" style={{ gridTemplateColumns }}>
                     {/* El índice de teclado es el global: con varias filas de
                         carpetas el recorrido no puede reiniciarse en cada una. */}
-                    {row.folders.map((folder) => renderFolderTile(folder, folderTiles.indexOf(folder)))}
+                    {row.folders.map((folder) => (
+                    <ShortcutFolderTile
+                      folder={folder}
+                      index={folderTiles.indexOf(folder)}
+                      viewMode={viewMode}
+                      config={config}
+                      categories={categories}
+                      folderShortcutCounts={folderShortcutCounts}
+                      folderTiles={folderTiles}
+                      selectionMode={selectionMode}
+                      columnCount={columnCount}
+                      dropFolderId={dropFolderId}
+                      draggingFolderId={draggingFolderId}
+                      tabbable={computeRovingTabbable(activeFolderId, folder.id, folderTiles.indexOf(folder))}
+                      showTooltip={showTooltip}
+                      hideTooltip={hideTooltip}
+                      onOpenFolder={onOpenFolder}
+                      onFocusFolder={focusFolder}
+                      onFolderDragStart={onFolderDragStart}
+                      onFolderDragEnd={onFolderDragEnd}
+                      onDropFolderChange={onDropFolderChange}
+                      onFolderDrop={onFolderDrop}
+                      onFolderContextMenu={onFolderContextMenu}
+                      setActiveFolderId={setActiveFolderId}
+                      registerFolder={registerFolder}
+                    />
+                    ))}
                   </div>
                 ) : (
                   <div className="grid gap-4" style={{ gridTemplateColumns }}>
