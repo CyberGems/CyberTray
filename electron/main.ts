@@ -15,6 +15,14 @@ import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../sr
 import { createImportPipeline, normalizeImportSources, validateImportPlan } from './importPipeline';
 import { createShortcutRegistry } from './shortcutRegistry';
 import {
+  buildWatcherPromptStatePayload,
+  computeWatcherPromptBounds,
+  hasMoreItems,
+  selectAnnouncedItems,
+  watcherPromptHeight,
+  WATCHER_PROMPT_WIDTH,
+} from './watcherPrompt';
+import {
   computeTrayPinTipBounds,
   resolvePinTipHeight,
   shouldRememberDismissal,
@@ -1252,15 +1260,6 @@ function hideCustomTrayMenu() {
 // foco y el aviso debe poder quedarse mientras el usuario decide. Aparece sin
 // activarse (`showInactive`) para no robar el foco a lo que estés haciendo.
 
-const WATCHER_PROMPT_WIDTH = 392;
-/** Alto del marco: cabecera, cuenta regresiva, selector de carpeta y botones. */
-const WATCHER_PROMPT_CHROME = 148;
-/** Fila extra que aparece cuando el lote no cabe entero en el aviso. */
-const WATCHER_PROMPT_MORE_ROW = 28;
-/** Alto de cada elemento listado. */
-const WATCHER_PROMPT_ROW = 40;
-const WATCHER_PROMPT_MARGIN = 12;
-
 let watcherPromptWin: BrowserWindow | null = null;
 let watcherPromptTimer: NodeJS.Timeout | null = null;
 /** Solo lo que cabe en el aviso; la bandeja guarda el lote completo. */
@@ -1283,24 +1282,13 @@ function getWatcherPromptHtmlPath(): string {
   return candidates[0];
 }
 
-function watcherPromptHeight(itemCount: number, hasMore = false): number {
-  return WATCHER_PROMPT_CHROME
-    + (hasMore ? WATCHER_PROMPT_MORE_ROW : 0)
-    + Math.max(1, itemCount) * WATCHER_PROMPT_ROW;
-}
-
 /** Esquina inferior derecha del monitor donde está el puntero. */
+// La geometría vive en watcherPrompt (pura y testeable); aquí solo se resuelve
+// el área de trabajo del monitor bajo el cursor.
 function watcherPromptBounds(itemCount: number, hasMore = false) {
   const cursor = screen.getCursorScreenPoint();
   const display = screen.getDisplayNearestPoint(cursor);
-  const area = display.workArea;
-  const height = watcherPromptHeight(itemCount, hasMore);
-  return {
-    x: area.x + area.width - WATCHER_PROMPT_WIDTH - WATCHER_PROMPT_MARGIN,
-    y: area.y + area.height - height - WATCHER_PROMPT_MARGIN,
-    width: WATCHER_PROMPT_WIDTH,
-    height,
-  };
+  return computeWatcherPromptBounds(display.workArea, itemCount, hasMore);
 }
 
 /** Carpetas reales que se pueden elegir como destino del aviso. */
@@ -1316,21 +1304,15 @@ function watcherPromptFolders() {
 }
 
 function buildWatcherPromptState(): WatcherPromptState {
-  return {
+  return buildWatcherPromptStatePayload({
     lang: resolveLanguage(config.language),
     htmlLang: htmlLang(config.language),
     seconds: readWatcherSettings(config).promptSeconds,
     total: watcherPromptTotal,
-    items: watcherPromptItems.map(item => ({
-      key: item.key,
-      name: item.name,
-      path: item.path,
-      iconPath: item.iconPath || '',
-      isStore: /^[^\\/]+_[a-z0-9]+!/i.test(item.path || ''),
-    })),
+    items: watcherPromptItems,
     folders: watcherPromptFolders(),
     defaultFolderId: UNCATEGORIZED_ID,
-  };
+  });
 }
 
 function ensureWatcherPromptWindow(): BrowserWindow {
@@ -1534,13 +1516,13 @@ function showWatcherPrompt(items: ScannedShortcut[]): void {
   if (!stored) return;
 
   const storedKeys = new Set(stored.items.map(item => item.key));
-  const announced = items.filter(item => storedKeys.has(item.key));
+  const announced = selectAnnouncedItems(items, storedKeys);
   watcherPromptEntryId = stored.id;
   watcherPromptItems = limitWatcherItems(announced);
   watcherPromptTotal = announced.length;
 
   const win = ensureWatcherPromptWindow();
-  const hasMore = watcherPromptTotal > watcherPromptItems.length;
+  const hasMore = hasMoreItems(watcherPromptTotal, watcherPromptItems.length);
   win.setBounds(watcherPromptBounds(watcherPromptItems.length, hasMore));
 
   const reveal = () => {
