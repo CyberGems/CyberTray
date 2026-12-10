@@ -14,6 +14,16 @@ import { openTaskbarIconSettings } from './taskbar-settings';
 import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../src/lib/configDefaults';
 import { createImportPipeline, normalizeImportSources, validateImportPlan } from './importPipeline';
 import { createShortcutRegistry } from './shortcutRegistry';
+import {
+  isDataIcon,
+  isDiskIconCandidate,
+  pushRecentItem,
+  recentsKey,
+  resolveLocalResourceIcon,
+  sanitizeTrayRecents,
+  TRAY_RECENT_ICON_SIZE,
+  type TrayRecentItem,
+} from './trayRecents';
 import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from './store-app-launch';
 import { listStartAppIds } from './store-apps';
 import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
@@ -808,15 +818,6 @@ function migrateGenericUrlIcons(): void {
   }
 }
 
-type TrayRecentItem = {
-  name: string;
-  path: string;
-  isAdmin?: boolean;
-  iconPath?: string;
-  arguments?: string;
-  cwd?: string;
-};
-
 let trayRecents: TrayRecentItem[] = [];
 let lastTrayRecentsKey = '';
 const recentIconCache = new Map<string, Electron.NativeImage>();
@@ -827,29 +828,20 @@ function loadRecentIcon(iconPath?: string): Electron.NativeImage | undefined {
   let sourceKey = iconPath;
   let image: Electron.NativeImage;
 
-  if (/^data:image\//i.test(iconPath)) {
+  if (isDataIcon(iconPath)) {
     const cached = recentIconCache.get(sourceKey);
     if (cached) return cached;
     image = nativeImage.createFromDataURL(iconPath);
   } else if (/^local-resource:\/\//i.test(iconPath)) {
-    let filePath = iconPath
-      .replace(/^local-resource:\/\//i, '')
-      .split(/[?#]/, 1)[0];
-    try {
-      filePath = decodeURIComponent(filePath);
-    } catch {
-      return undefined;
-    }
-    if (/^\/[A-Za-z]:[\\/]/.test(filePath)) filePath = filePath.slice(1);
-    filePath = filePath.replace(/\//g, path.sep);
-    const cacheVersion = iconPath.match(/[?#].*$/)?.[0] || '';
-    sourceKey = `${filePath}${cacheVersion}`;
+    const resolved = resolveLocalResourceIcon(iconPath);
+    if (!resolved) return undefined;
+    sourceKey = resolved.cacheKey;
     const cached = recentIconCache.get(sourceKey);
     if (cached) return cached;
-    if (!fs.existsSync(filePath)) return undefined;
-    image = nativeImage.createFromPath(filePath);
+    if (!fs.existsSync(resolved.filePath)) return undefined;
+    image = nativeImage.createFromPath(resolved.filePath);
   } else {
-    if (!path.isAbsolute(iconPath) || !fs.existsSync(iconPath)) return undefined;
+    if (!isDiskIconCandidate(iconPath) || !fs.existsSync(iconPath)) return undefined;
     sourceKey = iconPath;
     const cached = recentIconCache.get(sourceKey);
     if (cached) return cached;
@@ -857,34 +849,16 @@ function loadRecentIcon(iconPath?: string): Electron.NativeImage | undefined {
   }
 
   if (image.isEmpty()) return undefined;
-  const sized = image.resize({ width: 16, height: 16 });
+  const sized = image.resize({ width: TRAY_RECENT_ICON_SIZE, height: TRAY_RECENT_ICON_SIZE });
   if (sized.isEmpty()) return undefined;
   recentIconCache.set(sourceKey, sized);
   return sized;
 }
 
 function setTrayRecents(items: unknown[]): void {
-  const next: TrayRecentItem[] = [];
-  for (const raw of items) {
-    if (!raw || typeof raw !== 'object') continue;
-    const item = raw as Record<string, unknown>;
-    const itemPath = typeof item.path === 'string' ? item.path.trim() : '';
-    const name = typeof item.name === 'string' ? item.name.trim() : '';
-    const iconPath = typeof item.iconPath === 'string' ? item.iconPath.trim() : '';
-    const args = typeof item.arguments === 'string' ? item.arguments : '';
-    const cwd = typeof item.cwd === 'string' ? item.cwd : '';
-    if (!itemPath || !name) continue;
-    next.push({
-      name: name.slice(0, 80),
-      path: itemPath,
-      isAdmin: !!item.isAdmin,
-      ...(iconPath ? { iconPath } : {}),
-      ...(args ? { arguments: args } : {}),
-      ...(cwd ? { cwd } : {}),
-    });
-    if (next.length >= 10) break;
-  }
-  const key = JSON.stringify(next);
+  // El saneado del payload vive en trayRecents (puro y testeado).
+  const next = sanitizeTrayRecents(items);
+  const key = recentsKey(next);
   if (key === lastTrayRecentsKey) return;
   lastTrayRecentsKey = key;
   trayRecents = next;
@@ -959,7 +933,7 @@ function launchShortcutFromTray(item: TrayRecentItem): void {
       if (!res || res.success === false) {
         return;
       }
-      trayRecents = [item, ...trayRecents.filter(r => r.path !== item.path)].slice(0, 10);
+      trayRecents = pushRecentItem(trayRecents, item);
       lastTrayRecentsKey = JSON.stringify(trayRecents);
       rebuildTrayMenu();
       if (shelfWindow && !shelfWindow.isDestroyed()) {
