@@ -1891,44 +1891,32 @@ function updateCachedDisplays() {
 
 // --- Monitores e Identificación ---
 /** Special monitorId: open the shelf on the display under the cursor (hotkey / hotspot / tray). */
-const MONITOR_FOLLOW_CURSOR = 'follow-cursor';
+import {
+  MONITOR_FOLLOW_CURSOR,
+  isFollowCursorMonitor,
+  overlayBoundsWithFloor,
+  pickTargetDisplay,
+  sameBounds,
+  shelfBounds,
+  type DisplayLike,
+} from './windowPlacement';
 
-function getCursorDisplay(): Electron.Display {
-  return screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
-}
 
-function isFollowCursorMonitorMode(): boolean {
-  return config.monitorId === MONITOR_FOLLOW_CURSOR;
-}
-
+// La decisión de monitor y de rectángulos vive en windowPlacement (pura y
+// testeable); aquí solo se resuelven las consultas a `screen`.
 function getTargetDisplay(cursor?: Electron.Point): Electron.Display {
-  if (isFollowCursorMonitorMode()) {
-    return cursor ? screen.getDisplayNearestPoint(cursor) : getCursorDisplay();
-  }
-  const displays = screen.getAllDisplays();
-  // 1. Intentar match exacto por ID
-  if (config.monitorId) {
-    const matched = displays.find(d => d.id.toString() === config.monitorId);
-    if (matched) return matched;
-  }
-  // 2. Fallback: buscar por bounds guardados (por si Windows cambió el ID del display)
-  const savedBounds = config.monitorBounds;
-  if (savedBounds) {
-    const fallback = displays.find(d =>
-      d.bounds.x === savedBounds.x &&
-      d.bounds.y === savedBounds.y &&
-      d.bounds.width === savedBounds.width &&
-      d.bounds.height === savedBounds.height
-    );
-    if (fallback) return fallback;
-  }
-  return screen.getPrimaryDisplay();
-}
-
-// ── POSICIONAMIENTO DE VENTANAS ──
-function getShelfBounds(display: Electron.Display): Electron.Rectangle {
-  const { x, y, width, height } = display.workArea;
-  return { x, y, width, height };
+  // Los casts conservan la identidad del objeto: pickTargetDisplay devuelve el
+  // mismo Electron.Display que recibió, con su workArea intacto.
+  const chosen = pickTargetDisplay({
+    followCursor: isFollowCursorMonitor(config.monitorId),
+    nearest: (point) => screen.getDisplayNearestPoint(point) as unknown as DisplayLike,
+    point: cursor ?? screen.getCursorScreenPoint(),
+    displays: screen.getAllDisplays() as unknown as DisplayLike[],
+    monitorId: config.monitorId,
+    savedBounds: config.monitorBounds ?? null,
+    primary: screen.getPrimaryDisplay() as unknown as DisplayLike,
+  });
+  return chosen as unknown as Electron.Display;
 }
 
 /**
@@ -1939,30 +1927,23 @@ function getShelfBounds(display: Electron.Display): Electron.Rectangle {
  */
 function applyOverlayBounds(display?: Electron.Display) {
   if (!shelfWindow || shelfWindow.isDestroyed()) return;
-  const wa = getShelfBounds(display ?? getTargetDisplay());
+  const wa = shelfBounds(display ?? getTargetDisplay());
   // Si ya está en su sitio no se toca: mover o redimensionar una ventana
   // visible justo después de mostrarla provoca un parpadeo.
   try {
     const current = shelfWindow.getContentBounds();
-    if (current.x === wa.x && current.y === wa.y && current.width === wa.width && current.height === wa.height) {
+    if (sameBounds(current, wa)) {
       return;
     }
   } catch { /* si no se puede leer, se aplica igualmente */ }
   try {
     shelfWindow.setResizable(true);
     shelfWindow.setContentBounds(wa, false);
+    // Chromium puede ajustar el rectángulo (DPI, marcos): si lo aplicado
+    // difiere del pedido, se re-aplica con el floor de 1px del módulo.
     const got = shelfWindow.getContentBounds();
-    const dx = wa.x - got.x;
-    const dy = wa.y - got.y;
-    const dw = wa.width - got.width;
-    const dh = wa.height - got.height;
-    if (dx || dy || dw || dh) {
-      shelfWindow.setContentBounds({
-        x: got.x + dx,
-        y: got.y + dy,
-        width: Math.max(1, got.width + dw),
-        height: Math.max(1, got.height + dh),
-      }, false);
+    if (!sameBounds(got, wa)) {
+      shelfWindow.setContentBounds(overlayBoundsWithFloor(wa), false);
     }
   } catch {
     try {
@@ -2027,14 +2008,14 @@ const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
 
 function createWindows() {
   const targetDisplay = getTargetDisplay();
-  const shelfBounds = getShelfBounds(targetDisplay);
+  const shelfRect = shelfBounds(targetDisplay);
 
   // Ventana Principal: CyberTray Shelf
   shelfWindow = new BrowserWindow({
-    width: shelfBounds.width,
-    height: shelfBounds.height,
-    x: shelfBounds.x,
-    y: shelfBounds.y,
+    width: shelfRect.width,
+    height: shelfRect.height,
+    x: shelfRect.x,
+    y: shelfRect.y,
     frame: false,
     transparent: false,
     thickFrame: false,
