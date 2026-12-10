@@ -8,6 +8,35 @@ import type { ImportSourceConfig, ScannedShortcut } from './shortcutImport';
 import { UNCATEGORIZED_ID } from './appUtils';
 import type { NotificationSource } from './notificationCenter';
 
+/** One announced item in the watcher prompt, shaped for its window. */
+export interface WatcherPromptItem {
+  key: string;
+  name: string;
+  path: string;
+  iconPath: string;
+  /** True for Store apps: the path is an AUMID, not a file. */
+  isStore: boolean;
+}
+
+/** A real folder the prompt offers as import destination. */
+export interface WatcherPromptFolder {
+  id: string;
+  name: string;
+  color: string;
+}
+
+/** The `watcher-prompt-state` payload the prompt window receives over IPC. */
+export interface WatcherPromptState {
+  lang: string;
+  htmlLang: string;
+  /** Auto-dismiss countdown, in seconds. */
+  seconds: number;
+  total: number;
+  items: WatcherPromptItem[];
+  folders: WatcherPromptFolder[];
+  defaultFolderId: string;
+}
+
 /**
  * Lógica compartida del vigilante de escritorio.
  *

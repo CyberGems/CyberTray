@@ -1,5 +1,6 @@
 import type { ImportPlan, ImportSourceConfig } from './lib/shortcutImport';
 import type { CyberTrayConfig } from './lib/configDefaults';
+import type { WatcherPromptState } from './lib/desktopWatcher';
 import type { BackupItem, BackupResult, BackupStatus } from './lib/backup';
 import type { PendingUpdate, UpdateCheckResult } from './lib/update';
 
@@ -82,7 +83,7 @@ declare global {
       onShelfStateChange: (callback: (visible: boolean) => void) => () => void;
       onPlayLaunchSound: (callback: () => void) => () => void;
       watcher: {
-        onPrompt: (callback: (state: any) => void) => () => void;
+        onPrompt: (callback: (state: WatcherPromptState) => void) => () => void;
         add: (payload: { keys: string[]; categoryId: string }) => Promise<{ success: boolean; added: number; folderId: string }>;
         dismiss: () => Promise<{ success: boolean }>;
         checkNow: () => Promise<{ success: boolean }>;
