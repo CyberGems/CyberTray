@@ -44,6 +44,9 @@ let relaunches = 0;
 let windowStart = Date.now();
 let child = null;
 let stopElectronWatch = null;
+// Set while the current child is being replaced on purpose (the electron-death
+// path relaunches vite while it is still up); its exit is not a crash.
+let replacingChild = false;
 
 /**
  * The plugin dies inside taskkill; anything else must propagate. The taskkill
@@ -135,6 +138,13 @@ function relaunchVite(reason, exitCode = 1) {
   }
   relaunches += 1;
   process.stderr.write(`[dev-server] ${reason}; relaunching (${relaunches}/${MAX_RELAUNCHES})\n`);
+  // The electron-death path relaunches while vite is still up: replace it, or
+  // two servers compete for the port and the app. On the race path vite has
+  // already exited and there is nothing to replace.
+  if (child && child.exitCode === null && child.signalCode === null) {
+    replacingChild = true;
+    child.kill('SIGTERM');
+  }
   run();
 }
 
@@ -155,6 +165,11 @@ function run() {
   });
 
   child.on('exit', (code, signal) => {
+    if (replacingChild) {
+      // The intentional replacement's own shutdown; the new child takes over.
+      replacingChild = false;
+      return;
+    }
     if (signal) {
       // Ctrl+C reaches the whole process group; nothing to forward.
       process.exit(signal === 'SIGINT' ? 130 : 1);
