@@ -260,6 +260,17 @@ const trayMenuWindow = createTrayMenuWindow({
   loadRecentIcon,
 });
 
+// Capture-only hook (SUITE-CAPTURES): the custom tray menu opens on a tray
+// right-click, which Playwright cannot drive from outside the app. Under an
+// explicit env flag this exposes the same show path, so website captures are
+// pixels the running app produced instead of a staged mock.
+if (process.env.CYBERTRAY_SHOTS_HOOK === '1') {
+  (globalThis as unknown as { __cybertrayShots?: { showTrayMenu: () => void; showShelf: () => void } }).__cybertrayShots = {
+    showTrayMenu: () => { trayMenuWindow.showCustomTrayMenu(undefined); },
+    showShelf: () => { showShelf(); },
+  };
+}
+
 // El aviso del vigilante y el pin tip de la bandeja viven en sus propios
 // módulos de ventana; solo comparten la config viva de main.ts.
 const watcherPromptWindow = createWatcherPromptWindow({ getConfig: () => config });
