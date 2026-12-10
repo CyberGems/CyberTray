@@ -47,6 +47,10 @@ stay in `main.ts` and the module logic is testable or at least isolated.
 | `electron/iconPipeline.ts` | Icon extraction (PrivateExtractIcons batch), packaged-app logos, generic-icon baseline, PNG persistence, backup embedding, startup migrations | `IconPipelineContext`: app paths, `getFileIcon`, `readShortcutLink`, nativeImage factories, config accessors |
 | `electron/shortcutResolver.ts` | Stored path to launch target, name, args/cwd and icon source; pure helpers `cleanShortcutIconSource` and `chooseIconLookupSource` | `ShortcutResolverContext`: shell `readShortcutLink`, `getFileIcon`, nativeImage factories, the icon pipeline instance |
 | `electron/trayMenuWindow.ts` | Custom tray menu window lifecycle (prewarm, blur hide, stale destroy), anchor and geometry plumbing, state payload | `TrayMenuWindowContext`: tray icon, quitting, recents, shelf state, language, shortcut, version, recent-icon loading |
+| `electron/watcherPromptWindow.ts` | Desktop-watcher prompt window lifecycle (create on demand, auto-hide timer, renderer-gone recovery) and the tray-batch bookkeeping | `WatcherPromptWindowContext`: the live config |
+| `electron/trayPinTipWindow.ts` | Tray pin-tip window lifecycle and the automatic-tip scheduling guard (seen tip, onboarding done) | `TrayPinTipWindowContext`: the live config |
+| `electron/shelfPlacement.ts` | Which display the shelf lives on, the display cache, content bounds and window alignment | `ShelfPlacementContext`: the shelf window and the live config |
+| `electron/shelfInteraction.ts` | Shelf visibility state machine (show/hide/toggle, blur guard, click-through) and corner-hotspot polling | `ShelfInteractionContext`: shelf window, config, placement functions, `createWindows`, power/hold flags |
 | `electron/windowSecurity.ts` | The navigation lock every app-owned window shares (no navigation, no window opening, web links to the user browser) | none (pure `shell` use) |
 
 `main.ts` builds each instance once at module level and destructures the
