@@ -56,6 +56,9 @@ export interface IconPipelineContext {
   configFile: string;
 }
 
+/** The factory return type, shared with the shortcut resolver context. */
+export type IconPipeline = ReturnType<typeof createIconPipeline>;
+
 export function createIconPipeline(ctx: IconPipelineContext) {  function getIconsDir(): string {
     const dir = path.join(ctx.getPath('userData'), 'icons');
     if (!fs.existsSync(dir)) {
