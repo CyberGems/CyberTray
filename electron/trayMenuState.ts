@@ -111,11 +111,26 @@ export interface TrayMenuStateInput<TItem> {
   resetView: boolean;
 }
 
+/** The `tray-menu-state` payload the menu window receives over IPC. */
+export interface TrayMenuState {
+  version: string;
+  lang: string;
+  htmlLang: string;
+  isVisible: boolean;
+  shortcut: string;
+  recents: TrayMenuRecentEntry[];
+  flyoutSide: 'left' | 'right';
+  verticalAlign: 'bottom' | 'top';
+  resetView: boolean;
+  /** Set when the window must reveal itself right after (re)loading. */
+  prepareReveal?: boolean;
+}
+
 /**
  * The `tray-menu-state` payload. The recents keep their list order and gain
  * the index the menu window uses for keyboard navigation.
  */
-export function buildTrayMenuStatePayload<TItem>(input: TrayMenuStateInput<TItem>) {
+export function buildTrayMenuStatePayload<TItem>(input: TrayMenuStateInput<TItem>): TrayMenuState {
   const recents: TrayMenuRecentEntry[] = input.recents.map((item, index) => ({
     index,
     name: (item as { name?: string }).name ?? '',
