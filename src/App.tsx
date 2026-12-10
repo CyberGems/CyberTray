@@ -15,10 +15,6 @@ import UpdateNotice from './components/UpdateNotice';
 import ShelfOverlays from './components/ShelfOverlays';
 import TextFieldContextMenu from './components/TextFieldContextMenu';
 
-/** Safari pre-14 exposed the audio context under the webkit prefix. */
-interface LegacyAudioWindow extends Window {
-  webkitAudioContext?: typeof AudioContext;
-}
 import ImportSyncModal from './components/ImportSyncModal';
 import OnboardingModal from './components/OnboardingModal';
 import BootLoader from './components/BootLoader';
@@ -46,7 +42,9 @@ import {
 } from './lib/appUtils';
 import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryPolling';
 import { useTooltipManager } from './lib/useTooltipManager';
-import { buildBackupPayload, parseBackupImport } from './lib/backupTransfer';import { lassoIntersects } from './lib/gridSelection';
+import { buildBackupPayload, parseBackupImport } from './lib/backupTransfer';
+import { useAppSounds } from './lib/useAppSounds';
+import { lassoIntersects } from './lib/gridSelection';
 import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
 import { createDefaultConfig, type CyberTrayConfig } from './lib/configDefaults';
 import { normalizeLoadedConfig } from './lib/loadedConfig';
@@ -61,8 +59,6 @@ import {
   LayoutGrid, List, Download, Eye, EyeOff
 } from 'lucide-react';
 
-let globalAudioCtx: AudioContext | null = null;
-const DEFAULT_LAUNCH_SOUND = '/sounds/launch-thud.wav';
 const SKIPPED_UPDATE_KEY = 'cybertray_skipped_update_version';
 
 /**
@@ -384,8 +380,6 @@ export default function App() {
   const shortcutsRef = useRef<any[]>(shortcuts);
   const pendingLaunchTimersRef = useRef<Set<ReturnType<typeof setInterval>>>(new Set());
   const handleTogglePinRef = useRef<(() => void | Promise<void>) | null>(null);
-  const launchAudioRef = useRef<HTMLAudioElement | null>(null);
-  const folderAudioRef = useRef<HTMLAudioElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -497,62 +491,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectionMode, selectedIds]);
 
-  // Preload and initialize audio objects to eliminate playback delay
-  useEffect(() => {
-    // Initialize folder tab sound
-    let cancelled = false;
-    const setup = async () => {
-      try {
-        const url = isElectron
-          ? await window.electronAPI!.getBundledAssetUrl('sounds/cybertrayfolders.mp3')
-          : '/sounds/cybertrayfolders.mp3';
-        if (cancelled || !url) return;
-        const audio = new Audio(url);
-        audio.volume = 0.15;
-        audio.load();
-        folderAudioRef.current = audio;
-      } catch (err) {
-        console.error('Error preloading folder audio:', err);
-      }
-    };
-    void setup();
-    return () => { cancelled = true; };
-  }, []);
-
-  useEffect(() => {
-    const soundEnabled = config.soundEnabled !== false;
-    const soundPath = config.soundPath || '';
-    if (!soundEnabled) {
-      launchAudioRef.current = null;
-      return;
-    }
-    let cancelled = false;
-    const setup = async () => {
-      try {
-        let url: string | null = null;
-        if (soundPath) {
-          url = soundPath.startsWith('http') || soundPath.startsWith('data:')
-            ? soundPath
-            : localResourceUrl(soundPath);
-        } else if (isElectron) {
-          // Chromium no decodifica audio servido por file://: se usa el protocolo propio.
-          url = await window.electronAPI!.getBundledAssetUrl('sounds/launch-thud.wav');
-        } else {
-          url = DEFAULT_LAUNCH_SOUND;
-        }
-        if (cancelled || !url) return;
-        const audio = new Audio(url);
-        audio.volume = 0.25;
-        audio.load(); // Force preload
-        launchAudioRef.current = audio;
-      } catch (err) {
-        console.error('Error preloading launch audio:', err);
-      }
-    };
-    void setup();
-    return () => { cancelled = true; };
-  }, [config.soundEnabled, config.soundPath]);
-  
   // Form de Accesos Directos
   const [formName, setFormName] = useState<string>('');
   const [formPath, setFormPath] = useState<string>('');
@@ -765,7 +703,7 @@ export default function App() {
     const api = window.electronAPI;
     if (!isElectron || !api?.onAlwaysOnTopBlurAttempt) return;
     const unsub = api.onAlwaysOnTopBlurAttempt(() => {
-      playPinBlockSound();
+      playBlockedSound();
       setIsPinFlashing(true);
       setTimeout(() => setIsPinFlashing(false), 1200);
       pushToast('info', translate('toast_pinned_stays'), {
@@ -801,23 +739,6 @@ export default function App() {
   }, [runningProcesses]);
 
 
-
-  // Listener para reproducir el sonido de lanzamiento con cero latencia
-  useEffect(() => {
-    if (isElectron) {
-      const unsub = window.electronAPI!.onPlayLaunchSound(() => {
-        if (launchAudioRef.current) {
-          try {
-            launchAudioRef.current.currentTime = 0;
-            launchAudioRef.current.play().catch((err) => console.log('Audio play error:', err));
-          } catch (err) {
-            console.log('Audio play catch:', err);
-          }
-        }
-      });
-      return () => unsub();
-    }
-  }, []);
 
   // Listener para abrir el panel de configuración desde el menú contextual
   useEffect(() => {
@@ -1958,7 +1879,7 @@ export default function App() {
 
     // If pinned, flash the pin instead of hiding
     if (isPinned) {
-      playPinBlockSound();
+      playBlockedSound();
       setIsPinFlashing(true);
       setTimeout(() => setIsPinFlashing(false), 1200);
       return;
@@ -2143,92 +2064,8 @@ export default function App() {
       );
     }
   };
-  // Sonido Cyberpunk Beep
-  const playCyberBeep = () => {
-    try {
-      if (!globalAudioCtx) {
-        globalAudioCtx = new (window.AudioContext || (window as LegacyAudioWindow).webkitAudioContext!)();
-      }
-      if (globalAudioCtx.state === 'suspended') {
-        globalAudioCtx.resume();
-      }
-      const osc = globalAudioCtx.createOscillator();
-      const gain = globalAudioCtx.createGain();
-      
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(980, globalAudioCtx.currentTime);
-      osc.frequency.setValueAtTime(1920, globalAudioCtx.currentTime + 0.08);
-      
-      gain.gain.setValueAtTime(0.04, globalAudioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, globalAudioCtx.currentTime + 0.22);
-      
-      osc.connect(gain);
-      gain.connect(globalAudioCtx.destination);
-      
-      osc.start();
-      osc.stop(globalAudioCtx.currentTime + 0.22);
-    } catch {}
-  };
-
-  // Sonido de cambio de pestaña (Folders)
-  const playFolderSound = () => {
-    if (folderAudioRef.current) {
-      try {
-        folderAudioRef.current.currentTime = 0;
-        folderAudioRef.current.play().catch(() => {});
-      } catch {}
-    }
-  };
-
-  const playLaunchSound = () => {
-    try {
-      if (launchAudioRef.current) {
-        launchAudioRef.current.currentTime = 0;
-        void launchAudioRef.current.play();
-        return;
-      }
-      const soundPath = String(configRef.current?.soundPath || '');
-      let url = DEFAULT_LAUNCH_SOUND;
-      if (soundPath) {
-        url = soundPath.startsWith('http') || soundPath.startsWith('data:')
-          ? soundPath
-          : `local-resource:///${soundPath.replace(/\\/g, '/')}`;
-      }
-      const audio = new Audio(url);
-      audio.volume = 0.25;
-      void audio.play();
-    } catch (err) {
-      console.log('Launch audio preview error:', err);
-    }
-  };
-
-  // Sonido sutil de bloqueo para PIN (low-pitch thud, no annoying)
-  const playPinBlockSound = () => {
-    try {
-      if (!globalAudioCtx) {
-        globalAudioCtx = new (window.AudioContext || (window as LegacyAudioWindow).webkitAudioContext!)();
-      }
-      if (globalAudioCtx.state === 'suspended') {
-        globalAudioCtx.resume();
-      }
-      const osc = globalAudioCtx.createOscillator();
-      const gain = globalAudioCtx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(220, globalAudioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(140, globalAudioCtx.currentTime + 0.12);
-
-      gain.gain.setValueAtTime(0.12, globalAudioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, globalAudioCtx.currentTime + 0.15);
-
-      osc.connect(gain);
-      gain.connect(globalAudioCtx.destination);
-
-      osc.start();
-      osc.stop(globalAudioCtx.currentTime + 0.15);
-    } catch {}
-  };
-
+  // Los sonidos, sus preload y el listener de lanzamiento viven en useAppSounds.
+  const { playCyberBeep, playFolderSound, playLaunchSound, playBlockedSound } = useAppSounds(config);
   // Accesos usados hace poco, para la tira de "Recientes".
   const recentShortcuts = useMemo(() => {
     return shortcuts
@@ -2814,7 +2651,7 @@ export default function App() {
             onClick={() => {
               hideTooltip();
               if (isPinned) {
-                playPinBlockSound();
+                playBlockedSound();
                 setIsPinFlashing(true);
                 setTimeout(() => setIsPinFlashing(false), 1200);
                 return;
