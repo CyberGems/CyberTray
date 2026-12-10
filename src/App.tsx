@@ -44,6 +44,7 @@ import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryP
 import { useTooltipManager } from './lib/useTooltipManager';
 import { buildBackupPayload, parseBackupImport } from './lib/backupTransfer';
 import { dropTargetCategory, ingestDroppedFiles, resolveDropOutcome, type ResolvedDrop } from './lib/dropIngest';
+import { canSaveShortcut, computeSaveMode, saveShortcut } from './lib/shortcutSave';
 import { useAppSounds } from './lib/useAppSounds';
 import { lassoIntersects } from './lib/gridSelection';
 import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
@@ -1408,102 +1409,35 @@ export default function App() {
   };
 
   const handleSaveShortcut = async () => {
-    const batchItems = shortcutModal.batchItems || [];
-    const isBatch = !shortcutModal.item && batchItems.length > 1;
-    if (!isBatch && (!formName.trim() || !formPath.trim())) return;
-    if (isBatch && batchItems.length === 0) return;
+    const drafts = shortcutModal.batchItems || [];
+    const mode = computeSaveMode(Boolean(shortcutModal.item), drafts.length);
+    if (!canSaveShortcut(mode, { name: formName, path: formPath }, drafts.length)) return;
 
-    let newShortcuts = [...(shortcutsRef.current || [])];
-
-    if (shortcutModal.item) {
-      const finalPath = formPath;
-      const finalIconPath = formIconPath || '';
-      const finalName = formName;
-      const id = shortcutModal.item.id;
-      newShortcuts = newShortcuts.map(s => {
-        if (s.id !== id) return s;
-        return {
-          ...s,
-          name: finalName,
-          path: finalPath,
-          category: formCategory,
-          arguments: formArgs,
-          cwd: formCwd.trim(),
-          delay: formDelay,
-          isAdmin: formAdmin,
-          hotkey: formHotkey,
-          iconPath: finalIconPath,
-          isFavorite: formFavorite,
-        };
-      });
-      if (formPinToTaskbar) mergeTaskbarIds([id]);
-      else mergeTaskbarIds([], [id]);
-    } else if (isBatch) {
-      const dupKey = (p: string, a: string) => JSON.stringify([(p || '').toLowerCase(), (a || '').toLowerCase()]);
-      const newIds: number[] = [];
-      for (let i = 0; i < batchItems.length; i++) {
-        const draft = batchItems[i];
-        const finalPath = draft.path;
-        const finalIconPath = draft.iconPath || '';
-        const finalName = draft.name;
-        const key = dupKey(finalPath, '');
-        const existingIndex = newShortcuts.findIndex(s => dupKey(s.path, s.arguments || '') === key);
-        if (existingIndex !== -1) {
-          const existing = newShortcuts[existingIndex];
-          const willChangeCategory = existing.category !== formCategory;
-          const willMarkFavorite = formFavorite && !existing.isFavorite;
-          if (willChangeCategory || willMarkFavorite) {
-            newShortcuts[existingIndex] = {
-              ...existing,
-              category: formCategory,
-              ...(formFavorite ? { isFavorite: true } : {}),
-            };
-          }
-          newIds.push(existing.id);
-          continue;
-        }
-        const newId = Date.now() + i;
-        newShortcuts.push({
-          id: newId,
-          name: finalName,
-          path: finalPath,
-          category: formCategory,
-          arguments: '',
-          delay: formDelay,
-          isAdmin: formAdmin,
-          hotkey: '',
-          iconPath: finalIconPath,
-          isFavorite: formFavorite,
-          usageCount: 0,
-          addedTimestamp: Date.now(),
-        });
-        newIds.push(newId);
-      }
-      if (formPinToTaskbar) mergeTaskbarIds(newIds);
-    } else {
-      const finalPath = formPath;
-      const finalIconPath = formIconPath || '';
-      const finalName = formName;
-      const newId = Date.now();
-      newShortcuts.push({
-        id: newId,
-        name: finalName,
-        path: finalPath,
+    // Las decisiones (modo, duplicados, bandeja) viven en shortcutSave.
+    const result = saveShortcut({
+      mode,
+      values: {
+        name: formName,
+        path: formPath,
+        iconPath: formIconPath,
         category: formCategory,
-        arguments: formArgs,
-        cwd: formCwd.trim(),
+        args: formArgs,
+        cwd: formCwd,
         delay: formDelay,
         isAdmin: formAdmin,
         hotkey: formHotkey,
-        iconPath: finalIconPath,
-        isFavorite: formFavorite,
-        usageCount: 0,
-        addedTimestamp: Date.now(),
-      });
-      if (formPinToTaskbar) mergeTaskbarIds([newId]);
-    }
+        favorite: formFavorite,
+        pinToTaskbar: formPinToTaskbar,
+      },
+      existing: shortcutsRef.current || [],
+      editedId: shortcutModal.item?.id,
+      drafts,
+      now: Date.now(),
+    });
 
-    await saveDataToConfig(newShortcuts, categories);
+    if (result.taskbar.addIds.length > 0) mergeTaskbarIds(result.taskbar.addIds);
+    if (result.taskbar.removeIds.length > 0) mergeTaskbarIds([], result.taskbar.removeIds);
+    await saveDataToConfig(result.shortcuts, categories);
     setShortcutModal({ open: false });
     playCyberBeep();
   };
