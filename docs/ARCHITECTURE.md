@@ -82,6 +82,21 @@ keyboard decisions live in the pure `gridSelection` module. `App.tsx` keeps
 the state, the IPC calls and the dialogs, and routes user actions through
 the pure modules above.
 
+## Keyboard: Escape layering
+
+Escape closes the topmost surface, and each component owns its own scoped
+handler: the more menu, the selection mode and the folder dropdown in
+`App.tsx`; the modals through `useModalAccessibility`; the shortcut form,
+notification center, update notice, type filter and hotkey recording in
+their own components.
+
+`useModalAccessibility` intercepts Escape in the capture phase on `document`
+and stops propagation when focus is outside the modal foreground; a component
+that also carries a window-level listener covers the focus-inside case, so
+the two are complementary, not duplicated. The suite shortcut checker
+records `Esc` as an intentional duplicate for CyberTray in its baseline: a
+new chord claimed by two sites fails CI, this one does not.
+
 ## Rules of thumb
 
 - New decision logic (geometry, guards, parsing, validation) goes into a pure
