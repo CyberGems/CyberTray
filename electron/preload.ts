@@ -3,6 +3,8 @@ import type { CyberTrayConfig } from '../src/lib/configDefaults';
 import type { PendingUpdate } from '../src/lib/update';
 import type { NotificationState } from '../src/lib/notificationCenter';
 import type { TrayMenuState } from './trayMenuState';
+import type { TrayPinTipState } from './trayPinTip';
+import type { WatcherPromptState } from '../src/lib/desktopWatcher';
 
 // =====================================
 // Electron API Bridge for CyberTray
@@ -182,7 +184,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // --- Vigilante de escritorio ---
   watcher: {
-    onPrompt: (callback: (state: any) => void) => {
+    onPrompt: (callback: (state: WatcherPromptState) => void) => {
       const handler = (_event: any, state: any) => callback(state);
       ipcRenderer.on('watcher-prompt-state', handler);
       return () => { ipcRenderer.removeListener('watcher-prompt-state', handler); };
@@ -239,7 +241,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // --- Tray pin tip ---
   trayPinTip: {
-    onState: (callback: (state: any) => void) => {
+    onState: (callback: (state: TrayPinTipState) => void) => {
       const handler = (_event: any, state: any) => callback(state);
       ipcRenderer.on('tray-pin-tip-state', handler);
       return () => { ipcRenderer.removeListener('tray-pin-tip-state', handler); };

@@ -72,7 +72,7 @@ import {
 import { createBackupService } from './backups';
 import { normalizeBackupFolder, parseBackupHours, parseBackupKeep } from '../src/lib/backup';
 import { refreshDesktopWatcher, markWatcherItemsHandled, stopDesktopWatcher, resetDesktopWatcherBaseline } from './desktop-watcher';
-import { readWatcherSettings, limitWatcherItems, watcherSourceFromId } from '../src/lib/desktopWatcher';
+import { readWatcherSettings, limitWatcherItems, watcherSourceFromId, type WatcherPromptState } from '../src/lib/desktopWatcher';
 import {
   clearNotificationState,
   deleteNotificationItems,
@@ -1315,7 +1315,7 @@ function watcherPromptFolders() {
     }));
 }
 
-function buildWatcherPromptState() {
+function buildWatcherPromptState(): WatcherPromptState {
   return {
     lang: resolveLanguage(config.language),
     htmlLang: htmlLang(config.language),
