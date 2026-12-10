@@ -8,7 +8,9 @@ import {
 } from 'lucide-react';
 import { getLocale, translate } from '../locales';
 import { LANGUAGE_OPTIONS } from '../shared/languages';
-import { isElectron, getDefaultCategories } from '../lib/appUtils';
+import { isElectron, getDefaultCategories, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
+import type { CyberTrayConfig } from '../lib/configDefaults';
+import type { MonitorInfo } from '../lib/systemInfo';
 import {
   DEFAULT_WATCHER_PROMPT_SECONDS,
   WATCHER_MAX_PROMPT_SECONDS,
@@ -162,13 +164,13 @@ export interface SettingsPanelProps {
   settingsTab: SettingsTab;
   setSettingsTab: (v: SettingsTab) => void;
   settingsSaved: boolean;
-  config: any;
-  monitors: any[];
-  shortcuts: any[];
+  config: CyberTrayConfig;
+  monitors: MonitorInfo[];
+  shortcuts: LibraryShortcut[];
   tempBgPath: string;
   setTempBgPath: (v: string) => void;
   handleChangeLanguage: (lang: string) => void;
-  handleUpdateConfigSetting: (keyOrUpdates: string | Record<string, any>, value?: any) => void | Promise<void>;
+  handleUpdateConfigSetting: (keyOrUpdates: string | Record<string, unknown>, value?: unknown) => void | Promise<void>;
   handleBrowseBgImage: () => void;
   handleApplyCustomBg: () => void;
   handleExportBackup: () => void;
@@ -182,7 +184,7 @@ export interface SettingsPanelProps {
   playPinBlockSound: () => void;
   showAlert: (title: string, message: string, onConfirm?: () => void) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void, danger?: boolean) => void;
-  saveDataToConfig: (nextShortcuts: any[], nextCategories: any[]) => Promise<void> | void;
+  saveDataToConfig: (nextShortcuts: LibraryShortcut[], nextCategories: CyberFolder[]) => Promise<void> | void;
   showChangePinForm: boolean;
   setShowChangePinForm: (v: boolean) => void;
   currentPinInput: string;

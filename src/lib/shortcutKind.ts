@@ -7,6 +7,8 @@
  * toda la biblioteca existente sin migración.
  */
 
+import type { TranslationKey } from '../locales';
+
 export type ShortcutKind = 'program' | 'store' | 'steam' | 'link' | 'file' | 'script';
 
 export type ShortcutKindFilter = ShortcutKind | 'all';
@@ -103,7 +105,7 @@ export function hasExtractableIcon(item: { path?: string; cwd?: string } | null 
 }
 
 /** Clave de traducción del nombre de cada tipo. */
-export const SHORTCUT_KIND_LABEL_KEYS: Record<ShortcutKind | 'all', string> = {
+export const SHORTCUT_KIND_LABEL_KEYS: Record<ShortcutKind | 'all', TranslationKey> = {
   all: 'kind_all',
   program: 'kind_program',
   store: 'kind_store',

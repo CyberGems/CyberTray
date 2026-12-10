@@ -1,12 +1,13 @@
 import { Shield, FolderSearch, FolderOpen, Info } from 'lucide-react';
 import { translate } from '../locales';
 import { isElectron } from '../lib/appUtils';
+import type { CyberTrayConfig } from '../lib/configDefaults';
 
 interface VaultPanelProps {
-  config: any;
+  config: CyberTrayConfig;
   showVaultHelp: boolean;
   setShowVaultHelp: (v: boolean) => void;
-  handleUpdateConfigSetting: (key: string, value: any) => void;
+  handleUpdateConfigSetting: (key: string, value: unknown) => void;
   playFolderSound: () => void;
   playCyberBeep: () => void;
 }

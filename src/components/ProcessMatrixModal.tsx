@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, RefreshCw, Cpu, MemoryStick } from 'lucide-react';
 import { translate } from '../locales';
 import { isElectron } from '../lib/appUtils';
+import type { SystemInfo } from '../lib/systemInfo';
 import ProcessMatrixView from './ProcessMatrixView';
 
 interface ProcessMatrixModalProps {
@@ -18,7 +19,7 @@ interface ProcessMatrixModalProps {
   handleScanProcesses: () => void;
   showConfirm: (title: string, message: string, onConfirm: () => void, danger?: boolean) => void;
   playCyberBeep: () => void;
-  systemInfo: any;
+  systemInfo: SystemInfo;
   showTooltip: (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
   hideTooltip: () => void;
 }

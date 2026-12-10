@@ -3,6 +3,7 @@ import {
   Archive, Clock, Database, FolderOpen, HardDriveDownload, Loader2, RotateCcw, Trash2,
 } from 'lucide-react';
 import { translate, getLocale } from '../locales';
+import type { CyberTrayConfig } from '../lib/configDefaults';
 import { isElectron } from '../lib/appUtils';
 import {
   AUTO_BACKUP_FREQUENCIES_HOURS,
@@ -15,8 +16,8 @@ import {
 import Toggle from './Toggle';
 
 interface BackupPanelProps {
-  config: any;
-  handleUpdateConfigSetting: (keyOrUpdates: string | Record<string, any>, value?: any) => void | Promise<void>;
+  config: CyberTrayConfig;
+  handleUpdateConfigSetting: (keyOrUpdates: string | Record<string, unknown>, value?: unknown) => void | Promise<void>;
   playCyberBeep: () => void;
   showAlert: (title: string, message: string, onConfirm?: () => void) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void, danger?: boolean) => void;

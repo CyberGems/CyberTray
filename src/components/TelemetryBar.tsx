@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { Clock, Cpu, HardDrive, Plus, Sliders } from 'lucide-react';
 import { translate } from '../locales';
 import { shortcutIconSrc } from '../lib/iconSrc';
+import type { LibraryShortcut } from '../lib/appUtils';
 import ShortcutGlyph from './ShortcutGlyph';
 
 interface TelemetryBarProps {
@@ -14,13 +15,13 @@ interface TelemetryBarProps {
     memory: { total: number; percent: number };
   };
   disks: Array<{ drive: string; total: number; free: number; percent: number }>;
-  shortcuts: any[];
+  shortcuts: LibraryShortcut[];
   taskbarIds: number[];
-  onLaunch: (item: any) => void;
+  onLaunch: (item: LibraryShortcut) => void;
   onOpenAdd: () => void;
   onPinShortcut: (id: number) => void;
   onReorderTaskbar: (fromId: number, toId: number) => void;
-  onShortcutContextMenu: (e: React.MouseEvent, item: any) => void;
+  onShortcutContextMenu: (e: React.MouseEvent, item: LibraryShortcut) => void;
   showTooltip: (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
   hideTooltip: () => void;
 }
@@ -103,7 +104,7 @@ export default function TelemetryBar({
   const stripRef = useRef<HTMLDivElement>(null);
   const pinned = taskbarIds
     .map((id) => shortcuts.find((s) => s.id === id))
-    .filter(Boolean);
+    .filter((s): s is LibraryShortcut => Boolean(s));
 
   const acceptDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -147,7 +148,7 @@ export default function TelemetryBar({
           }}
           className="flex items-center gap-1 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5"
         >
-          {pinned.map((item: any) => (
+          {pinned.map((item: LibraryShortcut) => (
             <button
               key={`taskbar-${item.id}`}
               type="button"

@@ -1,18 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Copy, Edit, ExternalLink, Folder, FolderOpen, Pin, Play, Power, RotateCcw, Shield, Terminal, Trash2 } from 'lucide-react';
 import { translate } from '../locales';
-import { getFolderPath, isElectron } from '../lib/appUtils';
+import { getFolderPath, isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import { hasExtractableIcon, isStoreAppId } from '../lib/shortcutKind';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
 
 interface ShelfOverlaysProps {
-  shortcuts: any[];
-  categories: any[];
+  shortcuts: LibraryShortcut[];
+  categories: CyberFolder[];
   playCyberBeep: () => void;
   showToast?: (message: string) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void, danger?: boolean) => void;
-  saveDataToConfig: (nextShortcuts: any[], nextCategories: any[]) => Promise<void> | void;
+  saveDataToConfig: (nextShortcuts: LibraryShortcut[], nextCategories: CyberFolder[]) => Promise<void> | void;
   newCatModal: boolean;
   setNewCatModal: (v: boolean) => void;
   newCatName: string;
@@ -20,25 +21,25 @@ interface ShelfOverlaysProps {
   newCatColor: string;
   setNewCatColor: (v: string) => void;
   handleAddCategory: () => void;
-  categoryMenu: any;
-  setCategoryMenu: (v: any) => void;
-  renameCatModal: { open: boolean; category?: any };
-  setRenameCatModal: (v: { open: boolean; category?: any }) => void;
+  categoryMenu: { visible: boolean; x: number; y: number; category: CyberFolder } | null;
+  setCategoryMenu: (v: { visible: boolean; x: number; y: number; category: CyberFolder } | null) => void;
+  renameCatModal: { open: boolean; category?: CyberFolder };
+  setRenameCatModal: (v: { open: boolean; category?: CyberFolder }) => void;
   renameCatName: string;
   setRenameCatName: (v: string) => void;
   handleRenameCategory: () => void;
   handleDeleteCategory: (id: string) => void;
   handleDeleteShortcut: (id: number) => void;
-  getShortcutProcess: (item: any) => any;
-  shortcutMenu: any;
-  setShortcutMenu: (v: any) => void;
-  handleLaunch: (item: any) => void;
-  executeLaunch: (item: any) => void;
-  handleOpenEditModal: (item: any, e?: any) => void;
+  getShortcutProcess: (item: LibraryShortcut) => any;
+  shortcutMenu: { visible: boolean; x: number; y: number; item: LibraryShortcut } | null;
+  setShortcutMenu: (v: { visible: boolean; x: number; y: number; item: LibraryShortcut } | null) => void;
+  handleLaunch: (item: LibraryShortcut) => void;
+  executeLaunch: (item: LibraryShortcut) => void;
+  handleOpenEditModal: (item: LibraryShortcut, e?: ReactMouseEvent) => void;
   taskbarIds: number[];
   onToggleTaskbarPin: (id: number) => void;
-  confirmModal: any;
-  setConfirmModal: (v: any) => void;
+  confirmModal: { open: boolean; title: string; message: string; onConfirm: () => void; danger?: boolean; isAlert?: boolean };
+  setConfirmModal: (v: { open: boolean; title: string; message: string; onConfirm: () => void; danger?: boolean; isAlert?: boolean }) => void;
 }
 
 export default function ShelfOverlays({
@@ -101,22 +102,22 @@ export default function ShelfOverlays({
   });
 
   /** El menú se abrió hacia arriba porque no cabía: el submenú debe crecer en el mismo sentido. */
-  const menuFlipped = !!menuBox && shortcutMenu?.y > menuBox.top;
+  const menuFlipped = !!menuBox && (shortcutMenu?.y ?? 0) > menuBox.top;
   const submenuToLeft = menuBox
     ? menuBox.left + menuBox.width + 208 > window.innerWidth - 8
-    : shortcutMenu?.x > window.innerWidth - 380;
+    : (shortcutMenu?.x ?? 0) > window.innerWidth - 380;
 
   /**
    * Reextrae el icono del acceso. La copia guardada no se invalida sola cuando
    * la aplicación cambia su logo (una actualización de Store, por ejemplo).
    */
-  const handleRefreshIcon = async (item: any) => {
+  const handleRefreshIcon = async (item: LibraryShortcut) => {
     if (!isElectron || refreshingIconId !== null) return;
     setRefreshingIconId(item.id);
     try {
       const res = await window.electronAPI!.refreshShortcutIcon(item.path, item.name);
       if (res?.success && res.iconPath) {
-        const updated = shortcuts.map((s: any) => (s.id === item.id ? { ...s, iconPath: res.iconPath } : s));
+        const updated = shortcuts.map((s: LibraryShortcut) => (s.id === item.id ? { ...s, iconPath: res.iconPath } : s));
         await saveDataToConfig(updated, categories);
         showToast?.(translate('menu_refresh_icon_done', { name: item.name }));
       } else {
