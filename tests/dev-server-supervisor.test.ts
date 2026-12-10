@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // The supervisor is plain ESM without a type declaration; import it dynamically
 // so vitest keeps typechecking the rest of the suite strict.
-const { isTaskkillRace } = await import('../scripts/dev-server.mjs');
+const { isTaskkillRace, shouldReplaceChild } = await import('../scripts/dev-server.mjs');
 
 describe('isTaskkillRace', () => {
   it('recognizes the plugin crash that kills the dev server', () => {
@@ -34,5 +34,15 @@ describe('isTaskkillRace', () => {
     expect(isTaskkillRace('[vite] ERROR: Module not found: "src/App.tsx"')).toBe(false);
     expect(isTaskkillRace('')).toBe(false);
     expect(isTaskkillRace(null)).toBe(false);
+  });
+});
+describe('shouldReplaceChild', () => {
+  it('is true only for a child that has not exited yet', () => {
+    expect(shouldReplaceChild({ exitCode: null, signalCode: null })).toBe(true);
+    expect(shouldReplaceChild({ exitCode: 0, signalCode: null })).toBe(false);
+    expect(shouldReplaceChild({ exitCode: 1, signalCode: null })).toBe(false);
+    expect(shouldReplaceChild({ exitCode: null, signalCode: 'SIGTERM' })).toBe(false);
+    expect(shouldReplaceChild(null)).toBe(false);
+    expect(shouldReplaceChild(undefined)).toBe(false);
   });
 });
