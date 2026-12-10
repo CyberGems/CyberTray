@@ -46,7 +46,7 @@ import {
 } from './lib/appUtils';
 import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryPolling';
 import { useTooltipManager } from './lib/useTooltipManager';
-import { lassoIntersects } from './lib/gridSelection';
+import { buildBackupPayload, parseBackupImport } from './lib/backupTransfer';import { lassoIntersects } from './lib/gridSelection';
 import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
 import { createDefaultConfig, type CyberTrayConfig } from './lib/configDefaults';
 import { normalizeLoadedConfig } from './lib/loadedConfig';
@@ -2065,13 +2065,12 @@ export default function App() {
   // Backup y Diagnóstico
   const handleExportBackup = async () => {
     if (!isElectron) return;
-    const backupConfig: CyberTrayConfig = { ...configRef.current, folderSchemaVersion: FOLDER_SCHEMA_VERSION };
-    const backupData = JSON.stringify({
+    const backupData = buildBackupPayload({
+      config: configRef.current,
+      shortcuts: shortcutsRef.current || [],
+      categories,
       schemaVersion: FOLDER_SCHEMA_VERSION,
-      shortcutsList: shortcutsRef.current || [],
-      categoriesList: categories,
-      config: backupConfig,
-    }, null, 2);
+    });
     const path = await window.electronAPI!.exportConfig(backupData);
     if (path) {
       showAlert(
@@ -2111,46 +2110,39 @@ export default function App() {
   const handleImportBackup = async () => {
     if (!isElectron) return;
     const raw = await window.electronAPI!.importConfig();
-    if (raw) {
-      try {
-        const data = JSON.parse(raw);
-        const rawShortcuts = data.shortcutsList || data.shortcuts;
-        const rawCategories = data.categoriesList || data.categories;
-        if (Array.isArray(rawShortcuts) && Array.isArray(rawCategories)) {
-          const importedCategories = normalizeCategoriesList(rawCategories);
-          const importedShortcuts = normalizeShortcutsList(rawShortcuts, importedCategories);
-          const importedConfig: CyberTrayConfig = {
-            ...configRef.current,
-            ...(data.config || {}),
-            folderSchemaVersion: FOLDER_SCHEMA_VERSION,
-          };
-          setConfig(importedConfig);
-          await saveDataToConfig(importedShortcuts, importedCategories);
-          await window.electronAPI!.saveConfig({
-            ...importedConfig,
-            shortcutsList: importedShortcuts,
-            categoriesList: importedCategories,
-          });
-          
-          showAlert(
-            translate('backup_imported_title'),
-            translate('notif_backup_imported'),
-            () => {
-              window.location.reload();
-            }
-          );
-        } else {
-          throw new Error('Invalid backup structure');
+    if (!raw) return;
+    try {
+      const data = parseBackupImport(raw);
+      if (!data) throw new Error('Invalid backup structure');
+      const importedCategories = normalizeCategoriesList(data.categories);
+      const importedShortcuts = normalizeShortcutsList(data.shortcuts, importedCategories);
+      const importedConfig: CyberTrayConfig = {
+        ...configRef.current,
+        ...data.config,
+        folderSchemaVersion: FOLDER_SCHEMA_VERSION,
+      };
+      setConfig(importedConfig);
+      await saveDataToConfig(importedShortcuts, importedCategories);
+      await window.electronAPI!.saveConfig({
+        ...importedConfig,
+        shortcutsList: importedShortcuts,
+        categoriesList: importedCategories,
+      });
+
+      showAlert(
+        translate('backup_imported_title'),
+        translate('notif_backup_imported'),
+        () => {
+          window.location.reload();
         }
-      } catch {
-        showAlert(
-          translate('backup_import_error_title'),
-          translate('backup_import_error_desc')
-        );
-      }
+      );
+    } catch {
+      showAlert(
+        translate('backup_import_error_title'),
+        translate('backup_import_error_desc')
+      );
     }
   };
-
   // Sonido Cyberpunk Beep
   const playCyberBeep = () => {
     try {
