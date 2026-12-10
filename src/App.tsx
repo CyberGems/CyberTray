@@ -49,6 +49,7 @@ import {
 import { hashPin, verifyPin } from './lib/pin';
 import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryPolling';
 import { useTooltipManager } from './lib/useTooltipManager';
+import { lassoIntersects } from './lib/gridSelection';
 import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
 import { createDefaultConfig, type CyberTrayConfig } from './lib/configDefaults';
 import { normalizeLoadedConfig } from './lib/loadedConfig';
@@ -1922,7 +1923,7 @@ export default function App() {
       const nr = (node as HTMLElement).getBoundingClientRect();
       const nx = nr.left - rect.left + container.scrollLeft;
       const ny = nr.top - rect.top + container.scrollTop;
-      const intersects = nx < x + w && nx + nr.width > x && ny < y + h && ny + nr.height > y;
+      const intersects = lassoIntersects({ x: nx, y: ny, width: nr.width, height: nr.height }, { x, y, w, h });
       if (intersects) {
         const id = Number((node as HTMLElement).dataset.shortcutId);
         if (!isNaN(id)) hits.add(id);
