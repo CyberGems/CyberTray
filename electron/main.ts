@@ -461,7 +461,6 @@ function loadConfig() {
       const data = fs.readFileSync(CONFIG_FILE, 'utf-8');
       config = { ...createDefaultConfig(), ...sanitizeConfig(JSON.parse(data)) };
       delete (config as { dockPosition?: unknown }).dockPosition;
-      // El PIN de la bóveda solo existe hasheado: nunca se persiste en claro.
     }
   } catch (err) {
     console.error('Error loading config:', err);
