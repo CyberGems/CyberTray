@@ -294,7 +294,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` runs through `scripts/dev-server.mjs`, a small supervisor. `vite-plugin-electron` restarts the Electron app by terminating the previous child process, and when two rebuilds race, that taskkill fails and takes the dev session down with it. The supervisor relaunches Vite on that specific crash with a bounded retry budget, keeps stdio intact, and `CYBERTRAY_DEV_VITE_BIN` can point it at a stub for testing the relaunch path.
+`npm run dev` runs through `scripts/dev-server.mjs`, a small supervisor. `vite-plugin-electron` restarts the Electron app by terminating the previous child process, and when two rebuilds race, that taskkill fails and takes the dev session down with it; the error is localized, so the supervisor recognizes the race by the shape of the message rather than the word `taskkill`. The supervisor relaunches Vite on that crash with a bounded retry budget and keeps stdio intact. On Windows it also watches the app: if Electron dies while Vite is still running, it replaces the server and relaunches so the window comes back, and the watch stays silent until it has seen the app alive at least once, so a cold start is never interrupted. Both recovery paths share the same budget, and `CYBERTRAY_DEV_VITE_BIN` can point the supervisor at a stub for testing the relaunch path.
 
 Architecture notes for source builds live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
