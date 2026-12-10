@@ -5,8 +5,6 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { exec } from 'node:child_process';
 import fs from 'node:fs';
-import { HotspotGesture, type HotspotPosition } from './hotspot-gesture';
-import { createWindowsHotspotCursor } from './windows-hotspot-cursor';
 import { initUpdater } from './updater';
 import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../src/lib/configDefaults';
 import { createImportPipeline, normalizeImportSources } from './importPipeline';
@@ -31,6 +29,7 @@ import { createShortcutResolver } from './shortcutResolver';
 import { createWatcherPromptWindow } from './watcherPromptWindow';
 import { createTrayPinTipWindow } from './trayPinTipWindow';
 import { createShelfPlacement } from './shelfPlacement';
+import { createShelfInteraction } from './shelfInteraction';
 import { lockNavigation } from './windowSecurity';
 import {
   createIconPipeline,
@@ -195,6 +194,41 @@ const shortcutResolver = createShortcutResolver({
 });
 const { resolveFullFileInfo, refreshShortcutIcon } = shortcutResolver;
 
+// La colocación del estante vive en shelfPlacement (consultas a `screen` y
+// caché de displays; la ventana y la config entran por contexto).
+const shelfPlacement = createShelfPlacement({
+  getShelfWindow: () => shelfWindow,
+  getConfig: () => config,
+});
+const { getTargetDisplay, applyOverlayBounds, alignWindows, updateCachedDisplays } = shelfPlacement;
+
+// La interacción del estante (visibilidad, click-through y hotspots) vive en
+// shelfInteraction; la ventana, los flags de poder y el hold siguen en main.ts.
+const shelfInteraction = createShelfInteraction({
+  getShelfWindow: () => shelfWindow,
+  getConfig: () => config,
+  getTargetDisplay,
+  applyOverlayBounds,
+  createWindows: () => createWindows(),
+  isDragActive: () => isDragActive,
+  isDialogOpen: () => isDialogOpen,
+  isShelfHeld,
+  getScreenLocked: () => screenLocked,
+  isSystemSuspended: () => systemSuspended,
+  getCachedDisplays: shelfPlacement.getCachedDisplays,
+});
+const {
+  showShelf,
+  hideShelf,
+  toggleShelf,
+  startHotspotPolling,
+  stopHotspotPolling,
+  resetHotspotGesture,
+  isShelfCurrentlyOpen,
+  getShelfOpen,
+  onShelfBlur,
+} = shelfInteraction;
+
 // El menú de bandeja vive en trayMenuWindow (estado y ciclo de vida propios).
 const trayMenuWindow = createTrayMenuWindow({
   getTray: () => tray,
@@ -215,14 +249,6 @@ const trayPinTipWindow = createTrayPinTipWindow({ getConfig: () => config });
 const showWatcherPrompt = watcherPromptWindow.show;
 const hideWatcherPrompt = watcherPromptWindow.hide;
 const scheduleTrayPinTip = trayPinTipWindow.schedule;
-
-// La colocación del estante vive en shelfPlacement (consultas a `screen` y
-// caché de displays; la ventana y la config entran por contexto).
-const shelfPlacement = createShelfPlacement({
-  getShelfWindow: () => shelfWindow,
-  getConfig: () => config,
-});
-const { getTargetDisplay, applyOverlayBounds, alignWindows, updateCachedDisplays } = shelfPlacement;
 
 let trayRecents: TrayRecentItem[] = [];
 let lastTrayRecentsKey = '';
@@ -568,20 +594,8 @@ const backupService = createBackupService({
 });
 
 // ── HOTSPOTS & INPUT DESKTOP ──
-let hotspotTimer: NodeJS.Timeout | null = null;
-const hotspotGesture = new HotspotGesture();
-let hotspotRevision = 0;
-let windowsHotspotCursor: ReturnType<typeof createWindowsHotspotCursor> | null = null;
 let screenLocked = false;
 let systemSuspended = false;
-const HOTSPOT_CORNER_THRESHOLD = 4;
-const HOTSPOT_EXIT_THRESHOLD = 30;
-let shelfAnimationTimer: NodeJS.Timeout | null = null;
-let shelfOpen = false;
-let blurGuardUntil = 0;
-let nextShowClickThrough = false;
-let shelfClickThrough = false;
-
 // --- Monitores e Identificación ---
 /** Special monitorId: open the shelf on the display under the cursor (hotkey / hotspot / tray). */
 import { shelfBounds } from './windowPlacement';
@@ -676,7 +690,7 @@ function createWindows() {
   });
 
   const rejectUnexpectedReveal = () => {
-    if (!shelfOpen && shelfWindow && !shelfWindow.isDestroyed()) hideShelf();
+    if (!getShelfOpen() && shelfWindow && !shelfWindow.isDestroyed()) hideShelf();
   };
   shelfWindow.on('show', rejectUnexpectedReveal);
   shelfWindow.on('restore', rejectUnexpectedReveal);
@@ -697,17 +711,8 @@ function createWindows() {
 
     if (!config.hideOnBlur) return;
 
-    // Windows steals focus on frameless show(); wait out the guard then re-check.
-    const delay = Math.max(200, blurGuardUntil - Date.now() + 50);
-    setTimeout(() => {
-      if (isDragActive || isDialogOpen || isShelfHeld()) return;
-      if (!shelfOpen) return;
-      if (Date.now() < blurGuardUntil) return;
-      if (shelfWindow && !shelfWindow.isDestroyed() && !shelfWindow.isFocused()) {
-        hideShelf();
-      }
-    }, delay);
-  });
+    // La guarda de foco y el recheck viven en shelfInteraction.onShelfBlur.
+    onShelfBlur();  });
 
   // Alt+F4 is the quit gesture even though the X only hides the shelf.
   shelfWindow.webContents.on('before-input-event', (event, input) => {
@@ -748,107 +753,6 @@ function createWindows() {
 }
 
 // ── CONTROL DE VISIBILIDAD DE SHELF ──
-function stopShelfAnimation() {
-  if (shelfAnimationTimer) {
-    clearInterval(shelfAnimationTimer);
-    shelfAnimationTimer = null;
-  }
-}
-
-function setShelfClickThrough(enabled: boolean) {
-  if (!shelfWindow || shelfWindow.isDestroyed()) return;
-  if (shelfClickThrough === enabled) return;
-  shelfClickThrough = enabled;
-  try {
-    if (enabled) {
-      shelfWindow.setIgnoreMouseEvents(true, { forward: true });
-    } else {
-      shelfWindow.setIgnoreMouseEvents(false);
-    }
-  } catch {
-    try {
-      shelfWindow.setIgnoreMouseEvents(enabled);
-    } catch { /* ignore */ }
-  }
-}
-
-function isShelfCurrentlyOpen(): boolean {
-  return !!(shelfOpen && shelfWindow && !shelfWindow.isDestroyed() && shelfWindow.isVisible());
-}
-
-function showShelf(cursor?: Electron.Point) {
-  if (!shelfWindow || shelfWindow.isDestroyed()) return;
-  stopShelfAnimation();
-  shelfOpen = true;
-
-  const display = getTargetDisplay(cursor);
-  shelfWindow.setAlwaysOnTop(config.alwaysOnTop);
-  shelfWindow.setSkipTaskbar(!config.showTaskbarIcon);
-
-  try {
-    shelfWindow.webContents.setBackgroundThrottling(false);
-  } catch { /* ignore */ }
-
-  if (shelfWindow.isMinimized()) {
-    shelfWindow.restore();
-  }
-
-  shelfWindow.setOpacity(1);
-  applyOverlayBounds(display);
-  blurGuardUntil = Date.now() + 1200;
-  if (!config.alwaysOnTop) {
-    shelfWindow.setAlwaysOnTop(true);
-    shelfWindow.show();
-    shelfWindow.focus();
-    shelfWindow.setAlwaysOnTop(false);
-  } else {
-    shelfWindow.show();
-    shelfWindow.focus();
-  }
-  applyOverlayBounds(display);
-
-  if (nextShowClickThrough) {
-    setShelfClickThrough(true);
-    nextShowClickThrough = false;
-  } else {
-    setShelfClickThrough(false);
-  }
-
-  if (config.soundEnabled !== false) {
-    shelfWindow.webContents.send('play-launch-sound');
-  }
-  shelfWindow.webContents.send('shelf-state-change', true);
-  startHotspotPolling();
-}
-
-function hideShelf() {
-  if (!shelfWindow || shelfWindow.isDestroyed()) return;
-  stopShelfAnimation();
-  shelfOpen = false;
-  setShelfClickThrough(false);
-  shelfWindow.hide();
-  startHotspotPolling();
-  try {
-    applyOverlayBounds();
-  } catch { /* ignore */ }
-  shelfWindow.webContents.send('shelf-state-change', false);
-  try {
-    shelfWindow.webContents.setBackgroundThrottling(true);
-  } catch { /* ignore */ }
-}
-
-function toggleShelf() {
-  if (!shelfWindow || shelfWindow.isDestroyed()) {
-    createWindows();
-    return;
-  }
-  if (shelfOpen || shelfWindow.isVisible()) {
-    hideShelf();
-  } else {
-    showShelf();
-  }
-}
-
 function triggerOpenAbout(checkUpdates = false) {
   showShelf();
   setTimeout(() => {
@@ -947,126 +851,6 @@ async function launchShortcutByHotkey(item: LaunchableShortcut): Promise<void> {
   if (shelfWindow && !shelfWindow.isDestroyed()) {
     shelfWindow.webContents.send('shortcut-launched', { path: item.path, name: item.name });
   }
-}
-
-// ── ACTIVE CORNERS (Esquinas activas / Hotspots) ──
-function resetHotspotGesture() {
-  hotspotRevision++;
-  hotspotGesture.requireExit();
-}
-
-function stopHotspotPolling() {
-  if (hotspotTimer) clearTimeout(hotspotTimer);
-  hotspotTimer = null;
-  windowsHotspotCursor?.stop();
-  windowsHotspotCursor = null;
-}
-
-function getHotspotCorners(): string[] {
-  return Array.isArray(config.hotspotCorners) ? config.hotspotCorners : [];
-}
-
-function getCursorHotspotState({ x, y }: Electron.Point, corners: string[]): HotspotPosition | null {
-  const cached = shelfPlacement.getCachedDisplays();
-  const displays = cached.length > 0 ? cached : screen.getAllDisplays();
-  const display = displays.find(({ bounds }) =>
-    x >= bounds.x && x < bounds.x + bounds.width &&
-    y >= bounds.y && y < bounds.y + bounds.height
-  );
-  if (!display) return null;
-
-  const { x: left, y: top, width, height } = display.bounds;
-  const right = left + width - 1 - x;
-  const bottom = top + height - 1 - y;
-  const distances: Record<string, number> = {
-    'top-left': Math.max(x - left, y - top),
-    'top-right': Math.max(right, y - top),
-    'bottom-left': Math.max(x - left, bottom),
-    'bottom-right': Math.max(right, bottom),
-  };
-  const corner = corners.find((name) => distances[name] <= HOTSPOT_CORNER_THRESHOLD);
-  return {
-    key: corner ? `${display.id}:${corner}` : '',
-    isWithinExitZone: corners.some((name) => distances[name] <= HOTSPOT_EXIT_THRESHOLD),
-  };
-}
-
-function startHotspotPolling() {
-  if (process.env.CYBERTRAY_USER_DATA_DIR) return;
-  resetHotspotGesture();
-  const isWindows = process.platform === 'win32';
-  // Keep the existing secure-desktop auto-hide when the shelf is open without hotspots.
-  if (getHotspotCorners().length === 0 && !(isWindows && isShelfCurrentlyOpen())) {
-    stopHotspotPolling();
-    return;
-  }
-  if (hotspotTimer) return;
-
-  if (isWindows) {
-    const exePath = app.isPackaged
-      ? path.join(process.resourcesPath, 'hotspot-cursor.exe')
-      : path.join(__dirname, '../electron/hotspot-cursor.exe');
-    windowsHotspotCursor = createWindowsHotspotCursor(exePath, (reason) => {
-      console.error('[HOTSPOT] Cursor helper failed:', reason);
-    });
-  }
-
-  let desktopInactive = false;
-  function schedule(delay: number) {
-    const timer = setTimeout(async () => {
-      // Keep the full sampling rate near a corner while avoiding frequent wakeups at rest.
-      let nextDelay = 250;
-      const started = performance.now();
-      try {
-        const window = shelfWindow;
-        if (screenLocked || systemSuspended || !window || window.isDestroyed()) return;
-
-        const revision = hotspotRevision;
-        const native = windowsHotspotCursor;
-        const sample = native ? await native.read() : screen.getCursorScreenPoint();
-        if (timer !== hotspotTimer || revision !== hotspotRevision || window !== shelfWindow || window.isDestroyed()) return;
-
-        const now = performance.now();
-        if (now - started > 250 || sample === null) {
-          hotspotGesture.requireExit();
-          return;
-        }
-        const wasInactive = desktopInactive;
-        desktopInactive = sample === 'inactive-desktop';
-        if (desktopInactive !== wasInactive) {
-          console.debug('[HOTSPOT]', desktopInactive ? 'Input desktop inactive' : 'Input desktop active');
-        }
-        if (sample === 'inactive-desktop') {
-          hotspotGesture.requireExit();
-          if (window.isVisible()) hideShelf();
-          return;
-        }
-
-        const dip = native ? screen.screenToDipPoint(sample) : sample;
-        const point = { x: Math.floor(dip.x), y: Math.floor(dip.y) };
-        const position = getCursorHotspotState(point, getHotspotCorners());
-        if (position?.isWithinExitZone) nextDelay = 100;
-        else if (position) setShelfClickThrough(false);
-        const dwell = typeof config.hotspotDelay === 'number' ? config.hotspotDelay : 300;
-        if (!hotspotGesture.observe(position, now, dwell) || !position) return;
-
-        hotspotGesture.consume(now);
-        if (shelfOpen || window.isVisible()) {
-          hideShelf();
-        } else {
-          nextShowClickThrough = true;
-          showShelf(point);
-        }
-      } finally {
-        if (timer === hotspotTimer) {
-          const elapsed = performance.now() - started;
-          schedule(Math.max(0, nextDelay - elapsed));
-        }
-      }
-    }, delay);
-    hotspotTimer = timer;
-  }
-  schedule(100);
 }
 
 // La lógica pura y la orquestación del pipeline viven en importPipeline; aquí
