@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+import {
+  clampPinTipHeight,
+  computeTrayPinTipBounds,
+  resolvePinTipHeight,
+  shouldRememberDismissal,
+  shouldShowAutomaticPinTip,
+  TRAY_PIN_TIP_HEIGHT,
+  TRAY_PIN_TIP_WIDTH,
+} from '../electron/trayPinTip';
+
+describe('shouldShowAutomaticPinTip', () => {
+  it('only appears for onboarded users who never saw it', () => {
+    expect(shouldShowAutomaticPinTip(false, true)).toBe(true);
+    expect(shouldShowAutomaticPinTip(undefined, true)).toBe(true);
+    expect(shouldShowAutomaticPinTip(true, true)).toBe(false);
+    expect(shouldShowAutomaticPinTip(false, false)).toBe(false);
+  });
+});
+
+describe('shouldRememberDismissal', () => {
+  it('applies to automatic tips only, once', () => {
+    expect(shouldRememberDismissal(true, true, false)).toBe(true);
+    expect(shouldRememberDismissal(false, true, false)).toBe(false);
+    expect(shouldRememberDismissal(true, 'true', false)).toBe(false);
+    expect(shouldRememberDismissal(true, true, true)).toBe(false);
+    expect(shouldRememberDismissal(true, undefined, false)).toBe(false);
+  });
+});
+
+describe('resolvePinTipHeight', () => {
+  it('rounds usable heights and falls back for garbage', () => {
+    expect(resolvePinTipHeight(250.6)).toBe(251);
+    expect(resolvePinTipHeight('300')).toBe(300);
+    expect(resolvePinTipHeight(null)).toBe(TRAY_PIN_TIP_HEIGHT);
+    expect(resolvePinTipHeight('abc')).toBe(TRAY_PIN_TIP_HEIGHT);
+    expect(resolvePinTipHeight('')).toBe(TRAY_PIN_TIP_HEIGHT);
+    expect(resolvePinTipHeight(undefined)).toBe(TRAY_PIN_TIP_HEIGHT);
+  });
+});
+
+describe('clampPinTipHeight', () => {
+  it('keeps the tip inside the work area and above the minimum', () => {
+    expect(clampPinTipHeight(100, 1040)).toBe(260);
+    expect(clampPinTipHeight(400, 1040)).toBe(400);
+    expect(clampPinTipHeight(10000, 1040)).toBe(1016);
+    // A tiny work area still honors the minimum.
+    expect(clampPinTipHeight(100, 200)).toBe(260);
+  });
+});
+
+describe('computeTrayPinTipBounds', () => {
+  const work = { x: 0, y: 0, width: 1920, height: 1040 };
+
+  it('sits bottom-right above the tray corner', () => {
+    const bounds = computeTrayPinTipBounds(work);
+    expect(bounds.width).toBe(TRAY_PIN_TIP_WIDTH);
+    expect(bounds.height).toBe(TRAY_PIN_TIP_HEIGHT);
+    expect(bounds.x).toBe(1920 - TRAY_PIN_TIP_WIDTH - 12);
+    expect(bounds.y).toBe(1040 - TRAY_PIN_TIP_HEIGHT - 12);
+  });
+
+  it('follows the work area offset', () => {
+    const bounds = computeTrayPinTipBounds({ x: 100, y: 50, width: 1280, height: 720 }, 300);
+    expect(bounds.x).toBe(100 + 1280 - TRAY_PIN_TIP_WIDTH - 12);
+    expect(bounds.y).toBe(50 + 720 - 300 - 12);
+  });
+
+  it('clamps oversized heights to the work area', () => {
+    const bounds = computeTrayPinTipBounds(work, 5000);
+    expect(bounds.height).toBe(1040 - 24);
+    expect(bounds.y).toBe(1040 - bounds.height - 12);
+  });
+});
