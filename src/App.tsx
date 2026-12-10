@@ -43,6 +43,7 @@ import {
 import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryPolling';
 import { useTooltipManager } from './lib/useTooltipManager';
 import { buildBackupPayload, parseBackupImport } from './lib/backupTransfer';
+import { dropTargetCategory, ingestDroppedFiles, resolveDropOutcome, type ResolvedDrop } from './lib/dropIngest';
 import { useAppSounds } from './lib/useAppSounds';
 import { lassoIntersects } from './lib/gridSelection';
 import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
@@ -1029,82 +1030,39 @@ export default function App() {
     }
     if (filePaths.length === 0) return;
 
-    const newShortcuts = [...(shortcutsRef.current || [])];
-    // Clave de identidad: ruta destino + argumentos. Así dos accesos al mismo
-    // ejecutable con parámetros distintos (p. ej. mods de Factorio) son distintos.
-    const dupKey = (p: string, a: string) => JSON.stringify([(p || '').toLowerCase(), (a || '').toLowerCase()]);
-    let added = 0;
-    let updated = 0;
-    let duplicates = 0;
+    // Resolve every dropped path first; a failure is counted, never added.
+    const resolved: ResolvedDrop[] = [];
     let resolveFailures = 0;
-
     for (let i = 0; i < filePaths.length; i++) {
-      const resolved = await window.electronAPI!.resolveFilePath(filePaths[i]);
-      if (!resolved) { resolveFailures++; continue; }
-
-      let finalPath = resolved.path;
-      let finalIconPath = resolved.iconPath || '';
-      let finalName = resolved.name;
-      const finalArgs = resolved.arguments || '';
-      const finalCwd = resolved.cwd || '';
-
-
-      const key = dupKey(finalPath, finalArgs);
-      const existingIndex = newShortcuts.findIndex(
-        s => dupKey(s.path, s.arguments || '') === key
-      );
-
-      if (existingIndex !== -1) {
-        // Ya existe: solo actuar si algo cambia de verdad (reubicar de categoría
-        // o marcar favorito por primera vez). Un duplicado exacto es un no-op.
-        const existing = newShortcuts[existingIndex];
-        const willChangeCategory = existing.category !== targetCategory;
-        const willMarkFavorite = !!options?.markFavorite && !existing.isFavorite;
-        if (willChangeCategory || willMarkFavorite) {
-          newShortcuts[existingIndex] = {
-            ...existing,
-            category: targetCategory,
-            ...(options?.markFavorite ? { isFavorite: true } : {}),
-          };
-          updated++;
-        } else {
-          duplicates++;
-        }
-        continue;
-      }
-
-      newShortcuts.push({
-        id: Date.now() + i,
-        name: finalName,
-        path: finalPath,
-        category: targetCategory,
-        iconPath: finalIconPath,
-        isAdmin: false,
-        delay: 0,
-        arguments: finalArgs,
-        cwd: finalCwd,
-        usageCount: 0,
-        addedTimestamp: Date.now(),
-        ...(options?.markFavorite ? { isFavorite: true } : {}),
-      });
-      added++;
+      const r = await window.electronAPI!.resolveFilePath(filePaths[i]);
+      if (!r) { resolveFailures++; continue; }
+      resolved.push({ path: r.path, name: r.name, iconPath: r.iconPath, arguments: r.arguments, cwd: r.cwd });
     }
 
-    if (added > 0 || updated > 0) {
-      await saveDataToConfig(newShortcuts, categories);
+    const ingest = ingestDroppedFiles({
+      resolved,
+      existing: shortcutsRef.current || [],
+      targetCategory,
+      markFavorite: options?.markFavorite,
+      now: Date.now(),
+    });
+
+    if (ingest.added > 0 || ingest.updated > 0) {
+      await saveDataToConfig(ingest.shortcuts, categories);
       playCyberBeep();
     }
 
     // Feedback de la acción del sistema vía toast.
-    if (added > 0) {
-      const addedMsg = translatePlural('toast_added', added);
-      const extra = updated > 0 ? ` · ${translatePlural('toast_updated', updated)}` : '';
+    const outcome = resolveDropOutcome({ ...ingest, resolveFailures });
+    if (outcome === 'added') {
+      const addedMsg = translatePlural('toast_added', ingest.added);
+      const extra = ingest.updated > 0 ? ` · ${translatePlural('toast_updated', ingest.updated)}` : '';
       pushToast('success', addedMsg + extra);
-    } else if (updated > 0) {
-      pushToast('success', translatePlural('toast_updated', updated));
-    } else if (duplicates > 0) {
+    } else if (outcome === 'updated') {
+      pushToast('success', translatePlural('toast_updated', ingest.updated));
+    } else if (outcome === 'duplicates') {
       pushToast('info', translate('toast_none_added'));
-    } else if (resolveFailures > 0) {
+    } else if (outcome === 'resolve-error') {
       pushToast('error', translate('toast_resolve_error'));
     }
   };
@@ -1131,8 +1089,7 @@ export default function App() {
     // Archivos del sistema soltados sobre Favoritos: importar a la categoría
     // visible (Favoritos no es una categoría real, sino el flag isFavorite).
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const targetCategory =
-        activeCategory === 'all' || activeCategory === 'favorites' ? UNCATEGORIZED_ID : activeCategory;
+      const targetCategory = dropTargetCategory(activeCategory);
       await importDroppedFiles(e.dataTransfer.files, targetCategory, { markFavorite: true });
       return;
     }
@@ -1162,7 +1119,7 @@ export default function App() {
     // Archivos del sistema soltados directamente sobre una pestaña/categoría:
     // importarlos (uno o varios) asignándolos a esa categoría concreta.
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      await importDroppedFiles(e.dataTransfer.files, cat.id === 'all' ? UNCATEGORIZED_ID : cat.id);
+      await importDroppedFiles(e.dataTransfer.files, dropTargetCategory(cat.id));
       return;
     }
 
@@ -1235,8 +1192,7 @@ export default function App() {
 
     // Soltado sobre el cuerpo del panel: agregar a la categoría activa
     // (o la bandeja sin categoría cuando estamos en "Todos"/"Favoritos").
-    const targetCategory =
-      activeCategory === 'all' || activeCategory === 'favorites' ? UNCATEGORIZED_ID : activeCategory;
+    const targetCategory = dropTargetCategory(activeCategory);
     await importDroppedFiles(e.dataTransfer.files, targetCategory);
   };
 
