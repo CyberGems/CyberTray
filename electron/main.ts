@@ -12,21 +12,6 @@ import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../sr
 import { createImportPipeline, normalizeImportSources } from './importPipeline';
 import { createShortcutRegistry } from './shortcutRegistry';
 import {
-  buildWatcherPromptStatePayload,
-  computeWatcherPromptBounds,
-  hasMoreItems,
-  selectAnnouncedItems,
-  watcherPromptHeight,
-  WATCHER_PROMPT_WIDTH,
-} from './watcherPrompt';
-import {
-  computeTrayPinTipBounds,
-  shouldShowAutomaticPinTip,
-  TRAY_PIN_TIP_HEIGHT,
-  TRAY_PIN_TIP_WIDTH,
-  type TrayPinTipState,
-} from './trayPinTip';
-import {
   pushRecentItem,
   recentsKey,
   sanitizeTrayRecents,
@@ -37,14 +22,14 @@ import { formatTrayTooltip } from './tray-tooltip';
 import {
   fetchVramInfoInBackground,
 } from './systemTelemetry';
-import { htmlLang, resolveLanguage } from '../src/shared/languages';
 import { translateIn } from '../src/locales';
-import { type ScannedShortcut } from '../src/lib/shortcutImport';
 import { UNCATEGORIZED_ID, type CyberFolder } from '../src/lib/appUtils';
 import { protocolScheme } from '../src/lib/shortcutPath';
 import { createBackupService } from './backups';
 import { createTrayMenuWindow } from './trayMenuWindow';
 import { createShortcutResolver } from './shortcutResolver';
+import { createWatcherPromptWindow } from './watcherPromptWindow';
+import { createTrayPinTipWindow } from './trayPinTipWindow';
 import { lockNavigation } from './windowSecurity';
 import {
   createIconPipeline,
@@ -63,13 +48,10 @@ import { registerWindowIpc } from './ipc/window';
 import { registerConfigIpc } from './ipc/configIpc';
 import { normalizeBackupFolder, parseBackupHours, parseBackupKeep } from '../src/lib/backup';
 import { refreshDesktopWatcher, markWatcherItemsHandled, stopDesktopWatcher } from './desktop-watcher';
-import { readWatcherSettings, limitWatcherItems, watcherSourceFromId, type WatcherPromptState } from '../src/lib/desktopWatcher';
 import {
   initNotificationStore,
-  pushNotificationItems,
   pushNotificationMessage,
 } from './notification-store';
-import type { NotificationItem } from '../src/lib/notificationCenter';
 
 // Versiones asíncronas: nunca usar execSync en el proceso main, bloquea el
 // tray, la ventana y todo el IPC mientras el hijo de PowerShell corre.
@@ -224,6 +206,15 @@ const trayMenuWindow = createTrayMenuWindow({
   loadRecentIcon,
 });
 
+// El aviso del vigilante y el pin tip de la bandeja viven en sus propios
+// módulos de ventana; solo comparten la config viva de main.ts.
+const watcherPromptWindow = createWatcherPromptWindow({ getConfig: () => config });
+const trayPinTipWindow = createTrayPinTipWindow({ getConfig: () => config });
+
+const showWatcherPrompt = watcherPromptWindow.show;
+const hideWatcherPrompt = watcherPromptWindow.hide;
+const scheduleTrayPinTip = trayPinTipWindow.schedule;
+
 let trayRecents: TrayRecentItem[] = [];
 let lastTrayRecentsKey = '';
 function setTrayRecents(items: unknown[]): void {
@@ -314,293 +305,6 @@ function launchShortcutFromTray(item: TrayRecentItem): void {
 // foco y el aviso debe poder quedarse mientras el usuario decide. Aparece sin
 // activarse (`showInactive`) para no robar el foco a lo que estés haciendo.
 
-let watcherPromptWin: BrowserWindow | null = null;
-let watcherPromptTimer: NodeJS.Timeout | null = null;
-/** Solo lo que cabe en el aviso; la bandeja guarda el lote completo. */
-let watcherPromptItems: ScannedShortcut[] = [];
-/** Lote de la bandeja al que pertenece el aviso visible. */
-let watcherPromptEntryId: string | null = null;
-/** Elementos totales del lote, aunque el aviso solo muestre unos pocos. */
-let watcherPromptTotal = 0;
-
-function getWatcherPromptHtmlPath(): string {
-  const candidates = [
-    path.join(__dirname, '../public/watcher/watcher-prompt.html'),
-    path.join(__dirname, '../dist/watcher/watcher-prompt.html'),
-    path.join(app.getAppPath(), 'public/watcher/watcher-prompt.html'),
-    path.join(app.getAppPath(), 'dist/watcher/watcher-prompt.html'),
-  ];
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return candidate;
-  }
-  return candidates[0];
-}
-
-/** Esquina inferior derecha del monitor donde está el puntero. */
-// La geometría vive en watcherPrompt (pura y testeable); aquí solo se resuelve
-// el área de trabajo del monitor bajo el cursor.
-function watcherPromptBounds(itemCount: number, hasMore = false) {
-  const cursor = screen.getCursorScreenPoint();
-  const display = screen.getDisplayNearestPoint(cursor);
-  return computeWatcherPromptBounds(display.workArea, itemCount, hasMore);
-}
-
-/** Carpetas reales que se pueden elegir como destino del aviso. */
-function watcherPromptFolders() {
-  const folders = Array.isArray(config.categoriesList) ? config.categoriesList : [];
-  return folders
-    .filter((folder: CyberFolder) => folder && folder.id && folder.id !== 'all')
-    .map((folder: CyberFolder) => ({
-      id: String(folder.id),
-      name: String(folder.name || folder.id),
-      color: String(folder.color || ''),
-    }));
-}
-
-function buildWatcherPromptState(): WatcherPromptState {
-  return buildWatcherPromptStatePayload({
-    lang: resolveLanguage(config.language),
-    htmlLang: htmlLang(config.language),
-    seconds: readWatcherSettings(config).promptSeconds,
-    total: watcherPromptTotal,
-    items: watcherPromptItems,
-    folders: watcherPromptFolders(),
-    defaultFolderId: UNCATEGORIZED_ID,
-  });
-}
-
-function ensureWatcherPromptWindow(): BrowserWindow {
-  if (watcherPromptWin && !watcherPromptWin.isDestroyed()) return watcherPromptWin;
-
-  watcherPromptWin = new BrowserWindow({
-    width: WATCHER_PROMPT_WIDTH,
-    height: watcherPromptHeight(1),
-    show: false,
-    frame: false,
-    transparent: true,
-    hasShadow: false,
-    resizable: false,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    skipTaskbar: true,
-    alwaysOnTop: true,
-    focusable: true,
-    backgroundColor: '#00000000',
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.mjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      backgroundThrottling: false,
-    },
-  });
-
-  watcherPromptWin.setAlwaysOnTop(true, 'screen-saver');
-  lockNavigation(watcherPromptWin);
-  watcherPromptWin.loadFile(getWatcherPromptHtmlPath()).catch((error) => {
-    console.error('[WATCHER] the prompt failed to load:', error);
-  });
-
-  // Mismo trato que el menú: renderer muerto, ventana soltada y reconstruida
-  // la próxima vez que el vigilante avise.
-  watcherPromptWin.webContents.on('render-process-gone', (_event, details) => {
-    if (details.reason === 'clean-exit') return;
-    console.error('[WATCHER] prompt renderer gone:', details.reason);
-    if (watcherPromptWin && !watcherPromptWin.isDestroyed()) watcherPromptWin.destroy();
-  });
-
-  watcherPromptWin.on('closed', () => {
-    watcherPromptWin = null;
-  });
-
-  return watcherPromptWin;
-}
-
-function hideWatcherPrompt(): void {
-  if (watcherPromptTimer) { clearTimeout(watcherPromptTimer); watcherPromptTimer = null; }
-  watcherPromptItems = [];
-  watcherPromptEntryId = null;
-  watcherPromptTotal = 0;
-  if (watcherPromptWin && !watcherPromptWin.isDestroyed() && watcherPromptWin.isVisible()) {
-    watcherPromptWin.hide();
-  }
-}
-
-let trayPinTipWin: BrowserWindow | null = null;
-let trayPinTipTimer: NodeJS.Timeout | null = null;
-let trayPinTipAutomatic = true;
-
-function getTrayPinTipHtmlPath(): string {
-  const candidates = [
-    path.join(__dirname, '../public/tray/tray-pin-tip.html'),
-    path.join(__dirname, '../dist/tray/tray-pin-tip.html'),
-    path.join(app.getAppPath(), 'public/tray/tray-pin-tip.html'),
-    path.join(app.getAppPath(), 'dist/tray/tray-pin-tip.html'),
-  ];
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return candidate;
-  }
-  return candidates[0];
-}
-
-// La geometría del aviso vive en trayPinTip (pura y testeable); aquí solo se
-// resuelve el área de trabajo del display primario.
-function trayPinTipBounds(height = TRAY_PIN_TIP_HEIGHT) {
-  return computeTrayPinTipBounds(screen.getPrimaryDisplay().workArea, height);
-}
-
-function ensureTrayPinTipWindow(): BrowserWindow {
-  if (trayPinTipWin && !trayPinTipWin.isDestroyed()) return trayPinTipWin;
-
-  trayPinTipWin = new BrowserWindow({
-    width: TRAY_PIN_TIP_WIDTH,
-    height: TRAY_PIN_TIP_HEIGHT,
-    show: false,
-    frame: false,
-    transparent: true,
-    hasShadow: false,
-    resizable: false,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    skipTaskbar: true,
-    alwaysOnTop: true,
-    focusable: true,
-    backgroundColor: '#00000000',
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.mjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      backgroundThrottling: false,
-    },
-  });
-
-  trayPinTipWin.setAlwaysOnTop(true, 'pop-up-menu');
-  lockNavigation(trayPinTipWin);
-  trayPinTipWin.loadFile(getTrayPinTipHtmlPath()).catch((error) => {
-    console.error('[PIN-TIP] the tray pin tip failed to load:', error);
-  });
-
-  trayPinTipWin.on('closed', () => {
-    trayPinTipWin = null;
-  });
-
-  return trayPinTipWin;
-}
-
-function isOnboardingCompleted(): boolean {
-  return Boolean(
-    config.onboardingDone ||
-    (Array.isArray(config.shortcutsList) && config.shortcutsList.length > 0),
-  );
-}
-
-function showTrayPinTip(options: { automatic?: boolean } = {}): void {
-  const automatic = options.automatic === true;
-  if (automatic && !shouldShowAutomaticPinTip(config.hasSeenTrayPinTip, isOnboardingCompleted())) return;
-  trayPinTipAutomatic = automatic;
-
-  const win = ensureTrayPinTipWindow();
-  win.setBounds(trayPinTipBounds(TRAY_PIN_TIP_HEIGHT));
-
-  const reveal = () => {
-    if (!trayPinTipWin || trayPinTipWin.isDestroyed()) return;
-    const state: TrayPinTipState = {
-      lang: resolveLanguage(config.language),
-      theme: config.theme || 'cyan',
-      automatic: trayPinTipAutomatic,
-    };
-    trayPinTipWin.webContents.send('tray-pin-tip-state', state);
-    trayPinTipWin.showInactive();
-  };
-
-  if (win.webContents.isLoading()) {
-    win.webContents.once('did-finish-load', reveal);
-  } else {
-    reveal();
-  }
-}
-
-function hideTrayPinTip(): void {
-  if (trayPinTipWin && !trayPinTipWin.isDestroyed() && trayPinTipWin.isVisible()) {
-    trayPinTipWin.hide();
-  }
-}
-
-function scheduleTrayPinTip(delayMs = 2200): void {
-  if (trayPinTipTimer) {
-    clearTimeout(trayPinTipTimer);
-    trayPinTipTimer = null;
-  }
-  if (!shouldShowAutomaticPinTip(config.hasSeenTrayPinTip, isOnboardingCompleted())) return;
-  trayPinTipTimer = setTimeout(() => {
-    trayPinTipTimer = null;
-    if (shouldShowAutomaticPinTip(config.hasSeenTrayPinTip, isOnboardingCompleted())) {
-      showTrayPinTip({ automatic: true });
-    }
-  }, delayMs);
-}
-
-/** Convierte un elemento detectado en una entrada de la bandeja. */
-function toNotificationItem(item: ScannedShortcut): NotificationItem {
-  return {
-    key: item.key,
-    name: item.name,
-    path: item.path,
-    iconPath: item.iconPath || '',
-    source: watcherSourceFromId(item.sourceId),
-    args: item.arguments || '',
-    cwd: item.cwd || '',
-  };
-}
-
-/**
- * Muestra el aviso. Si ya hay uno abierto se reemplaza: dos avisos apilados
- * serían peores que uno con la lista actualizada.
- *
- * El lote completo se guarda antes en la bandeja. El aviso enseña solo lo que
- * cabe, pero nada se pierde: lo que no entra (o lo que se cierra solo) sigue
- * en el centro de notificaciones.
- */
-function showWatcherPrompt(items: ScannedShortcut[]): void {
-  if (items.length === 0) return;
-
-  const stored = pushNotificationItems(items.map(toNotificationItem));
-  // Todo el lote ya estaba en la bandeja: no se vuelve a preguntar.
-  if (!stored) return;
-
-  const storedKeys = new Set(stored.items.map(item => item.key));
-  const announced = selectAnnouncedItems(items, storedKeys);
-  watcherPromptEntryId = stored.id;
-  watcherPromptItems = limitWatcherItems(announced);
-  watcherPromptTotal = announced.length;
-
-  const win = ensureWatcherPromptWindow();
-  const hasMore = hasMoreItems(watcherPromptTotal, watcherPromptItems.length);
-  win.setBounds(watcherPromptBounds(watcherPromptItems.length, hasMore));
-
-  const reveal = () => {
-    if (!watcherPromptWin || watcherPromptWin.isDestroyed()) return;
-    watcherPromptWin.webContents.send('watcher-prompt-state', buildWatcherPromptState());
-    watcherPromptWin.showInactive();
-    if (watcherPromptTimer) clearTimeout(watcherPromptTimer);
-    const seconds = readWatcherSettings(config).promptSeconds;
-    watcherPromptTimer = setTimeout(() => {
-      watcherPromptTimer = null;
-      // Cerrarse solo no equivale a leerlo: el lote se queda sin ver en el
-      // centro y el contador de la campana lo recuerda.
-      hideWatcherPrompt();
-    }, seconds * 1000);
-  };
-
-  if (win.webContents.isLoading()) {
-    win.webContents.once('did-finish-load', reveal);
-  } else {
-    reveal();
-  }
-}
-
-/** Candidato a entrar en la librería, venga del aviso o del centro. */
 /**
  * Añade a la librería los elementos elegidos.
  *
@@ -1602,18 +1306,18 @@ function registerIpcHandlers() {
     getConfig: () => config,
     getIsDialogOpen: () => isDialogOpen,
     setIsDialogOpen: (open) => { isDialogOpen = open; },
-    getWatcherPromptWin: () => watcherPromptWin,
-    getWatcherPromptItems: () => watcherPromptItems,
-    getWatcherPromptEntryId: () => watcherPromptEntryId,
-    getWatcherPromptTimer: () => watcherPromptTimer,
-    setWatcherPromptTimer: (timer) => { watcherPromptTimer = timer; },
-    getTrayPinTipWin: () => trayPinTipWin,
-    isTrayPinTipAutomatic: () => trayPinTipAutomatic,
+    getWatcherPromptWin: () => watcherPromptWindow.getWin(),
+    getWatcherPromptItems: () => watcherPromptWindow.getItems(),
+    getWatcherPromptEntryId: () => watcherPromptWindow.getEntryId(),
+    getWatcherPromptTimer: () => watcherPromptWindow.getTimer(),
+    setWatcherPromptTimer: (timer) => watcherPromptWindow.setTimer(timer),
+    getTrayPinTipWin: () => trayPinTipWindow.getWin(),
+    isTrayPinTipAutomatic: () => trayPinTipWindow.isAutomatic(),
     showShelf,
     saveConfig,
-    hideWatcherPrompt,
-    hideTrayPinTip,
-    trayPinTipBounds,
+    hideWatcherPrompt: () => watcherPromptWindow.hide(),
+    hideTrayPinTip: () => trayPinTipWindow.hide(),
+    trayPinTipBounds: trayPinTipWindow.bounds,
     addShortcutsToLibrary,
     resolveFullFileInfo,
     refreshShortcutIcon,
@@ -1645,7 +1349,7 @@ function registerIpcHandlers() {
     normalizedLaunchTarget,
     starRepository,
     triggerOpenAbout,
-    showTrayPinTip,
+    showTrayPinTip: trayPinTipWindow.show,
     registerGlobalShortcutKey,
     applyAutoLaunchSettings,
     alignWindows,
@@ -1916,11 +1620,7 @@ app.on('before-quit', () => {
 app.on('will-quit', () => {
   isQuitting = true;
   trayMenuWindow.clearPrewarmTimer();
-  if (trayPinTipTimer) { clearTimeout(trayPinTipTimer); trayPinTipTimer = null; }
-  if (trayPinTipWin && !trayPinTipWin.isDestroyed()) {
-    try { trayPinTipWin.destroy(); } catch { /* ignore */ }
-    trayPinTipWin = null;
-  }
+  trayPinTipWindow.dispose();
   globalShortcut.unregisterAll();
   shortcutRegistry.unregisterAll();
   stopHotspotPolling();
