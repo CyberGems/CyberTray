@@ -24,6 +24,9 @@ Current pure modules:
 | `electron/windowPlacement.ts` | Monitor selection, shelf rectangle, overlay retry bounds | `tests/window-placement.test.ts` |
 | `src/lib/textFieldHistory.ts` | Undo/redo history and selection operations for text fields | `src/lib/textFieldHistory.test.ts` |
 | `src/lib/shortcutChords.ts` | Chord parsing and the recordable-chord rule | `tests/shortcut-chords.test.ts` |
+| `src/lib/useTelemetryPolling.ts` | Telemetry schedule: deferred first calls, intervals, cleanup | `src/lib/use-telemetry-polling.test.tsx` |
+| `src/lib/useTooltipManager.ts` | Tooltip hover delay, placement flip and shift correction | `src/lib/use-tooltip-manager.test.tsx` |
+| `src/lib/systemInfo.ts` | Telemetry shapes mirrored from the IPC contract | type-only |
 
 ## Rules of thumb
 
@@ -32,6 +35,9 @@ Current pure modules:
   `ipcMain`, child processes and timers.
 - IPC payloads are typed on both sides: `electron/preload.ts` and
   `src/electron.d.ts` share the same contracts, and `main.ts` carries no `any`.
+- The renderer carries no `any` either: library entries, folders, telemetry
+  and config props have domain types (`LibraryShortcut`, `CyberFolder`,
+  `SystemInfo`, `MonitorInfo`), and strict `tsc` is the net for both sides.
 - User-facing strings live in the six catalogs under `src/shared/locales/`;
   the `npm run i18n:check` guard enforces parity across languages.
 - `npm run dev` runs through `scripts/dev-server.mjs`, which survives the
