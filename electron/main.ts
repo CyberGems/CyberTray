@@ -15,6 +15,15 @@ import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../sr
 import { createImportPipeline, normalizeImportSources, validateImportPlan } from './importPipeline';
 import { createShortcutRegistry } from './shortcutRegistry';
 import {
+  computeTrayPinTipBounds,
+  resolvePinTipHeight,
+  shouldRememberDismissal,
+  shouldShowAutomaticPinTip,
+  TRAY_PIN_TIP_HEIGHT,
+  TRAY_PIN_TIP_WIDTH,
+  type TrayPinTipState,
+} from './trayPinTip';
+import {
   boundsClose,
   buildTrayMenuStatePayload,
   isWithinBlurGrace,
@@ -1381,10 +1390,6 @@ function hideWatcherPrompt(): void {
   }
 }
 
-const TRAY_PIN_TIP_WIDTH = 380;
-const TRAY_PIN_TIP_HEIGHT = 360;
-const TRAY_PIN_TIP_MARGIN = 12;
-
 let trayPinTipWin: BrowserWindow | null = null;
 let trayPinTipTimer: NodeJS.Timeout | null = null;
 let trayPinTipAutomatic = true;
@@ -1402,16 +1407,10 @@ function getTrayPinTipHtmlPath(): string {
   return candidates[0];
 }
 
+// La geometría del aviso vive en trayPinTip (pura y testeable); aquí solo se
+// resuelve el área de trabajo del display primario.
 function trayPinTipBounds(height = TRAY_PIN_TIP_HEIGHT) {
-  const display = screen.getPrimaryDisplay();
-  const area = display.workArea;
-  const clampedH = Math.min(Math.max(Math.round(height || TRAY_PIN_TIP_HEIGHT), 260), Math.max(260, area.height - 24));
-  return {
-    x: area.x + area.width - TRAY_PIN_TIP_WIDTH - TRAY_PIN_TIP_MARGIN,
-    y: area.y + area.height - clampedH - TRAY_PIN_TIP_MARGIN,
-    width: TRAY_PIN_TIP_WIDTH,
-    height: clampedH,
-  };
+  return computeTrayPinTipBounds(screen.getPrimaryDisplay().workArea, height);
 }
 
 function ensureTrayPinTipWindow(): BrowserWindow {
@@ -1462,7 +1461,7 @@ function isOnboardingCompleted(): boolean {
 
 function showTrayPinTip(options: { automatic?: boolean } = {}): void {
   const automatic = options.automatic === true;
-  if (automatic && (config.hasSeenTrayPinTip || !isOnboardingCompleted())) return;
+  if (automatic && !shouldShowAutomaticPinTip(config.hasSeenTrayPinTip, isOnboardingCompleted())) return;
   trayPinTipAutomatic = automatic;
 
   const win = ensureTrayPinTipWindow();
@@ -1470,11 +1469,12 @@ function showTrayPinTip(options: { automatic?: boolean } = {}): void {
 
   const reveal = () => {
     if (!trayPinTipWin || trayPinTipWin.isDestroyed()) return;
-    trayPinTipWin.webContents.send('tray-pin-tip-state', {
+    const state: TrayPinTipState = {
       lang: resolveLanguage(config.language),
       theme: config.theme || 'cyan',
       automatic: trayPinTipAutomatic,
-    });
+    };
+    trayPinTipWin.webContents.send('tray-pin-tip-state', state);
     trayPinTipWin.showInactive();
   };
 
@@ -1496,10 +1496,10 @@ function scheduleTrayPinTip(delayMs = 2200): void {
     clearTimeout(trayPinTipTimer);
     trayPinTipTimer = null;
   }
-  if (config.hasSeenTrayPinTip || !isOnboardingCompleted()) return;
+  if (!shouldShowAutomaticPinTip(config.hasSeenTrayPinTip, isOnboardingCompleted())) return;
   trayPinTipTimer = setTimeout(() => {
     trayPinTipTimer = null;
-    if (!config.hasSeenTrayPinTip && isOnboardingCompleted()) {
+    if (shouldShowAutomaticPinTip(config.hasSeenTrayPinTip, isOnboardingCompleted())) {
       showTrayPinTip({ automatic: true });
     }
   }, delayMs);
@@ -3319,7 +3319,7 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle('tray-pin-tip:dismiss', (_event, dontShow: unknown) => {
-    if (trayPinTipAutomatic && dontShow === true && !config.hasSeenTrayPinTip) {
+    if (shouldRememberDismissal(trayPinTipAutomatic, dontShow, config.hasSeenTrayPinTip)) {
       saveConfig({ hasSeenTrayPinTip: true });
     }
     hideTrayPinTip();
@@ -3327,7 +3327,7 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle('tray-pin-tip:open-settings', (_event, dontShow: unknown) => {
-    if (trayPinTipAutomatic && dontShow === true && !config.hasSeenTrayPinTip) {
+    if (shouldRememberDismissal(trayPinTipAutomatic, dontShow, config.hasSeenTrayPinTip)) {
       saveConfig({ hasSeenTrayPinTip: true });
     }
     hideTrayPinTip();
@@ -3343,7 +3343,7 @@ function registerIpcHandlers() {
 
   ipcMain.handle('tray-pin-tip:resize', (_event, height: unknown) => {
     if (!trayPinTipWin || trayPinTipWin.isDestroyed()) return false;
-    const targetH = Math.round(Number(height) || TRAY_PIN_TIP_HEIGHT);
+    const targetH = resolvePinTipHeight(height);
     trayPinTipWin.setBounds(trayPinTipBounds(targetH));
     return true;
   });
