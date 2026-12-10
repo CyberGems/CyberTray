@@ -30,6 +30,7 @@ import { createTrayMenuWindow } from './trayMenuWindow';
 import { createShortcutResolver } from './shortcutResolver';
 import { createWatcherPromptWindow } from './watcherPromptWindow';
 import { createTrayPinTipWindow } from './trayPinTipWindow';
+import { createShelfPlacement } from './shelfPlacement';
 import { lockNavigation } from './windowSecurity';
 import {
   createIconPipeline,
@@ -214,6 +215,14 @@ const trayPinTipWindow = createTrayPinTipWindow({ getConfig: () => config });
 const showWatcherPrompt = watcherPromptWindow.show;
 const hideWatcherPrompt = watcherPromptWindow.hide;
 const scheduleTrayPinTip = trayPinTipWindow.schedule;
+
+// La colocación del estante vive en shelfPlacement (consultas a `screen` y
+// caché de displays; la ventana y la config entran por contexto).
+const shelfPlacement = createShelfPlacement({
+  getShelfWindow: () => shelfWindow,
+  getConfig: () => config,
+});
+const { getTargetDisplay, applyOverlayBounds, alignWindows, updateCachedDisplays } = shelfPlacement;
 
 let trayRecents: TrayRecentItem[] = [];
 let lastTrayRecentsKey = '';
@@ -567,86 +576,16 @@ let screenLocked = false;
 let systemSuspended = false;
 const HOTSPOT_CORNER_THRESHOLD = 4;
 const HOTSPOT_EXIT_THRESHOLD = 30;
-let cachedDisplays: Electron.Display[] = [];
 let shelfAnimationTimer: NodeJS.Timeout | null = null;
 let shelfOpen = false;
 let blurGuardUntil = 0;
 let nextShowClickThrough = false;
 let shelfClickThrough = false;
 
-function updateCachedDisplays() {
-  try {
-    cachedDisplays = screen.getAllDisplays();
-  } catch (e) {
-    console.error('[MONITOR] Error updating cached displays:', e);
-  }
-}
-
 // --- Monitores e Identificación ---
 /** Special monitorId: open the shelf on the display under the cursor (hotkey / hotspot / tray). */
-import {
-  isFollowCursorMonitor,
-  overlayBoundsWithFloor,
-  pickTargetDisplay,
-  sameBounds,
-  shelfBounds,
-  type DisplayLike,
-} from './windowPlacement';
+import { shelfBounds } from './windowPlacement';
 
-
-// La decisión de monitor y de rectángulos vive en windowPlacement (pura y
-// testeable); aquí solo se resuelven las consultas a `screen`.
-function getTargetDisplay(cursor?: Electron.Point): Electron.Display {
-  // Los casts conservan la identidad del objeto: pickTargetDisplay devuelve el
-  // mismo Electron.Display que recibió, con su workArea intacto.
-  const chosen = pickTargetDisplay({
-    followCursor: isFollowCursorMonitor(config.monitorId),
-    nearest: (point) => screen.getDisplayNearestPoint(point) as unknown as DisplayLike,
-    point: cursor ?? screen.getCursorScreenPoint(),
-    displays: screen.getAllDisplays() as unknown as DisplayLike[],
-    monitorId: config.monitorId,
-    savedBounds: config.monitorBounds ?? null,
-    primary: screen.getPrimaryDisplay() as unknown as DisplayLike,
-  });
-  return chosen as unknown as Electron.Display;
-}
-
-/**
- * Size the visible client to the work area. On Windows, frameless windows keep
- * WS_THICKFRAME by default (~7px invisible DWM border), so setBounds(workArea)
- * leaves a desktop/taskbar peek on the edges. Content bounds + thickFrame:false
- * match what maximize() does in CyberLauncher without using maximize().
- */
-function applyOverlayBounds(display?: Electron.Display) {
-  if (!shelfWindow || shelfWindow.isDestroyed()) return;
-  const wa = shelfBounds(display ?? getTargetDisplay());
-  // Si ya está en su sitio no se toca: mover o redimensionar una ventana
-  // visible justo después de mostrarla provoca un parpadeo.
-  try {
-    const current = shelfWindow.getContentBounds();
-    if (sameBounds(current, wa)) {
-      return;
-    }
-  } catch { /* si no se puede leer, se aplica igualmente */ }
-  try {
-    shelfWindow.setResizable(true);
-    shelfWindow.setContentBounds(wa, false);
-    // Chromium puede ajustar el rectángulo (DPI, marcos): si lo aplicado
-    // difiere del pedido, se re-aplica con el floor de 1px del módulo.
-    const got = shelfWindow.getContentBounds();
-    if (!sameBounds(got, wa)) {
-      shelfWindow.setContentBounds(overlayBoundsWithFloor(wa), false);
-    }
-  } catch {
-    try {
-      shelfWindow.setBounds(wa, false);
-    } catch { /* ignore */ }
-  } finally {
-    try {
-      shelfWindow.setResizable(false);
-    } catch { /* ignore */ }
-  }
-}
 
 // --- Iconos de la Aplicación ---
 /**
@@ -919,16 +858,6 @@ function triggerOpenAbout(checkUpdates = false) {
   }, 300);
 }
 
-function alignWindows() {
-  const display = getTargetDisplay();
-
-  if (shelfWindow && !shelfWindow.isDestroyed()) {
-    applyOverlayBounds(display);
-    shelfWindow.setAlwaysOnTop(config.alwaysOnTop);
-    shelfWindow.setSkipTaskbar(!config.showTaskbarIcon);
-  }
-}
-
 // ── REGISTRO DE ATAJO GLOBAL ──
 /**
  * Registra el atajo global que muestra/oculta el shelf.
@@ -1038,7 +967,8 @@ function getHotspotCorners(): string[] {
 }
 
 function getCursorHotspotState({ x, y }: Electron.Point, corners: string[]): HotspotPosition | null {
-  const displays = cachedDisplays.length > 0 ? cachedDisplays : screen.getAllDisplays();
+  const cached = shelfPlacement.getCachedDisplays();
+  const displays = cached.length > 0 ? cached : screen.getAllDisplays();
   const display = displays.find(({ bounds }) =>
     x >= bounds.x && x < bounds.x + bounds.width &&
     y >= bounds.y && y < bounds.y + bounds.height
@@ -1352,7 +1282,7 @@ function registerIpcHandlers() {
     showTrayPinTip: trayPinTipWindow.show,
     registerGlobalShortcutKey,
     applyAutoLaunchSettings,
-    alignWindows,
+    alignWindows: shelfPlacement.alignWindows,
     applyRestoredConfig,
     loadConfig,
     getBundledAssetUrl,
