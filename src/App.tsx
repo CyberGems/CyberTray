@@ -1,5 +1,5 @@
 import { githubStarLabel } from './useGitHubStar';
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { translate, translatePlural, setLocale } from './locales';
 import { resolveLanguage } from './shared/languages';
 import { motion, AnimatePresence } from 'motion/react';
@@ -40,6 +40,8 @@ import {
   ICON_SIZE_MAX,
 } from './lib/appUtils';
 import { hashPin, verifyPin } from './lib/pin';
+import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryPolling';
+import { useTooltipManager } from './lib/useTooltipManager';
 import { createDefaultConfig } from './lib/configDefaults';
 import { normalizeLoadedConfig } from './lib/loadedConfig';
 import { localResourceUrl, shortcutIconSrc } from './lib/iconSrc';
@@ -219,83 +221,9 @@ export default function App() {
   const [enableConfirmPinInput, setEnableConfirmPinInput] = useState<string>('');
   const [enablePinError, setEnablePinError] = useState<string>('');
   
-  // Global Tooltip State
-  const [globalTooltip, setGlobalTooltip] = useState<{
-    text: string;
-    subText?: string;
-    borderColor?: string;
-    x: number;
-    y: number;
-    placement: 'top' | 'bottom';
-    visible: boolean;
-    shiftX: number;
-    shiftY: number;
-  }>({ text: '', x: 0, y: 0, placement: 'top', visible: false, shiftX: 0, shiftY: 0 });
-  const tooltipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const tooltipNodeRef = useRef<HTMLDivElement | null>(null);
+  // El estado y las decisiones del tooltip viven en useTooltipManager.
+  const { tooltip: globalTooltip, tooltipNodeRef, showTooltip, hideTooltip } = useTooltipManager();
 
-  const showTooltip = useCallback((e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const extraLines = subText ? subText.split('\n').length : 0;
-    const estimatedHeight = 36 + extraLines * 16;
-    let y = rect.bottom + 8;
-    let placement: 'top' | 'bottom' = 'bottom';
-    if (y + estimatedHeight > window.innerHeight - 8) {
-      y = Math.max(8, rect.top - 8);
-      placement = 'top';
-    }
-    y = Math.max(8, Math.min(y, window.innerHeight - 8));
-
-    if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current);
-    tooltipTimerRef.current = setTimeout(() => {
-      tooltipTimerRef.current = null;
-      setGlobalTooltip({
-        text,
-        subText,
-        borderColor: borderColor || 'var(--neon-glow-border)',
-        x,
-        y,
-        placement,
-        visible: true,
-        shiftX: 0,
-        shiftY: 0,
-      });
-    }, 450);
-  }, []);
-
-  const hideTooltip = useCallback(() => {
-    if (tooltipTimerRef.current) {
-      clearTimeout(tooltipTimerRef.current);
-      tooltipTimerRef.current = null;
-    }
-    setGlobalTooltip(prev => (prev.visible ? { ...prev, visible: false } : prev));
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!globalTooltip.visible) return;
-    const node = tooltipNodeRef.current;
-    if (!node) return;
-    const r = node.getBoundingClientRect();
-    const pad = 8;
-    let dx = 0;
-    if (r.right > window.innerWidth - pad) dx = (window.innerWidth - pad) - r.right;
-    if (r.left + dx < pad) dx = pad - r.left;
-    // La altura real solo se conoce una vez renderizado el cuadro: los textos
-    // largos ocupan varias líneas y la estimación previa se queda corta, con lo
-    // que el tooltip se salía por el borde inferior de la pantalla.
-    let dy = 0;
-    if (r.bottom > window.innerHeight - pad) dy = (window.innerHeight - pad) - r.bottom;
-    if (r.top + dy < pad) dy = pad - r.top;
-    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-      setGlobalTooltip(prev => ({ ...prev, shiftX: prev.shiftX + dx, shiftY: prev.shiftY + dy }));
-    }
-  }, [globalTooltip.visible, globalTooltip.x, globalTooltip.y, globalTooltip.text, globalTooltip.subText, globalTooltip.shiftX, globalTooltip.shiftY]);
-
-  useEffect(() => () => {
-    if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current);
-  }, []);
-  
   const [confirmModal, setConfirmModal] = useState<{
     open: boolean;
     title: string;
@@ -1075,10 +1003,10 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!isShelfVisible) return;
-
-    const fetchLightTelemetry = async () => {
+  const osUptimeMockRef = useRef(7200);
+  // Los fetchers viven aquí y el schedule en useTelemetryPolling (testeado).
+  const telemetryFetchers: TelemetryFetchers = {
+    light: async () => {
       if (isElectron) {
         const info = await window.electronAPI!.getSystemInfo();
         setSystemInfo(info);
@@ -1087,37 +1015,19 @@ export default function App() {
         setSystemInfo({
           memory: { total: 16, used: 7.5 + Math.random(), percent: 45 + Math.random() * 5 },
           cpu: { model: 'Intel i9-14900K', cores: 24 },
-          uptime: osUptimeMock += 5,
+          uptime: (osUptimeMockRef.current += 5),
         });
       }
-    };
-
-    const fetchHeavyTelemetry = async () => {
+    },
+    heavy: async () => {
       if (isElectron) {
         const diskInfo = await window.electronAPI!.getDiskInfo();
         setDisks(diskInfo);
       }
-    };
+    },
+  };
+  useTelemetryPolling(isShelfVisible, telemetryFetchers);
 
-    let osUptimeMock = 7200;
-
-    // Defer initial telemetry calls to avoid stuttering during open animation
-    const lightDelay = setTimeout(fetchLightTelemetry, 1500);
-    const heavyDelay = setTimeout(fetchHeavyTelemetry, 2500);
-
-    // Poll light telemetry (RAM/CPU/Uptime) every 5 seconds
-    const lightInterval = setInterval(fetchLightTelemetry, 5000);
-
-    // Poll heavy telemetry (Disk space via WMI) every 60 seconds
-    const heavyInterval = setInterval(fetchHeavyTelemetry, 60000);
-
-    return () => {
-      clearTimeout(lightDelay);
-      clearTimeout(heavyDelay);
-      clearInterval(lightInterval);
-      clearInterval(heavyInterval);
-    };
-  }, [isShelfVisible]);
 
   // Sincronizar tempBgPath cuando cambie en la configuración
   useEffect(() => {
