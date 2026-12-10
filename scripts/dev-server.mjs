@@ -48,13 +48,16 @@ let stopElectronWatch = null;
 /**
  * The plugin dies inside taskkill; anything else must propagate. The taskkill
  * message is localized (Spanish Windows prints "no se encontró el proceso"),
- * so the classifier matches the command name and the locale-neutral shape of
- * the error it prints: a vite exit carrying it is the race, whatever the code.
+ * and taskkill writes it in the console code page, so the accented letters
+ * reach this process mangled: the classifier matches the command name and the
+ * ASCII-only shape of the localized errors ("ERROR:" + "proceso" / "The
+ * process ... not found"). A vite exit carrying it is the race, whatever the
+ * code.
  */
 export function isTaskkillRace(stderrText) {
   const s = String(stderrText || '');
   return /taskkill/i.test(s)
-    || /no se encontr[oó] el proceso/i.test(s)
+    || /ERROR:.*proceso/i.test(s)
     || /ERROR: The process .* not found/i.test(s);
 }
 

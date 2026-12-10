@@ -21,6 +21,12 @@ describe('isTaskkillRace', () => {
     expect(isTaskkillRace('ERROR: The process "28092" not found.')).toBe(true);
   });
 
+  it('recognizes the error when taskkill wrote it in the console code page', () => {
+    // The accented "ó" arrives mangled (UTF-8 decoding of OEM bytes), so the
+    // match must rest on the ASCII-only shape of the message.
+    expect(isTaskkillRace('ERROR: no se encontr\uFFFD el proceso "29828".')).toBe(true);
+  });
+
   it('does not swallow unrelated failures', () => {
     expect(isTaskkillRace('Error: Cannot find module ./main.js')).toBe(false);
     expect(isTaskkillRace('EADDRINUSE: address already in use 127.0.0.1:3001')).toBe(false);

@@ -39,7 +39,9 @@ fs.writeFileSync(okStub, [
 const esRaceStub = path.join(stubDir, 'es-race-stub.mjs');
 fs.writeFileSync(esRaceStub, [
   'process.stdout.write("argv:" + JSON.stringify(process.argv.slice(2)) + "\\n");',
-  'process.stderr.write("ERROR: no se encontró el proceso \\"28092\\".\\n");',
+  // The mangled accent is what taskkill's console-code-page output really
+  // looks like once UTF-8 decoding hits it.
+  'process.stderr.write("ERROR: no se encontr\\uFFFD el proceso \\"28092\\".\\n");',
   'process.exit(0);',
 ].join('\n'));
 
