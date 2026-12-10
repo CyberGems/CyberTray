@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, screen } from 'electron';
 import type { NativeImage, Rectangle, Tray } from 'electron';
 import {
@@ -29,6 +30,9 @@ import { htmlLang, resolveLanguage } from '../src/shared/languages';
 import { translateIn } from '../src/locales';
 import type { TrayRecentItem } from './trayRecents';
 import { lockNavigation } from './windowSecurity';
+
+// Mismo patrón que main.ts: el bundle es ESM y no trae __dirname global.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export interface TrayMenuWindowContext {
   getTray(): Tray | null;
