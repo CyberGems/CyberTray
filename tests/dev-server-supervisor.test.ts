@@ -14,9 +14,18 @@ describe('isTaskkillRace', () => {
     expect(isTaskkillRace(real)).toBe(true);
   });
 
+  it('recognizes the localized taskkill error without the command name', () => {
+    // Spanish Windows prints this when the plugin taskkills an already-dead
+    // PID; the word "taskkill" never reaches stderr.
+    expect(isTaskkillRace('ERROR: no se encontró el proceso "28092".')).toBe(true);
+    expect(isTaskkillRace('ERROR: The process "28092" not found.')).toBe(true);
+  });
+
   it('does not swallow unrelated failures', () => {
     expect(isTaskkillRace('Error: Cannot find module ./main.js')).toBe(false);
     expect(isTaskkillRace('EADDRINUSE: address already in use 127.0.0.1:3001')).toBe(false);
+    // A real "Module not found" must not look like the race.
+    expect(isTaskkillRace('[vite] ERROR: Module not found: "src/App.tsx"')).toBe(false);
     expect(isTaskkillRace('')).toBe(false);
     expect(isTaskkillRace(null)).toBe(false);
   });

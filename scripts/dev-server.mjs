@@ -45,9 +45,17 @@ let windowStart = Date.now();
 let child = null;
 let stopElectronWatch = null;
 
-/** The plugin dies inside taskkill; anything else must propagate. */
+/**
+ * The plugin dies inside taskkill; anything else must propagate. The taskkill
+ * message is localized (Spanish Windows prints "no se encontró el proceso"),
+ * so the classifier matches the command name and the locale-neutral shape of
+ * the error it prints: a vite exit carrying it is the race, whatever the code.
+ */
 export function isTaskkillRace(stderrText) {
-  return /taskkill/i.test(String(stderrText || ''));
+  const s = String(stderrText || '');
+  return /taskkill/i.test(s)
+    || /no se encontr[oó] el proceso/i.test(s)
+    || /ERROR: The process .* not found/i.test(s);
 }
 
 /**
@@ -111,7 +119,8 @@ function relaunchVite(reason, exitCode = 1) {
   }
   if (relaunches >= MAX_RELAUNCHES) {
     process.stderr.write('[dev-server] relaunch budget exhausted; exiting\n');
-    process.exit(exitCode);
+    // Exhausting the budget is a failure even when the child exited 0.
+    process.exit(exitCode || 1);
   }
   relaunches += 1;
   process.stderr.write(`[dev-server] ${reason}; relaunching (${relaunches}/${MAX_RELAUNCHES})\n`);
@@ -139,12 +148,14 @@ function run() {
       // Ctrl+C reaches the whole process group; nothing to forward.
       process.exit(signal === 'SIGINT' ? 130 : 1);
     }
-    if (code === 0) {
-      process.exit(0);
-    }
+    // The race wins over the exit code: the plugin sometimes shuts vite down
+    // cleanly (exit 0) after taskkill hits an already-dead PID.
     if (isTaskkillRace(stderr)) {
       relaunchVite('vite died in the electron restart race', code ?? 1);
       return;
+    }
+    if (code === 0) {
+      process.exit(0);
     }
     process.exit(code ?? 1);
   });
