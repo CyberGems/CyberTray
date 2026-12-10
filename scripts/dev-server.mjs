@@ -44,6 +44,20 @@ const ELECTRON_MISSING_POLLS = 3;
 // server. The watch keeps polling so a late boot still arms it.
 const ELECTRON_NEVER_SEEN_POLLS = 36;
 
+// Test overrides (same spirit as CYBERTRAY_DEV_VITE_BIN): a stub probe stands
+// in for the Windows process query, and the timings shrink so the end-to-end
+// relaunch path runs in CI without waiting minutes.
+const envInt = (name, fallback) => {
+  const n = Number.parseInt(process.env[name] || '', 10);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+const ELECTRON_PROBE_BIN = process.env.CYBERTRAY_DEV_ELECTRON_PROBE_BIN
+  ? path.resolve(process.env.CYBERTRAY_DEV_ELECTRON_PROBE_BIN)
+  : null;
+const WATCH_POLL_MS = envInt('CYBERTRAY_DEV_POLL_MS', ELECTRON_POLL_MS);
+const WATCH_MISSING_POLLS = envInt('CYBERTRAY_DEV_MISSING_POLLS', ELECTRON_MISSING_POLLS);
+const WATCH_NEVER_SEEN_POLLS = envInt('CYBERTRAY_DEV_NEVER_SEEN_POLLS', ELECTRON_NEVER_SEEN_POLLS);
+
 let relaunches = 0;
 let windowStart = Date.now();
 let child = null;
@@ -51,6 +65,9 @@ let stopElectronWatch = null;
 // Set while the current child is being replaced on purpose (the electron-death
 // path relaunches vite while it is still up); its exit is not a crash.
 let replacingChild = false;
+// Set by SIGTERM: the child's resulting exit (a signal on Windows, a clean
+// code elsewhere) ends the supervisor quietly instead of reporting failure.
+let shuttingDown = false;
 
 /**
  * The plugin dies inside taskkill; anything else must propagate. The taskkill
@@ -129,8 +146,16 @@ export function watchElectronAlive({
   };
 }
 
-/** True when an electron.exe from this checkout is running (Windows only). */
+/**
+ * True when an electron.exe from this checkout is running. On Windows the
+ * query is a PowerShell CIM count; a test stub (CYBERTRAY_DEV_ELECTRON_PROBE_BIN)
+ * prints the count instead, which also enables the watch on other platforms.
+ */
 function probeElectronProcesses() {
+  if (ELECTRON_PROBE_BIN) {
+    const out = execFileSync(process.execPath, [ELECTRON_PROBE_BIN], { encoding: 'utf8', timeout: 10_000 });
+    return Number.parseInt(String(out).trim(), 10) > 0;
+  }
   if (process.platform !== 'win32') return true;
   const pattern = `*${root.replace(/\\/g, '\\\\').replace(/'/g, "''")}*`;
   const out = execFileSync('powershell.exe', [
@@ -139,6 +164,15 @@ function probeElectronProcesses() {
     + `Where-Object { $_.CommandLine -like '${pattern}' } | Measure-Object | Select-Object -ExpandProperty Count`,
   ], { encoding: 'utf8', timeout: 10_000, windowsHide: true });
   return Number.parseInt(String(out).trim(), 10) > 0;
+}
+
+/**
+ * True while the child is still running and can be replaced on purpose. The
+ * race path reaches the relaunch with an already-exited child (nothing to
+ * replace); the electron-death path arrives with vite alive.
+ */
+export function shouldReplaceChild(childProcess) {
+  return Boolean(childProcess) && childProcess.exitCode === null && childProcess.signalCode === null;
 }
 
 /** Shared bounded relaunch: the same budget covers both failure modes. */
@@ -157,7 +191,7 @@ function relaunchVite(reason, exitCode = 1) {
   // The electron-death path relaunches while vite is still up: replace it, or
   // two servers compete for the port and the app. On the race path vite has
   // already exited and there is nothing to replace.
-  if (child && child.exitCode === null && child.signalCode === null) {
+  if (shouldReplaceChild(child)) {
     replacingChild = true;
     child.kill('SIGTERM');
   }
@@ -186,6 +220,9 @@ function run() {
       replacingChild = false;
       return;
     }
+    if (shuttingDown) {
+      process.exit(0);
+    }
     if (signal) {
       // Ctrl+C reaches the whole process group; nothing to forward.
       process.exit(signal === 'SIGINT' ? 130 : 1);
@@ -202,9 +239,14 @@ function run() {
     process.exit(code ?? 1);
   });
 
-  if (process.platform === 'win32') {
+  // The watch needs a real probe: the Windows query, or a test stub that
+  // enables the same path on any platform.
+  if (process.platform === 'win32' || ELECTRON_PROBE_BIN) {
     stopElectronWatch = watchElectronAlive({
       poll: probeElectronProcesses,
+      intervalMs: WATCH_POLL_MS,
+      missingPolls: WATCH_MISSING_POLLS,
+      neverSeenPolls: WATCH_NEVER_SEEN_POLLS,
       onDead: () => relaunchVite('electron died while vite stayed up'),
       log: (line) => process.stderr.write(line + '\n'),
     });
@@ -212,6 +254,7 @@ function run() {
 }
 
 process.on('SIGTERM', () => {
+  shuttingDown = true;
   child?.kill('SIGTERM');
 });
 
