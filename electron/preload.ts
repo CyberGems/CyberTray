@@ -52,7 +52,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   scanImportSources: (sources: unknown[]) => ipcRenderer.invoke('import:scan', sources),
   cancelImportScan: () => ipcRenderer.invoke('import:cancel'),
   onImportProgress: (callback: (progress: { completed: number; total: number; sourceId: string }) => void) => {
-    const handler = (_event: any, progress: { completed: number; total: number; sourceId: string }) => callback(progress);
+    const handler = (_event: Electron.IpcRendererEvent, progress: { completed: number; total: number; sourceId: string }) => callback(progress);
     ipcRenderer.on('import:progress', handler);
     return () => { ipcRenderer.removeListener('import:progress', handler); };
   },
@@ -86,7 +86,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getConfigPath: () => ipcRenderer.invoke('get-config-path'),
   openDataFolder: () => ipcRenderer.invoke('open-data-folder'),
   onReloadConfig: (callback: (nextConfig?: CyberTrayConfig) => void) => {
-    const handler = (_event: any, nextConfig?: any) => {
+    const handler = (_event: Electron.IpcRendererEvent, nextConfig?: CyberTrayConfig) => {
       callback(nextConfig);
     };
     ipcRenderer.on('reload-config', handler);
@@ -107,7 +107,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => { ipcRenderer.removeListener('open-settings', handler); };
   },
   onOpenAbout: (callback: (opts?: { checkUpdates?: boolean }) => void) => {
-    const handler = (_event: any, opts?: { checkUpdates?: boolean }) => callback(opts);
+    const handler = (_event: Electron.IpcRendererEvent, opts?: { checkUpdates?: boolean }) => callback(opts);
     ipcRenderer.on('open-about', handler);
     return () => { ipcRenderer.removeListener('open-about', handler); };
   },
@@ -117,12 +117,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => { ipcRenderer.removeListener('open-add-shortcut', handler); };
   },
   onShortcutLaunched: (callback: (payload: { path: string; name: string }) => void) => {
-    const handler = (_event: any, payload: { path: string; name: string }) => callback(payload);
+    const handler = (_event: Electron.IpcRendererEvent, payload: { path: string; name: string }) => callback(payload);
     ipcRenderer.on('shortcut-launched', handler);
     return () => { ipcRenderer.removeListener('shortcut-launched', handler); };
   },
   onHotkeyConflict: (callback: (payload: { name: string; hotkey: string }) => void) => {
-    const handler = (_event: any, payload: { name: string; hotkey: string }) => callback(payload);
+    const handler = (_event: Electron.IpcRendererEvent, payload: { name: string; hotkey: string }) => callback(payload);
     ipcRenderer.on('hotkey-conflict', handler);
     return () => { ipcRenderer.removeListener('hotkey-conflict', handler); };
   },
@@ -140,7 +140,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openExternal: (url: string) => ipcRenderer.invoke('open-external', url),
   starRepository: () => ipcRenderer.invoke('github:star'),
   onUpdateStatus: (callback: (status: PendingUpdate | null) => void) => {
-    const handler = (_event: any, status: any) => callback(status);
+    const handler = (_event: Electron.IpcRendererEvent, status: PendingUpdate | null) => callback(status);
     ipcRenderer.on('update:status', handler);
     return () => { ipcRenderer.removeListener('update:status', handler); };
   },
@@ -149,7 +149,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setDragActive: (active: boolean) => ipcRenderer.invoke('set-drag-active', active),
   setShelfHold: (reason: string, active: boolean) => ipcRenderer.invoke('set-shelf-hold', reason, active),
   onShelfStateChange: (callback: (visible: boolean) => void) => {
-    const handler = (_event: any, visible: boolean) => callback(visible);
+    const handler = (_event: Electron.IpcRendererEvent, visible: boolean) => callback(visible);
     ipcRenderer.on('shelf-state-change', handler);
     return () => { ipcRenderer.removeListener('shelf-state-change', handler); };
   },
@@ -176,7 +176,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     restore: (fileName: string) => ipcRenderer.invoke('backup:restore', fileName),
     remove: (fileName: string) => ipcRenderer.invoke('backup:delete', fileName),
     onCompleted: (callback: (payload: { at: string; file: string; folder: string; reason: string; warning?: string }) => void) => {
-      const handler = (_event: any, payload: any) => callback(payload);
+      const handler = (_event: Electron.IpcRendererEvent, payload: { at: string; file: string; folder: string; reason: string; warning?: string }) => callback(payload);
       ipcRenderer.on('backup:completed', handler);
       return () => { ipcRenderer.removeListener('backup:completed', handler); };
     },
@@ -185,7 +185,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // --- Vigilante de escritorio ---
   watcher: {
     onPrompt: (callback: (state: WatcherPromptState) => void) => {
-      const handler = (_event: any, state: any) => callback(state);
+      const handler = (_event: Electron.IpcRendererEvent, state: any) => callback(state);
       ipcRenderer.on('watcher-prompt-state', handler);
       return () => { ipcRenderer.removeListener('watcher-prompt-state', handler); };
     },
@@ -206,7 +206,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     addItems: (payload: { keys: string[]; categoryId: string }) => ipcRenderer.invoke('notifications:add-items', payload),
     openCenter: () => ipcRenderer.invoke('notifications:open-center'),
     onChanged: (callback: (state: NotificationState) => void) => {
-      const handler = (_event: any, state: any) => callback(state);
+      const handler = (_event: Electron.IpcRendererEvent, state: any) => callback(state);
       ipcRenderer.on('notifications:changed', handler);
       return () => { ipcRenderer.removeListener('notifications:changed', handler); };
     },
@@ -220,7 +220,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // --- Custom tray menu ---
   trayMenu: {
     onState: (callback: (state: TrayMenuState) => void) => {
-      const handler = (_event: any, state: any) => callback(state);
+      const handler = (_event: Electron.IpcRendererEvent, state: any) => callback(state);
       ipcRenderer.on('tray-menu-state', handler);
       return () => { ipcRenderer.removeListener('tray-menu-state', handler); };
     },
@@ -242,7 +242,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // --- Tray pin tip ---
   trayPinTip: {
     onState: (callback: (state: TrayPinTipState) => void) => {
-      const handler = (_event: any, state: any) => callback(state);
+      const handler = (_event: Electron.IpcRendererEvent, state: any) => callback(state);
       ipcRenderer.on('tray-pin-tip-state', handler);
       return () => { ipcRenderer.removeListener('tray-pin-tip-state', handler); };
     },

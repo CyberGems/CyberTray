@@ -12,6 +12,8 @@ import { normalizeAccelerator } from '../src/lib/shortcutChords';
 export interface RegistryShortcut {
   hotkey?: string;
   name?: string;
+  /** Launch target; hotkey entries always carry it. */
+  path?: string;
   [key: string]: unknown;
 }
 
