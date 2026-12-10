@@ -15,6 +15,14 @@ import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../sr
 import { createImportPipeline, normalizeImportSources, validateImportPlan } from './importPipeline';
 import { createShortcutRegistry } from './shortcutRegistry';
 import {
+  boundsClose,
+  buildTrayMenuStatePayload,
+  isWithinBlurGrace,
+  pickTrayAnchor,
+  type Point,
+  type Rect,
+} from './trayMenuState';
+import {
   isDataIcon,
   isDiskIconCandidate,
   pushRecentItem,
@@ -1074,7 +1082,7 @@ function ensureTrayMenuWin(): BrowserWindow {
 
   win.on('blur', () => {
     if (trayMenuHideTimer) return;
-    if (Date.now() - trayMenuLastShown < 250) return;
+    if (isWithinBlurGrace(trayMenuLastShown, Date.now())) return;
     trayMenuHideTimer = setTimeout(() => {
       trayMenuHideTimer = null;
       hideCustomTrayMenu();
@@ -1108,62 +1116,43 @@ function schedulePrewarmTrayMenuWin(): void {
 }
 
 function buildTrayMenuState(resetView = false) {
-  const lang = resolveLanguage(config.language);
-  return {
+  return buildTrayMenuStatePayload({
     version: app.getVersion(),
-    lang,
+    lang: resolveLanguage(config.language),
     htmlLang: htmlLang(config.language),
     isVisible: isShelfCurrentlyOpen(),
     shortcut: config.shortcut || '',
-    recents: trayRecents.map((item, index) => {
+    recents: trayRecents,
+    // El tooltip nativo del menú muestra el destino; un AUMID ahí es un
+    // identificador incomprensible, así que las apps de Store muestran su
+    // origen.
+    titleFor: (item) => (isStoreAppUserModelId(item.path)
+      ? translateIn(config.language, 'dialog_store_app')
+      : item.path),
+    iconFor: (item) => {
       const icon = loadRecentIcon(item.iconPath);
-      return {
-        index,
-        name: item.name,
-        path: item.path,
-        // El tooltip nativo del menú muestra el destino; un AUMID ahí es un
-        // identificador incomprensible, así que las apps de Store muestran su
-        // origen.
-        title: isStoreAppUserModelId(item.path) ? translateIn(config.language, 'dialog_store_app') : item.path,
-        icon: icon ? icon.toDataURL() : '',
-      };
-    }),
+      return icon ? icon.toDataURL() : undefined;
+    },
     flyoutSide: trayMenuFlyoutSide,
     verticalAlign: trayMenuVerticalAlign,
     resetView,
-  };
+  });
 }
 
-function resolveTrayAnchor(eventBounds?: any): { x: number; y: number; width: number; height: number } {
-  let cursor: { x: number; y: number } | null = null;
+// La selección de ancla y las comparaciones de bounds viven en trayMenuState
+// (puras y testeables); aquí solo se resuelven las consultas a `screen` y a
+// la bandeja.
+function resolveTrayAnchor(eventBounds?: any): Rect {
+  let cursor: Point | null = null;
   try { cursor = screen.getCursorScreenPoint(); } catch { cursor = null; }
-  const nearCursor = (r: { x: number; y: number; width: number; height: number }): boolean => {
-    if (!cursor) return true;
-    const cx = r.x + r.width / 2;
-    const cy = r.y + r.height / 2;
-    return Math.abs(cx - cursor.x) <= 80 && Math.abs(cy - cursor.y) <= 80;
-  };
-  if (eventBounds && typeof eventBounds.x === 'number' && (eventBounds.width || eventBounds.height)) {
-    const r = { x: eventBounds.x, y: eventBounds.y, width: eventBounds.width || 0, height: eventBounds.height || 0 };
-    if (nearCursor(r)) return r;
-  }
+  let trayBounds: Rect | null = null;
   try {
     const tb = tray?.getBounds();
     if (tb && typeof tb.x === 'number' && (tb.width > 0 || tb.height > 0)) {
-      const r = { x: tb.x, y: tb.y, width: tb.width, height: tb.height };
-      if (nearCursor(r)) return r;
+      trayBounds = { x: tb.x, y: tb.y, width: tb.width, height: tb.height };
     }
   } catch { /* ignore */ }
-  return cursor ? { x: cursor.x, y: cursor.y, width: 0, height: 0 } : { x: 0, y: 0, width: 0, height: 0 };
-}
-
-function boundsClose(a: Electron.Rectangle, b: Electron.Rectangle, tol = 2): boolean {
-  return (
-    Math.abs(a.x - b.x) <= tol &&
-    Math.abs(a.y - b.y) <= tol &&
-    Math.abs(a.width - b.width) <= tol &&
-    Math.abs(a.height - b.height) <= tol
-  );
+  return pickTrayAnchor({ eventBounds, trayBounds, cursor });
 }
 
 function applyTrayBounds(win: BrowserWindow, geo: Electron.Rectangle): void {
