@@ -2,17 +2,15 @@ import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Archive, Eye, Globe,
-  HardDrive, Keyboard,  Lock, Monitor, MousePointer2, Palette, Pin, Power, RefreshCw, Settings, Shield, Sparkles,  X,} from 'lucide-react';
+  HardDrive, Keyboard, Monitor, MousePointer2, Palette, Pin, Power, RefreshCw, Settings, Sparkles,  X,} from 'lucide-react';
 import { getLocale, translate } from '../locales';
 import { LANGUAGE_OPTIONS } from '../shared/languages';
 import { isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
 import type { MonitorInfo } from '../lib/systemInfo';
 import HotkeyInput from './HotkeyInput';
-import { hashPin, verifyPin } from '../lib/pin';
 import {
   ActionRow,
-  BadgeIcon,
   SectionHead,
   ToggleCard,
 } from './SettingsPrimitives';
@@ -22,7 +20,6 @@ import SettingsWatcherSection from './SettingsWatcherSection';
 import SettingsHotspotsSection from './SettingsHotspotsSection';
 import SettingsSoundSection from './SettingsSoundSection';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
-import Toggle from './Toggle';
 import BackupPanel from './BackupPanel';
 
 export type SettingsTab = 'general' | 'appearance' | 'shortcuts' | 'backups';
@@ -50,36 +47,9 @@ export interface SettingsPanelProps {
   playFolderSound: () => void;
   playLaunchSound: () => void;
   playCyberBeep: () => void;
-  playPinBlockSound: () => void;
   showAlert: (title: string, message: string, onConfirm?: () => void) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void, danger?: boolean) => void;
   saveDataToConfig: (nextShortcuts: LibraryShortcut[], nextCategories: CyberFolder[]) => Promise<void> | void;
-  showChangePinForm: boolean;
-  setShowChangePinForm: (v: boolean) => void;
-  currentPinInput: string;
-  setCurrentPinInput: (v: string) => void;
-  newPinInput: string;
-  setNewPinInput: (v: string) => void;
-  confirmPinInput: string;
-  setConfirmPinInput: (v: string) => void;
-  changePinError: string;
-  setChangePinError: (v: string) => void;
-  changePinSuccess: boolean;
-  setChangePinSuccess: (v: boolean) => void;
-  showDisablePinPrompt: boolean;
-  setShowDisablePinPrompt: (v: boolean) => void;
-  disablePinInput: string;
-  setDisablePinInput: (v: string) => void;
-  disablePinError: string;
-  setDisablePinError: (v: string) => void;
-  showEnablePinPrompt: boolean;
-  setShowEnablePinPrompt: (v: boolean) => void;
-  enablePinInput: string;
-  setEnablePinInput: (v: string) => void;
-  enableConfirmPinInput: string;
-  setEnableConfirmPinInput: (v: string) => void;
-  enablePinError: string;
-  setEnablePinError: (v: string) => void;
   viewMode: 'grid' | 'list';
   setViewMode: (v: 'grid' | 'list') => void;
   iconSortOrder: 'alpha' | 'recent' | 'added';
@@ -112,35 +82,8 @@ export default function SettingsPanel({
   onOpenOnboarding,
   playFolderSound,
   playCyberBeep,
-  playPinBlockSound,
   showAlert,
   showConfirm,
-  showChangePinForm,
-  setShowChangePinForm,
-  currentPinInput,
-  setCurrentPinInput,
-  newPinInput,
-  setNewPinInput,
-  confirmPinInput,
-  setConfirmPinInput,
-  changePinError,
-  setChangePinError,
-  changePinSuccess,
-  setChangePinSuccess,
-  showDisablePinPrompt,
-  setShowDisablePinPrompt,
-  disablePinInput,
-  setDisablePinInput,
-  disablePinError,
-  setDisablePinError,
-  showEnablePinPrompt,
-  setShowEnablePinPrompt,
-  enablePinInput,
-  setEnablePinInput,
-  enableConfirmPinInput,
-  setEnableConfirmPinInput,
-  enablePinError,
-  setEnablePinError,
   viewMode,
   setViewMode,
   iconSortOrder,
@@ -430,331 +373,6 @@ export default function SettingsPanel({
                       playFolderSound={playFolderSound}
                       playLaunchSound={playLaunchSound}
                     />
-                    {/* Cyber-Vault Security Options */}
-                    <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
-                      <SectionHead icon={Shield} title={translate('vault_settings_title')} />
-
-                      {/* Enable PIN lock */}
-                      <div className="flex items-start gap-3">
-                        <BadgeIcon icon={Lock} tone="purple" />
-                        <div className="min-w-0 flex-1">
-                          <h5 className="text-sm font-medium text-slate-200 leading-tight mb-0.5">{translate('vault_settings_pin_enable')}</h5>
-                          <p className="text-xs text-slate-500 leading-snug">{translate('vault_settings_pin_enable_desc')}</p>
-                        </div>
-                        <Toggle
-                          on={!!config.vaultPinEnabled}
-                          onClick={async () => {
-                            if (config.vaultPinEnabled) {
-                              setShowDisablePinPrompt(true);
-                              setDisablePinInput('');
-                              setDisablePinError('');
-                              playCyberBeep();
-                            } else {
-                              setShowEnablePinPrompt(true);
-                              setEnablePinInput('');
-                              setEnableConfirmPinInput('');
-                              setEnablePinError('');
-                              playCyberBeep();
-                            }
-                          }}
-                          colorClass="bg-purple-500"
-                          ringClass="focus-visible:ring-purple-500/50"
-                          ariaLabel={translate('vault_settings_pin_enable')}
-                          className="mt-0.5"
-                        />
-                      </div>
-
-                      {/* Confirmación para desactivar PIN */}
-                      {showDisablePinPrompt && (
-                        <div className="bg-slate-950/80 border border-slate-900 rounded-lg p-3 space-y-3 max-w-sm">
-                          <div className="flex items-center justify-between gap-4">
-                            <span className="text-[10px] text-red-400 font-cyber font-bold">{translate('vault_current_pin')}:</span>
-                            <input
-                              type="password"
-                              maxLength={4}
-                              pattern="\d*"
-                              value={disablePinInput}
-                              onChange={async (e) => {
-                                const val = e.target.value.replace(/\D/g, '').substring(0, 4);
-                                setDisablePinInput(val);
-                                if (val.length === 4) {
-                                  const isValid = await verifyPin(
-                                    val,
-                                    config.vaultPinHash,
-                                    config.vaultPinSalt
-                                  );
-                                  if (isValid) {
-                                    await handleUpdateConfigSetting('vaultPinEnabled', false);
-                                    setShowDisablePinPrompt(false);
-                                    playFolderSound();
-                                  } else {
-                                    setDisablePinError(translate('vault_pin_wrong_current'));
-                                    playPinBlockSound();
-                                    setDisablePinInput('');
-                                  }
-                                }
-                              }}
-                              placeholder="••••"
-                              className="bg-slate-900 border border-slate-800 text-purple-400 font-cyber font-bold text-center tracking-widest rounded px-2 py-1 focus:outline-none w-20 text-xs"
-                              autoFocus
-                            />
-                          </div>
-                          {disablePinError && (
-                            <div className="text-[9.5px] text-red-500 font-mono text-center font-bold tracking-wide uppercase">
-                              {disablePinError}
-                            </div>
-                          )}
-                          <div className="flex justify-end pt-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowDisablePinPrompt(false);
-                                playCyberBeep();
-                              }}
-                              className="py-1 px-3 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white text-[10px] font-cyber font-bold tracking-wider rounded transition-all cursor-pointer"
-                            >
-                              {translate('vault_btn_cancel')}
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Configuración de PIN al activar */}
-                      {showEnablePinPrompt && (
-                        <div className="bg-slate-950/80 border border-slate-900 rounded-lg p-3 space-y-3 max-w-sm">
-                          <div className="flex items-center justify-between gap-4">
-                            <span className="text-[10px] text-slate-400 font-cyber font-bold">{translate('vault_new_pin')}:</span>
-                            <input
-                              type="password"
-                              maxLength={4}
-                              pattern="\d*"
-                              value={enablePinInput}
-                              onChange={(e) => setEnablePinInput(e.target.value.replace(/\D/g, '').substring(0, 4))}
-                              placeholder="••••"
-                              className="bg-slate-900 border border-slate-800 text-purple-400 font-cyber font-bold text-center tracking-widest rounded px-2 py-1 focus:outline-none w-20 text-xs"
-                              autoFocus
-                            />
-                          </div>
-                          <div className="flex items-center justify-between gap-4">
-                            <span className="text-[10px] text-slate-400 font-cyber font-bold">{translate('vault_confirm_pin')}:</span>
-                            <input
-                              type="password"
-                              maxLength={4}
-                              pattern="\d*"
-                              value={enableConfirmPinInput}
-                              onChange={(e) => setEnableConfirmPinInput(e.target.value.replace(/\D/g, '').substring(0, 4))}
-                              placeholder="••••"
-                              className="bg-slate-900 border border-slate-800 text-purple-400 font-cyber font-bold text-center tracking-widest rounded px-2 py-1 focus:outline-none w-20 text-xs"
-                            />
-                          </div>
-
-                          {enablePinError && (
-                            <div className="text-[9.5px] text-red-500 font-mono text-center font-bold tracking-wide uppercase">
-                              {enablePinError}
-                            </div>
-                          )}
-
-                          <div className="flex justify-end gap-2 pt-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowEnablePinPrompt(false);
-                                playCyberBeep();
-                              }}
-                              className="py-1 px-3 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white text-[10px] font-cyber font-bold tracking-wider rounded transition-all cursor-pointer"
-                            >
-                              {translate('vault_btn_cancel')}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                if (enablePinInput.length !== 4) {
-                                  setEnablePinError(translate('vault_pin_digits_error'));
-                                  playPinBlockSound();
-                                  return;
-                                }
-                                if (enablePinInput !== enableConfirmPinInput) {
-                                  setEnablePinError(translate('vault_pin_mismatch'));
-                                  playPinBlockSound();
-                                  return;
-                                }
-                                const derived = await hashPin(enablePinInput);
-                                await handleUpdateConfigSetting({
-                                  vaultPinHash: derived.hash,
-                                  vaultPinSalt: derived.salt,
-                                });
-                                await handleUpdateConfigSetting('vaultPinEnabled', true);
-                                setEnablePinError('');
-                                setShowEnablePinPrompt(false);
-                                playFolderSound();
-                              }}
-                              className="py-1 px-3 bg-purple-600 border border-purple-500 hover:bg-purple-500 text-white text-[10px] font-cyber font-bold tracking-wider rounded transition-all cursor-pointer shadow-[0_0_10px_rgba(168,85,247,0.3)] hover:shadow-[0_0_12px_rgba(168,85,247,0.5)]"
-                            >
-                              {translate('vault_btn_save')}
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Set PIN Code */}
-                      {config.vaultPinEnabled && (
-                        <div className="border-t border-slate-900 pt-3 space-y-2">
-                          <h5 className="font-cyber font-bold text-white text-xs tracking-wider">{translate('vault_settings_pin_code')}</h5>
-                          <p className="text-xs text-slate-500 mt-0.5">{translate('vault_settings_pin_code_desc')}</p>
-                          
-                          {!showChangePinForm ? (
-                            <button
-                              onClick={() => {
-                                setShowChangePinForm(true);
-                                setCurrentPinInput('');
-                                setNewPinInput('');
-                                setConfirmPinInput('');
-                                setChangePinError('');
-                                setChangePinSuccess(false);
-                                playCyberBeep();
-                              }}
-                              className="py-1.5 px-4 bg-purple-950/20 border border-purple-500/30 hover:border-purple-500/60 text-purple-400 hover:text-purple-300 text-xs font-cyber font-bold tracking-wider rounded-lg transition-all cursor-pointer"
-                            >
-                              {translate('vault_change_pin_btn')}
-                            </button>
-                          ) : (
-                            <div className="bg-slate-950/80 border border-slate-900 rounded-lg p-3 space-y-3 max-w-sm">
-                              <div className="flex items-center justify-between gap-4">
-                                <span className="text-[10px] text-slate-400 font-cyber font-bold">{translate('vault_current_pin')}:</span>
-                                <input
-                                  type="password"
-                                  maxLength={4}
-                                  pattern="\d*"
-                                  value={currentPinInput}
-                                  onChange={(e) => setCurrentPinInput(e.target.value.replace(/\D/g, '').substring(0, 4))}
-                                  placeholder="••••"
-                                  className="bg-slate-900 border border-slate-800 text-purple-400 font-cyber font-bold text-center tracking-widest rounded px-2 py-1 focus:outline-none w-20 text-xs"
-                                />
-                              </div>
-                              <div className="flex items-center justify-between gap-4">
-                                <span className="text-[10px] text-slate-400 font-cyber font-bold">{translate('vault_new_pin')}:</span>
-                                <input
-                                  type="password"
-                                  maxLength={4}
-                                  pattern="\d*"
-                                  value={newPinInput}
-                                  onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, '').substring(0, 4))}
-                                  placeholder="••••"
-                                  className="bg-slate-900 border border-slate-800 text-purple-400 font-cyber font-bold text-center tracking-widest rounded px-2 py-1 focus:outline-none w-20 text-xs"
-                                />
-                              </div>
-                              <div className="flex items-center justify-between gap-4">
-                                <span className="text-[10px] text-slate-400 font-cyber font-bold">{translate('vault_confirm_pin')}:</span>
-                                <input
-                                  type="password"
-                                  maxLength={4}
-                                  pattern="\d*"
-                                  value={confirmPinInput}
-                                  onChange={(e) => setConfirmPinInput(e.target.value.replace(/\D/g, '').substring(0, 4))}
-                                  placeholder="••••"
-                                  className="bg-slate-900 border border-slate-800 text-purple-400 font-cyber font-bold text-center tracking-widest rounded px-2 py-1 focus:outline-none w-20 text-xs"
-                                />
-                              </div>
-
-                              {changePinError && (
-                                <div className="text-[9.5px] text-red-500 font-mono text-center font-bold tracking-wide uppercase">
-                                  {changePinError}
-                                </div>
-                              )}
-
-                              {changePinSuccess && (
-                                <div className="text-[9.5px] text-emerald-400 font-mono text-center font-bold tracking-wide uppercase animate-pulse">
-                                  {translate('vault_pin_changed_success')}
-                                </div>
-                              )}
-
-                              <div className="flex justify-end gap-2 pt-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setShowChangePinForm(false);
-                                    playCyberBeep();
-                                  }}
-                                  className="py-1 px-3 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white text-[10px] font-cyber font-bold tracking-wider rounded transition-all cursor-pointer"
-                                >
-                                  {translate('vault_btn_cancel')}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={async () => {
-                                    const isValid = await verifyPin(
-                                      currentPinInput,
-                                      config.vaultPinHash,
-                                      config.vaultPinSalt
-                                    );
-                                    if (!isValid) {
-                                      setChangePinError(translate('vault_pin_wrong_current'));
-                                      playPinBlockSound();
-                                      return;
-                                    }
-                                    if (newPinInput.length !== 4) {
-                                      setChangePinError(translate('vault_pin_digits_error'));
-                                      playPinBlockSound();
-                                      return;
-                                    }
-                                    if (newPinInput !== confirmPinInput) {
-                                      setChangePinError(translate('vault_pin_mismatch'));
-                                      playPinBlockSound();
-                                      return;
-                                    }
-                                    const derived = await hashPin(newPinInput);
-                                    await handleUpdateConfigSetting({
-                                      vaultPinHash: derived.hash,
-                                      vaultPinSalt: derived.salt,
-                                    });
-                                    setChangePinError('');
-                                    setChangePinSuccess(true);
-                                    playFolderSound();
-                                    setTimeout(() => {
-                                      setShowChangePinForm(false);
-                                      setChangePinSuccess(false);
-                                    }, 1500);
-                                  }}
-                                  className="py-1 px-3 bg-purple-600 border border-purple-500 hover:bg-purple-500 text-white text-[10px] font-cyber font-bold tracking-wider rounded transition-all cursor-pointer shadow-[0_0_10px_rgba(168,85,247,0.3)] hover:shadow-[0_0_12px_rgba(168,85,247,0.5)]"
-                                >
-                                  {translate('vault_btn_save')}
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Vault Lock Timeout */}
-                      {config.vaultPinEnabled && (
-                        <div className="border-t border-slate-900 pt-3 space-y-2">
-                          <h5 className="font-cyber font-bold text-white text-xs tracking-wider">{translate('vault_settings_timeout')}</h5>
-                          <p className="text-xs text-slate-500 mt-0.5">{translate('vault_settings_timeout_desc')}</p>
-                          <div className="flex flex-wrap gap-2">
-                            {[
-                              { val: 0, label: translate('vault_timeout_immediate') },
-                              { val: 1, label: translate('vault_timeout_1m') },
-                              { val: 5, label: translate('vault_timeout_5m') },
-                              { val: 15, label: translate('vault_timeout_15m') },
-                              { val: -1, label: translate('vault_timeout_session') }
-                            ].map((opt) => (
-                              <button
-                                key={opt.val}
-                                onClick={() => handleUpdateConfigSetting('vaultLockTimeout', opt.val)}
-                                className={`px-3 py-1.5 border rounded-lg text-[10px] font-cyber font-bold transition-all cursor-pointer ${
-                                  config.vaultLockTimeout === opt.val
-                                    ? 'border-purple-500 text-purple-400 bg-purple-950/10'
-                                    : 'border-slate-800 text-slate-500 hover:border-slate-700'
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
                   </div>
                 )}
 

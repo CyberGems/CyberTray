@@ -126,9 +126,9 @@ export default function ShortcutCard({
                 <span className="truncate">{item.name}</span>
               </h4>
               <MarqueeText
-                className={`font-sans tracking-tight w-full ${item.category === 'vault' ? 'text-purple-400/80' : 'text-slate-500'}`}
+                className="font-sans tracking-tight w-full text-slate-500"
                 style={{ fontSize: `${density.pathPx}px` }}
-                text={item.category === 'vault' ? translate('vault_real_path', { path: displayTarget(item) }) : displayTarget(item)}
+                text={displayTarget(item)}
               />
             </div>
           </div>
@@ -266,9 +266,9 @@ export default function ShortcutCard({
 
           {!isSmallGrid && (
             <MarqueeText
-              className={`font-sans tracking-tight w-full ${item.category === 'vault' ? 'text-purple-400/80' : 'text-slate-500'}`}
+              className="font-sans tracking-tight w-full text-slate-500"
               style={{ fontSize: `${density.pathPx}px` }}
-              text={item.category === 'vault' ? translate('vault_real_path', { path: displayTarget(item) }) : displayTarget(item)}
+              text={displayTarget(item)}
             />
           )}
 

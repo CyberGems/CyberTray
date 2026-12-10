@@ -159,12 +159,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => { ipcRenderer.removeListener('play-launch-sound', handler); };
   },
 
-  // --- Cyber-Sweep & Vault Channels ---
-  runDesktopSweep: () => ipcRenderer.invoke('run-desktop-sweep'),
-  getDefaultVaultPath: () => ipcRenderer.invoke('get-default-vault-path'),
-  openVaultFolder: () => ipcRenderer.invoke('open-vault-folder'),
-  selectVaultFolder: () => ipcRenderer.invoke('select-vault-folder'),
-  importFileToVault: (filePath: string) => ipcRenderer.invoke('import-file-to-vault', filePath),
 
   // --- Respaldo automático ---
   backup: {

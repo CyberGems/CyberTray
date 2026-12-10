@@ -31,7 +31,7 @@ export interface FolderTilesInput {
 
 /**
  * Subfolders drawn before the shortcuts, like the Explorer. Views ("All",
- * favorites, vault) draw none, and an active type filter turns the list into
+ * favorites) draw none, and an active type filter turns the list into
  * a selection of shortcuts where folders would get in the way.
  */
 export function buildFolderTiles(input: FolderTilesInput): CyberFolder[] {

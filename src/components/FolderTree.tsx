@@ -7,7 +7,6 @@ import {
   Home,
   PanelLeftClose,
   PanelLeftOpen,
-  Shield,
   Star,
 } from 'lucide-react';
 import { translate } from '../locales';
@@ -308,18 +307,7 @@ export default function FolderTree({
         {!collapsed && <span className="font-sidebar tracking-wide truncate" style={{ fontSize: `${density.folderLabelPx}px` }}>{translate('explorer_favorites')}</span>}
       </button>
 
-      <button
-        type="button"
-        onMouseEnter={(e) => collapsed && showTooltip(e, translate('explorer_vault'))}
-        onMouseLeave={collapsed ? hideTooltip : undefined}
-        className={railItem(activeFolderId === 'vault', 'bg-purple-500/10 border-purple-500/30 text-purple-300')}
-        style={{ paddingTop: density.folderRowPy + 2, paddingBottom: density.folderRowPy + 2 }}
-        onClick={() => onSelect('vault')}
-      >
-        <Shield className="text-purple-400" style={{ width: iconPx, height: iconPx }} />
-        {!collapsed && <span className="font-sidebar tracking-wide truncate" style={{ fontSize: `${density.folderLabelPx}px` }}>{translate('explorer_vault')}</span>}
-      </button>
-
+      <div className="border-t border-slate-900/80 my-1" />
       <div className="border-t border-slate-900/80 my-1" />
       {(childrenByParent.get(null) || []).map(folder => renderFolder(folder, 0))}
       {(childrenByParent.get(null) || []).length === 0 && !collapsed && (

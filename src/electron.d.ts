@@ -108,11 +108,6 @@ declare global {
         onChanged: (callback: (state: import('./lib/notificationCenter').NotificationState) => void) => () => void;
         onOpenCenter: (callback: () => void) => () => void;
       };
-      runDesktopSweep: () => Promise<{ success: boolean; count?: number; error?: string }>;
-      getDefaultVaultPath: () => Promise<string>;
-      openVaultFolder: () => Promise<boolean>;
-      selectVaultFolder: () => Promise<string | null>;
-      importFileToVault: (filePath: string) => Promise<{ success: boolean; path: string; iconPath: string; name: string; error?: string }>;
       backup: {
         getStatus: () => Promise<BackupStatus>;
         runNow: () => Promise<BackupResult>;
