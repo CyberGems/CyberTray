@@ -17,14 +17,20 @@ const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
 /**
  * Website gallery composition (SUITE-CAPTURES + the _Website screenshots log):
  * the main window is captured maximized at 1536x835 DIP and the tray menu
- * window at 1060x680 DIP; both publish at 1.25x as WebP. `--seed` fills a
+ * keeps the app's own geometry with the flyout open; both publish as lossless
+ * WebP at fixed gallery dimensions (1920x1043 and 954x773). `--seed` fills a
  * throwaway profile with CyberGems-branded sample data so the shelf is rich,
  * then captures main + tray per language; `--webp <dir>` also writes the
  * published WebP pair into that directory.
  */
 const WEBSITE_MAIN_SIZE = { width: 1536, height: 835 };
-const WEBSITE_TRAY_SIZE = { width: 1060, height: 680 };
-const WEBSITE_SCALE = 1.25;
+/** Published gallery dimensions; the PNGs are resized to these exactly.
+ * The tray pair uses the app's own window geometry with the flyout open
+ * (763x618 DIP), published at 1.25x on a 125% capture machine. */
+const WEBSITE_PUBLISH = {
+  'main': { width: 1920, height: 1043 },
+  'tray-menu': { width: 954, height: 773 },
+};
 
 /** Tray "recent shortcuts" feed the flyout; the app stores them via IPC. */
 const WEBSITE_RECENTS = [
@@ -35,6 +41,20 @@ const WEBSITE_RECENTS = [
   { name: 'Steam', path: 'C:\\Program Files (x86)\\Steam\\steam.exe' },
   { name: 'Notes', path: 'C:\\Program Files\\CyberGems\\CyberNotes\\CyberNotes.exe' },
 ];
+
+/** Monogram tiles for the recents, in WEBSITE_RECENTS order. */
+const WEBSITE_RECENT_TILES = [
+  { color: '#38bdf8', mono: 'VS' },
+  { color: '#fbbf24', mono: 'FE' },
+  { color: '#34d399', mono: 'CH' },
+  { color: '#a78bfa', mono: 'WT' },
+  { color: '#94a3b8', mono: 'ST' },
+  { color: '#fb7185', mono: 'NO' },
+];
+
+/** The app's own dark canvas (BootLoader background); the tray window is
+ * transparent in daily use so captures need it set to avoid white pixels. */
+const WEBSITE_CANVAS_COLOR = '#070b13';
 
 /** Folder names and tile labels follow the capture language, per SUITE-CAPTURES. */
 function websiteSampleData(lang) {
@@ -47,18 +67,18 @@ function websiteSampleData(lang) {
   ];
   const tiles = [
     // [label, target, folder id, launch count, favorite]
-    ['CyberTray', 'C:\\Program Files\\CyberGems\\CyberTray\\CyberTray.exe', 'cat_util', 64, true],
-    ['CyberClock', 'C:\\Program Files\\CyberGems\\CyberClock\\CyberClock.exe', 'cat_util', 24, false],
-    ['CyberFeeds', 'C:\\Program Files\\CyberGems\\CyberFeeds\\CyberFeeds.exe', 'cat_util', 18, false],
-    ['CyberNotes', 'C:\\Program Files\\CyberGems\\CyberNotes\\CyberNotes.exe', 'cat_dev', 41, true],
-    ['CyberPaste', 'C:\\Program Files\\CyberGems\\CyberPaste\\CyberPaste.exe', 'cat_util', 35, false],
-    ['CyberSnap', 'C:\\Program Files\\CyberGems\\CyberSnap\\CyberSnap.exe', 'cat_util', 31, false],
-    ['CyberViewer', 'C:\\Program Files\\CyberGems\\CyberViewer\\CyberViewer.exe', 'cat_design', 22, false],
-    ['CyberWall', 'C:\\Program Files\\CyberGems\\CyberWall\\CyberWall.exe', 'cat_dev', 53, true],
-    ['CyberGems Portal', 'https://cybergems.org', 'cat_cg', 26, false],
-    ['CyberGems Roadmap', 'C:\\Program Files\\CyberGems\\Docs\\Roadmap.pdf', 'cat_cg', 15, true],
-    [es ? 'Panel de telemetría' : 'Telemetry Dashboard', 'https://metrics.cybergems.org', 'cat_dev', 14, false],
-    ['Terminal', 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', 'cat_dev', 49, false],
+    ['CyberTray', 'C:\\Program Files\\CyberGems\\CyberTray\\CyberTray.exe', 'cat_util', 64, true, '#22d3ee', 'CT'],
+    ['CyberClock', 'C:\\Program Files\\CyberGems\\CyberClock\\CyberClock.exe', 'cat_util', 24, false, '#38bdf8', 'CK'],
+    ['CyberFeeds', 'C:\\Program Files\\CyberGems\\CyberFeeds\\CyberFeeds.exe', 'cat_util', 18, false, '#fb7185', 'CF'],
+    ['CyberNotes', 'C:\\Program Files\\CyberGems\\CyberNotes\\CyberNotes.exe', 'cat_dev', 41, true, '#a78bfa', 'CN'],
+    ['CyberPaste', 'C:\\Program Files\\CyberGems\\CyberPaste\\CyberPaste.exe', 'cat_util', 35, false, '#34d399', 'CP'],
+    ['CyberSnap', 'C:\\Program Files\\CyberGems\\CyberSnap\\CyberSnap.exe', 'cat_util', 31, false, '#f472b6', 'CS'],
+    ['CyberViewer', 'C:\\Program Files\\CyberGems\\CyberViewer\\CyberViewer.exe', 'cat_design', 22, false, '#60a5fa', 'CV'],
+    ['CyberWall', 'C:\\Program Files\\CyberGems\\CyberWall\\CyberWall.exe', 'cat_dev', 53, true, '#fbbf24', 'CW'],
+    ['CyberGems Portal', 'https://cybergems.org', 'cat_cg', 26, false, '#c084fc', 'GP'],
+    ['CyberGems Roadmap', 'C:\\Program Files\\CyberGems\\Docs\\Roadmap.pdf', 'cat_cg', 15, true, '#facc15', 'GR'],
+    [es ? 'Panel de telemetría' : 'Telemetry Dashboard', 'https://metrics.cybergems.org', 'cat_dev', 14, false, '#818cf8', es ? 'PT' : 'TD'],
+    ['Terminal', 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', 'cat_dev', 49, false, '#94a3b8', 'TS'],
   ];
   const shortcutsList = tiles.map(([name, target, category, usageCount, isFavorite], index) => ({
     id: `sc_${String(index + 1).padStart(2, '0')}`,
@@ -68,20 +88,58 @@ function websiteSampleData(lang) {
     usageCount,
     ...(isFavorite ? { isFavorite: true } : {}),
   }));
-  return { categoriesList, shortcutsList };
+  return { categoriesList, shortcutsList, tiles };
+}
+
+/** Monogram tile SVG: colored rounded square with the label's initials. */
+function tileIconSvg(color, mono) {
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">`
+    + `<rect x="4" y="4" width="120" height="120" rx="28" fill="${color}"/>`
+    + `<text x="64" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="50" font-weight="700" fill="#0b1220" text-anchor="middle">${mono}</text>`
+    + `</svg>`,
+    'utf-8',
+  );
+}
+
+/** Rasterizes a monogram tile icon; real PNG files the app loads via iconPath. */
+async function writeTileIcons(dataDir, tiles) {
+  const sharp = (await import('sharp')).default;
+  const iconsDir = path.join(dataDir, 'icons');
+  fs.mkdirSync(iconsDir, { recursive: true });
+  const paths = [];
+  for (const [, , , , , color, mono] of tiles) {
+    const file = path.join(iconsDir, `tile-${mono.toLowerCase()}.png`);
+    await sharp(tileIconSvg(color, mono)).png().toFile(file);
+    paths.push(file);
+  }
+  return paths;
+}
+
+/** Recents carry their icon as a data URL, which loadRecentIcon accepts. */
+async function recentIconDataUrls() {
+  const sharp = (await import('sharp')).default;
+  const urls = [];
+  for (const { color, mono } of WEBSITE_RECENT_TILES) {
+    const buffer = await sharp(tileIconSvg(color, mono)).png().toBuffer();
+    urls.push(`data:image/png;base64,${buffer.toString('base64')}`);
+  }
+  return urls;
 }
 
 /** Writes the config file the app itself loads at boot (userData/cyber-tray-config.json). */
-function writeWebsiteSeedConfig(dataDir, lang) {
-  const { categoriesList, shortcutsList } = websiteSampleData(lang);
+async function writeWebsiteSeedConfig(dataDir, lang) {
+  const { categoriesList, shortcutsList, tiles } = websiteSampleData(lang);
+  const iconPaths = await writeTileIcons(dataDir, tiles);
   const config = {
     __rev: 1,
     language: lang,
     onboardingDone: true,
     categoriesList,
-    shortcutsList,
+    shortcutsList: shortcutsList.map((shortcut, index) => ({ ...shortcut, iconPath: iconPaths[index] })),
   };
   fs.writeFileSync(path.join(dataDir, 'cyber-tray-config.json'), JSON.stringify(config, null, 2), 'utf-8');
+  return { recentIcons: await recentIconDataUrls() };
 }
 
 async function waitForTrayWindow(app, timeoutMs = 8000) {
@@ -94,17 +152,22 @@ async function waitForTrayWindow(app, timeoutMs = 8000) {
   }
 }
 
-/** Publishes the WebP pair at the gallery scale; sharp is a devDependency. */
-async function exportWebsiteWebp(outDir, webpOut, lang, scale) {
+/** Publishes the WebP pair at the gallery dimensions; sharp is a devDependency. */
+async function exportWebsiteWebp(outDir, webpOut, lang) {
   const sharp = (await import('sharp')).default;
   fs.mkdirSync(webpOut, { recursive: true });
-  for (const [src, dst] of [[`main-${lang}.png`, `main-${lang}.webp`], [`tray-menu-${lang}.png`, `tray-menu-${lang}.webp`]]) {
+  for (const [src, dst, view] of [
+    [`main-${lang}.png`, `main-${lang}.webp`, 'main'],
+    [`tray-menu-${lang}.png`, `tray-menu-${lang}.webp`, 'tray-menu'],
+  ]) {
     const inPath = path.join(outDir, src);
     const outPath = path.join(webpOut, dst);
-    const meta = await sharp(inPath).metadata();
-    const width = Math.round(meta.width * scale);
-    const height = Math.round(meta.height * scale);
-    await sharp(inPath).resize(width, height, { kernel: 'lanczos3' }).webp({ quality: 82 }).toFile(outPath);
+    const { width, height } = WEBSITE_PUBLISH[view];
+    let image = sharp(inPath);
+    const meta = await image.metadata();
+    // 125% capture machines already produce the publish size in physical pixels.
+    if (meta.width !== width || meta.height !== height) image = image.resize(width, height, { kernel: 'lanczos3' });
+    await image.webp({ lossless: true, effort: 6 }).toFile(outPath);
     const stat = fs.statSync(outPath);
     console.log(`WebP ${dst} (${width}x${height}, ${Math.round(stat.size / 1024)} KB)`);
   }
@@ -112,7 +175,7 @@ async function exportWebsiteWebp(outDir, webpOut, lang, scale) {
 
 async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), `cybertray-site-${lang}-`));
-  writeWebsiteSeedConfig(dataDir, lang);
+  const seed = await writeWebsiteSeedConfig(dataDir, lang);
   let app;
 
   try {
@@ -131,31 +194,71 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
       await onboarding.locator('button[aria-label]').first().click();
       await onboarding.waitFor({ state: 'hidden' });
     }
-    await page.evaluate(() => globalThis.__cybertrayShots?.showShelf());
+    await app.evaluate(() => globalThis.__cybertrayShots?.showShelf());
     await configureBounds(app, WEBSITE_MAIN_SIZE.width, WEBSITE_MAIN_SIZE.height);
 
-    // Recents live in main-process memory until the tray menu reads them.
-    await page.evaluate((items) => window.electronAPI.setTrayRecents(items), WEBSITE_RECENTS);
+    // The boot overlay covers the shelf until the renderer finishes loading;
+    // wait for it to unmount plus one settled frame before capturing.
+    await page.waitForSelector('div[class*="z-[100]"]', { state: 'detached', timeout: 20000 }).catch(() => {});
+    await page.locator('input').first().waitFor({ state: 'visible', timeout: 10000 });
+
+    // Recents live in main-process memory until the tray menu reads them;
+    // their monogram icons ride along as data URLs.
+    await page.evaluate(
+      (items) => window.electronAPI.setTrayRecents(items),
+      WEBSITE_RECENTS.map((item, index) => ({ ...item, iconPath: seed.recentIcons[index] })),
+    );
     await page.waitForTimeout(400);
     await capture(page, outDir, `main-${lang}.png`, { lang, view: 'website-main' }, manifest);
 
-    await page.evaluate(() => globalThis.__cybertrayShots?.showTrayMenu());
+    await app.evaluate(() => globalThis.__cybertrayShots?.showTrayMenu());
     const trayPage = await waitForTrayWindow(app);
     await trayPage.waitForLoadState('domcontentloaded');
-    await app.evaluate(({ BrowserWindow }, dims) => {
+    // The stage leaves is-offscreen only on the tray-menu-show event; if that
+    // event raced the renderer load the menu stays hidden, so push reveal
+    // again (the ready handshake's own call) until window and stage agree.
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const ready = await app.evaluate(({ BrowserWindow }) => {
+        const win = BrowserWindow.getAllWindows().find((w) => {
+          if (w.isDestroyed()) return false;
+          return w.webContents.getURL().includes('tray-menu');
+        });
+        if (!win || !win.isVisible()) return false;
+        return !win.webContents.isDestroyed();
+      });
+      const released = await trayPage
+        .evaluate(() => !document.querySelector('#stage')?.classList.contains('is-offscreen'))
+        .catch(() => false);
+      if (ready && released) break;
+      await new Promise((r) => setTimeout(r, 500));
+      await app.evaluate(() => globalThis.__cybertrayShots?.revealTrayMenu());
+    }
+    await trayPage.waitForSelector('#stage:not(.is-offscreen)', { state: 'visible', timeout: 10000 });
+    await trayPage.waitForFunction(
+      () => (document.querySelector('#head')?.textContent || '').trim().length > 0,
+      undefined,
+      { timeout: 10000 },
+    );
+    // Transparent window over nothing flattens to white; give it the app's
+    // own dark canvas for the gallery background.
+    await app.evaluate(({ BrowserWindow }, color) => {
       const win = BrowserWindow.getAllWindows().find((w) => {
         if (w.isDestroyed()) return false;
         return w.webContents.getURL().includes('tray-menu');
       });
       if (!win) return false;
-      win.setResizable(true);
-      win.setSize(dims.width, dims.height);
+      win.setBackgroundColor(color);
       return true;
-    }, WEBSITE_TRAY_SIZE);
+    }, WEBSITE_CANVAS_COLOR);
+    // Open the recents flyout like a user hovering the trigger row; the window
+    // keeps the app's own geometry (card + flyout), no resize: the ready
+    // handler would snap it back and the tight crop beats empty canvas.
+    await trayPage.hover('[data-flyout-trigger="recents"]');
+    await trayPage.waitForSelector('#flyoutRecents:not([aria-hidden="true"])', { state: 'visible', timeout: 5000 });
     await trayPage.waitForTimeout(450);
     await capture(trayPage, outDir, `tray-menu-${lang}.png`, { lang, view: 'website-tray-menu' }, manifest);
 
-    if (webpOut) await exportWebsiteWebp(outDir, webpOut, lang, opts.scale);
+    if (webpOut) await exportWebsiteWebp(outDir, webpOut, lang);
   } finally {
     if (app) await app.close();
     fs.rmSync(dataDir, { recursive: true, force: true });
@@ -169,14 +272,12 @@ function parseArgs(argv) {
     themes: ['cyan', 'purple', 'emerald'],
     seed: false,
     webp: null,
-    scale: WEBSITE_SCALE,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--out' && argv[i + 1]) opts.out = argv[++i];
     else if (arg === '--seed') opts.seed = true;
     else if (arg === '--webp' && argv[i + 1]) opts.webp = argv[++i];
-    else if (arg === '--scale' && argv[i + 1]) opts.scale = Number.parseFloat(argv[++i]) || WEBSITE_SCALE;
     else if (arg === '--langs' && argv[i + 1]) {
       opts.langs = argv[++i]
         .split(',')

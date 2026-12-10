@@ -265,8 +265,11 @@ const trayMenuWindow = createTrayMenuWindow({
 // explicit env flag this exposes the same show path, so website captures are
 // pixels the running app produced instead of a staged mock.
 if (process.env.CYBERTRAY_SHOTS_HOOK === '1') {
-  (globalThis as unknown as { __cybertrayShots?: { showTrayMenu: () => void; showShelf: () => void } }).__cybertrayShots = {
+  (globalThis as unknown as { __cybertrayShots?: { showTrayMenu: () => void; revealTrayMenu: () => void; showShelf: () => void } }).__cybertrayShots = {
     showTrayMenu: () => { trayMenuWindow.showCustomTrayMenu(undefined); },
+    // Same call the ready handshake makes: a second push rescues captures
+    // whose tray-menu-show event raced the renderer load.
+    revealTrayMenu: () => { trayMenuWindow.revealTrayMenuWin(); },
     showShelf: () => { showShelf(); },
   };
 }
