@@ -5,7 +5,6 @@ import {
   getDefaultCategories,
   getDescendantFolderIds,
   getFolderPath,
-  isVaultLockedState,
   normalizeCategoriesList,
   normalizeShortcutsList,
   UNCATEGORIZED_ID,
@@ -104,12 +103,12 @@ describe('normalizeShortcutsList', () => {
     expect(result[0].category).toBe('dev');
   });
 
-  it('respeta la categoría de la bóveda', () => {
+  it('normaliza la categoría de la bóveda eliminada a sin categoría', () => {
     const result = normalizeShortcutsList(
       [{ id: 1, name: 'secreto', path: 'C:/a.exe', category: 'vault' }],
       folders
     );
-    expect(result[0].category).toBe('vault');
+    expect(result[0].category).toBe(UNCATEGORIZED_ID);
   });
 
   it('nunca deja un acceso en la carpeta raíz', () => {
@@ -143,40 +142,6 @@ describe('jerarquía de carpetas', () => {
   it('getChildFolders ordena por order y luego por nombre', () => {
     const children = getChildFolders(folders, 'root');
     expect(children.map((f) => f.id)).toEqual(['a', 'otro']);
-  });
-});
-
-describe('isVaultLockedState', () => {
-  const base = {
-    pinEnabled: true,
-    pinConfigured: true,
-    lockTimeout: 5,
-    unlockedSession: false,
-    lastUnlockTime: Date.now(),
-  };
-
-  it('no bloquea si el PIN está desactivado', () => {
-    expect(isVaultLockedState({ ...base, pinEnabled: false })).toBe(false);
-  });
-
-  it('no bloquea si no hay hash configurado (evita dejar al usuario fuera)', () => {
-    expect(isVaultLockedState({ ...base, pinConfigured: false })).toBe(false);
-  });
-
-  it('con timeout -1 solo se desbloquea en la sesión', () => {
-    expect(isVaultLockedState({ ...base, lockTimeout: -1, unlockedSession: false })).toBe(true);
-    expect(isVaultLockedState({ ...base, lockTimeout: -1, unlockedSession: true })).toBe(false);
-  });
-
-  it('con timeout 0 se bloquea hasta que se desbloquee', () => {
-    expect(isVaultLockedState({ ...base, lockTimeout: 0, lastUnlockTime: 0 })).toBe(true);
-    expect(isVaultLockedState({ ...base, lockTimeout: 0, lastUnlockTime: Date.now() })).toBe(false);
-  });
-
-  it('con timeout en minutos bloquea pasado el tiempo', () => {
-    const haceSeisMinutos = Date.now() - 6 * 60 * 1000;
-    expect(isVaultLockedState({ ...base, lastUnlockTime: haceSeisMinutos })).toBe(true);
-    expect(isVaultLockedState({ ...base, lastUnlockTime: Date.now() })).toBe(false);
   });
 });
 

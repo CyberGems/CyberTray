@@ -67,7 +67,7 @@
 
 ## 👋 Introducción
 
-La barra de tareas se queda sin sitio, el menú Inicio tarda tres clics y los archivos que de verdad usas acaban enterrados en carpetas. CyberTray mantiene un lanzador a un clic en la bandeja del sistema: un estante de apps, archivos, carpetas y URLs con búsqueda, categorías y arrastrar y soltar, que se invoca con un atajo global o una esquina de la pantalla y se esconde en cuanto terminas. Al lado, métricas locales de RAM, CPU, disco y VRAM, llamadas Telemetría neuronal en la interfaz, un visor de procesos que puede terminar lo que se desboca y una bóveda con PIN a la que puedes barrer el escritorio. El modo portátil y las copias automáticas mantienen todo el conjunto contigo. Construido con **Electron 42**, **React 19** y **TypeScript**.
+La barra de tareas se queda sin sitio, el menú Inicio tarda tres clics y los archivos que de verdad usas acaban enterrados en carpetas. CyberTray mantiene un lanzador a un clic en la bandeja del sistema: un estante de apps, archivos, carpetas y URLs con búsqueda, categorías y arrastrar y soltar, que se invoca con un atajo global o una esquina de la pantalla y se esconde en cuanto terminas. Al lado, métricas locales de RAM, CPU, disco y VRAM, llamadas Telemetría neuronal en la interfaz, un visor de procesos que puede terminar lo que se desboca. El modo portátil y las copias automáticas mantienen todo el conjunto contigo. Construido con **Electron 42**, **React 19** y **TypeScript**.
 
 *Gratuito y de código abierto: sin anuncios, sin rastreo, sin telemetría de red y sin SDK de analítica. Solo disfrútalo.*
 
@@ -103,7 +103,6 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 | Lanza desde cualquier lugar | Atajo global (`Alt+Shift+T`) y esquinas calientes |
 | Monitoriza tu sistema | Telemetría en tiempo real de RAM, CPU, disco y VRAM |
 | Gestiona procesos en ejecución | Visor de procesos con función de terminado |
-| Protege archivos sensibles | Bóveda protegida con PIN con barrido de escritorio |
 | Hazlo tuyo | 5 temas neón, fondos personalizados, diseño en cuadrícula o lista |
 
 ---
@@ -147,13 +146,6 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 - **Terminar procesos**: finaliza directamente desde la lista
 - **Búsqueda y ordenación**: encuentra procesos rápidamente
 
-### 🔐 Ciber-Bóveda (archivos seguros)
-- **Protección con PIN**: PIN de 4 dígitos para bloquear y desbloquear la bóveda
-- **PIN con hash**: el PIN nunca se guarda en claro, ni siquiera en una copia de seguridad
-- **Barrido de escritorio**: mueve todos los archivos y carpetas del escritorio a la bóveda segura
-- **Bloqueo automático por inactividad**: configurable (inmediato, 1 min, 5 min, 15 min, sesión)
-- **Ruta de bóveda personalizada**: guarda los archivos de la bóveda en cualquier ubicación
-
 ### 🖱️ Menú contextual
 - **Abrir ubicación del archivo**, **abrir la carpeta contenedora** y **abrir una terminal ahí**
 - **Copiar la ruta** al portapapeles
@@ -192,7 +184,7 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 
 ### 💼 Edición portable
 
-¿Prefieres no instalar nada? Descarga `CyberTray-Portable-x.x.x.exe`, déjalo en cualquier carpeta y ejecútalo. Los ajustes, las copias de seguridad y la bóveda viven en una carpeta `data` junto al ejecutable, así la instalación entera viaja en un USB. El inicio automático funciona, pero las versiones nuevas se descargan a mano desde [Releases](https://github.com/CyberGems/CyberTray/releases/latest); Acerca de lo explica y enlaza allí.
+¿Prefieres no instalar nada? Descarga `CyberTray-Portable-x.x.x.exe`, déjalo en cualquier carpeta y ejecútalo. Los ajustes y las copias de seguridad viven en una carpeta `data` junto al ejecutable, así la instalación entera viaja en un USB. El inicio automático funciona, pero las versiones nuevas se descargan a mano desde [Releases](https://github.com/CyberGems/CyberTray/releases/latest); Acerca de lo explica y enlaza allí.
 
 ### 🛡️ Windows SmartScreen
 
@@ -229,7 +221,7 @@ CyberTray vive en la bandeja del sistema; el estante se abre desde el icono de l
 2. Desde entonces, escribe para filtrar y haz un solo clic para abrir.
 3. Marca las apps de diario como favoritas para que se queden arriba del estante.
 
-El asistente de primer inicio importa los accesos directos existentes y configura el atajo global (`Alt+Shift+T` por defecto, personalizable). En la edición portable, los ajustes, las copias y la Ciber-Bóveda viven en una carpeta `data` junto al ejecutable.
+El asistente de primer inicio importa los accesos directos existentes y configura el atajo global (`Alt+Shift+T` por defecto, personalizable). En la edición portable, los ajustes y las copias viven en una carpeta `data` junto al ejecutable.
 
 Consulta [¿Cómo se usa CyberTray?](https://github.com/CyberGems/CyberTray/wiki/How-Do-You-Use-es) para ver ejemplos cotidianos y las guías completas de la wiki.
 
@@ -257,7 +249,6 @@ CyberTray/
 │   ├── lib/
 │   │   ├── appUtils.ts        Utilidades de carpetas y accesos
 │   │   ├── configDefaults.ts  Configuración por defecto compartida
-│   │   ├── pin.ts             Derivación del PIN de la bóveda (PBKDF2)
 │   │   ├── iconSrc.ts         Utilidades de URL de recursos locales
 │   │   └── useModalAccessibility.ts  Foco y teclado de los diálogos
 │   ├── components/
@@ -266,8 +257,6 @@ CyberTray/
 │   │   ├── SettingsPanel.tsx     Modal de configuración
 │   │   ├── TelemetryBar.tsx      Métricas del sistema en el pie
 │   │   ├── ProcessMatrixModal.tsx Visor/terminador de procesos
-│   │   ├── VaultPanel.tsx        Ajustes de la bóveda de archivos
-│   │   ├── PinPadModal.tsx       Entrada de PIN para la bóveda
 │   │   ├── AboutModal.tsx        Información de versión y actualizaciones
 │   │   ├── FolderTree.tsx        Navegación de categorías/carpetas
 │   │   ├── ToastStack.tsx        Avisos emergentes

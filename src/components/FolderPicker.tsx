@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, Folder, FolderOpen, Inbox, Search, Shield } from 'lucide-react';
+import { ChevronDown, ChevronRight, Folder, FolderOpen, Inbox, Search } from 'lucide-react';
 import { translate } from '../locales';
 import {
   CyberFolder,
@@ -9,10 +9,7 @@ import {
   UNCATEGORIZED_ID,
 } from '../lib/appUtils';
 
-const VAULT_ID = 'vault';
-
 function displayPath(folders: CyberFolder[], folderId: string): string {
-  if (folderId === VAULT_ID) return translate('explorer_vault');
   if (folderId === UNCATEGORIZED_ID) return translate('folder_all');
   const path = getFolderPath(folders, folderId).filter(folder => folder.id !== ROOT_FOLDER_ID);
   if (path.length === 0) return translate('app_folder_placeholder');
@@ -92,8 +89,6 @@ export default function FolderPicker({
   };
 
   const q = query.trim().toLowerCase();
-  const vaultLabel = translate('explorer_vault');
-  const vaultMatches = !q || vaultLabel.toLowerCase().includes(q);
 
   const filtered = useMemo(() => {
     if (!q) return [];
@@ -168,9 +163,7 @@ export default function FolderPicker({
     });
   };
 
-  // Primer elemento visible de la lista: la bóveda se renderiza antes que las
-  // carpetas, así que es la que Enter debe seleccionar.
-  const firstMatch = vaultMatches ? VAULT_ID : (filtered[0]?.id || '');
+  const firstMatch = filtered[0]?.id || '';
 
   return (
     <div ref={rootRef} className="relative">
@@ -212,18 +205,6 @@ export default function FolderPicker({
           <div className="max-h-52 overflow-y-auto custom-scrollbar p-1.5">
             {q ? (
               <>
-                {vaultMatches && (
-                  <button
-                    type="button"
-                    onClick={() => selectFolder(VAULT_ID)}
-                    className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left cursor-pointer ${
-                      value === VAULT_ID ? 'bg-purple-500/15 text-purple-200' : 'text-slate-300 hover:bg-white/5'
-                    }`}
-                  >
-                    <Shield className="w-4 h-4 text-purple-400 shrink-0" />
-                    <span className="truncate text-[13px]">{vaultLabel}</span>
-                  </button>
-                )}
                 {filtered.map(folder => (
                   <button
                     key={folder.id}
@@ -240,22 +221,12 @@ export default function FolderPicker({
                     <span className="pl-6 text-[11px] text-slate-500 truncate w-full">{displayPath(categories, folder.id)}</span>
                   </button>
                 ))}
-                {!vaultMatches && filtered.length === 0 && (
+                {filtered.length === 0 && (
                   <p className="px-2.5 py-3 text-[12px] text-slate-500">{translate('app_folder_empty')}</p>
                 )}
               </>
             ) : (
               <>
-                <button
-                  type="button"
-                  onClick={() => selectFolder(VAULT_ID)}
-                  className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left cursor-pointer mb-0.5 ${
-                    value === VAULT_ID ? 'bg-purple-500/15 text-purple-200' : 'text-slate-300 hover:bg-white/5'
-                  }`}
-                >
-                  <Shield className="w-4 h-4 text-purple-400 shrink-0" />
-                  <span className="truncate text-[13px]">{vaultLabel}</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => selectFolder(UNCATEGORIZED_ID)}

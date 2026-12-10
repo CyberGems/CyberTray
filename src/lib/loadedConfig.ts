@@ -2,13 +2,10 @@ import { applyLegacyDefaults, createDefaultConfig, FOLDER_SCHEMA_VERSION } from 
 import { getDefaultCategories, normalizeCategoriesList, normalizeShortcutsList } from './appUtils';
 
 export interface AppliedLoadedConfig {
-  /** Config lista para el renderer, sin `__rev` ni PIN en claro. */
+  /** Config lista para el renderer, sin `__rev`. */
   effectiveConfig: any;
   sanitizedCategories: any[];
   sanitizedShortcuts: any[];
-  /** PIN en claro de una versión antigua; hay que derivarlo antes de descartarlo. */
-  legacyPin: string;
-  needsPinDerivation: boolean;
   needsSchemaUpgrade: boolean;
   needsLegacyDefaults: boolean;
   revision: number;
@@ -17,7 +14,7 @@ export interface AppliedLoadedConfig {
 /**
  * Normaliza una config leída de disco. La usan el arranque y las recargas
  * posteriores (importar, deshacer), de modo que ambas resuelven igual los
- * defaults, las migraciones heredadas, el PIN en claro y las revisiones.
+ * defaults, las migraciones heredadas y las revisiones.
  *
  * Devuelve null si la revisión es más vieja que la ya aplicada, para que una
  * escritura lenta no pise un estado más nuevo.
@@ -41,16 +38,6 @@ export function normalizeLoadedConfig(loadedConfig: any, appliedRevision = 0): A
   // el config guardado conserva los viejos y hay que migrarlos.
   const legacy = applyLegacyDefaults(configWithFolderSchema);
 
-  // El PIN de la bóveda solo se guarda hasheado. Si el config viene de una
-  // versión antigua (PIN en claro) o no tiene hash pero la bóveda está activa,
-  // se deriva fuera de aquí y se descarta el valor en claro.
-  const legacyPin = typeof configWithFolderSchema.vaultPin === 'string'
-    ? configWithFolderSchema.vaultPin
-    : '';
-  const needsPinDerivation =
-    !configWithFolderSchema.vaultPinHash &&
-    (legacyPin.length > 0 || configWithFolderSchema.vaultPinEnabled === true);
-
   const effectiveConfig: any = { ...legacy.config };
   delete effectiveConfig.vaultPin;
   delete effectiveConfig.__rev;
@@ -62,8 +49,6 @@ export function normalizeLoadedConfig(loadedConfig: any, appliedRevision = 0): A
     effectiveConfig,
     sanitizedCategories,
     sanitizedShortcuts,
-    legacyPin,
-    needsPinDerivation,
     needsSchemaUpgrade: loadedConfig.folderSchemaVersion !== FOLDER_SCHEMA_VERSION,
     needsLegacyDefaults: legacy.changed,
     revision,

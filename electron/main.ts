@@ -790,9 +790,6 @@ function embedIconsInBackupPayload(jsonData: string): string {
     }
     // Salvaguarda: el PIN de la bóveda nunca debe acabar en un archivo de backup.
     if (parsed.config && typeof parsed.config === 'object') {
-      delete parsed.config.vaultPin;
-      delete parsed.config.vaultPinHash;
-      delete parsed.config.vaultPinSalt;
     }
     return JSON.stringify(parsed, null, 2);
   } catch {
@@ -1309,7 +1306,7 @@ function watcherPromptBounds(itemCount: number, hasMore = false) {
 function watcherPromptFolders() {
   const folders = Array.isArray(config.categoriesList) ? config.categoriesList : [];
   return folders
-    .filter((folder: CyberFolder) => folder && folder.id && folder.id !== 'all' && folder.id !== 'vault')
+    .filter((folder: CyberFolder) => folder && folder.id && folder.id !== 'all')
     .map((folder: CyberFolder) => ({
       id: String(folder.id),
       name: String(folder.name || folder.id),
@@ -1581,7 +1578,7 @@ function addShortcutsToLibrary(
   requestedFolderId: string,
 ): { added: number; folderId: string; keys: string[] } {
   const validIds = new Set((config.categoriesList || []).map((folder: CyberFolder) => String(folder?.id || '')));
-  const folderId = validIds.has(requestedFolderId) && requestedFolderId !== 'all' && requestedFolderId !== 'vault'
+  const folderId = validIds.has(requestedFolderId) && requestedFolderId !== 'all'
     ? requestedFolderId
     : UNCATEGORIZED_ID;
 
@@ -1680,7 +1677,6 @@ function loadConfig() {
       config = { ...createDefaultConfig(), ...sanitizeConfig(JSON.parse(data)) };
       delete (config as { dockPosition?: unknown }).dockPosition;
       // El PIN de la bóveda solo existe hasheado: nunca se persiste en claro.
-      delete (config as { vaultPin?: unknown }).vaultPin;
     }
   } catch (err) {
     console.error('Error loading config:', err);
@@ -1773,13 +1769,6 @@ function saveConfig(
     console.error('Error saving config:', err);
     return false;
   }
-}
-
-function getVaultPath(): string {
-  if (config.vaultPath && config.vaultPath.trim() !== '') {
-    return config.vaultPath;
-  }
-  return path.join(app.getPath('userData'), 'CyberTray_files');
 }
 
 // ── RESPALDO AUTOMÁTICO ──
@@ -3247,16 +3236,11 @@ function registerIpcHandlers() {
       const defaults: CyberTrayConfig = {
         ...createDefaultConfig(),
         language: resolveLanguage(config.language),
-        vaultPath: config.vaultPath || '',
         shortcutsList: [],
         categoriesList: [],
         taskbarIds: [],
         importSources: [],
         monitorBounds: undefined,
-        vaultPinEnabled: false,
-        vaultPinHash: '',
-        vaultPinSalt: '',
-        vaultLockTimeout: 0,
         onboardingDone: false,
       };
       if (!saveConfig(defaults)) throw new Error('Could not write the default configuration.');
@@ -3603,176 +3587,6 @@ function registerIpcHandlers() {
     }
   });
 
-  ipcMain.handle('run-desktop-sweep', async () => {
-    try {
-      const desktopPath = app.getPath('desktop');
-      const targetVaultPath = getVaultPath();
-
-      // Ensure vault directory exists
-      if (!fs.existsSync(targetVaultPath)) {
-        fs.mkdirSync(targetVaultPath, { recursive: true });
-      }
-
-      const files = fs.readdirSync(desktopPath);
-      let count = 0;
-      const sweptShortcuts: StoredShortcut[] = [];
-
-      for (const file of files) {
-        const fullPath = path.join(desktopPath, file);
-        const ext = path.extname(file).toLowerCase();
-
-        // Skip folders/files that are links (.lnk, .url), or desktop.ini
-        if (ext === '.lnk' || ext === '.url' || file.toLowerCase() === 'desktop.ini') {
-          continue;
-        }
-
-        try {
-          const stats = fs.statSync(fullPath);
-          // Determine unique target filename to prevent collisions
-          let targetName = file;
-          let targetFullPath = path.join(targetVaultPath, targetName);
-          let suffix = 1;
-
-          while (fs.existsSync(targetFullPath)) {
-            const baseName = path.basename(file, ext);
-            targetName = `${baseName}_${suffix}${ext}`;
-            targetFullPath = path.join(targetVaultPath, targetName);
-            suffix++;
-          }
-
-          // Move the file/folder
-          fs.renameSync(fullPath, targetFullPath);
-          count++;
-
-          // Extract high-quality icon if it's a file → PNG on disk
-          let iconFileUrl = '';
-          try {
-            if (fs.existsSync(targetFullPath) && stats.isFile()) {
-              let icon = await app.getFileIcon(targetFullPath, { size: 'large' });
-              if (!icon || icon.isEmpty()) {
-                icon = await app.getFileIcon(targetFullPath, { size: 'normal' });
-              }
-              if (icon && !icon.isEmpty()) {
-                iconFileUrl = persistNativeIcon(icon, `sweep-${Date.now() + count}`);
-              }
-            }
-          } catch (e) {
-            console.warn('getFileIcon fail for swept file:', e);
-          }
-
-          sweptShortcuts.push({
-            id: Date.now() + count + Math.floor(Math.random() * 1000),
-            name: path.basename(file, ext), // Store original clean name
-            path: targetFullPath,
-            category: 'vault',
-            iconPath: iconFileUrl,
-            isAdmin: false,
-            delay: 0,
-            arguments: '',
-            usageCount: 0,
-            addedTimestamp: Date.now()
-          });
-
-        } catch (fileErr) {
-          console.error(`Error sweeping file ${file}:`, fileErr);
-        }
-      }
-
-      if (count > 0) {
-        // Save swept items to config shortcutsList
-        const existingShortcuts: StoredShortcut[] = config.shortcutsList || [];
-        const updatedShortcuts = [...existingShortcuts, ...sweptShortcuts];
-        saveConfig({ shortcutsList: updatedShortcuts });
-      }
-
-      return { success: true, count };
-    } catch (err) {
-      console.error('Desktop sweep failed:', err);
-      return { success: false, error: err instanceof Error ? err.message : String(err) };
-    }
-  });
-
-  ipcMain.handle('get-default-vault-path', async () => {
-    return path.join(app.getPath('userData'), 'CyberTray_files');
-  });
-
-  ipcMain.handle('open-vault-folder', async () => {
-    const targetVaultPath = getVaultPath();
-    if (!fs.existsSync(targetVaultPath)) {
-      fs.mkdirSync(targetVaultPath, { recursive: true });
-    }
-    shell.openPath(targetVaultPath);
-    return true;
-  });
-
-  ipcMain.handle('select-vault-folder', async () => {
-    isDialogOpen = true; // Bypasa el autohide (hideOnBlur) mientras el diálogo nativo tiene el foco
-    const res = await dialog.showOpenDialog(shelfWindow!, {
-      title: translateIn(config.language, 'dialog_vault_folder'),
-      defaultPath: getVaultPath(),
-      properties: ['openDirectory', 'createDirectory'],
-    });
-    isDialogOpen = false;
-    showShelf(); // Reenfoca y muestra el panel al cerrar el diálogo
-    if (!res.canceled && res.filePaths.length > 0) {
-      return res.filePaths[0];
-    }
-    return null;
-  });
-
-  ipcMain.handle('import-file-to-vault', async (_event, filePath: string) => {
-    try {
-      const targetVaultPath = getVaultPath();
-      if (!fs.existsSync(targetVaultPath)) {
-        fs.mkdirSync(targetVaultPath, { recursive: true });
-      }
-
-      const file = path.basename(filePath);
-      const ext = path.extname(filePath);
-      const baseName = path.basename(filePath, ext);
-
-      // Determine unique target path to prevent collisions
-      let targetName = file;
-      let targetFullPath = path.join(targetVaultPath, targetName);
-      let suffix = 1;
-
-      while (fs.existsSync(targetFullPath)) {
-        targetName = `${baseName}_${suffix}${ext}`;
-        targetFullPath = path.join(targetVaultPath, targetName);
-        suffix++;
-      }
-
-      // Copy file or folder recursively
-      fs.cpSync(filePath, targetFullPath, { recursive: true });
-
-      // Extract high-quality icon → PNG on disk
-      let iconFileUrl = '';
-      try {
-        const stats = fs.statSync(targetFullPath);
-        if (stats.isFile()) {
-          let icon = await app.getFileIcon(targetFullPath, { size: 'large' });
-          if (!icon || icon.isEmpty()) {
-            icon = await app.getFileIcon(targetFullPath, { size: 'normal' });
-          }
-          if (icon && !icon.isEmpty()) {
-            iconFileUrl = persistNativeIcon(icon, iconKeyForPath(targetFullPath));
-          }
-        }
-      } catch (e) {
-        console.warn('getFileIcon fail for imported file:', e);
-      }
-
-      return {
-        success: true,
-        path: targetFullPath,
-        iconPath: iconFileUrl,
-        name: baseName
-      };
-    } catch (err) {
-      console.error('Import file to vault failed:', err);
-      return { success: false, error: err instanceof Error ? err.message : String(err) };
-    }
-  });
 }
 
 // ── PROTOCOLO DE RECURSO LOCAL ──

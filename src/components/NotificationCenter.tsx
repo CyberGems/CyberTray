@@ -329,7 +329,7 @@ export default function NotificationCenter({
   const unseen = countUnseenEntries(state);
   const total = state.entries.reduce((sum, entry) => sum + entry.items.length, 0);
   const targetFolders = useMemo(
-    () => folders.filter(folder => folder.id !== 'all' && folder.id !== 'vault'),
+    () => folders.filter(folder => folder.id !== 'all'),
     [folders],
   );
 

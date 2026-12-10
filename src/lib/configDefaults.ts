@@ -72,11 +72,6 @@ export interface CyberTrayConfig {
   soundEnabled?: boolean;
   soundPath?: string;
   monitorBounds?: { x: number; y: number; width: number; height: number };
-  vaultPath?: string;
-  vaultPinEnabled?: boolean;
-  vaultPinHash?: string;
-  vaultPinSalt?: string;
-  vaultLockTimeout?: number;
   shortcutsList?: any[];
   categoriesList?: any[];
   folderSchemaVersion?: number;
@@ -135,11 +130,6 @@ const KNOWN_CONFIG_KEYS = new Set<keyof CyberTrayConfig>([
   'soundEnabled',
   'soundPath',
   'monitorBounds',
-  'vaultPath',
-  'vaultPinEnabled',
-  'vaultPinHash',
-  'vaultPinSalt',
-  'vaultLockTimeout',
   'shortcutsList',
   'categoriesList',
   'folderSchemaVersion',
@@ -239,11 +229,6 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
     ) return v;
     return undefined;
   });
-  setIfPresent('vaultPath', (v) => keepPath(v, ''));
-  setIfPresent('vaultPinEnabled', (v) => keepBoolean(v, false));
-  setIfPresent('vaultPinHash', (v) => keepString(v, 512, ''));
-  setIfPresent('vaultPinSalt', (v) => keepString(v, 512, ''));
-  setIfPresent('vaultLockTimeout', (v) => clampNumber(v, 0, 10080, 0));
   setIfPresent('folderSchemaVersion', (v) => clampNumber(v, 0, 1000, FOLDER_SCHEMA_VERSION));
   setIfPresent('totalLaunches', (v) => clampNumber(v, 0, Number.MAX_SAFE_INTEGER, 0));
   setIfPresent('autoCheckUpdates', (v) => keepBoolean(v, true));
@@ -310,9 +295,6 @@ export function createDefaultConfig(): CyberTrayConfig {
     language: 'en',
     soundEnabled: true,
     soundPath: '',
-    vaultPath: '',
-    vaultPinEnabled: false,
-    vaultLockTimeout: 0,
     folderSchemaVersion: FOLDER_SCHEMA_VERSION,
     totalLaunches: 0,
     autoUpdate: true,

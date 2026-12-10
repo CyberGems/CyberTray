@@ -10,7 +10,6 @@ import ShortcutGrid from './components/ShortcutGrid';
 import TelemetryBar from './components/TelemetryBar';
 import ToastStack from './components/ToastStack';
 import SettingsPanel, { type SettingsTab } from './components/SettingsPanel';
-import PinPadModal from './components/PinPadModal';
 import AboutModal from './components/AboutModal';
 import UpdateNotice from './components/UpdateNotice';
 import ShelfOverlays from './components/ShelfOverlays';
@@ -39,14 +38,12 @@ import {
   getDescendantFolderIds,
   getFolderPath,
   densityFromIconSize,
-  isVaultLockedState,
   UNCATEGORIZED_ID,
   ICON_SIZE_MIN,
   ICON_SIZE_MAX,
   type CyberFolder,
   type LibraryShortcut,
 } from './lib/appUtils';
-import { hashPin, verifyPin } from './lib/pin';
 import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryPolling';
 import { useTooltipManager } from './lib/useTooltipManager';
 import { lassoIntersects } from './lib/gridSelection';
@@ -59,7 +56,7 @@ import { useBundledAssetUrl } from './lib/useBundledAsset';
 import {
   Search, Plus, Settings, X, Trash2, Info,
   Pin, Play, ArrowDown, Shrink, MoreHorizontal, Power,
-  RefreshCw, Check, Activity, Lock,
+  Check, Activity,
   CheckSquare, Star, ChevronRight, Heart, BookOpen, HelpCircle, Tag, Globe, Sliders, History,
   LayoutGrid, List, Download, Eye, EyeOff
 } from 'lucide-react';
@@ -84,7 +81,6 @@ const withPathBreaks = (text: string) =>
 
 // PIN que usaba CyberTray antes de hashearlo. Solo se usa para derivar el
 // hash de instalaciones antiguas que nunca tocaron el PIN.
-const LEGACY_DEFAULT_PIN = '1234';
 // Tiempo mínimo que se muestra la pantalla de arranque. La carga de config es
 // instantánea y sin este margen el loader se va antes de que se vea. La
 // secuencia espera 180 ms a que el icono termine de aparecer y el último pulso
@@ -196,40 +192,6 @@ export default function App() {
     localStorage.setItem('cybertray_icon_sort', iconSortOrder);
   }, [iconSortOrder]);
   
-  // CyberVault Security States
-  const [lastVaultUnlockTime, setLastVaultUnlockTime] = useState<number>(0);
-  const [vaultUnlockedSession, setVaultUnlockedSession] = useState<boolean>(false);
-  const [showPinModal, setShowPinModal] = useState<boolean>(false);
-  const [pinInput, setPinInput] = useState<string>('');
-  const [pinError, setPinError] = useState<boolean>(false);
-  const [showVaultHelp, setShowVaultHelp] = useState<boolean>(() => {
-    const saved = localStorage.getItem('cybertray_show_vault_help');
-    return saved !== null ? saved === 'true' : true;
-  });
-
-  useEffect(() => {
-    localStorage.setItem('cybertray_show_vault_help', String(showVaultHelp));
-  }, [showVaultHelp]);
-  
-  // Change PIN Form States
-  const [showChangePinForm, setShowChangePinForm] = useState<boolean>(false);
-  const [currentPinInput, setCurrentPinInput] = useState<string>('');
-  const [newPinInput, setNewPinInput] = useState<string>('');
-  const [confirmPinInput, setConfirmPinInput] = useState<string>('');
-  const [changePinError, setChangePinError] = useState<string>('');
-  const [changePinSuccess, setChangePinSuccess] = useState<boolean>(false);
-  
-  // Disable PIN Form States
-  const [showDisablePinPrompt, setShowDisablePinPrompt] = useState<boolean>(false);
-  const [disablePinInput, setDisablePinInput] = useState<string>('');
-  const [disablePinError, setDisablePinError] = useState<string>('');
-  
-  // Enable PIN Setup States
-  const [showEnablePinPrompt, setShowEnablePinPrompt] = useState<boolean>(false);
-  const [enablePinInput, setEnablePinInput] = useState<string>('');
-  const [enableConfirmPinInput, setEnableConfirmPinInput] = useState<string>('');
-  const [enablePinError, setEnablePinError] = useState<string>('');
-  
   // El estado y las decisiones del tooltip viven en useTooltipManager.
   const { tooltip: globalTooltip, tooltipNodeRef, showTooltip, hideTooltip } = useTooltipManager();
 
@@ -258,46 +220,11 @@ export default function App() {
     });
   };
 
-  const isVaultLocked = () => isVaultLockedState({
-    pinEnabled: configRef.current?.vaultPinEnabled,
-    pinConfigured: !!configRef.current?.vaultPinHash,
-    lockTimeout: configRef.current?.vaultLockTimeout,
-    unlockedSession: vaultUnlockedSession,
-    lastUnlockTime: lastVaultUnlockTime,
-  });
-
   const handleTabClick = (tabId: string) => {
-    if (tabId === 'vault') {
-      if (isVaultLocked()) {
-        setPinInput('');
-        setPinError(false);
-        setShowPinModal(true);
-        return;
-      }
-    } else {
-      if (activeCategory === 'vault' && config.vaultLockTimeout === 0) {
-        setLastVaultUnlockTime(0);
-      }
-    }
     setActiveCategory(tabId);
     playFolderSound();
   };
 
-  const handlePinSubmit = async (enteredPin: string) => {
-    const current = configRef.current || {};
-    const isValid = await verifyPin(enteredPin, current.vaultPinHash, current.vaultPinSalt);
-    if (isValid) {
-      setLastVaultUnlockTime(Date.now());
-      setVaultUnlockedSession(true);
-      setShowPinModal(false);
-      setActiveCategory('vault');
-      playFolderSound();
-    } else {
-      setPinError(true);
-      playPinBlockSound();
-      setPinInput('');
-    }
-  };
 
   const showAlert = (title: string, message: string, onConfirm?: () => void) => {
     setConfirmModal({
@@ -684,20 +611,9 @@ export default function App() {
     setShortcuts(applied.sanitizedShortcuts);
     shortcutsRef.current = applied.sanitizedShortcuts;
 
-    if (applied.needsPinDerivation) {
-      try {
-        const derived = await hashPin(applied.legacyPin || LEGACY_DEFAULT_PIN);
-        applied.effectiveConfig.vaultPinHash = derived.hash;
-        applied.effectiveConfig.vaultPinSalt = derived.salt;
-        setConfig({ ...applied.effectiveConfig });
-      } catch (err) {
-        console.error('No se pudo derivar el hash del PIN de la bóveda:', err);
-      }
-    }
-
-    // La config migrada o con PIN recién derivado se devuelve al disco, sin
-    // rebotar la recarga al resto de ventanas.
-    if (applied.needsPinDerivation || applied.needsSchemaUpgrade || applied.needsLegacyDefaults) {
+    // La config migrada se devuelve al disco, sin rebotar la recarga al
+    // resto de ventanas.
+    if (applied.needsSchemaUpgrade || applied.needsLegacyDefaults) {
       await window.electronAPI!.saveConfig({
         ...applied.effectiveConfig,
         folderSchemaVersion: FOLDER_SCHEMA_VERSION,
@@ -1211,14 +1127,6 @@ export default function App() {
       const finalArgs = resolved.arguments || '';
       const finalCwd = resolved.cwd || '';
 
-      if (targetCategory === 'vault') {
-        const importRes = await window.electronAPI!.importFileToVault(resolved.path);
-        if (importRes.success) {
-          finalPath = importRes.path;
-          finalIconPath = importRes.iconPath;
-          finalName = importRes.name;
-        }
-      }
 
       const key = dupKey(finalPath, finalArgs);
       const existingIndex = newShortcuts.findIndex(
@@ -1375,18 +1283,9 @@ export default function App() {
       if (!isNaN(shortcutId)) {
         const targetShortcut = (shortcutsRef.current || []).find(s => s.id === shortcutId);
         if (targetShortcut) {
-          let finalPath = targetShortcut.path;
-          let finalIconPath = targetShortcut.iconPath;
-          let finalName = targetShortcut.name;
-
-          if (cat.id === 'vault') {
-            const importRes = await window.electronAPI!.importFileToVault(targetShortcut.path);
-            if (importRes.success) {
-              finalPath = importRes.path;
-              finalIconPath = importRes.iconPath;
-              finalName = importRes.name;
-            }
-          }
+          const finalPath = targetShortcut.path;
+          const finalIconPath = targetShortcut.iconPath;
+          const finalName = targetShortcut.name;
 
           const updatedShortcuts = (shortcutsRef.current || []).map(s => {
             if (s.id === shortcutId) {
@@ -1418,51 +1317,6 @@ export default function App() {
     const targetCategory =
       activeCategory === 'all' || activeCategory === 'favorites' ? UNCATEGORIZED_ID : activeCategory;
     await importDroppedFiles(e.dataTransfer.files, targetCategory);
-  };
-
-  const handleDesktopSweep = () => {
-    showConfirm(
-      translate('vault_sweep_confirm_title'),
-      translate('vault_sweep_confirm_desc'),
-      async () => {
-        if (isElectron) {
-          const res = await window.electronAPI!.runDesktopSweep();
-          if (res.success) {
-            // Reload configuration to pick up new swept shortcuts
-            const loadedConfig = await window.electronAPI!.loadConfig();
-            if (loadedConfig) {
-              setConfig(loadedConfig);
-              if (loadedConfig.shortcutsList) {
-                setShortcuts(loadedConfig.shortcutsList);
-              }
-            }
-            if (res.count && res.count > 0) {
-              showAlert(
-                translate('sweep_complete_title'),
-                translate('vault_sweep_success', { count: String(res.count) })
-              );
-            } else {
-              showAlert(
-                translate('sweep_clean_title'),
-                translate('vault_sweep_empty')
-              );
-            }
-          } else {
-            showAlert(
-              'Error',
-              res.error || 'Failed to perform desktop sweep'
-            );
-          }
-        }
-      }
-    );
-  };
-
-  const handleLockVault = () => {
-    setVaultUnlockedSession(false);
-    setLastVaultUnlockTime(0);
-    setActiveCategory('all');
-    playFolderSound();
   };
 
   // Lanzar Acceso Directo
@@ -1562,7 +1416,7 @@ export default function App() {
   const taskbarIds: number[] = Array.isArray(config.taskbarIds) ? config.taskbarIds : [];
 
   const defaultShortcutFolder = () => (
-    activeCategory === 'all' || activeCategory === 'favorites' || activeCategory === 'vault'
+    activeCategory === 'all' || activeCategory === 'favorites'
       ? UNCATEGORIZED_ID
       : activeCategory
   );
@@ -1676,21 +1530,6 @@ export default function App() {
     configRef.current = { ...configRef.current, taskbarIds: next };
   };
 
-  const resolveVaultEntry = async (name: string, path: string, iconPath?: string) => {
-    let finalPath = path;
-    let finalIconPath = iconPath || '';
-    let finalName = name;
-    if (formCategory === 'vault' && isElectron) {
-      const importRes = await window.electronAPI!.importFileToVault(path);
-      if (importRes.success) {
-        finalPath = importRes.path;
-        finalIconPath = importRes.iconPath;
-        finalName = importRes.name;
-      }
-    }
-    return { finalPath, finalIconPath, finalName };
-  };
-
   const handleSaveShortcut = async () => {
     const batchItems = shortcutModal.batchItems || [];
     const isBatch = !shortcutModal.item && batchItems.length > 1;
@@ -1700,7 +1539,9 @@ export default function App() {
     let newShortcuts = [...(shortcutsRef.current || [])];
 
     if (shortcutModal.item) {
-      const { finalPath, finalIconPath, finalName } = await resolveVaultEntry(formName, formPath, formIconPath);
+      const finalPath = formPath;
+      const finalIconPath = formIconPath || '';
+      const finalName = formName;
       const id = shortcutModal.item.id;
       newShortcuts = newShortcuts.map(s => {
         if (s.id !== id) return s;
@@ -1725,7 +1566,9 @@ export default function App() {
       const newIds: number[] = [];
       for (let i = 0; i < batchItems.length; i++) {
         const draft = batchItems[i];
-        const { finalPath, finalIconPath, finalName } = await resolveVaultEntry(draft.name, draft.path, draft.iconPath);
+        const finalPath = draft.path;
+        const finalIconPath = draft.iconPath || '';
+        const finalName = draft.name;
         const key = dupKey(finalPath, '');
         const existingIndex = newShortcuts.findIndex(s => dupKey(s.path, s.arguments || '') === key);
         if (existingIndex !== -1) {
@@ -1761,7 +1604,9 @@ export default function App() {
       }
       if (formPinToTaskbar) mergeTaskbarIds(newIds);
     } else {
-      const { finalPath, finalIconPath, finalName } = await resolveVaultEntry(formName, formPath, formIconPath);
+      const finalPath = formPath;
+      const finalIconPath = formIconPath || '';
+      const finalName = formName;
       const newId = Date.now();
       newShortcuts.push({
         id: newId,
@@ -2220,11 +2065,7 @@ export default function App() {
   // Backup y Diagnóstico
   const handleExportBackup = async () => {
     if (!isElectron) return;
-    const backupConfig: CyberTrayConfig & { vaultPin?: string } = { ...configRef.current, folderSchemaVersion: FOLDER_SCHEMA_VERSION };
-    // El PIN de la bóveda es un secreto local: nunca sale en un backup.
-    delete backupConfig.vaultPin;
-    delete backupConfig.vaultPinHash;
-    delete backupConfig.vaultPinSalt;
+    const backupConfig: CyberTrayConfig = { ...configRef.current, folderSchemaVersion: FOLDER_SCHEMA_VERSION };
     const backupData = JSON.stringify({
       schemaVersion: FOLDER_SCHEMA_VERSION,
       shortcutsList: shortcutsRef.current || [],
@@ -2278,27 +2119,11 @@ export default function App() {
         if (Array.isArray(rawShortcuts) && Array.isArray(rawCategories)) {
           const importedCategories = normalizeCategoriesList(rawCategories);
           const importedShortcuts = normalizeShortcutsList(rawShortcuts, importedCategories);
-          const importedConfig: CyberTrayConfig & { vaultPin?: string } = {
+          const importedConfig: CyberTrayConfig = {
             ...configRef.current,
             ...(data.config || {}),
             folderSchemaVersion: FOLDER_SCHEMA_VERSION,
           };
-
-          // Un backup nunca puede cambiar el PIN de la bóveda activa.
-          const localHash = configRef.current?.vaultPinHash;
-          const localSalt = configRef.current?.vaultPinSalt;
-          delete importedConfig.vaultPin;
-          delete importedConfig.vaultPinHash;
-          delete importedConfig.vaultPinSalt;
-          if (localHash && localSalt) {
-            importedConfig.vaultPinHash = localHash;
-            importedConfig.vaultPinSalt = localSalt;
-          } else if (importedConfig.vaultPinEnabled === true) {
-            // Sin hash local no hay forma de desbloquear: la bóveda queda abierta
-            // y hay que volver a fijar un PIN.
-            importedConfig.vaultPinEnabled = false;
-          }
-
           setConfig(importedConfig);
           await saveDataToConfig(importedShortcuts, importedCategories);
           await window.electronAPI!.saveConfig({
@@ -2424,26 +2249,16 @@ export default function App() {
   // el menú de tipos necesita sus recuentos reales para no ofrecer filtros
   // vacíos.
   const scopedShortcuts = useMemo(() => {
-    const vaultLocked = isVaultLockedState({
-      pinEnabled: config.vaultPinEnabled,
-      pinConfigured: !!config.vaultPinHash,
-      lockTimeout: config.vaultLockTimeout,
-      unlockedSession: vaultUnlockedSession,
-      lastUnlockTime: lastVaultUnlockTime,
-    });
-
     return shortcuts.filter(s => {
       const matchSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           s.path.toLowerCase().includes(searchQuery.toLowerCase());
       if (!matchSearch) return false;
       if (activeCategory === 'favorites') return s.isFavorite === true;
-      if (activeCategory === 'all') {
-        if (s.category === 'vault') return !vaultLocked;
-        return true;
-      }
+      if (activeCategory === 'all') return true;
       return s.category === activeCategory;
     });
-  }, [shortcuts, searchQuery, activeCategory, config.vaultPinEnabled, config.vaultLockTimeout, vaultUnlockedSession, lastVaultUnlockTime]);
+  }, [shortcuts, searchQuery, activeCategory]);
+
 
   const kindCounts = useMemo(() => countShortcutKinds(scopedShortcuts), [scopedShortcuts]);
 
@@ -2463,20 +2278,6 @@ export default function App() {
   }, [scopedShortcuts, kindFilter, iconSortOrder]);
 
   const getFilteredShortcuts = () => filteredShortcutsList;
-
-  // La bóveda bloqueada esconde sus accesos, pero el contador sigue ahí: si la
-  // vista queda vacía hay que decirlo en lugar de fingir que no hay nada.
-  const hiddenVaultCount = useMemo(() => {
-    const locked = isVaultLockedState({
-      pinEnabled: config.vaultPinEnabled,
-      pinConfigured: !!config.vaultPinHash,
-      lockTimeout: config.vaultLockTimeout,
-      unlockedSession: vaultUnlockedSession,
-      lastUnlockTime: lastVaultUnlockTime,
-    });
-    if (!locked) return 0;
-    return (shortcuts || []).filter(item => item.category === 'vault').length;
-  }, [shortcuts, config.vaultPinEnabled, config.vaultPinHash, config.vaultLockTimeout, vaultUnlockedSession, lastVaultUnlockTime]);
 
   // Variables defensivas contra configuraciones anteriores (fallback defaults)
   const bgType = config.bgType || 'solid';
@@ -2775,30 +2576,6 @@ export default function App() {
           >
             <Activity className="w-4 h-4" />
           </button>
-
-          {isElectron && activeCategory === 'vault' && (
-            <button
-              onClick={handleDesktopSweep}
-              onMouseEnter={(e) => showTooltip(e, translate('vault_sweep_btn'), translate('tooltip_sweep_desktop'), 'rgba(168,85,247,0.5)')}
-              onMouseLeave={hideTooltip}
-              className="h-8 px-3 bg-purple-500/15 border border-purple-500/30 hover:border-purple-400 hover:bg-purple-500/25 text-purple-400 hover:text-purple-300 font-cyber font-bold tracking-widest text-[10px] rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              {translate('vault_sweep_btn')}
-            </button>
-          )}
-
-          {activeCategory === 'vault' && config.vaultPinEnabled === true && (
-            <button
-              onClick={handleLockVault}
-              onMouseEnter={(e) => showTooltip(e, translate('vault_lock_btn'), translate('tooltip_lock_vault'), 'rgba(239,68,68,0.5)')}
-              onMouseLeave={hideTooltip}
-              className="h-8 px-3 bg-red-500/15 border border-red-500/30 hover:border-red-400 hover:bg-red-500/25 text-red-400 hover:text-red-300 font-cyber font-bold tracking-widest text-[10px] rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              {translate('vault_lock_btn')}
-            </button>
-          )}
 
           <button
             onClick={handleOpenAddModal}
@@ -3102,7 +2879,7 @@ export default function App() {
             </span>
             {(activeFolderPath.length > 0
               ? activeFolderPath
-              : [{ id: activeCategory, name: activeCategory === 'favorites' ? translate('explorer_favorites') : translate('explorer_vault'), color: '', parentId: null, order: 0 }]
+              : [{ id: activeCategory, name: activeCategory === 'favorites' ? translate('explorer_favorites') : translate('explorer_all'), color: '', parentId: null, order: 0 }]
             ).map((folder, index, path) => (
               <React.Fragment key={folder.id}>
                 {index > 0 && <span className="text-slate-700" style={{ fontSize: `${density.breadcrumbPx}px` }}>/</span>}
@@ -3216,8 +2993,6 @@ export default function App() {
               selectionMode={selectionMode}
               lassoRect={lassoRect}
               filteredShortcutsList={filteredShortcutsList}
-              hiddenVaultCount={hiddenVaultCount}
-              onOpenVault={() => handleTabClick('vault')}
               searchQuery={searchQuery}
               kindFilter={kindFilter}
               onClearKindFilter={() => setKindFilter('all')}
@@ -3237,8 +3012,6 @@ export default function App() {
               onDropFolderChange={setDragOverCategoryId}
               onCreateShortcut={handleOpenAddModal}
               selectedIds={selectedIds}
-              showVaultHelp={showVaultHelp}
-              setShowVaultHelp={setShowVaultHelp}
               handleLassoMouseDown={handleLassoMouseDown}
               handleLassoMouseMove={handleLassoMouseMove}
               handleLassoMouseUp={handleLassoMouseUp}
@@ -3248,9 +3021,6 @@ export default function App() {
               handleShortcutDragStart={handleShortcutDragStart}
               handleOpenEditModal={handleOpenEditModal}
               handleDeleteShortcut={handleRequestDeleteShortcut}
-              handleUpdateConfigSetting={handleUpdateConfigSetting}
-              playFolderSound={playFolderSound}
-              playCyberBeep={playCyberBeep}
               showTooltip={showTooltip}
               hideTooltip={hideTooltip}
             />
@@ -3297,36 +3067,9 @@ export default function App() {
         playFolderSound={playFolderSound}
         playLaunchSound={playLaunchSound}
         playCyberBeep={playCyberBeep}
-        playPinBlockSound={playPinBlockSound}
         showAlert={showAlert}
         showConfirm={showConfirm}
         saveDataToConfig={saveDataToConfig}
-        showChangePinForm={showChangePinForm}
-        setShowChangePinForm={setShowChangePinForm}
-        currentPinInput={currentPinInput}
-        setCurrentPinInput={setCurrentPinInput}
-        newPinInput={newPinInput}
-        setNewPinInput={setNewPinInput}
-        confirmPinInput={confirmPinInput}
-        setConfirmPinInput={setConfirmPinInput}
-        changePinError={changePinError}
-        setChangePinError={setChangePinError}
-        changePinSuccess={changePinSuccess}
-        setChangePinSuccess={setChangePinSuccess}
-        showDisablePinPrompt={showDisablePinPrompt}
-        setShowDisablePinPrompt={setShowDisablePinPrompt}
-        disablePinInput={disablePinInput}
-        setDisablePinInput={setDisablePinInput}
-        disablePinError={disablePinError}
-        setDisablePinError={setDisablePinError}
-        showEnablePinPrompt={showEnablePinPrompt}
-        setShowEnablePinPrompt={setShowEnablePinPrompt}
-        enablePinInput={enablePinInput}
-        setEnablePinInput={setEnablePinInput}
-        enableConfirmPinInput={enableConfirmPinInput}
-        setEnableConfirmPinInput={setEnableConfirmPinInput}
-        enablePinError={enablePinError}
-        setEnablePinError={setEnablePinError}
         viewMode={viewMode}
         setViewMode={setViewMode}
         iconSortOrder={iconSortOrder}
@@ -3409,17 +3152,6 @@ export default function App() {
         handleDeleteShortcut={handleDeleteShortcut}
         showTooltip={showTooltip}
         hideTooltip={hideTooltip}
-      />
-
-      <PinPadModal
-        showPinModal={showPinModal}
-        setShowPinModal={setShowPinModal}
-        pinInput={pinInput}
-        setPinInput={setPinInput}
-        pinError={pinError}
-        setPinError={setPinError}
-        handlePinSubmit={handlePinSubmit}
-        playCyberBeep={playCyberBeep}
       />
 
       <ShelfOverlays

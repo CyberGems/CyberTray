@@ -67,7 +67,7 @@
 
 ## 👋 Introduction
 
-Your taskbar runs out of room, the Start menu takes three clicks and the files you actually use end up buried in folders. CyberTray keeps a launchpad one click away in the system tray: a shelf of apps, files, folders and URLs with search, categories and drag-and-drop, summoned by a global hotkey or a screen corner and hidden again the moment you are done. Beside it, live RAM, CPU, disk and VRAM system metrics, shown as Neural Telemetry in the interface, a process viewer that can end what is misbehaving, and a PIN-protected vault you can sweep the desktop into. Portable mode and automatic backups keep the whole setup with you. Built with **Electron 42**, **React 19** and **TypeScript**.
+Your taskbar runs out of room, the Start menu takes three clicks and the files you actually use end up buried in folders. CyberTray keeps a launchpad one click away in the system tray: a shelf of apps, files, folders and URLs with search, categories and drag-and-drop, summoned by a global hotkey or a screen corner and hidden again the moment you are done. Beside it, live RAM, CPU, disk and VRAM system metrics, shown as Neural Telemetry in the interface, a process viewer that can end what is misbehaving. Portable mode and automatic backups keep the whole setup with you. Built with **Electron 42**, **React 19** and **TypeScript**.
 
 *Free and open source: no ads, no tracking, no network telemetry and no analytics SDK. Just enjoy it.*
 
@@ -103,7 +103,6 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 | Launch from anywhere | Global hotkey (`Alt+Shift+T`) and hot corners |
 | Monitor your system | Real-time RAM, CPU, disk, and VRAM telemetry |
 | Manage running processes | Process viewer with kill functionality |
-| Secure sensitive files | PIN-protected vault with desktop sweep |
 | Make it yours | 5 neon themes, custom backgrounds, grid or list layout |
 
 ---
@@ -148,13 +147,6 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 - **Kill Processes**: Terminate directly from the list
 - **Search & Sort**: Find processes quickly
 
-### 🔐 Cyber-Vault (Secure Files)
-- **PIN Protection**: 4-digit PIN to lock/unlock the vault
-- **Hashed PIN**: The PIN is never stored in clear, not even in a backup
-- **Desktop Sweep**: Move all desktop files/folders to the secure vault
-- **Auto-Lock Timeout**: Configurable (immediate, 1min, 5min, 15min, session)
-- **Custom Vault Path**: Store vault files in any location
-
 ### 🖱️ Context Menu
 - **Open file location**, **open containing folder** and **open a terminal there**
 - **Copy path** to the clipboard
@@ -193,7 +185,7 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 
 ### 💼 Portable Edition
 
-No installation wanted? Download `CyberTray-Portable-x.x.x.exe`, drop it in any folder and run it. Settings, backups and the vault live in a `data` folder beside the executable, so the whole install travels on a USB stick. Auto-launch works, but new versions are downloaded by hand from [Releases](https://github.com/CyberGems/CyberTray/releases/latest); About says so and links there.
+No installation wanted? Download `CyberTray-Portable-x.x.x.exe`, drop it in any folder and run it. Settings and backups live in a `data` folder beside the executable, so the whole install travels on a USB stick. Auto-launch works, but new versions are downloaded by hand from [Releases](https://github.com/CyberGems/CyberTray/releases/latest); About says so and links there.
 
 ### 🛡️ Windows SmartScreen
 
@@ -230,7 +222,7 @@ CyberTray lives in the system tray; the shelf opens from the tray icon or with `
 2. From then on, type to filter and single-click to launch.
 3. Mark daily apps as favourites so they stay at the top of the shelf.
 
-The first-run assistant imports existing shortcuts and sets the global hotkey (`Alt+Shift+T` by default, customizable). In the portable edition, settings, backups and the vault live in a `data` folder beside the executable.
+The first-run assistant imports existing shortcuts and sets the global hotkey (`Alt+Shift+T` by default, customizable). In the portable edition, settings and backups live in a `data` folder beside the executable.
 
 See [How Do You Use CyberTray?](https://github.com/CyberGems/CyberTray/wiki/How-Do-You-Use) for everyday examples and the full guides.
 
@@ -258,7 +250,6 @@ CyberTray/
 │   ├── lib/
 │   │   ├── appUtils.ts        Folder and shortcut helpers
 │   │   ├── configDefaults.ts  Shared default configuration
-│   │   ├── pin.ts             Vault PIN derivation (PBKDF2)
 │   │   ├── iconSrc.ts         Local resource URL helpers
 │   │   └── useModalAccessibility.ts  Dialog focus and keyboard handling
 │   ├── components/
@@ -267,8 +258,6 @@ CyberTray/
 │   │   ├── SettingsPanel.tsx     Configuration modal
 │   │   ├── TelemetryBar.tsx      System metrics footer
 │   │   ├── ProcessMatrixModal.tsx Process viewer/killer
-│   │   ├── VaultPanel.tsx        Secure file vault settings
-│   │   ├── PinPadModal.tsx       PIN entry for vault
 │   │   ├── AboutModal.tsx        Version and update info
 │   │   ├── FolderTree.tsx        Category/folder navigation
 │   │   ├── ToastStack.tsx        Notification toasts

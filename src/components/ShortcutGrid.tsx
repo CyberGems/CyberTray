@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ListFilter, Lock, Plus, Search, Star } from 'lucide-react';
+import { ListFilter, Plus, Search, Star } from 'lucide-react';
 import { translate } from '../locales';
 import {
   ROOT_FOLDER_ID,
@@ -26,7 +26,6 @@ import {
 import ShortcutCard from './ShortcutCard';
 import ShortcutFolderTile from './ShortcutFolderTile';
 import type { CyberTrayConfig } from '../lib/configDefaults';
-import VaultPanel from './VaultPanel';
 
 type ShowTooltipFn = (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
 
@@ -46,8 +45,6 @@ interface ShortcutGridProps {
   categories: CyberFolder[];
   activeCategory: string;
   selectedIds: Set<number>;
-  showVaultHelp: boolean;
-  setShowVaultHelp: (v: boolean) => void;
   handleLassoMouseDown: (e: React.MouseEvent) => void;
   handleLassoMouseMove: (e: React.MouseEvent) => void;
   handleLassoMouseUp: () => void;
@@ -57,14 +54,8 @@ interface ShortcutGridProps {
   handleShortcutDragStart: (e: React.DragEvent, item: LibraryShortcut) => void;
   handleOpenEditModal: (item: LibraryShortcut, e?: React.MouseEvent) => void;
   handleDeleteShortcut: (id: number) => void;
-  handleUpdateConfigSetting: (key: string, value: unknown) => void;
-  playFolderSound: () => void;
-  playCyberBeep: () => void;
   showTooltip: ShowTooltipFn;
   hideTooltip: () => void;
-  /** Accesos que existen pero están ocultos porque la bóveda está bloqueada. */
-  hiddenVaultCount?: number;
-  onOpenVault?: () => void;
   /** Tipo activo en el filtro, para explicar una lista vacía. */
   kindFilter?: ShortcutKindFilter;
   onClearKindFilter?: () => void;
@@ -95,8 +86,6 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     categories,
     activeCategory,
     selectedIds,
-    showVaultHelp,
-    setShowVaultHelp,
     handleLassoMouseDown,
     handleLassoMouseMove,
     handleLassoMouseUp,
@@ -106,13 +95,8 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     handleShortcutDragStart,
     handleOpenEditModal,
     handleDeleteShortcut,
-    handleUpdateConfigSetting,
-    playFolderSound,
-    playCyberBeep,
     showTooltip,
     hideTooltip,
-    hiddenVaultCount = 0,
-    onOpenVault,
     kindFilter = 'all',
     onClearKindFilter,
     folderShortcutCounts,
@@ -150,11 +134,10 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
 
   // ── Subcarpetas como primeras tarjetas ──
   // Dentro de una carpeta real, sus hijas se dibujan antes que los accesos,
-  // como en el Explorador. "Todos", Favoritos y la bóveda son vistas, no
+  // como en el Explorador. "Todos" y Favoritos son vistas, no
   // carpetas: ahí no se dibuja ninguna (sus raíces ya viven en la barra).
   const isRealFolder = activeCategory !== ROOT_FOLDER_ID
     && activeCategory !== 'favorites'
-    && activeCategory !== 'vault'
     && activeCategory !== UNCATEGORIZED_ID;
 
   const folderTiles = useMemo<CyberFolder[]>(() => buildFolderTiles({
@@ -398,23 +381,6 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
       });
     }
 
-    if (hiddenVaultCount > 0 && activeCategory === 'all' && onOpenVault) {
-      return frame({
-        icon: <Lock className="w-11 h-11 text-purple-400" strokeWidth={1.5} />,
-        title: translate('empty_vault_title'),
-        body: translate('shortcut_hidden_in_vault', { count: String(hiddenVaultCount) }),
-        action: (
-          <button
-            type="button"
-            onClick={onOpenVault}
-            className="mt-3 rounded-lg border border-purple-500/30 bg-purple-500/10 px-4 py-1.5 font-cyber text-[10px] font-bold uppercase tracking-widest text-purple-200 transition-colors cursor-pointer hover:bg-purple-500/20"
-          >
-            {translate('explorer_vault')}
-          </button>
-        ),
-      });
-    }
-
     if (activeCategory === 'favorites') {
       return frame({
         icon: <Star className="h-11 w-11" strokeWidth={1.25} />,
@@ -619,16 +585,6 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
         </div>
       )}
 
-      {activeCategory === 'vault' && (
-        <VaultPanel
-          config={config}
-          showVaultHelp={showVaultHelp}
-          setShowVaultHelp={setShowVaultHelp}
-          handleUpdateConfigSetting={handleUpdateConfigSetting}
-          playFolderSound={playFolderSound}
-          playCyberBeep={playCyberBeep}
-        />
-      )}
     </main>
   );
 }

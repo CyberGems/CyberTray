@@ -19,18 +19,11 @@ describe('normalizeLoadedConfig', () => {
     expect(normalizeLoadedConfig(undefined)).toBeNull();
   });
 
-  it('descarta el PIN en claro y la revisión, y marca que hay que derivar el hash', () => {
+  it('descarta el PIN en claro heredado y la revisión', () => {
     const applied = normalizeLoadedConfig({ vaultPin: '1234', __rev: 7 })!;
     expect('vaultPin' in applied.effectiveConfig).toBe(false);
     expect('__rev' in applied.effectiveConfig).toBe(false);
-    expect(applied.legacyPin).toBe('1234');
-    expect(applied.needsPinDerivation).toBe(true);
     expect(applied.revision).toBe(7);
-  });
-
-  it('no deriva el hash si ya existe', () => {
-    const applied = normalizeLoadedConfig({ vaultPin: '1234', vaultPinHash: 'h', vaultPinSalt: 's' })!;
-    expect(applied.needsPinDerivation).toBe(false);
   });
 
   it('migra los defaults heredados una sola vez', () => {
