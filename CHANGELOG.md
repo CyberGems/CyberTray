@@ -2,6 +2,28 @@
 
 All notable changes to CyberTray are documented here.
 
+## [1.11.0] - 2026-12-10
+
+### 🇺🇸 English
+
+- Remove the Cyber-Vault: the PIN-protected file vault, its desktop sweep and the vault settings section are gone; older configurations drop the legacy clear-text vault PIN on load. The shelf, telemetry, process viewer and backups are unchanged.
+- The factory-reset confirmation no longer promises that Files-folder contents are kept, a vault leftover.
+- Replace the native text-field context menu with the app's own themed one: undo, redo, cut, copy, paste, select all and delete, disabled when they cannot apply.
+- Update notices list every release highlight, keep the squared titlebar look and name the version.
+- Fix the app icon clipping at the corners in the tray pin tip notice.
+- Give corner hotspots a cold-start grace period so they no longer misfire while the cursor helper is still starting up.
+- Read the native dialog titles and filters from the language catalogs.
+
+### 🇪🇸 Español
+
+- Elimina la Ciber-Bóveda: la bóveda de archivos protegida con PIN, su barrido de escritorio y la sección de ajustes de la bóveda han desaparecido; las configuraciones antiguas descartan al cargar el PIN en claro heredado. La estantería, la telemetría, el visor de procesos y los respaldos no cambian.
+- La confirmación del restablecimiento de fábrica ya no promete conservar el contenido de la carpeta Files, un resto de la bóveda.
+- Sustituye el menú contextual nativo de los campos de texto por el propio de la app, con su temática: deshacer, rehacer, cortar, copiar, pegar, seleccionar todo y borrar, deshabilitados cuando no aplican.
+- Los avisos de actualización listan todos los highlights de la release, mantienen su aspecto cuadrado en la barra de título y nombran la versión.
+- Corrige el recorte del icono de la app en las esquinas del aviso del tip de fijación en bandeja.
+- Da gracia de arranque a las esquinas activas para que dejen de dispararse por error mientras el cursor auxiliar aún arranca.
+- Los títulos y filtros de los diálogos nativos se leen de los catálogos de idioma.
+
 ## [1.10.0] - 2026-12-06
 
 ### 🇺🇸 English
