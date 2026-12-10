@@ -70,7 +70,7 @@ import {
 import { htmlLang, resolveLanguage } from '../src/shared/languages';
 import { translateIn } from '../src/locales';
 import { type ScannedShortcut } from '../src/lib/shortcutImport';
-import { UNCATEGORIZED_ID } from '../src/lib/appUtils';
+import { UNCATEGORIZED_ID, type CyberFolder } from '../src/lib/appUtils';
 import { isUrlPath } from '../src/lib/shortcutPath';
 import {
   aumidForFamily,
@@ -973,7 +973,7 @@ function launchShortcutFromTray(item: TrayRecentItem): void {
 let trayMenuWin: BrowserWindow | null = null;
 let trayMenuLoaded = false;
 let trayMenuPrewarmTimer: NodeJS.Timeout | null = null;
-let trayMenuAnchor: any = null;
+let trayMenuAnchor: Rect | null = null;
 let trayMenuHideTimer: NodeJS.Timeout | null = null;
 let trayMenuShowPending = false;
 let trayMenuShowFallback: NodeJS.Timeout | null = null;
@@ -999,7 +999,7 @@ function getTrayMenuHtmlPath(): string {
 
 // The placement math lives in trayMenuGeometry (pure and unit-tested); this
 // wrapper only resolves the icon bounds and the monitor work area.
-function trayMenuGeometry(iconBounds: any, _windowW: number, windowH: number) {
+function trayMenuGeometry(iconBounds: Rect | null | undefined, _windowW: number, windowH: number) {
   const anchor: TrayPoint | null = (iconBounds && typeof iconBounds.x === 'number')
     ? { x: iconBounds.x, y: iconBounds.y, width: iconBounds.width || 0, height: iconBounds.height || 0 }
     : null;
@@ -1013,7 +1013,7 @@ function trayMenuGeometry(iconBounds: any, _windowW: number, windowH: number) {
   const base = anchor ?? cursor ?? { x: 0, y: 0, width: 0, height: 0 };
   const cx = base.x + base.width / 2;
   const cy = base.y + base.height / 2;
-  let display: any;
+  let display: Electron.Display;
   try { display = screen.getDisplayNearestPoint({ x: cx, y: cy }); }
   catch (_) { display = screen.getPrimaryDisplay(); }
   const work = (display && display.workArea) || { x: 0, y: 0, width: TRAY_MENU_WINDOW_WIDTH, height: windowH };
@@ -1159,7 +1159,7 @@ function buildTrayMenuState(resetView = false) {
 // La selección de ancla y las comparaciones de bounds viven en trayMenuState
 // (puras y testeables); aquí solo se resuelven las consultas a `screen` y a
 // la bandeja.
-function resolveTrayAnchor(eventBounds?: any): Rect {
+function resolveTrayAnchor(eventBounds?: unknown): Rect {
   let cursor: Point | null = null;
   try { cursor = screen.getCursorScreenPoint(); } catch { cursor = null; }
   let trayBounds: Rect | null = null;
@@ -1201,7 +1201,7 @@ function revealTrayMenuWin() {
   } catch { /* ignore */ }
 }
 
-function showCustomTrayMenu(eventBounds?: any) {
+function showCustomTrayMenu(eventBounds?: unknown) {
   if (!tray || tray.isDestroyed()) return;
   if (trayMenuHideTimer) { clearTimeout(trayMenuHideTimer); trayMenuHideTimer = null; }
   if (trayMenuPrewarmTimer) { clearTimeout(trayMenuPrewarmTimer); trayMenuPrewarmTimer = null; }
@@ -1295,8 +1295,8 @@ function watcherPromptBounds(itemCount: number, hasMore = false) {
 function watcherPromptFolders() {
   const folders = Array.isArray(config.categoriesList) ? config.categoriesList : [];
   return folders
-    .filter((folder: any) => folder && folder.id && folder.id !== 'all' && folder.id !== 'vault')
-    .map((folder: any) => ({
+    .filter((folder: CyberFolder) => folder && folder.id && folder.id !== 'all' && folder.id !== 'vault')
+    .map((folder: CyberFolder) => ({
       id: String(folder.id),
       name: String(folder.name || folder.id),
       color: String(folder.color || ''),
@@ -1566,7 +1566,7 @@ function addShortcutsToLibrary(
   items: LibraryCandidate[],
   requestedFolderId: string,
 ): { added: number; folderId: string; keys: string[] } {
-  const validIds = new Set((config.categoriesList || []).map((folder: any) => String(folder?.id || '')));
+  const validIds = new Set((config.categoriesList || []).map((folder: CyberFolder) => String(folder?.id || '')));
   const folderId = validIds.has(requestedFolderId) && requestedFolderId !== 'all' && requestedFolderId !== 'vault'
     ? requestedFolderId
     : UNCATEGORIZED_ID;
@@ -1695,11 +1695,19 @@ function saveConfig(
     configRevision += 1;
     // Los atajos por acceso dependen de la lista de accesos: se re-registran
     // solo cuando algún atajo (o su destino) ha cambiado.
-    const hotkeySignature = (list?: any[]) =>
-      JSON.stringify((list || []).map((s: any) => `${s?.id ?? ''}:${s?.hotkey || ''}:${s?.path || ''}:${s?.arguments || ''}:${s?.cwd || ''}:${s?.isAdmin ? 1 : 0}`));
+    interface HotkeySignatureItem {
+      id?: number;
+      hotkey?: string;
+      path?: string;
+      arguments?: string;
+      cwd?: string;
+      isAdmin?: boolean;
+    }
+    const hotkeySignature = (list?: HotkeySignatureItem[]) =>
+      JSON.stringify((list || []).map((s) => `${s?.id ?? ''}:${s?.hotkey || ''}:${s?.path || ''}:${s?.arguments || ''}:${s?.cwd || ''}:${s?.isAdmin ? 1 : 0}`));
     if (hotkeySignature(previous.shortcutsList) !== hotkeySignature(config.shortcutsList)) {
       shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
-    void launchShortcutByHotkey(item);
+    void launchShortcutByHotkey(item as LaunchableShortcut);
   });
     }
     fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), 'utf-8');
@@ -1776,7 +1784,7 @@ function applyRestoredConfig(): void {
   configRevision += 1;
   registerGlobalShortcutKey(config.shortcut);
   shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
-    void launchShortcutByHotkey(item);
+    void launchShortcutByHotkey(item as LaunchableShortcut);
   });
   startHotspotPolling();
   createTray();
@@ -2249,7 +2257,16 @@ const shortcutRegistry = createShortcutRegistry({
   },
 });
 
-function notifyHotkeyConflict(item: any, hotkey: string): void {
+/** Library entry as the launch and hotkey paths see it. */
+interface LaunchableShortcut {
+  path: string;
+  isAdmin?: boolean;
+  arguments?: string;
+  cwd?: string;
+  name?: string;
+}
+
+function notifyHotkeyConflict(item: { name?: string }, hotkey: string): void {
   console.warn(`Atajo ocupado: ${hotkey} (${item?.name || 'acceso'})`);
   if (shelfWindow && !shelfWindow.isDestroyed()) {
     shelfWindow.webContents.send('hotkey-conflict', {
@@ -2259,7 +2276,7 @@ function notifyHotkeyConflict(item: any, hotkey: string): void {
   }
 }
 
-async function launchShortcutByHotkey(item: any): Promise<void> {
+async function launchShortcutByHotkey(item: LaunchableShortcut): Promise<void> {
   const res = await launchAppInternal(item.path, item.isAdmin, item.arguments, item.cwd);
   if (!res || res.success === false) return;
 
@@ -3892,12 +3909,12 @@ app.whenReady().then(async () => {
   setTimeout(() => { void getGenericShortcutIconHashes(); }, 1500);
   registerGlobalShortcutKey(config.shortcut);
   shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
-    void launchShortcutByHotkey(item);
+    void launchShortcutByHotkey(item as LaunchableShortcut);
   });
   // Se repite el registro unos segundos después: el renderer todavía no está
   // escuchando al arrancar, y así los conflictos de atajo se pueden notificar.
   setTimeout(() => shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
-    void launchShortcutByHotkey(item);
+    void launchShortcutByHotkey(item as LaunchableShortcut);
   }), 2500);
   updateCachedDisplays();
   startHotspotPolling();

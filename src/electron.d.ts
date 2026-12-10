@@ -20,7 +20,7 @@ declare global {
       selectFolder: () => Promise<string | null>;
       getImageData: (filePath: string) => Promise<string | null>;
       getBundledAssetUrl: (relativePath: string) => Promise<string | null>;
-      getMonitors: () => Promise<Array<{ id: string; label: string; isPrimary: boolean; bounds: any; size: any }>>;
+      getMonitors: () => Promise<Array<{ id: string; label: string; isPrimary: boolean; bounds: { x: number; y: number; width: number; height: number }; size: { width: number; height: number } }>>;
       setMonitor: (monitorId: string) => Promise<void>;
       registerShortcut: (shortcut: string) => Promise<{ success: boolean; shortcut: string; error?: 'shortcut_conflict' }>;
       windowHideToTray: () => Promise<void>;
@@ -51,7 +51,7 @@ declare global {
       exportConfig: (jsonData: string) => Promise<string | null>;
       importConfig: () => Promise<string | null>;
       saveConfig: (config: Partial<CyberTrayConfig>, options?: { broadcastReload?: boolean }) => Promise<{ success: boolean; revision: number }>;
-      loadConfig: () => Promise<any | null>;
+      loadConfig: () => Promise<CyberTrayConfig | null>;
       resetConfig: () => Promise<{ success: boolean; backup?: string | null; error?: string }>;
       getConfigPath: () => Promise<string>;
       openDataFolder: () => Promise<void>;
