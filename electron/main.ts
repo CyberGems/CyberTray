@@ -516,10 +516,10 @@ async function resolvePackagedAppLogos(requests: Array<{ name: string; family: s
 
     if (!fs.existsSync(outPath)) return;
     const raw = JSON.parse(fs.readFileSync(outPath, 'utf8').replace(/^\uFEFF/, '') || '[]');
-    const rows = Array.isArray(raw) ? raw : [raw];
+    const rows: Array<{ name?: unknown; icon?: unknown }> = Array.isArray(raw) ? raw : [raw];
     for (const row of rows) {
-      const name = String((row as any)?.name || '').toLowerCase();
-      const icon = String((row as any)?.icon || '');
+      const name = String(row?.name || '').toLowerCase();
+      const icon = String(row?.icon || '');
       if (!name || !icon) continue;
       const buffer = Buffer.from(icon, 'base64');
       if (buffer.length > 100) packagedIconCache.set(name, buffer);
@@ -720,9 +720,23 @@ function persistDataUrlIfNeeded(iconPath: string, key: string): string {
   }
 }
 
-function persistShortcutIconsInPlace(shortcuts?: any[]): any[] | undefined {
+/** A library entry as main.ts moves it around before saving. */
+interface StoredShortcut {
+  id?: number;
+  name?: string;
+  path?: string;
+  category?: string;
+  iconPath?: string;
+  arguments?: string;
+  cwd?: string;
+  isAdmin?: boolean;
+  hotkey?: string;
+  [key: string]: unknown;
+}
+
+function persistShortcutIconsInPlace(shortcuts?: StoredShortcut[]): StoredShortcut[] | undefined {
   if (!Array.isArray(shortcuts)) return shortcuts;
-  return shortcuts.map((s: any) => {
+  return shortcuts.map((s: StoredShortcut) => {
     if (s?.iconPath && String(s.iconPath).startsWith('data:')) {
       return { ...s, iconPath: persistDataUrlIfNeeded(s.iconPath, String(s.id || iconKeyForPath(s.path || 'icon'))) };
     }
@@ -730,7 +744,7 @@ function persistShortcutIconsInPlace(shortcuts?: any[]): any[] | undefined {
   });
 }
 
-function localResourceToFsPath(iconPath: string): string | null {
+function localResourceToFsPath(iconPath: string | undefined): string | null {
   if (!iconPath || typeof iconPath !== 'string') return null;
   if (iconPath.startsWith('data:')) return null;
   if (iconPath.startsWith('http://') || iconPath.startsWith('https://')) return null;
@@ -746,8 +760,8 @@ function localResourceToFsPath(iconPath: string): string | null {
   return fs.existsSync(filePath) ? filePath : null;
 }
 
-function embedIconsInShortcuts(shortcuts: any[]): any[] {
-  return shortcuts.map((s: any) => {
+function embedIconsInShortcuts(shortcuts: StoredShortcut[]): StoredShortcut[] {
+  return shortcuts.map((s: StoredShortcut) => {
     const fsPath = localResourceToFsPath(s?.iconPath);
     if (!fsPath) return s;
     try {
@@ -789,12 +803,12 @@ function embedIconsInBackupPayload(jsonData: string): string {
 function migrateConfigIconsToDisk() {
   const migrated = persistShortcutIconsInPlace(config.shortcutsList);
   if (!migrated || migrated === config.shortcutsList) return;
-  const changed = migrated.some((s: any, i: number) => s.iconPath !== config.shortcutsList?.[i]?.iconPath);
+  const changed = migrated.some((s: StoredShortcut, i: number) => s.iconPath !== config.shortcutsList?.[i]?.iconPath);
   if (!changed) return;
   config.shortcutsList = migrated;
   try {
     fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), 'utf-8');
-    console.log(`[CyberTray] Migrated ${migrated.filter((s: any) => String(s.iconPath || '').startsWith('local-resource:')).length} shortcut icons to disk`);
+    console.log(`[CyberTray] Migrated ${migrated.filter((s: StoredShortcut) => String(s.iconPath || '').startsWith('local-resource:')).length} shortcut icons to disk`);
   } catch (err) {
     console.error('Error migrating shortcut icons to disk:', err);
   }
@@ -807,11 +821,11 @@ function migrateConfigIconsToDisk() {
  * dibuje el suyo. Idempotente: sin iconos repetidos no toca nada.
  */
 function migrateGenericUrlIcons(): void {
-  const list: any[] = Array.isArray(config.shortcutsList) ? config.shortcutsList : [];
+  const list: StoredShortcut[] = Array.isArray(config.shortcutsList) ? config.shortcutsList : [];
   const candidates = list.filter(item => isUrlPath(item?.path) && localResourceToFsPath(item?.iconPath));
   if (candidates.length < 2) return;
 
-  const buckets = new Map<string, any[]>();
+  const buckets = new Map<string, StoredShortcut[]>();
   for (const item of candidates) {
     const file = localResourceToFsPath(item.iconPath);
     if (!file) continue;
@@ -946,8 +960,8 @@ async function launchAppInternal(
       }
     }
     return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || err };
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
 
@@ -1573,7 +1587,7 @@ function addShortcutsToLibrary(
 
   if (items.length === 0) return { added: 0, folderId, keys: [] };
 
-  const list: any[] = Array.isArray(config.shortcutsList) ? [...config.shortcutsList] : [];
+  const list: StoredShortcut[] = Array.isArray(config.shortcutsList) ? [...config.shortcutsList] : [];
   const knownPaths = new Set(list.map(entry => String(entry?.path || '').toLowerCase()));
   const processed: string[] = [];
   let added = 0;
@@ -1648,8 +1662,8 @@ function createTray() {
     });
     try {
       ensureTrayMenuWin();
-    } catch (err: any) {
-      console.warn('[TRAY] Failed to prewarm tray menu:', err?.message || err);
+    } catch (err) {
+      console.warn('[TRAY] Failed to prewarm tray menu:', err instanceof Error ? err.message : String(err));
     }
   } else {
     tray.setImage(trayIcon);
@@ -2782,7 +2796,7 @@ function notifyStartupSync(
  * hace nada.
  */
 async function upgradePackagedShortcuts(): Promise<void> {
-  const shortcuts = (config.shortcutsList || []) as any[];
+  const shortcuts = (config.shortcutsList || []) as StoredShortcut[];
   const pending = shortcuts.filter(item => String(item?.path || '').toLowerCase().endsWith('.lnk'));
   if (pending.length === 0) return;
 
@@ -3421,8 +3435,8 @@ function registerIpcHandlers() {
         return { success: true };
       }
       return { success: false, error: 'File does not exist' };
-    } catch (e: any) {
-      return { success: false, error: e?.message || e };
+    } catch (e) {
+      return { success: false, error: e instanceof Error ? e.message : String(e) };
     }
   });
 
@@ -3430,8 +3444,8 @@ function registerIpcHandlers() {
     try {
       clipboard.writeText(String(text ?? ''));
       return { success: true };
-    } catch (e: any) {
-      return { success: false, error: e?.message || e };
+    } catch (e) {
+      return { success: false, error: e instanceof Error ? e.message : String(e) };
     }
   });
 
@@ -3440,8 +3454,8 @@ function registerIpcHandlers() {
   ipcMain.handle('clipboard:read-text', () => {
     try {
       return { success: true, text: clipboard.readText() };
-    } catch (e: any) {
-      return { success: false, text: '', error: e?.message || e };
+    } catch (e) {
+      return { success: false, text: '', error: e instanceof Error ? e.message : String(e) };
     }
   });
 
@@ -3453,8 +3467,8 @@ function registerIpcHandlers() {
       }
       const failure = await shell.openPath(dir);
       return failure ? { success: false, error: failure } : { success: true };
-    } catch (e: any) {
-      return { success: false, error: e?.message || e };
+    } catch (e) {
+      return { success: false, error: e instanceof Error ? e.message : String(e) };
     }
   });
 
@@ -3480,8 +3494,8 @@ function registerIpcHandlers() {
         }
       });
       return { success: true };
-    } catch (e: any) {
-      return { success: false, error: e?.message || e };
+    } catch (e) {
+      return { success: false, error: e instanceof Error ? e.message : String(e) };
     }
   });
 
@@ -3601,7 +3615,7 @@ function registerIpcHandlers() {
 
       const files = fs.readdirSync(desktopPath);
       let count = 0;
-      const sweptShortcuts: any[] = [];
+      const sweptShortcuts: StoredShortcut[] = [];
 
       for (const file of files) {
         const fullPath = path.join(desktopPath, file);
@@ -3666,15 +3680,15 @@ function registerIpcHandlers() {
 
       if (count > 0) {
         // Save swept items to config shortcutsList
-        const existingShortcuts = (config as any).shortcutsList || [];
+        const existingShortcuts: StoredShortcut[] = config.shortcutsList || [];
         const updatedShortcuts = [...existingShortcuts, ...sweptShortcuts];
         saveConfig({ shortcutsList: updatedShortcuts });
       }
 
       return { success: true, count };
-    } catch (err: any) {
+    } catch (err) {
       console.error('Desktop sweep failed:', err);
-      return { success: false, error: err?.message || err };
+      return { success: false, error: err instanceof Error ? err.message : String(err) };
     }
   });
 
@@ -3754,9 +3768,9 @@ function registerIpcHandlers() {
         iconPath: iconFileUrl,
         name: baseName
       };
-    } catch (err: any) {
+    } catch (err) {
       console.error('Import file to vault failed:', err);
-      return { success: false, error: err?.message || err };
+      return { success: false, error: err instanceof Error ? err.message : String(err) };
     }
   });
 }
@@ -3800,7 +3814,7 @@ function isLocalResourceAllowed(targetPath: string): boolean {
 
   // Iconos que la propia app gestiona en los accesos guardados.
   const shortcutIcons = Array.isArray(config.shortcutsList)
-    ? config.shortcutsList.map((s: any) => s?.iconPath).filter((p: any) => typeof p === 'string' && p)
+    ? config.shortcutsList.map((s: StoredShortcut) => s?.iconPath).filter((p): p is string => typeof p === 'string' && !!p)
     : [];
   for (const iconPath of shortcutIcons) {
     if (!iconPath.startsWith('local-resource:')) continue;
