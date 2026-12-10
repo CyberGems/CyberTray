@@ -634,9 +634,6 @@ public class CybertrayIcon {
       if (parsed.config && Array.isArray(parsed.config.shortcutsList)) {
         parsed.config.shortcutsList = embedIconsInShortcuts(parsed.config.shortcutsList);
       }
-      // Salvaguarda: el PIN de la bóveda nunca debe acabar en un archivo de backup.
-      if (parsed.config && typeof parsed.config === 'object') {
-      }
       return JSON.stringify(parsed, null, 2);
     } catch {
       return jsonData;

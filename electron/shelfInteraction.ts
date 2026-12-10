@@ -40,18 +40,10 @@ export function createShelfInteraction(ctx: ShelfInteractionContext) {
 
   const HOTSPOT_CORNER_THRESHOLD = 4;
   const HOTSPOT_EXIT_THRESHOLD = 30;
-  let shelfAnimationTimer: NodeJS.Timeout | null = null;
   let shelfOpen = false;
   let blurGuardUntil = 0;
   let nextShowClickThrough = false;
   let shelfClickThrough = false;
-
-  function stopShelfAnimation() {
-    if (shelfAnimationTimer) {
-      clearInterval(shelfAnimationTimer);
-      shelfAnimationTimer = null;
-    }
-  }
 
   function setShelfClickThrough(enabled: boolean) {
     const shelfWindow = ctx.getShelfWindow();
@@ -79,7 +71,6 @@ export function createShelfInteraction(ctx: ShelfInteractionContext) {
   function showShelf(cursor?: Electron.Point) {
     const shelfWindow = ctx.getShelfWindow();
     if (!shelfWindow || shelfWindow.isDestroyed()) return;
-    stopShelfAnimation();
     shelfOpen = true;
 
     const display = ctx.getTargetDisplay(cursor);
@@ -125,7 +116,6 @@ export function createShelfInteraction(ctx: ShelfInteractionContext) {
   function hideShelf() {
     const shelfWindow = ctx.getShelfWindow();
     if (!shelfWindow || shelfWindow.isDestroyed()) return;
-    stopShelfAnimation();
     shelfOpen = false;
     setShelfClickThrough(false);
     shelfWindow.hide();
