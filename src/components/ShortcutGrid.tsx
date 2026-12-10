@@ -7,7 +7,6 @@ import MarqueeText from './MarqueeText';
 import ShortcutGlyph from './ShortcutGlyph';
 import {
   densityFromIconSize,
-  getChildFolders,
   getFolderPath,
   ROOT_FOLDER_ID,
   UNCATEGORIZED_ID,
@@ -15,22 +14,22 @@ import {
   type LibraryShortcut,
 } from '../lib/appUtils';
 import { SHORTCUT_KIND_LABEL_KEYS, isStoreAppId, type ShortcutKindFilter } from '../lib/shortcutKind';
+import {
+  alphaLabel,
+  buildFolderTiles,
+  buildRowIndexMap,
+  buildShortcutRows,
+  estimateRowSize,
+  type ShortcutRow,
+} from '../lib/shortcutView';
 import type { CyberTrayConfig } from '../lib/configDefaults';
 import VaultPanel from './VaultPanel';
 
 type ShowTooltipFn = (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
 
-type ShortcutRow =
-  | { kind: 'header'; key: string; letter: string }
-  | { kind: 'folders'; key: string; folders: CyberFolder[] }
-  | { kind: 'items'; key: string; items: { item: LibraryShortcut; index: number }[] };
-
 const ROW_GAP = 16;
 
-const alphaLabel = (item: LibraryShortcut) => {
-  const firstLetter = item.name.charAt(0).toUpperCase();
-  return firstLetter.match(/[A-Z0-9]/i) ? firstLetter : '#';
-};
+
 
 interface ShortcutGridProps {
   gridScrollRef: React.RefObject<HTMLElement | null>;
@@ -156,15 +155,13 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     && activeCategory !== 'vault'
     && activeCategory !== UNCATEGORIZED_ID;
 
-  const folderTiles = useMemo<CyberFolder[]>(() => {
-    // Con un filtro de tipo activo la lista es una selección de accesos: las
-    // carpetas estorbarían en vez de orientar.
-    if (!isRealFolder || kindFilter !== 'all') return [];
-    const children = getChildFolders(categories as CyberFolder[], activeCategory);
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return children;
-    return children.filter(folder => folder.name.toLowerCase().includes(query));
-  }, [categories, activeCategory, isRealFolder, kindFilter, searchQuery]);
+  const folderTiles = useMemo<CyberFolder[]>(() => buildFolderTiles({
+    isRealFolder,
+    kindFilterActive: kindFilter !== 'all',
+    categories: categories as CyberFolder[],
+    activeCategory,
+    searchQuery,
+  }), [categories, activeCategory, isRealFolder, kindFilter, searchQuery]);
 
   // Foco propio para la franja de carpetas: un único punto de tabulación que
   // se recorre con las flechas y que cede el paso a la rejilla al terminarse.
@@ -218,66 +215,20 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     return () => observer.disconnect();
   }, [filteredShortcutsList.length]);
 
-  const rows = useMemo<ShortcutRow[]>(() => {
-    const result: ShortcutRow[] = [];
+  const rows = useMemo<ShortcutRow[]>(() => buildShortcutRows({
+    filteredShortcuts: filteredShortcutsList,
+    folderTiles,
+    viewMode,
+    iconSortOrder,
+    columnCount,
+  }), [filteredShortcutsList, folderTiles, viewMode, iconSortOrder, columnCount]);
 
-    // Las subcarpetas abren la lista, en filas del mismo ancho que la rejilla.
-    for (let i = 0; i < folderTiles.length; i += columnCount) {
-      result.push({
-        kind: 'folders',
-        key: `folders-${i}`,
-        folders: folderTiles.slice(i, i + columnCount),
-      });
-    }
-
-    let pendingItems: { item: LibraryShortcut; index: number }[] = [];
-
-    const flushItems = () => {
-      if (pendingItems.length === 0) return;
-      result.push({
-        kind: 'items',
-        key: `items-${pendingItems.map(({ item }) => item.id).join('-')}`,
-        items: pendingItems,
-      });
-      pendingItems = [];
-    };
-
-    filteredShortcutsList.forEach((item, index) => {
-      if (viewMode === 'list' && iconSortOrder === 'alpha') {
-        const letter = alphaLabel(item);
-        const previous = index > 0 ? filteredShortcutsList[index - 1] : null;
-        if (!previous || letter !== alphaLabel(previous)) {
-          flushItems();
-          result.push({ kind: 'header', key: `header-list-${letter}`, letter });
-        }
-      }
-
-      pendingItems.push({ item, index });
-      if (pendingItems.length === columnCount) flushItems();
-    });
-    flushItems();
-    return result;
-  }, [filteredShortcutsList, folderTiles, viewMode, iconSortOrder, columnCount]);
-
-  const rowIndexByItemId = useMemo(() => {
-    const indexes = new Map<number, number>();
-    rows.forEach((row, rowIndex) => {
-      if (row.kind === 'items') {
-        row.items.forEach(({ item }) => indexes.set(item.id, rowIndex));
-      }
-    });
-    return indexes;
-  }, [rows]);
+  const rowIndexByItemId = useMemo(() => buildRowIndexMap(rows), [rows]);
 
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => gridScrollRef.current,
-    estimateSize: (index) => {
-      const row = rows[index];
-      if (row.kind === 'header') return 64;
-      if (row.kind === 'folders') return viewMode === 'list' ? 76 : config.iconSize + 28;
-      return viewMode === 'list' ? 76 : config.iconSize + 76;
-    },
+    estimateSize: (index) => estimateRowSize(rows[index], viewMode, config.iconSize),
     getItemKey: (index) => rows[index].key,
     overscan: 8,
     enabled: !selectionMode,
