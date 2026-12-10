@@ -2,20 +2,12 @@ import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Archive, Eye, Globe,
-  HardDrive, Keyboard, LayoutGrid,
-  Lock, Monitor, MousePointer2, Palette, Pin, Power, Radar, RefreshCw, Settings, Shield, Sparkles, Store,
-  Timer, Volume2, X,
-} from 'lucide-react';
+  HardDrive, Keyboard,  Lock, Monitor, MousePointer2, Palette, Pin, Power, RefreshCw, Settings, Shield, Sparkles,  X,} from 'lucide-react';
 import { getLocale, translate } from '../locales';
 import { LANGUAGE_OPTIONS } from '../shared/languages';
 import { isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
 import type { MonitorInfo } from '../lib/systemInfo';
-import {
-  DEFAULT_WATCHER_PROMPT_SECONDS,
-  WATCHER_MAX_PROMPT_SECONDS,
-  WATCHER_MIN_PROMPT_SECONDS,
-} from '../lib/desktopWatcher';
 import HotkeyInput from './HotkeyInput';
 import { hashPin, verifyPin } from '../lib/pin';
 import {
@@ -26,6 +18,9 @@ import {
 } from './SettingsPrimitives';
 import SettingsAppearanceTab from './SettingsAppearanceTab';
 import SettingsShortcutsTab from './SettingsShortcutsTab';
+import SettingsWatcherSection from './SettingsWatcherSection';
+import SettingsHotspotsSection from './SettingsHotspotsSection';
+import SettingsSoundSection from './SettingsSoundSection';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
 import Toggle from './Toggle';
 import BackupPanel from './BackupPanel';
@@ -106,6 +101,7 @@ export default function SettingsPanel({
   setTempBgPath,
   handleChangeLanguage,
   saveDataToConfig,
+  playLaunchSound,
   handleUpdateConfigSetting,
   handleBrowseBgImage,
   handleApplyCustomBg,
@@ -115,7 +111,6 @@ export default function SettingsPanel({
   onOpenImportSync,
   onOpenOnboarding,
   playFolderSound,
-  playLaunchSound,
   playCyberBeep,
   playPinBlockSound,
   showAlert,
@@ -162,14 +157,10 @@ export default function SettingsPanel({
     }).catch(() => {});
     return () => { active = false; };
   }, []);
-  const hotspotDelayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const settingsPanelRef = useRef<HTMLDivElement>(null);
 
   useModalAccessibility(settingsPanelRef, showSettings, () => setShowSettings(false));
 
-  React.useEffect(() => () => {
-    if (hotspotDelayTimerRef.current) clearTimeout(hotspotDelayTimerRef.current);
-  }, []);
 
   return (
     <>
@@ -425,218 +416,20 @@ export default function SettingsPanel({
                       />
                     )}
 
-                    {/* Vigilante de escritorio */}
-                    <div className="space-y-2">
-                      <ToggleCard
-                        icon={Radar}
-                        tone="cyan"
-                        title={translate('watcher_title')}
-                        desc={translate('watcher_desc')}
-                        on={!!config.watcherEnabled}
-                        onClick={() => handleUpdateConfigSetting('watcherEnabled', !config.watcherEnabled)}
-                      />
-                      {!!config.watcherEnabled && (
-                        <div className="ml-3 pl-3 border-l border-slate-800 space-y-2">
-                          <ToggleCard
-                            icon={Monitor}
-                            tone="slate"
-                            title={translate('watcher_desktop')}
-                            desc={translate('watcher_desktop_desc')}
-                            on={config.watcherWatchDesktop !== false}
-                            onClick={() => handleUpdateConfigSetting('watcherWatchDesktop', config.watcherWatchDesktop === false)}
-                          />
-                          <ToggleCard
-                            icon={LayoutGrid}
-                            tone="slate"
-                            title={translate('watcher_start_menu')}
-                            desc={translate('watcher_start_menu_desc')}
-                            on={config.watcherWatchStartMenu !== false}
-                            onClick={() => handleUpdateConfigSetting('watcherWatchStartMenu', config.watcherWatchStartMenu === false)}
-                          />
-                          <ToggleCard
-                            icon={Store}
-                            tone="slate"
-                            title={translate('watcher_store')}
-                            desc={translate('watcher_store_desc')}
-                            on={config.watcherWatchStore !== false}
-                            onClick={() => handleUpdateConfigSetting('watcherWatchStore', config.watcherWatchStore === false)}
-                          />
-                          <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900/40">
-                            <Timer className="w-4 h-4 text-slate-400 shrink-0" />
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm text-slate-200">{translate('watcher_prompt_seconds')}</p>
-                              <p className="text-[11px] text-slate-500">{translate('watcher_prompt_seconds_desc')}</p>
-                            </div>
-                            <input
-                              type="range"
-                              min={WATCHER_MIN_PROMPT_SECONDS}
-                              max={WATCHER_MAX_PROMPT_SECONDS}
-                              step={1}
-                              value={config.watcherPromptSeconds ?? DEFAULT_WATCHER_PROMPT_SECONDS}
-                              onChange={(e) => handleUpdateConfigSetting('watcherPromptSeconds', parseInt(e.target.value, 10))}
-                              className="w-24 accent-cyan-400 h-1 bg-slate-800 rounded-full cursor-pointer shrink-0"
-                              aria-label={translate('watcher_prompt_seconds')}
-                            />
-                            <span className="w-8 text-right text-xs font-mono text-cyan-300 shrink-0">
-                              {config.watcherPromptSeconds ?? DEFAULT_WATCHER_PROMPT_SECONDS}s
-                            </span>
-                          </div>
-                          <p className="px-1 text-[11px] text-slate-500 leading-relaxed">
-                            {translate('watcher_restart_note')}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Hotspot Corners */}
-                    <div className="space-y-4">
-                      <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
-                        <MousePointer2 className="w-4 h-4 text-[var(--neon-glow-color)]" />
-                        {translate('general_hotspots')}
-                      </label>
-
-                      <div className="flex flex-col gap-4 bg-black/40 p-4 rounded-xl border border-white/5">
-                        <div className="flex flex-col md:flex-row gap-6 items-center">
-                          <div className="relative w-48 h-32 bg-black/40 border-2 border-white/10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
-                            <Monitor className="absolute text-slate-700 w-16 h-16 opacity-50" />
-                            {(['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const).map((corner) => {
-                              const isActive = config.hotspotCorners?.includes(corner) || false;
-                              return (
-                                <button
-                                  key={corner}
-                                  type="button"
-                                  onClick={() => {
-                                    const current = config.hotspotCorners || [];
-                                    const next = isActive
-                                      ? current.filter((c: string) => c !== corner)
-                                      : [...current, corner];
-                                    handleUpdateConfigSetting('hotspotCorners', next);
-                                    if (isElectron) window.electronAPI!.setHotspots(next, config.hotspotDelay || 300);
-                                  }}
-                                  className={`absolute w-10 h-10 flex items-center justify-center transition-all focus:outline-none cursor-pointer ${
-                                    isActive
-                                      ? 'bg-[var(--neon-glow-color-raw)]/30 border-[var(--neon-glow-color)] shadow-[0_0_15px_rgba(34,211,238,0.5)] z-10'
-                                      : 'bg-white/5 border-white/20 hover:bg-white/10'
-                                  } ${
-                                    corner === 'top-left' ? 'top-0 left-0 rounded-br-2xl border-b border-r' :
-                                    corner === 'top-right' ? 'top-0 right-0 rounded-bl-2xl border-b border-l' :
-                                    corner === 'bottom-left' ? 'bottom-0 left-0 rounded-tr-2xl border-t border-r' :
-                                    'bottom-0 right-0 rounded-tl-2xl border-t border-l'
-                                  }`}
-                                  aria-pressed={isActive}
-                                  aria-label={corner}
-                                >
-                                  <div className={`w-2.5 h-2.5 rounded-full ${
-                                    isActive
-                                      ? 'bg-[var(--neon-glow-color)] shadow-[0_0_8px_var(--neon-glow-color)]'
-                                      : 'bg-slate-500'
-                                  }`} />
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          <div className="flex-1 space-y-4 w-full">
-                            <div>
-                              <h4 className="text-sm font-medium text-slate-200 mb-1">{translate('general_hotspots_corners')}</h4>
-                              <p className="text-xs text-slate-500 leading-relaxed">{translate('general_hotspots_corners_desc')}</p>
-                            </div>
-
-                            <div className="space-y-2 pt-2 border-t border-white/5">
-                              <div className="flex justify-between items-center">
-                                <span className="text-sm font-medium text-slate-300">{translate('general_hotspots_delay')}</span>
-                                <span className="text-xs font-mono text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10 px-2 py-0.5 rounded border border-[var(--neon-glow-border)]">
-                                  {config.hotspotDelay ?? 300}ms
-                                </span>
-                              </div>
-                              <input
-                                type="range"
-                                min="0"
-                                max="1000"
-                                step="50"
-                                value={config.hotspotDelay ?? 300}
-                                onChange={(e) => {
-                                  const val = parseInt(e.target.value, 10);
-                                  handleUpdateConfigSetting('hotspotDelay', val);
-                                  // El IPC reinicia el polling: se difiere para no
-                                  // hacerlo en cada tick del deslizador.
-                                  if (hotspotDelayTimerRef.current) clearTimeout(hotspotDelayTimerRef.current);
-                                  hotspotDelayTimerRef.current = setTimeout(() => {
-                                    hotspotDelayTimerRef.current = null;
-                                    if (isElectron) {
-                                      window.electronAPI!.setHotspots(config.hotspotCorners || [], val);
-                                    }
-                                  }, 300);
-                                }}
-                                className="w-full accent-[var(--neon-glow-color)] h-1 bg-white/10 rounded-full appearance-none outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[var(--neon-glow-color)] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-[0_0_10px_rgba(34,211,238,0.5)] cursor-pointer mt-3"
-                              />
-                              <p className="text-[10px] text-slate-500 text-right mt-1">{translate('general_hotspots_delay_desc')}</p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Sonidos del Sistema */}
-                    <ToggleCard
-                      icon={Volume2}
-                      tone="emerald"
-                      title={translate('settings_sound_launch_enable')}
-                      desc={translate('settings_sound_launch_enable_desc')}
-                      on={config.soundEnabled !== false}
-                      onClick={() => handleUpdateConfigSetting('soundEnabled', config.soundEnabled !== false ? false : true)}
-                    >
-                      {config.soundEnabled !== false && (
-                        <div className="border-t border-white/5 pt-3 space-y-2">
-                          <h5 className="font-cyber font-bold text-white text-xs tracking-wider">{translate('settings_sound_launch_path')}</h5>
-                          <p className="text-xs text-slate-500">{translate('settings_sound_launch_path_desc')}</p>
-                          <div className="flex flex-nowrap items-center gap-2 min-w-0">
-                            <input
-                              type="text"
-                              readOnly
-                              value={config.soundPath ? config.soundPath : translate('settings_sound_default_label')}
-                              className="flex-1 min-w-0 bg-slate-950 border border-slate-900 text-slate-300 font-mono text-[10px] rounded-lg px-3 py-1.5 focus:outline-none truncate"
-                            />
-                            <button
-                              type="button"
-                              onClick={playLaunchSound}
-                              className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] rounded-lg text-[10px] font-bold transition-all cursor-pointer uppercase font-cyber flex items-center gap-1.5"
-                            >
-                              <Volume2 className="w-3 h-3" />
-                              {translate('settings_sound_launch_preview')}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                if (isElectron) {
-                                  const path = await window.electronAPI!.selectAudio();
-                                  if (path) {
-                                    handleUpdateConfigSetting('soundPath', path);
-                                    playFolderSound();
-                                  }
-                                }
-                              }}
-                              className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-lg text-[10px] font-bold transition-all cursor-pointer uppercase font-cyber"
-                            >
-                              {translate('settings_sound_launch_browse')}
-                            </button>
-                            {config.soundPath && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  handleUpdateConfigSetting('soundPath', '');
-                                  playFolderSound();
-                                }}
-                                className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-red-950/20 hover:bg-red-950/40 border border-red-900/50 hover:border-red-800/80 text-red-400 hover:text-red-300 rounded-lg text-[10px] font-bold transition-all cursor-pointer uppercase font-cyber"
-                              >
-                                {translate('settings_sound_launch_reset')}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </ToggleCard>
-
+                    <SettingsWatcherSection
+                      config={config}
+                      handleUpdateConfigSetting={handleUpdateConfigSetting}
+                    />
+                    <SettingsHotspotsSection
+                      config={config}
+                      handleUpdateConfigSetting={handleUpdateConfigSetting}
+                    />
+                    <SettingsSoundSection
+                      config={config}
+                      handleUpdateConfigSetting={handleUpdateConfigSetting}
+                      playFolderSound={playFolderSound}
+                      playLaunchSound={playLaunchSound}
+                    />
                     {/* Cyber-Vault Security Options */}
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
                       <SectionHead icon={Shield} title={translate('vault_settings_title')} />
