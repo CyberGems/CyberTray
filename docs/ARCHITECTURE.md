@@ -51,6 +51,7 @@ stay in `main.ts` and the module logic is testable or at least isolated.
 | `electron/trayPinTipWindow.ts` | Tray pin-tip window lifecycle and the automatic-tip scheduling guard (seen tip, onboarding done) | `TrayPinTipWindowContext`: the live config |
 | `electron/shelfPlacement.ts` | Which display the shelf lives on, the display cache, content bounds and window alignment | `ShelfPlacementContext`: the shelf window and the live config |
 | `electron/shelfInteraction.ts` | Shelf visibility state machine (show/hide/toggle, blur guard, click-through) and corner-hotspot polling | `ShelfInteractionContext`: shelf window, config, placement functions, `createWindows`, power/hold flags |
+| `electron/shelfWindow.ts` | The shelf window itself: construction, event wiring (reveal guard, blur, Alt+F4 quit gesture, renderer recovery, close-to-hide) and the initial content load | `ShelfWindowContext`: window registration, config, placement, app icon, hidden start, visibility callbacks, quit flags |
 | `electron/windowSecurity.ts` | The navigation lock every app-owned window shares (no navigation, no window opening, web links to the user browser) | none (pure `shell` use) |
 
 `main.ts` builds each instance once at module level and destructures the
