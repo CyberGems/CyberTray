@@ -31,6 +31,20 @@ fs.writeFileSync(okStub, [
   'process.exit(0);',
 ].join('\n'));
 
+/**
+ * The race on a Spanish Windows: taskkill's own error never says "taskkill"
+ * and the plugin shuts vite down with exit 0. Both halves used to slip past
+ * the supervisor.
+ */
+const esRaceStub = path.join(stubDir, 'es-race-stub.mjs');
+fs.writeFileSync(esRaceStub, [
+  'process.stdout.write("argv:" + JSON.stringify(process.argv.slice(2)) + "\\n");',
+  // The mangled accent is what taskkill's console-code-page output really
+  // looks like once UTF-8 decoding hits it.
+  'process.stderr.write("ERROR: no se encontr\\uFFFD el proceso \\"28092\\".\\n");',
+  'process.exit(0);',
+].join('\n'));
+
 afterAll(() => {
   fs.rmSync(stubDir, { recursive: true, force: true });
 });
@@ -66,5 +80,14 @@ describe('dev-server supervisor', () => {
     const run = await runSupervisor(okStub);
     expect(run.code).toBe(0);
     expect(run.stderr).not.toContain('relaunching');
+  }, 30000);
+
+  it('relaunches on the localized race even when vite exits 0', async () => {
+    const run = await runSupervisor(esRaceStub);
+    const relaunches = (run.stderr.match(/relaunching \(\d\/5\)/g) || []).length;
+    expect(relaunches).toBe(5);
+    expect(run.stderr).toContain('relaunch budget exhausted');
+    // Exhausting the budget is a failure whatever the child's exit code was.
+    expect(run.code).toBe(1);
   }, 30000);
 });
