@@ -63,8 +63,13 @@ export function isTaskkillRace(stderrText) {
 
 /**
  * Watches an injected liveness probe and fires `onDead` after `missingPolls`
- * consecutive misses. Pure timer logic: tests drive it with fake polls.
- * Returns the stop function; a throwing probe is treated as alive.
+ * consecutive misses — but only once the app has been seen alive at least
+ * once. A cold start (vite boot, main/preload builds, electron launch) can
+ * outlast the grace window, and relaunching vite mid-boot would interrupt
+ * the very app being watched; a boot that never produces electron is the
+ * build's failure to surface, not the watch's to fix. Pure timer logic:
+ * tests drive it with fake polls. Returns the stop function; a throwing
+ * probe is treated as alive.
  */
 export function watchElectronAlive({
   poll,
@@ -74,6 +79,7 @@ export function watchElectronAlive({
   log = () => {},
 }) {
   let missing = 0;
+  let armed = false;
   let stopped = false;
   const timer = setInterval(() => {
     if (stopped) return;
@@ -84,9 +90,11 @@ export function watchElectronAlive({
       alive = true;
     }
     if (alive) {
+      armed = true;
       missing = 0;
       return;
     }
+    if (!armed) return;
     missing += 1;
     log(`[dev-server] electron process not seen (${missing}/${missingPolls})`);
     if (missing >= missingPolls) {
