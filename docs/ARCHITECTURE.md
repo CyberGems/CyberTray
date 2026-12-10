@@ -106,6 +106,10 @@ new chord claimed by two sites fails CI, this one does not.
   context (see Main-process modules); they do not grow back inside `main.ts`.
 - New IPC channels go into the domain registrar that owns them, through the
   `IpcContext`; they do not go back into `registerIpcHandlers`.
+- Every channel added, removed or renamed updates `scripts/ipc-channels.json`
+  in the same commit: `npm run ipc:check` (wired into the smoke workflow)
+  fails when sources and inventory drift, or when the preload bridge
+  references a channel nobody registers or sends.
 - IPC payloads are typed on both sides: `electron/preload.ts` and
   `src/electron.d.ts` share the same contracts, and `main.ts` carries no `any`.
 - The renderer carries no `any` either: library entries, folders, telemetry
