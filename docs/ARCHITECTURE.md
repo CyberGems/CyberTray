@@ -33,6 +33,25 @@ Current pure modules:
 | `src/lib/dropIngest.ts` | Drop ingestion: path identity, duplicates, outcome feedback, landing category | `src/lib/dropIngest.test.ts` |
 | `src/lib/shortcutSave.ts` | Form save mode, name/path guard and the taskbar pin decision | `src/lib/shortcutSave.test.ts` |
 | `src/lib/useAppSounds.ts` | App sounds hook; the launch-sound URL resolution is a pure export | `src/lib/useAppSounds.test.ts` |
+| `src/lib/shortcutPath.ts` | Web-URL classification and destination protocol extraction | `src/lib/shortcutPath.test.ts` |
+
+## Main-process modules
+
+The heavy main-process subsystems follow the same pattern one level up: they
+move out of `main.ts` as factories that receive an injected context, so
+Electron surfaces (`app`, `shell`, `screen`, `nativeImage`, window state)
+stay in `main.ts` and the module logic is testable or at least isolated.
+
+| Module | What it owns | Context |
+| --- | --- | --- |
+| `electron/iconPipeline.ts` | Icon extraction (PrivateExtractIcons batch), packaged-app logos, generic-icon baseline, PNG persistence, backup embedding, startup migrations | `IconPipelineContext`: app paths, `getFileIcon`, `readShortcutLink`, nativeImage factories, config accessors |
+| `electron/shortcutResolver.ts` | Stored path to launch target, name, args/cwd and icon source; pure helpers `cleanShortcutIconSource` and `chooseIconLookupSource` | `ShortcutResolverContext`: shell `readShortcutLink`, `getFileIcon`, nativeImage factories, the icon pipeline instance |
+| `electron/trayMenuWindow.ts` | Custom tray menu window lifecycle (prewarm, blur hide, stale destroy), anchor and geometry plumbing, state payload | `TrayMenuWindowContext`: tray icon, quitting, recents, shelf state, language, shortcut, version, recent-icon loading |
+| `electron/windowSecurity.ts` | The navigation lock every app-owned window shares (no navigation, no window opening, web links to the user browser) | none (pure `shell` use) |
+
+`main.ts` builds each instance once at module level and destructures the
+functions the rest of the file calls, so call sites read as before while the
+state lives inside the factory.
 
 ## IPC domains
 
@@ -63,6 +82,8 @@ the pure modules above.
 - New decision logic (geometry, guards, parsing, validation) goes into a pure
   module with tests; `main.ts` keeps the wiring: `screen.*`, `BrowserWindow`,
   `ipcMain`, child processes and timers.
+- New main-process subsystems go into an `electron/` factory with an injected
+  context (see Main-process modules); they do not grow back inside `main.ts`.
 - New IPC channels go into the domain registrar that owns them, through the
   `IpcContext`; they do not go back into `registerIpcHandlers`.
 - IPC payloads are typed on both sides: `electron/preload.ts` and
