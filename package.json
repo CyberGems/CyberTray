@@ -19,6 +19,7 @@
     "lint": "tsc --noEmit",
     "i18n:check": "node scripts/check-i18n.mjs",
     "installer:check": "node scripts/check-installer-langs.mjs",
+    "ipc:check": "node scripts/check-ipc-channels.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "installer-graphics": "node scripts/generate-installer-graphics.mjs",

@@ -19,5 +19,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run i18n:check
+      - run: npm run ipc:check
       - run: npm test
       - run: node scripts/smoke.mjs
