@@ -8,8 +8,14 @@
  * wrapper keeps Vite's stdio intact and relaunches Vite when that specific
  * crash happens, with a bounded retry count so a genuine failure still
  * surfaces instead of looping forever.
+ *
+ * The mirror failure leaves Vite alive with the app gone (the race sometimes
+ * kills the window without taking the server down). On Windows the supervisor
+ * also watches for an electron process from this checkout and relaunches Vite
+ * when it stays missing past a grace window, so the visible window comes back
+ * without a manual restart. Both paths share the same bounded budget.
  */
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,16 +33,95 @@ const DEV_ARGS = ['--port=3001', '--host=127.0.0.1'];
 const MAX_RELAUNCHES = 5;
 const WINDOW_MS = 10 * 60 * 1000;
 
+// Electron watch: one poll every 5 s, three consecutive misses (~15 s) before
+// treating the app as gone. The plugin's own restart race kills and respawns
+// the window within seconds, so the grace window avoids false positives; a
+// failed poll counts as alive rather than relaunching.
+const ELECTRON_POLL_MS = 5000;
+const ELECTRON_MISSING_POLLS = 3;
+
 let relaunches = 0;
 let windowStart = Date.now();
 let child = null;
+let stopElectronWatch = null;
 
 /** The plugin dies inside taskkill; anything else must propagate. */
 export function isTaskkillRace(stderrText) {
   return /taskkill/i.test(String(stderrText || ''));
 }
 
+/**
+ * Watches an injected liveness probe and fires `onDead` after `missingPolls`
+ * consecutive misses. Pure timer logic: tests drive it with fake polls.
+ * Returns the stop function; a throwing probe is treated as alive.
+ */
+export function watchElectronAlive({
+  poll,
+  intervalMs = ELECTRON_POLL_MS,
+  missingPolls = ELECTRON_MISSING_POLLS,
+  onDead,
+  log = () => {},
+}) {
+  let missing = 0;
+  let stopped = false;
+  const timer = setInterval(() => {
+    if (stopped) return;
+    let alive = false;
+    try {
+      alive = poll();
+    } catch {
+      alive = true;
+    }
+    if (alive) {
+      missing = 0;
+      return;
+    }
+    missing += 1;
+    log(`[dev-server] electron process not seen (${missing}/${missingPolls})`);
+    if (missing >= missingPolls) {
+      missing = 0;
+      stopped = true;
+      clearInterval(timer);
+      onDead();
+    }
+  }, intervalMs);
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+  };
+}
+
+/** True when an electron.exe from this checkout is running (Windows only). */
+function probeElectronProcesses() {
+  if (process.platform !== 'win32') return true;
+  const pattern = `*${root.replace(/\\/g, '\\\\').replace(/'/g, "''")}*`;
+  const out = execFileSync('powershell.exe', [
+    '-NoProfile', '-NonInteractive', '-Command',
+    "Get-CimInstance Win32_Process -Filter \"Name='electron.exe'\" | "
+    + `Where-Object { $_.CommandLine -like '${pattern}' } | Measure-Object | Select-Object -ExpandProperty Count`,
+  ], { encoding: 'utf8', timeout: 10_000, windowsHide: true });
+  return Number.parseInt(String(out).trim(), 10) > 0;
+}
+
+/** Shared bounded relaunch: the same budget covers both failure modes. */
+function relaunchVite(reason, exitCode = 1) {
+  if (Date.now() - windowStart > WINDOW_MS) {
+    windowStart = Date.now();
+    relaunches = 0;
+  }
+  if (relaunches >= MAX_RELAUNCHES) {
+    process.stderr.write('[dev-server] relaunch budget exhausted; exiting\n');
+    process.exit(exitCode);
+  }
+  relaunches += 1;
+  process.stderr.write(`[dev-server] ${reason}; relaunching (${relaunches}/${MAX_RELAUNCHES})\n`);
+  run();
+}
+
 function run() {
+  stopElectronWatch?.();
+  stopElectronWatch = null;
+
   child = spawn(process.execPath, [viteBin, ...DEV_ARGS], {
     cwd: root,
     stdio: ['inherit', 'inherit', 'pipe'],
@@ -58,29 +143,26 @@ function run() {
       process.exit(0);
     }
     if (isTaskkillRace(stderr)) {
-      if (Date.now() - windowStart > WINDOW_MS) {
-        windowStart = Date.now();
-        relaunches = 0;
-      }
-      if (relaunches < MAX_RELAUNCHES) {
-        relaunches += 1;
-        process.stderr.write(
-          `[dev-server] vite died in the electron restart race; relaunching (${relaunches}/${MAX_RELAUNCHES})\n`,
-        );
-        run();
-        return;
-      }
-      process.stderr.write('[dev-server] relaunch budget exhausted; exiting\n');
+      relaunchVite('vite died in the electron restart race', code ?? 1);
+      return;
     }
     process.exit(code ?? 1);
   });
+
+  if (process.platform === 'win32') {
+    stopElectronWatch = watchElectronAlive({
+      poll: probeElectronProcesses,
+      onDead: () => relaunchVite('electron died while vite stayed up'),
+      log: (line) => process.stderr.write(line + '\n'),
+    });
+  }
 }
 
 process.on('SIGTERM', () => {
   child?.kill('SIGTERM');
 });
 
-// Only start when executed as the main module: the classifier above is
+// Only start when executed as the main module: the classifiers above are
 // imported by tests, and spawning Vite there would leak a dev server.
 const invokedDirectly = process.argv[1]
   && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
