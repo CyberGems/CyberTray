@@ -253,7 +253,7 @@
   "reset_desc": "Setzt die gesamte Konfiguration zurück: Verknüpfungen, Ordner, Design, Hotkeys und Dateien-PIN. Deine Sprache und dein Dateien-Ordner bleiben erhalten.",
   "reset_btn": "Wiederherstellen",
   "reset_confirm_title": "Werkseinstellungen wiederherstellen?",
-  "reset_confirm_desc": "Jede Einstellung und jede Verknüpfung wird durch die Standardwerte ersetzt. Zuvor wird eine Sicherungskopie der aktuellen Konfiguration gespeichert, und keine Datei in deinem Dateien-Ordner wird gelöscht.",
+  "reset_confirm_desc": "Jede Einstellung und jede Verknüpfung wird durch die Standardwerte ersetzt. Zuvor wird eine Sicherungskopie der aktuellen Konfiguration gespeichert",
   "reset_done_title": "Werkseinstellungen wiederhergestellt",
   "reset_done_desc": "CyberTray hat wieder seine Standardkonfiguration.",
   "reset_failed_title": "Wiederherstellung fehlgeschlagen",
