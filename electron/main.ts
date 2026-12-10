@@ -30,7 +30,7 @@ import { createWatcherPromptWindow } from './watcherPromptWindow';
 import { createTrayPinTipWindow } from './trayPinTipWindow';
 import { createShelfPlacement } from './shelfPlacement';
 import { createShelfInteraction } from './shelfInteraction';
-import { lockNavigation } from './windowSecurity';
+import { createShelfWindow } from './shelfWindow';
 import {
   createIconPipeline,
   type StoredShortcut,
@@ -129,7 +129,6 @@ let isQuitting = false;
 let isDragActive = false;
 // Alt is tracked from the input events because Alt+F4 (the quit gesture) and the
 // X (which only hides the shelf) both arrive as the same native close.
-let altHeld = false;
 let isDialogOpen = false;
 // Atajo global registrado actualmente (en formato de Electron).
 let currentGlobalShortcut: string | null = null;
@@ -228,6 +227,25 @@ const {
   getShelfOpen,
   onShelfBlur,
 } = shelfInteraction;
+
+// La ventana del estante la construye shelfWindow; su comportamiento vive en
+// shelfInteraction y el estado de salida en main.ts.
+const shelfWindowManager = createShelfWindow({
+  setShelfWindow: (win) => { shelfWindow = win; },
+  getConfig: () => config,
+  getTargetDisplay,
+  applyOverlayBounds,
+  getAppIcon,
+  shouldStartHiddenThisSession,
+  showShelf,
+  hideShelf,
+  getShelfOpen,
+  onShelfBlur,
+  isQuitting: () => isQuitting,
+  markQuitting: () => { isQuitting = true; },
+  requestQuit: () => { isQuitting = true; app.quit(); },
+});
+const { createWindows } = shelfWindowManager;
 
 // El menú de bandeja vive en trayMenuWindow (estado y ciclo de vida propios).
 const trayMenuWindow = createTrayMenuWindow({
@@ -598,7 +616,6 @@ let screenLocked = false;
 let systemSuspended = false;
 // --- Monitores e Identificación ---
 /** Special monitorId: open the shelf on the display under the cursor (hotkey / hotspot / tray). */
-import { shelfBounds } from './windowPlacement';
 
 
 // --- Iconos de la Aplicación ---
@@ -650,107 +667,6 @@ function getAppIcon() {
 
 // ── CREACIÓN DE VENTANAS ──
 const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
-
-function createWindows() {
-  const targetDisplay = getTargetDisplay();
-  const shelfRect = shelfBounds(targetDisplay);
-
-  // Ventana Principal: CyberTray Shelf
-  shelfWindow = new BrowserWindow({
-    width: shelfRect.width,
-    height: shelfRect.height,
-    x: shelfRect.x,
-    y: shelfRect.y,
-    frame: false,
-    transparent: false,
-    thickFrame: false,
-    hasShadow: false,
-    backgroundColor: '#070b13',
-    alwaysOnTop: config.alwaysOnTop,
-    resizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    skipTaskbar: !config.showTaskbarIcon,
-    show: false,
-    icon: getAppIcon(),
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.mjs'),
-      nodeIntegration: false,
-      contextIsolation: true,
-      spellcheck: false,
-      backgroundThrottling: true,
-    },
-    autoHideMenuBar: true,
-  });
-
-  applyOverlayBounds(targetDisplay);
-
-  shelfWindow.once('ready-to-show', () => {
-    if (!shouldStartHiddenThisSession()) showShelf();
-  });
-
-  const rejectUnexpectedReveal = () => {
-    if (!getShelfOpen() && shelfWindow && !shelfWindow.isDestroyed()) hideShelf();
-  };
-  shelfWindow.on('show', rejectUnexpectedReveal);
-  shelfWindow.on('restore', rejectUnexpectedReveal);
-
-  shelfWindow.on('blur', () => {
-    if (process.env.CYBERTRAY_USER_DATA_DIR) return;
-    if (!shelfWindow || shelfWindow.isDestroyed()) return;
-
-    // Alt+Tab (or any other focus loss) swallows the Alt keyup, so a stale flag
-    // would turn a later X click into an explicit quit.
-    altHeld = false;
-    
-    // Si la ventana está anclada (Always on Top), ignorar la pérdida de foco
-    if (shelfWindow.isAlwaysOnTop()) {
-      shelfWindow.webContents.send('always-on-top-blur-attempt');
-      return;
-    }
-
-    if (!config.hideOnBlur) return;
-
-    // La guarda de foco y el recheck viven en shelfInteraction.onShelfBlur.
-    onShelfBlur();  });
-
-  // Alt+F4 is the quit gesture even though the X only hides the shelf.
-  shelfWindow.webContents.on('before-input-event', (event, input) => {
-    if (input.key === 'Alt') altHeld = input.type !== 'keyUp';
-    if (input.type === 'keyDown' && input.alt && input.key === 'F4') {
-      event.preventDefault();
-      // The quit is user-requested, so the close handler must not hide instead.
-      isQuitting = true;
-      app.quit();
-    }
-  });
-
-  // La bandeja vive oculta y se muestra a demanda: sin fallback de reveal
-  // (rejectUnexpectedReveal manda), pero el renderer que muere se recarga y
-  // la navegación queda bloqueada como en el resto de ventanas.
-  lockNavigation(shelfWindow);
-  shelfWindow.webContents.on('render-process-gone', (_event, details) => {
-    if (details.reason === 'clean-exit') return;
-    console.error('[SHELF] shelf renderer gone:', details.reason);
-    shelfWindow?.webContents.reload();
-  });
-
-  // Cargar URL de la aplicación React
-  const load = VITE_DEV_SERVER_URL
-    ? shelfWindow.loadURL(VITE_DEV_SERVER_URL)
-    : shelfWindow.loadFile(path.join(__dirname, '../dist/index.html'));
-  load.catch((error) => {
-    console.error('[SHELF] the shelf failed to load:', error);
-  });
-
-  shelfWindow.on('close', (e) => {
-    if (altHeld) isQuitting = true;
-    if (!isQuitting) {
-      e.preventDefault();
-      hideShelf();
-    }
-  });
-}
 
 // ── CONTROL DE VISIBILIDAD DE SHELF ──
 function triggerOpenAbout(checkUpdates = false) {
