@@ -9,7 +9,7 @@
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
-    "dev": "vite --port=3001 --host=127.0.0.1",
+    "dev": "node scripts/dev-server.mjs",
     "build": "vite build",
     "build:electron": "npm run build:store-launcher && npm run build:taskbar-settings && vite build && electron-builder",
     "build:store-launcher": "node scripts/build-store-launcher.mjs",
