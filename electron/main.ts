@@ -31,6 +31,7 @@ import { createTrayPinTipWindow } from './trayPinTipWindow';
 import { createShelfPlacement } from './shelfPlacement';
 import { createShelfInteraction } from './shelfInteraction';
 import { createShelfWindow } from './shelfWindow';
+import { computeConfigChangeEffects, normalizeBackupSettings } from './configEffects';
 import {
   createIconPipeline,
   type StoredShortcut,
@@ -480,29 +481,15 @@ function saveConfig(
     }
     const previous = config;
     config = sanitizeConfig({ ...config, ...newConfig }) as CyberTrayConfig;
-    // Los ajustes de respaldo se normalizan al guardar: así el archivo nunca
-    // contiene una frecuencia o una cantidad de copias fuera de las permitidas.
-    config.autoBackupEnabled = config.autoBackupEnabled !== false;
-    config.autoBackupHours = parseBackupHours(config.autoBackupHours);
-    config.autoBackupKeep = parseBackupKeep(config.autoBackupKeep);
-    config.autoBackupPath = normalizeBackupFolder(config.autoBackupPath);
+    Object.assign(config, normalizeBackupSettings(config));
     configRevision += 1;
-    // Los atajos por acceso dependen de la lista de accesos: se re-registran
-    // solo cuando algún atajo (o su destino) ha cambiado.
-    interface HotkeySignatureItem {
-      id?: number;
-      hotkey?: string;
-      path?: string;
-      arguments?: string;
-      cwd?: string;
-      isAdmin?: boolean;
-    }
-    const hotkeySignature = (list?: HotkeySignatureItem[]) =>
-      JSON.stringify((list || []).map((s) => `${s?.id ?? ''}:${s?.hotkey || ''}:${s?.path || ''}:${s?.arguments || ''}:${s?.cwd || ''}:${s?.isAdmin ? 1 : 0}`));
-    if (hotkeySignature(previous.shortcutsList) !== hotkeySignature(config.shortcutsList)) {
+    // Las decisiones de qué hay que rehacer viven en configEffects (puras y
+    // testeables); aquí solo se ejecutan.
+    const effects = computeConfigChangeEffects(previous, config);
+    if (effects.hotkeysChanged) {
       shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
-    void launchShortcutByHotkey(item as LaunchableShortcut);
-  });
+        void launchShortcutByHotkey(item as LaunchableShortcut);
+      });
     }
     fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), 'utf-8');
 
@@ -518,34 +505,19 @@ function saveConfig(
 
     // Reconstruir el menú y reiniciar el polling solo cuando cambia lo que
     // depende de ellos: antes se hacía en cada guardado.
-    const menuChanged =
-      previous.language !== config.language ||
-      previous.shortcut !== config.shortcut ||
-      previous.showTaskbarIcon !== config.showTaskbarIcon ||
-      previous.alwaysOnTop !== config.alwaysOnTop;
-    if (menuChanged) {
+    if (effects.menuChanged) {
       createTray();
     }
-
-    const hotspotsChanged =
-      previous.hotspotDelay !== config.hotspotDelay ||
-      JSON.stringify(previous.hotspotCorners) !== JSON.stringify(config.hotspotCorners);
-    if (hotspotsChanged) {
+    if (effects.hotspotsChanged) {
       startHotspotPolling();
     }
-
     // El vigilante se reconfigura solo si cambió algo que le afecte: encenderlo,
     // apagarlo o mover sus fuentes. Cambiar la duración del aviso no re-escanea.
-    const watcherChanged =
-      previous.watcherEnabled !== config.watcherEnabled ||
-      previous.watcherWatchDesktop !== config.watcherWatchDesktop ||
-      previous.watcherWatchStartMenu !== config.watcherWatchStartMenu ||
-      previous.watcherWatchStore !== config.watcherWatchStore;
-    if (watcherChanged) {
+    if (effects.watcherChanged) {
       startDesktopWatcherIfEnabled();
       if (!config.watcherEnabled) hideWatcherPrompt();
     }
-    if (!previous.onboardingDone && config.onboardingDone === true && !config.hasSeenTrayPinTip) {
+    if (effects.schedulePinTip) {
       scheduleTrayPinTip(1500);
     }
     return true;
