@@ -1,12 +1,12 @@
 # Architecture notes
 
 CyberTray is an Electron app: `electron/main.ts` wires the application
-(windows, tray, IPC, child processes) and the renderer under `src/` draws the
+(windows, tray, child processes) and the renderer under `src/` draws the
 shelf. A recurring refactoring pattern keeps decisions away from the wiring:
 
-**Pure decision modules live outside `main.ts`, each with unit tests under
-`tests/`.** The main process (or a component) resolves the Electron or DOM
-inputs, calls the pure function, and applies the result.
+**Pure decision modules live outside `main.ts`, each with unit tests.** The
+main process (or a component) resolves the Electron or DOM inputs, calls the
+pure function, and applies the result.
 
 Current pure modules:
 
@@ -27,12 +27,44 @@ Current pure modules:
 | `src/lib/useTelemetryPolling.ts` | Telemetry schedule: deferred first calls, intervals, cleanup | `src/lib/use-telemetry-polling.test.tsx` |
 | `src/lib/useTooltipManager.ts` | Tooltip hover delay, placement flip and shift correction | `src/lib/use-tooltip-manager.test.tsx` |
 | `src/lib/systemInfo.ts` | Telemetry shapes mirrored from the IPC contract | type-only |
+| `src/lib/gridSelection.ts` | Roving tabindex, typeahead buffer, arrow bounds and lasso geometry | `src/lib/gridSelection.test.ts` |
+| `src/lib/shortcutView.ts` | Folder tiles, row chunking, alphabetical headers and virtualizer estimates | `src/lib/shortcutView.test.ts` |
+| `src/lib/backupTransfer.ts` | Backup payload shape and import validation (current and legacy keys) | `src/lib/backupTransfer.test.ts` |
+| `src/lib/dropIngest.ts` | Drop ingestion: path identity, duplicates, outcome feedback, landing category | `src/lib/dropIngest.test.ts` |
+| `src/lib/shortcutSave.ts` | Form save mode, name/path guard and the taskbar pin decision | `src/lib/shortcutSave.test.ts` |
+| `src/lib/useAppSounds.ts` | App sounds hook; the launch-sound URL resolution is a pure export | `src/lib/useAppSounds.test.ts` |
+
+## IPC domains
+
+`main.ts` no longer registers the IPC surface itself. `electron/ipc/` holds
+one registrar per domain (tray, dialogs, telemetry, import, notifications,
+watcher, backup, files, window, config), each exporting a
+`registerSomethingIpc(ctx)` function.
+`registerIpcHandlers` builds a single `IpcContext` and calls them. The
+context carries the services (`backupService`, `importPipeline`) and every
+piece of mutable state behind accessors, so `main.ts` stays the single
+source of truth for the windows, flags and timers the handlers touch.
+
+## Renderer layout
+
+`SettingsPanel.tsx` is the modal shell: header, tab rail and routing. Each
+tab is its own component (`SettingsGeneralTab`, `SettingsAppearanceTab`,
+`SettingsShortcutsTab`, `BackupPanel`), and the general tab composes the
+section components (`SettingsWatcherSection`, `SettingsHotspotsSection`,
+`SettingsSoundSection`) over the shared primitives in `SettingsPrimitives.tsx`.
+`ShortcutGrid.tsx` renders rows from the pure `shortcutView` decisions and
+delegates each tile to `ShortcutCard` or `ShortcutFolderTile`; selection and
+keyboard decisions live in the pure `gridSelection` module. `App.tsx` keeps
+the state, the IPC calls and the dialogs, and routes user actions through
+the pure modules above.
 
 ## Rules of thumb
 
 - New decision logic (geometry, guards, parsing, validation) goes into a pure
   module with tests; `main.ts` keeps the wiring: `screen.*`, `BrowserWindow`,
   `ipcMain`, child processes and timers.
+- New IPC channels go into the domain registrar that owns them, through the
+  `IpcContext`; they do not go back into `registerIpcHandlers`.
 - IPC payloads are typed on both sides: `electron/preload.ts` and
   `src/electron.d.ts` share the same contracts, and `main.ts` carries no `any`.
 - The renderer carries no `any` either: library entries, folders, telemetry
