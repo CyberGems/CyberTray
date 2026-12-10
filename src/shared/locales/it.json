@@ -257,7 +257,7 @@
   "reset_desc": "Ripristina l'intera configurazione: scorciatoie, cartelle, tema, scorciatoie da tastiera e PIN di File. La lingua e la cartella File vengono conservate.",
   "reset_btn": "Ripristina",
   "reset_confirm_title": "Ripristinare le impostazioni di fabbrica?",
-  "reset_confirm_desc": "Ogni impostazione e ogni scorciatoia sarà sostituita dai valori predefiniti. Prima viene salvata una copia di backup della configurazione attuale e nessun file nella cartella File viene eliminato.",
+  "reset_confirm_desc": "Ogni impostazione e ogni scorciatoia sarà sostituita dai valori predefiniti. Prima viene salvata una copia di backup della configurazione attuale",
   "reset_done_title": "Impostazioni di fabbrica ripristinate",
   "reset_done_desc": "CyberTray è tornato alla configurazione predefinita.",
   "reset_failed_title": "Ripristino non riuscito",

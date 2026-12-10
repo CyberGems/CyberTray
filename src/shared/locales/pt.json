@@ -257,7 +257,7 @@
   "reset_desc": "Redefine toda a configuração: atalhos, pastas, tema, atalhos de teclado e PIN de Arquivos. Seu idioma e sua pasta Arquivos são mantidos.",
   "reset_btn": "Restaurar",
   "reset_confirm_title": "Restaurar configurações de fábrica?",
-  "reset_confirm_desc": "Cada configuração e atalho será substituído pelos padrões. Uma cópia de backup da configuração atual é salva primeiro, e nenhum arquivo na sua pasta Arquivos é excluído.",
+  "reset_confirm_desc": "Cada configuração e atalho será substituído pelos padrões. Uma cópia de backup da configuração atual é salva primeiro",
   "reset_done_title": "Configurações de fábrica restauradas",
   "reset_done_desc": "O CyberTray voltou à configuração padrão.",
   "reset_failed_title": "Não foi possível restaurar",

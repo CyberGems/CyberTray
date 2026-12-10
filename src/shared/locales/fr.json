@@ -257,7 +257,7 @@
   "reset_desc": "Réinitialise toute la configuration : raccourcis, dossiers, thème, raccourcis clavier et code PIN de Fichiers. Ta langue et ton dossier Fichiers sont conservés.",
   "reset_btn": "Rétablir",
   "reset_confirm_title": "Rétablir les paramètres d'usine ?",
-  "reset_confirm_desc": "Chaque paramètre et chaque raccourci sera remplacé par les valeurs par défaut. Une copie de sauvegarde de la configuration actuelle est enregistrée d'abord, et aucun fichier de ton dossier Fichiers n'est supprimé.",
+  "reset_confirm_desc": "Chaque paramètre et chaque raccourci sera remplacé par les valeurs par défaut. Une copie de sauvegarde de la configuration actuelle est enregistrée d'abord",
   "reset_done_title": "Paramètres d'usine rétablis",
   "reset_done_desc": "CyberTray est revenu à sa configuration par défaut.",
   "reset_failed_title": "Impossible de rétablir",
