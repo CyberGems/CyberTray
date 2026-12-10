@@ -304,6 +304,8 @@ npm install
 npm run dev
 ```
 
+`npm run dev` pasa por `scripts/dev-server.mjs`, un supervisor pequeño. `vite-plugin-electron` reinicia la app de Electron terminando el proceso hijo anterior, y cuando dos recompilaciones compiten, ese taskkill falla y se lleva puesta la sesión de desarrollo. El supervisor relanza Vite en ese crash concreto con un presupuesto de reintentos acotado, mantiene el stdio intacto, y `CYBERTRAY_DEV_VITE_BIN` puede apuntarlo a un stub para probar la ruta de relanzamiento.
+
 #### Compilación para producción
 
 ```bash

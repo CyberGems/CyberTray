@@ -305,6 +305,8 @@ npm install
 npm run dev
 ```
 
+`npm run dev` runs through `scripts/dev-server.mjs`, a small supervisor. `vite-plugin-electron` restarts the Electron app by terminating the previous child process, and when two rebuilds race, that taskkill fails and takes the dev session down with it. The supervisor relaunches Vite on that specific crash with a bounded retry budget, keeps stdio intact, and `CYBERTRAY_DEV_VITE_BIN` can point it at a stub for testing the relaunch path.
+
 #### Build for Production
 
 ```bash
