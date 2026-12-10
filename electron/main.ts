@@ -28,14 +28,6 @@ import {
   type TrayPinTipState,
 } from './trayPinTip';
 import {
-  boundsClose,
-  buildTrayMenuStatePayload,
-  isWithinBlurGrace,
-  pickTrayAnchor,
-  type Point,
-  type Rect,
-} from './trayMenuState';
-import {
   pushRecentItem,
   recentsKey,
   sanitizeTrayRecents,
@@ -45,12 +37,6 @@ import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from
 import { resolveSteamGameExecutable, steamAppIdFromUrl } from './steam-library';
 import { formatTrayTooltip } from './tray-tooltip';
 import {
-  computeTrayMenuPlacement,
-  TRAY_MENU_EST_HEIGHT,
-  TRAY_MENU_WINDOW_WIDTH,
-  type TrayPoint,
-} from './trayMenuGeometry';
-import {
   fetchVramInfoInBackground,
 } from './systemTelemetry';
 import { htmlLang, resolveLanguage } from '../src/shared/languages';
@@ -58,6 +44,8 @@ import { translateIn } from '../src/locales';
 import { type ScannedShortcut } from '../src/lib/shortcutImport';
 import { UNCATEGORIZED_ID, type CyberFolder } from '../src/lib/appUtils';
 import { createBackupService } from './backups';
+import { createTrayMenuWindow } from './trayMenuWindow';
+import { lockNavigation } from './windowSecurity';
 import {
   createIconPipeline,
   SMALL_ICON_PX,
@@ -220,6 +208,18 @@ const {
   migrateGenericUrlIcons,
 } = iconPipeline;
 
+// El menú de bandeja vive en trayMenuWindow (estado y ciclo de vida propios).
+const trayMenuWindow = createTrayMenuWindow({
+  getTray: () => tray,
+  isQuitting: () => isQuitting,
+  getRecents: () => trayRecents,
+  isShelfOpen: isShelfCurrentlyOpen,
+  getLanguage: () => config.language,
+  getShortcut: () => config.shortcut,
+  getAppVersion: () => app.getVersion(),
+  loadRecentIcon,
+});
+
 let trayRecents: TrayRecentItem[] = [];
 let lastTrayRecentsKey = '';
 function setTrayRecents(items: unknown[]): void {
@@ -312,289 +312,6 @@ function launchShortcutFromTray(item: TrayRecentItem): void {
   })();
 }
 
-let trayMenuWin: BrowserWindow | null = null;
-let trayMenuLoaded = false;
-let trayMenuPrewarmTimer: NodeJS.Timeout | null = null;
-let trayMenuAnchor: Rect | null = null;
-let trayMenuHideTimer: NodeJS.Timeout | null = null;
-let trayMenuShowPending = false;
-let trayMenuShowFallback: NodeJS.Timeout | null = null;
-let trayMenuPendingGeo: Electron.Rectangle | null = null;
-let trayMenuLastShown = 0;
-let mainViewHeight = TRAY_MENU_EST_HEIGHT;
-let lastTrayMenuHeight = TRAY_MENU_EST_HEIGHT;
-let trayMenuFlyoutSide: 'left' | 'right' = 'left';
-let trayMenuVerticalAlign: 'bottom' | 'top' = 'bottom';
-
-function getTrayMenuHtmlPath(): string {
-  const candidates = [
-    path.join(__dirname, '../public/tray/tray-menu.html'),
-    path.join(__dirname, '../dist/tray/tray-menu.html'),
-    path.join(app.getAppPath(), 'public/tray/tray-menu.html'),
-    path.join(app.getAppPath(), 'dist/tray/tray-menu.html'),
-  ];
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return candidate;
-  }
-  return candidates[0];
-}
-
-// The placement math lives in trayMenuGeometry (pure and unit-tested); this
-// wrapper only resolves the icon bounds and the monitor work area.
-function trayMenuGeometry(iconBounds: Rect | null | undefined, _windowW: number, windowH: number) {
-  const anchor: TrayPoint | null = (iconBounds && typeof iconBounds.x === 'number')
-    ? { x: iconBounds.x, y: iconBounds.y, width: iconBounds.width || 0, height: iconBounds.height || 0 }
-    : null;
-  let cursor: TrayPoint | null = null;
-  try {
-    const p = screen.getCursorScreenPoint();
-    cursor = { x: p.x, y: p.y, width: 0, height: 0 };
-  } catch {
-    cursor = null;
-  }
-  const base = anchor ?? cursor ?? { x: 0, y: 0, width: 0, height: 0 };
-  const cx = base.x + base.width / 2;
-  const cy = base.y + base.height / 2;
-  let display: Electron.Display;
-  try { display = screen.getDisplayNearestPoint({ x: cx, y: cy }); }
-  catch (_) { display = screen.getPrimaryDisplay(); }
-  const work = (display && display.workArea) || { x: 0, y: 0, width: TRAY_MENU_WINDOW_WIDTH, height: windowH };
-
-  const placement = computeTrayMenuPlacement(anchor, cursor, work, windowH);
-  trayMenuFlyoutSide = placement.flyoutSide;
-  trayMenuVerticalAlign = placement.verticalAlign;
-
-  return { x: placement.x, y: placement.y, width: placement.width, height: placement.height };
-}
-
-/**
- * Las ventanas de la app nunca navegan y nunca abren ventanas: un enlace web
- * sale por el navegador del usuario y cualquier otra cosa se descarta. Sin
- * esto, un renderer comprometido podría montar una página remota con el
- * preload puesto.
- */
-function lockNavigation(win: BrowserWindow): void {
-  const openWebLink = (url: string): void => {
-    try {
-      const target = new URL(url);
-      if (target.protocol === 'https:' || target.protocol === 'http:') {
-        void shell.openExternal(target.toString());
-      }
-    } catch {
-      /* ignora lo que no sea una URL entregable al navegador */
-    }
-  };
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    openWebLink(url);
-    return { action: 'deny' };
-  });
-  win.webContents.on('will-navigate', (event, url) => {
-    event.preventDefault();
-    openWebLink(url);
-  });
-}
-
-function ensureTrayMenuWin(): BrowserWindow {
-  if (trayMenuWin && !trayMenuWin.isDestroyed()) return trayMenuWin;
-
-  trayMenuLoaded = false;
-  const windowW = TRAY_MENU_WINDOW_WIDTH;
-  const win = new BrowserWindow({
-    width: windowW,
-    height: TRAY_MENU_EST_HEIGHT,
-    show: false,
-    frame: false,
-    thickFrame: false,
-    transparent: true,
-    hasShadow: false,
-    resizable: false,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    skipTaskbar: true,
-    alwaysOnTop: true,
-    focusable: true,
-    paintWhenInitiallyHidden: true,
-    backgroundColor: '#00000000',
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.mjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      backgroundThrottling: false,
-    },
-  });
-  trayMenuWin = win;
-
-  win.setAlwaysOnTop(true, 'pop-up-menu');
-  lockNavigation(win);
-  win.loadFile(getTrayMenuHtmlPath()).catch((error) => {
-    console.error('[TRAY] the tray menu failed to load:', error);
-  });
-
-  // Un renderer que muere no deja menú muerto: la ventana se suelta y la
-  // siguiente apertura la construye de nuevo.
-  win.webContents.on('render-process-gone', (_event, details) => {
-    if (details.reason === 'clean-exit') return;
-    console.error('[TRAY] tray menu renderer gone:', details.reason);
-    if (!win.isDestroyed()) win.destroy();
-  });
-
-  win.on('blur', () => {
-    if (trayMenuHideTimer) return;
-    if (isWithinBlurGrace(trayMenuLastShown, Date.now())) return;
-    trayMenuHideTimer = setTimeout(() => {
-      trayMenuHideTimer = null;
-      hideCustomTrayMenu();
-    }, 120);
-  });
-
-  win.on('closed', () => {
-    if (trayMenuWin === win) {
-      trayMenuWin = null;
-      trayMenuLoaded = false;
-    }
-  });
-
-  win.webContents.once('did-finish-load', () => {
-    if (trayMenuWin !== win || win.isDestroyed()) return;
-    trayMenuLoaded = true;
-    win.webContents.send('tray-menu-state', { ...buildTrayMenuState(true), prepareReveal: trayMenuShowPending });
-  });
-
-  return win;
-}
-
-function schedulePrewarmTrayMenuWin(): void {
-  if (trayMenuPrewarmTimer) { clearTimeout(trayMenuPrewarmTimer); trayMenuPrewarmTimer = null; }
-  if (isQuitting || !tray || tray.isDestroyed()) return;
-  trayMenuPrewarmTimer = setTimeout(() => {
-    trayMenuPrewarmTimer = null;
-    if (isQuitting || !tray || tray.isDestroyed() || trayMenuWin) return;
-    try { ensureTrayMenuWin(); } catch { /* ignore */ }
-  }, 80);
-}
-
-function buildTrayMenuState(resetView = false) {
-  return buildTrayMenuStatePayload({
-    version: app.getVersion(),
-    lang: resolveLanguage(config.language),
-    htmlLang: htmlLang(config.language),
-    isVisible: isShelfCurrentlyOpen(),
-    shortcut: config.shortcut || '',
-    recents: trayRecents,
-    // El tooltip nativo del menú muestra el destino; un AUMID ahí es un
-    // identificador incomprensible, así que las apps de Store muestran su
-    // origen.
-    titleFor: (item) => (isStoreAppUserModelId(item.path)
-      ? translateIn(config.language, 'dialog_store_app')
-      : item.path),
-    iconFor: (item) => {
-      const icon = loadRecentIcon(item.iconPath);
-      return icon ? icon.toDataURL() : undefined;
-    },
-    flyoutSide: trayMenuFlyoutSide,
-    verticalAlign: trayMenuVerticalAlign,
-    resetView,
-  });
-}
-
-// La selección de ancla y las comparaciones de bounds viven en trayMenuState
-// (puras y testeables); aquí solo se resuelven las consultas a `screen` y a
-// la bandeja.
-function resolveTrayAnchor(eventBounds?: unknown): Rect {
-  let cursor: Point | null = null;
-  try { cursor = screen.getCursorScreenPoint(); } catch { cursor = null; }
-  let trayBounds: Rect | null = null;
-  try {
-    const tb = tray?.getBounds();
-    if (tb && typeof tb.x === 'number' && (tb.width > 0 || tb.height > 0)) {
-      trayBounds = { x: tb.x, y: tb.y, width: tb.width, height: tb.height };
-    }
-  } catch { /* ignore */ }
-  return pickTrayAnchor({ eventBounds, trayBounds, cursor });
-}
-
-function applyTrayBounds(win: BrowserWindow, geo: Electron.Rectangle): void {
-  try {
-    const before = win.getBounds();
-    if (boundsClose(before, geo)) return;
-    win.setBounds(geo, false);
-    const after = win.getBounds();
-    if (!boundsClose(after, geo)) {
-      win.setBounds(geo, false);
-    }
-  } catch { /* ignore */ }
-}
-
-function revealTrayMenuWin() {
-  if (!trayMenuWin || trayMenuWin.isDestroyed()) return;
-  if (trayMenuShowFallback) { clearTimeout(trayMenuShowFallback); trayMenuShowFallback = null; }
-  trayMenuShowPending = false;
-  if (trayMenuPendingGeo) {
-    applyTrayBounds(trayMenuWin, trayMenuPendingGeo);
-  }
-  trayMenuLastShown = Date.now();
-  if (!trayMenuWin.isVisible()) {
-    trayMenuWin.show();
-  }
-  trayMenuWin.focus();
-  try {
-    trayMenuWin.webContents.send('tray-menu-show');
-  } catch { /* ignore */ }
-}
-
-function showCustomTrayMenu(eventBounds?: unknown) {
-  if (!tray || tray.isDestroyed()) return;
-  if (trayMenuHideTimer) { clearTimeout(trayMenuHideTimer); trayMenuHideTimer = null; }
-  if (trayMenuPrewarmTimer) { clearTimeout(trayMenuPrewarmTimer); trayMenuPrewarmTimer = null; }
-  if (trayMenuShowFallback) { clearTimeout(trayMenuShowFallback); trayMenuShowFallback = null; }
-
-  // Never reuse a previously shown/hidden BrowserWindow: Chromium on Windows
-  // suspends Viz while hidden and retains/evicts stale DirectComposition frames
-  // across hide->show, causing 2nd-click flicker and cross-monitor side jumps.
-  if (trayMenuWin && !trayMenuWin.isDestroyed() && trayMenuWin.isVisible()) {
-    const stale = trayMenuWin;
-    trayMenuWin = null;
-    trayMenuLoaded = false;
-    try { stale.destroy(); } catch { /* ignore */ }
-  }
-
-  trayMenuAnchor = resolveTrayAnchor(eventBounds);
-  const windowW = TRAY_MENU_WINDOW_WIDTH;
-  const initialH = mainViewHeight || lastTrayMenuHeight || TRAY_MENU_EST_HEIGHT;
-  const geo = trayMenuGeometry(trayMenuAnchor, windowW, initialH);
-
-  const w = ensureTrayMenuWin();
-  if (!w || w.isDestroyed()) return;
-
-  applyTrayBounds(w, geo);
-  trayMenuPendingGeo = geo;
-
-  trayMenuShowPending = true;
-  trayMenuShowFallback = setTimeout(() => {
-    trayMenuShowFallback = null;
-    if (trayMenuShowPending) revealTrayMenuWin();
-  }, 450);
-
-  if (trayMenuLoaded) {
-    w.webContents.send('tray-menu-state', { ...buildTrayMenuState(true), prepareReveal: true });
-  }
-}
-
-function hideCustomTrayMenu() {
-  if (trayMenuHideTimer) { clearTimeout(trayMenuHideTimer); trayMenuHideTimer = null; }
-  if (trayMenuShowFallback) { clearTimeout(trayMenuShowFallback); trayMenuShowFallback = null; }
-  if (trayMenuPrewarmTimer) { clearTimeout(trayMenuPrewarmTimer); trayMenuPrewarmTimer = null; }
-  trayMenuShowPending = false;
-  trayMenuPendingGeo = null;
-  const win = trayMenuWin;
-  trayMenuWin = null;
-  trayMenuLoaded = false;
-  if (win && !win.isDestroyed()) {
-    try { win.destroy(); } catch { /* ignore */ }
-  }
-  schedulePrewarmTrayMenuWin();
-}
 
 // ── AVISO DEL VIGILANTE DE ESCRITORIO ──
 //
@@ -939,16 +656,10 @@ function addShortcutsToLibrary(
   return { added, folderId, keys: processed };
 }
 
-function updateCustomTrayMenuState() {
-  if (trayMenuWin && !trayMenuWin.isDestroyed() && !trayMenuWin.webContents.isLoading()) {
-    trayMenuWin.webContents.send('tray-menu-state', buildTrayMenuState(false));
-  }
-}
-
 function rebuildTrayMenu(): void {
   if (!tray) return;
   tray.setToolTip(formatTrayTooltip(config.shortcut));
-  updateCustomTrayMenuState();
+  trayMenuWindow.updateState();
 }
 
 // On Windows, pass the ICO as-is so Electron can pick the DPI-matching layer
@@ -972,15 +683,15 @@ function createTray() {
     tray.setToolTip(formatTrayTooltip(config.shortcut));
     try { tray.setContextMenu(null); } catch { /* ignore */ }
     tray.on('click', () => {
-      hideCustomTrayMenu();
+      trayMenuWindow.hideCustomTrayMenu();
       toggleShelf();
     });
     tray.on('right-click', (_event, bounds) => {
-      if (trayMenuWin && trayMenuWin.isVisible()) hideCustomTrayMenu();
-      else showCustomTrayMenu(bounds);
+      if (trayMenuWindow.isMenuVisible()) trayMenuWindow.hideCustomTrayMenu();
+      else trayMenuWindow.showCustomTrayMenu(bounds);
     });
     try {
-      ensureTrayMenuWin();
+      trayMenuWindow.ensureTrayMenuWin();
     } catch (err) {
       console.warn('[TRAY] Failed to prewarm tray menu:', err instanceof Error ? err.message : String(err));
     }
@@ -2233,15 +1944,15 @@ function registerIpcHandlers() {
     addShortcutsToLibrary,
     resolveFullFileInfo,
     refreshShortcutIcon,
-    getTrayMenuWin: () => trayMenuWin,
+    getTrayMenuWin: () => trayMenuWindow.getWin(),
     getTrayRecents: () => trayRecents,
-    getTrayMenuAnchor: () => trayMenuAnchor,
-    getTrayMenuShowPending: () => trayMenuShowPending,
-    getTrayMenuPendingGeo: () => trayMenuPendingGeo,
-    setTrayMenuPendingGeo: (geo) => { trayMenuPendingGeo = geo; },
-    getMainViewHeight: () => mainViewHeight,
-    setMainViewHeight: (height) => { mainViewHeight = height; },
-    setLastTrayMenuHeight: (height) => { lastTrayMenuHeight = height; },
+    getTrayMenuAnchor: () => trayMenuWindow.getAnchor(),
+    getTrayMenuShowPending: () => trayMenuWindow.getShowPending(),
+    getTrayMenuPendingGeo: () => trayMenuWindow.getPendingGeo(),
+    setTrayMenuPendingGeo: (geo) => trayMenuWindow.setPendingGeo(geo),
+    getMainViewHeight: () => trayMenuWindow.getMainViewHeight(),
+    setMainViewHeight: (height) => trayMenuWindow.setMainViewHeight(height),
+    setLastTrayMenuHeight: (height) => trayMenuWindow.setLastTrayMenuHeight(height),
     setIsQuitting: (quitting) => { isQuitting = quitting; },
     getIsDragActive: () => isDragActive,
     setIsDragActive: (active) => { isDragActive = active; },
@@ -2250,10 +1961,10 @@ function registerIpcHandlers() {
     getConfigFilePath: () => CONFIG_FILE,
     toggleShelf,
     hideShelf,
-    hideCustomTrayMenu,
-    revealTrayMenuWin,
-    applyTrayBounds,
-    trayMenuGeometry,
+    hideCustomTrayMenu: () => trayMenuWindow.hideCustomTrayMenu(),
+    revealTrayMenuWin: () => trayMenuWindow.revealTrayMenuWin(),
+    applyTrayBounds: trayMenuWindow.applyTrayBounds,
+    trayMenuGeometry: trayMenuWindow.trayMenuGeometry,
     launchAppInternal,
     launchShortcutFromTray,
     setTrayRecents,
@@ -2531,7 +2242,7 @@ app.on('before-quit', () => {
 
 app.on('will-quit', () => {
   isQuitting = true;
-  if (trayMenuPrewarmTimer) { clearTimeout(trayMenuPrewarmTimer); trayMenuPrewarmTimer = null; }
+  trayMenuWindow.clearPrewarmTimer();
   if (trayPinTipTimer) { clearTimeout(trayPinTipTimer); trayPinTipTimer = null; }
   if (trayPinTipWin && !trayPinTipWin.isDestroyed()) {
     try { trayPinTipWin.destroy(); } catch { /* ignore */ }
