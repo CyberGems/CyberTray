@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ChevronRight,
   Folder,
@@ -83,15 +83,21 @@ export default function FolderTree({
     return map;
   }, [folders]);
 
-  useEffect(() => {
+  // Merge the active path into the expansion when the active folder changes.
+  // Adjusting state during render is the documented alternative to an effect,
+  // and the merged state stays collapsible by the user.
+  const [lastExpandedFor, setLastExpandedFor] = useState(activeFolderId);
+  if (lastExpandedFor !== activeFolderId) {
+    setLastExpandedFor(activeFolderId);
     const path = getFolderPath(folders, activeFolderId);
-    if (path.length < 2) return;
-    setExpandedIds(prev => {
-      const next = new Set(prev);
-      path.forEach(folder => next.add(folder.id));
-      return next;
-    });
-  }, [activeFolderId, folders]);
+    if (path.length >= 2) {
+      setExpandedIds(prev => {
+        const next = new Set(prev);
+        path.forEach(folder => next.add(folder.id));
+        return next;
+      });
+    }
+  }
 
   const toggleExpanded = (folderId: string) => {
     setExpandedIds(prev => {
