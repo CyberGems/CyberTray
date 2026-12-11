@@ -518,7 +518,6 @@ export default function App() {
     lastSelectedIndex.current = null;
   };
 
-  // Atajos del modo selección: Esc sale, Ctrl/Cmd+A selecciona todo, Delete borra.
   // Form de Accesos Directos
   const [formName, setFormName] = useState<string>('');
   const [formPath, setFormPath] = useState<string>('');
@@ -1584,27 +1583,6 @@ export default function App() {
     selectionActionsRef.current = { handleSelectAll, handleDeleteSelected };
   });
 
-  // Atajos del modo selección: Esc sale, Ctrl/Cmd+A selecciona todo, Delete borra.
-  // Se declara después del ref que consume y de exitSelectionMode.
-  useEffect(() => {
-    if (!selectionMode) return;
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-      if (e.key === 'Escape') {
-        exitSelectionMode();
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
-        e.preventDefault();
-        selectionActionsRef.current.handleSelectAll();
-      } else if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && selectedIds.size > 0) {
-        e.preventDefault();
-        selectionActionsRef.current.handleDeleteSelected();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectionMode, selectedIds]);
-
   // ── Lasso (selección por arrastre) ──
   const handleLassoMouseDown = (e: React.MouseEvent) => {
     if (!selectionMode || e.button !== 0) return;
@@ -1730,6 +1708,27 @@ export default function App() {
       category: cat
     });
   };
+
+  // Atajos del modo selección: Esc sale, Ctrl/Cmd+A selecciona todo, Delete borra.
+  // Se declara después del ref que consume y de exitSelectionMode.
+  useEffect(() => {
+    if (!selectionMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (e.key === 'Escape') {
+        exitSelectionMode();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        selectionActionsRef.current.handleSelectAll();
+      } else if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && selectedIds.size > 0) {
+        e.preventDefault();
+        selectionActionsRef.current.handleDeleteSelected();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectionMode, selectedIds]);
 
   const handleCreateFolder = (parentId: string | null) => {
     setNewCatName('');
