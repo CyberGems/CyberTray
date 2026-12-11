@@ -4,7 +4,7 @@
  * zero-latency launch listener. The launch-sound URL resolution is a pure
  * export so it can be unit-tested; the hook keeps the refs and the effects.
  */
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { isElectron } from './appUtils';
 import { localResourceUrl } from './iconSrc';
 import type { CyberTrayConfig } from './configDefaults';
@@ -176,7 +176,7 @@ export function useAppSounds(config: CyberTrayConfig): AppSounds {
   };
 
   // Sonido sutil de bloqueo (low-pitch thud, no annoying)
-  const playBlockedSound = () => {
+  const playBlockedSound = useCallback(() => {
     withAudioContext((ctx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -194,7 +194,7 @@ export function useAppSounds(config: CyberTrayConfig): AppSounds {
       osc.start();
       osc.stop(ctx.currentTime + 0.15);
     });
-  };
+  }, []);
 
 
   return { playCyberBeep, playFolderSound, playLaunchSound, playBlockedSound };
