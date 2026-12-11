@@ -514,6 +514,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
               <div
                 key={virtualRow.key}
                 data-index={virtualRow.index}
+                data-virtual-row="true"
                 ref={rowVirtualizer.measureElement}
                 className="absolute top-0 left-0 w-full"
                 style={{
