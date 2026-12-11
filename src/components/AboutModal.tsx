@@ -69,7 +69,7 @@ export default function AboutModal({
   useEffect(() => {
     if (showAboutModal) setSuitePick(pickSuiteApps());
     else hideTooltip();
-  }, [showAboutModal]);
+  }, [showAboutModal, hideTooltip]);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastHandledSeqRef = useRef(0);
 
