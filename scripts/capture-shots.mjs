@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -31,7 +32,7 @@ const WEBSITE_MAIN_SIZE = { width: 1536, height: 835 };
 /** Published gallery dimensions; the PNGs are resized to these exactly.
  * The tray pair uses the app's own window geometry with the flyout open
  * (763x618 DIP), published at 1.25x on a 125% capture machine. */
-const WEBSITE_PUBLISH = {
+export const WEBSITE_PUBLISH = {
   'main': { width: 1920, height: 1043 },
   'tray-menu': { width: 954, height: 773 },
 };
@@ -579,7 +580,10 @@ async function main() {
   console.log(`Done: ${manifest.length} screenshots written to ${outDir}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
