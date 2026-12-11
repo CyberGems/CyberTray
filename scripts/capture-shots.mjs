@@ -23,7 +23,8 @@ const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
  * then captures main + tray per language; `--webp <dir>` also writes the
  * published WebP pair into that directory. The default gallery mode seeds the
  * same profile after the onboarding capture, so theme shots show a rich shelf
- * instead of an empty placeholder state.
+ * instead of an empty placeholder state. `--wiki` captures the wiki context
+ * pair per language: folder contents, corner hotspots and the tray flyout.
  */
 const WEBSITE_MAIN_SIZE = { width: 1536, height: 835 };
 /** Published gallery dimensions; the PNGs are resized to these exactly.
@@ -175,6 +176,65 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
   }
 }
 
+/**
+ * Tray menu scene shared by the website and wiki modes: seed recents, open
+ * the menu through the capture hook, wait for the show handshake, paint the
+ * app's dark canvas and open the recents flyout.
+ */
+async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, filename, view) {
+  await page.evaluate(
+    (items) => window.electronAPI.setTrayRecents(items),
+    WEBSITE_RECENTS.map((item, index) => ({ ...item, iconPath: seed.recentIcons[index] })),
+  );
+  await page.waitForTimeout(400);
+  await app.evaluate(() => globalThis.__cybertrayShots?.showTrayMenu());
+  const trayPage = await waitForTrayWindow(app);
+  await trayPage.waitForLoadState('domcontentloaded');
+  // The stage leaves is-offscreen only on the tray-menu-show event; if that
+  // event raced the renderer load the menu stays hidden, so push reveal
+  // again (the ready handshake's own call) until window and stage agree.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const ready = await app.evaluate(({ BrowserWindow }) => {
+      const win = BrowserWindow.getAllWindows().find((w) => {
+        if (w.isDestroyed()) return false;
+        return w.webContents.getURL().includes('tray-menu');
+      });
+      if (!win || !win.isVisible()) return false;
+      return !win.webContents.isDestroyed();
+    });
+    const released = await trayPage
+      .evaluate(() => !document.querySelector('#stage')?.classList.contains('is-offscreen'))
+      .catch(() => false);
+    if (ready && released) break;
+    await new Promise((r) => setTimeout(r, 500));
+    await app.evaluate(() => globalThis.__cybertrayShots?.revealTrayMenu());
+  }
+  await trayPage.waitForSelector('#stage:not(.is-offscreen)', { state: 'visible', timeout: 10000 });
+  await trayPage.waitForFunction(
+    () => (document.querySelector('#head')?.textContent || '').trim().length > 0,
+    undefined,
+    { timeout: 10000 },
+  );
+  // Transparent window over nothing flattens to white; give it the app's
+  // own dark canvas for the gallery background.
+  await app.evaluate(({ BrowserWindow }, color) => {
+    const win = BrowserWindow.getAllWindows().find((w) => {
+      if (w.isDestroyed()) return false;
+      return w.webContents.getURL().includes('tray-menu');
+    });
+    if (!win) return false;
+    win.setBackgroundColor(color);
+    return true;
+  }, WEBSITE_CANVAS_COLOR);
+  // Open the recents flyout like a user hovering the trigger row; the window
+  // keeps the app's own geometry (card + flyout), no resize: the ready
+  // handler would snap it back and the tight crop beats empty canvas.
+  await trayPage.hover('[data-flyout-trigger="recents"]');
+  await trayPage.waitForSelector('#flyoutRecents:not([aria-hidden="true"])', { state: 'visible', timeout: 5000 });
+  await trayPage.waitForTimeout(450);
+  await capture(trayPage, outDir, filename, { lang, view }, manifest);
+}
+
 async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), `cybertray-site-${lang}-`));
   const seed = await writeWebsiteSeedConfig(dataDir, lang);
@@ -204,63 +264,66 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     await page.waitForSelector('div[class*="z-[100]"]', { state: 'detached', timeout: 20000 }).catch(() => {});
     await page.locator('input').first().waitFor({ state: 'visible', timeout: 10000 });
 
-    // Recents live in main-process memory until the tray menu reads them;
-    // their monogram icons ride along as data URLs.
-    await page.evaluate(
-      (items) => window.electronAPI.setTrayRecents(items),
-      WEBSITE_RECENTS.map((item, index) => ({ ...item, iconPath: seed.recentIcons[index] })),
-    );
-    await page.waitForTimeout(400);
     await capture(page, outDir, `main-${lang}.png`, { lang, view: 'website-main' }, manifest);
-
-    await app.evaluate(() => globalThis.__cybertrayShots?.showTrayMenu());
-    const trayPage = await waitForTrayWindow(app);
-    await trayPage.waitForLoadState('domcontentloaded');
-    // The stage leaves is-offscreen only on the tray-menu-show event; if that
-    // event raced the renderer load the menu stays hidden, so push reveal
-    // again (the ready handshake's own call) until window and stage agree.
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const ready = await app.evaluate(({ BrowserWindow }) => {
-        const win = BrowserWindow.getAllWindows().find((w) => {
-          if (w.isDestroyed()) return false;
-          return w.webContents.getURL().includes('tray-menu');
-        });
-        if (!win || !win.isVisible()) return false;
-        return !win.webContents.isDestroyed();
-      });
-      const released = await trayPage
-        .evaluate(() => !document.querySelector('#stage')?.classList.contains('is-offscreen'))
-        .catch(() => false);
-      if (ready && released) break;
-      await new Promise((r) => setTimeout(r, 500));
-      await app.evaluate(() => globalThis.__cybertrayShots?.revealTrayMenu());
-    }
-    await trayPage.waitForSelector('#stage:not(.is-offscreen)', { state: 'visible', timeout: 10000 });
-    await trayPage.waitForFunction(
-      () => (document.querySelector('#head')?.textContent || '').trim().length > 0,
-      undefined,
-      { timeout: 10000 },
-    );
-    // Transparent window over nothing flattens to white; give it the app's
-    // own dark canvas for the gallery background.
-    await app.evaluate(({ BrowserWindow }, color) => {
-      const win = BrowserWindow.getAllWindows().find((w) => {
-        if (w.isDestroyed()) return false;
-        return w.webContents.getURL().includes('tray-menu');
-      });
-      if (!win) return false;
-      win.setBackgroundColor(color);
-      return true;
-    }, WEBSITE_CANVAS_COLOR);
-    // Open the recents flyout like a user hovering the trigger row; the window
-    // keeps the app's own geometry (card + flyout), no resize: the ready
-    // handler would snap it back and the tight crop beats empty canvas.
-    await trayPage.hover('[data-flyout-trigger="recents"]');
-    await trayPage.waitForSelector('#flyoutRecents:not([aria-hidden="true"])', { state: 'visible', timeout: 5000 });
-    await trayPage.waitForTimeout(450);
-    await capture(trayPage, outDir, `tray-menu-${lang}.png`, { lang, view: 'website-tray-menu' }, manifest);
+    await captureTrayMenuScene(app, page, seed, lang, outDir, manifest, `tray-menu-${lang}.png`, 'website-tray-menu');
 
     if (webpOut) await exportWebsiteWebp(outDir, webpOut, lang);
+  } finally {
+    if (app) await app.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Wiki context captures (SUITE-CAPTURES "ilustración documental"): one pair
+ * per language showing folder contents, the corner hotspots section and the
+ * tray menu with its recents flyout, all from the seeded profile.
+ */
+async function captureWikiLang(lang, opts, outDir, manifest) {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), `cybertray-wiki-${lang}-`));
+  const seed = await writeWebsiteSeedConfig(dataDir, lang);
+  let app;
+
+  try {
+    const env = { ...process.env, CYBERTRAY_USER_DATA_DIR: dataDir, CYBERTRAY_SHOTS_HOOK: '1' };
+    delete env.ELECTRON_RUN_AS_NODE;
+
+    app = await electron.launch({
+      args: [path.resolve(import.meta.dirname, '..')],
+      env,
+    });
+
+    const page = await waitForMainWindow(app);
+    const onboarding = page.locator('[role="dialog"]').first();
+    if (await onboarding.isVisible().catch(() => false)) {
+      await onboarding.locator('button[aria-label]').first().click();
+      await onboarding.waitFor({ state: 'hidden' });
+    }
+    await app.evaluate(() => globalThis.__cybertrayShots?.showShelf());
+    await configureBounds(app, 1280, 800);
+    await page.waitForSelector('div[class*="z-[100]"]', { state: 'detached', timeout: 20000 }).catch(() => {});
+    await page.locator('input').first().waitFor({ state: 'visible', timeout: 10000 });
+
+    // 1. Folder contents: open a seeded folder from the sidebar.
+    const folderName = lang === 'es' ? 'Desarrollo' : 'Development';
+    await page.locator('aside div.group', { hasText: folderName }).first().click();
+    await page.waitForTimeout(350);
+    await capture(page, outDir, `wiki-shelf-folders-${lang}.png`, { lang, view: 'wiki-folders' }, manifest);
+
+    // 2. Corner hotspots section inside Settings (General tab).
+    const settingsBtn = page.locator('button[aria-expanded]:has(svg.lucide-settings)').first();
+    if ((await settingsBtn.getAttribute('aria-expanded')) !== 'true') await settingsBtn.click();
+    const hotspotsTitle = lang === 'es' ? 'HOTSPOTS DE ESQUINA' : 'CORNER HOTSPOTS';
+    const hotspotsHeading = page.getByText(hotspotsTitle, { exact: true }).first();
+    await hotspotsHeading.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(350);
+    await capture(page, outDir, `wiki-hotspots-${lang}.png`, { lang, view: 'wiki-hotspots' }, manifest);
+    await page.keyboard.press('Escape');
+    await page.locator('button[aria-current="page"]').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(300);
+
+    // 3. Tray menu with the recents flyout open.
+    await captureTrayMenuScene(app, page, seed, lang, outDir, manifest, `wiki-tray-flyout-${lang}.png`, 'wiki-tray-flyout');
   } finally {
     if (app) await app.close();
     fs.rmSync(dataDir, { recursive: true, force: true });
@@ -273,12 +336,14 @@ function parseArgs(argv) {
     langs: ['en', 'es'],
     themes: ['cyan', 'purple', 'emerald'],
     seed: false,
+    wiki: false,
     webp: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--out' && argv[i + 1]) opts.out = argv[++i];
     else if (arg === '--seed') opts.seed = true;
+    else if (arg === '--wiki') opts.wiki = true;
     else if (arg === '--webp' && argv[i + 1]) opts.webp = argv[++i];
     else if (arg === '--langs' && argv[i + 1]) {
       opts.langs = argv[++i]
@@ -429,7 +494,11 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
 
   const manifest = [];
-  if (opts.seed) {
+  if (opts.wiki) {
+    for (const lang of opts.langs) {
+      await captureWikiLang(lang, opts, outDir, manifest);
+    }
+  } else if (opts.seed) {
     const webpOut = opts.webp ? path.resolve(process.cwd(), opts.webp) : null;
     for (const lang of opts.langs) {
       await captureWebsiteLang(lang, opts, outDir, manifest, webpOut);
