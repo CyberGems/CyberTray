@@ -193,7 +193,7 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
   // The stage leaves is-offscreen only on the tray-menu-show event; if that
   // event raced the renderer load the menu stays hidden, so push reveal
   // again (the ready handshake's own call) until window and stage agree.
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     const ready = await app.evaluate(({ BrowserWindow }) => {
       const win = BrowserWindow.getAllWindows().find((w) => {
         if (w.isDestroyed()) return false;
@@ -215,6 +215,12 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
     undefined,
     { timeout: 10000 },
   );
+  // Content assertion: the header documents the build actually captured.
+  const headVersion = await trayPage.evaluate(
+    (v) => (document.querySelector('#head')?.textContent || '').includes(v),
+    `v${pkgVersion}`,
+  );
+  if (!headVersion) throw new Error(`Capture assertion failed: tray header does not show v${pkgVersion}.`);
   // Open the recents flyout like a user hovering the trigger row; the window
   // keeps the app's own geometry (card + flyout), no resize: the ready
   // handler would snap it back and the tight crop beats empty canvas.
@@ -308,6 +314,22 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
     const folderName = lang === 'es' ? 'Desarrollo' : 'Development';
     await page.locator('aside div.group', { hasText: folderName }).first().click();
     await page.waitForTimeout(350);
+    // The label and the folder segments are separate spans; assert that some
+    // compact container shows both, so the check covers the opened folder and
+    // not just the label regardless of the row's internal structure.
+    const crumbOk = await page.evaluate(
+      ({ folder, es }) => {
+        const re = es ? /contenido de la carpeta:/i : /folder contents:/i;
+        return [...document.querySelectorAll('div,header,span')].some((e) => {
+          const t = e.textContent || '';
+          return t.length < 120 && re.test(t) && t.toLowerCase().includes(folder.toLowerCase());
+        });
+      },
+      { folder: folderName, es: lang === 'es' },
+    );
+    if (!crumbOk) {
+      throw new Error(`Capture assertion failed: the breadcrumb does not show the opened folder ${folderName}.`);
+    }
     await capture(page, outDir, `wiki-shelf-folders-${lang}.png`, { lang, view: 'wiki-folders' }, manifest);
 
     // 2. Corner hotspots section inside Settings (General tab).
@@ -315,6 +337,7 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
     if ((await settingsBtn.getAttribute('aria-expanded')) !== 'true') await settingsBtn.click();
     const hotspotsTitle = lang === 'es' ? 'HOTSPOTS DE ESQUINA' : 'CORNER HOTSPOTS';
     const hotspotsHeading = page.getByText(hotspotsTitle, { exact: true }).first();
+    await assertContent(page, hotspotsHeading, hotspotsTitle);
     await hotspotsHeading.scrollIntoViewIfNeeded();
     await page.waitForTimeout(350);
     await capture(page, outDir, `wiki-hotspots-${lang}.png`, { lang, view: 'wiki-hotspots' }, manifest);
@@ -398,6 +421,17 @@ async function configureBounds(app, width = 1280, height = 800) {
   throw new Error('CyberTray main window did not become visible in time.');
 }
 
+const pkgVersion = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'package.json'), 'utf-8')).version;
+
+/** Refuses to publish pixels whose content does not match the running app. */
+async function assertContent(page, locator, what) {
+  try {
+    await locator.first().waitFor({ state: 'visible', timeout: 5000 });
+  } catch {
+    throw new Error(`Capture assertion failed: ${what}.`);
+  }
+}
+
 async function capture(page, outDir, filename, meta, manifest) {
   const target = path.join(outDir, filename);
   await page.waitForTimeout(250);
@@ -460,6 +494,9 @@ async function captureLang(lang, opts, outDir, manifest) {
     page = await waitForMainWindow(app);
     await configureBounds(app, 1280, 800);
     await page.waitForTimeout(450);
+
+    // The seeded shelf must show sample tiles, never an empty placeholder.
+    await assertContent(page, page.getByText('CyberPaste').first(), 'seeded tile CyberPaste');
 
     // 3. Capture shelf and Settings -> Appearance across requested themes.
     for (const theme of opts.themes) {
