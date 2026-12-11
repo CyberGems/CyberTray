@@ -300,13 +300,13 @@ export default function App() {
   const toastSeq = useRef<number>(0);
   const toastTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
 
-  const dismissToast = (id: number) => {
+  const dismissToast = useCallback((id: number) => {
     setToasts(prev => prev.filter(t => t.id !== id));
     const tm = toastTimers.current[id];
     if (tm) { clearTimeout(tm); delete toastTimers.current[id]; }
-  };
+  }, []);
 
-  const pushToast = (
+  const pushToast = useCallback((
     type: ToastType,
     message: string,
     opts?: {
@@ -335,7 +335,7 @@ export default function App() {
       onSecondaryAction: opts?.onSecondaryAction,
     }]);
     toastTimers.current[id] = setTimeout(() => dismissToast(id), duration);
-  };
+  }, [dismissToast]);
 
   const closeImportSync = useCallback(() => setShowImportSync(false), []);
   const openImportSync = useCallback(() => {
@@ -368,7 +368,7 @@ export default function App() {
     } catch {
       pushToast('error', translate('import_undo_error'));
     }
-  }, [refreshListsFromDisk]);
+  }, [refreshListsFromDisk, pushToast]);
 
   const handleImportApplied = useCallback(async (result: { created?: number; updated?: number; removed?: number; undone?: boolean }) => {
     await refreshListsFromDisk();
@@ -384,7 +384,7 @@ export default function App() {
       actionLabel: translate('import_undo_short'),
       onAction: () => { void handleUndoLastImport(); },
     });
-  }, [refreshListsFromDisk, handleUndoLastImport]);
+  }, [refreshListsFromDisk, handleUndoLastImport, pushToast]);
 
   // ── Selección múltiple / borrado en masa ──
   const [selectionMode, setSelectionMode] = useState<boolean>(false);
@@ -717,7 +717,7 @@ export default function App() {
       });
     });
     return () => unsub();
-  }, []);
+  }, [pushToast]);
 
 
   // Helper to get active process info for a shortcut
@@ -827,7 +827,7 @@ export default function App() {
       }));
     });
     return () => unsub();
-  }, []);
+  }, [pushToast]);
 
   useEffect(() => {
     if (!isElectron || !window.electronAPI?.setTrayRecents) return;
