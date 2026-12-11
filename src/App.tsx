@@ -111,7 +111,7 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
   const [configLoaded, setConfigLoaded] = useState<boolean>(false);
   const [booting, setBooting] = useState<boolean>(true);
-  const bootStartedAtRef = useRef<number>(typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const bootStartedAtRef = useRef<number>(0);
   const onboardingCheckedRef = useRef<boolean>(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
   const [iconSortOrder, setIconSortOrder] = useState<'alpha' | 'recent' | 'added'>(
@@ -506,6 +506,16 @@ export default function App() {
     };
   }, []);
 
+  // ── Selección múltiple / borrado en masa ──
+  // Declarado antes del efecto de atajos: ese efecto lo invoca al pulsar Esc.
+  const exitSelectionMode = () => {
+    setSelectionMode(false);
+    setSelectedIds(new Set());
+    setLassoRect(null);
+    lassoStart.current = null;
+    lastSelectedIndex.current = null;
+  };
+
   // Atajos del modo selección: Esc sale, Ctrl/Cmd+A selecciona todo, Delete borra.
   useEffect(() => {
     if (!selectionMode) return;
@@ -608,6 +618,11 @@ export default function App() {
 
   // La pantalla de arranque se queda un instante mínimo aunque la config
   // cargue al instante: sin eso se ve un parpadeo en lugar de una transición.
+  // El instante de arranque se captura aquí, en un efecto, y no al crear el
+  // ref: el argumento de useRef se evalúa en cada render.
+  useEffect(() => {
+    bootStartedAtRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  }, []);
   useEffect(() => {
     if (!configLoaded) {
       // Red de seguridad: si la carga se atasca, no se deja la ventana tapada.
@@ -1470,14 +1485,6 @@ export default function App() {
   };
 
   // ── Selección múltiple / borrado en masa ──
-  const exitSelectionMode = () => {
-    setSelectionMode(false);
-    setSelectedIds(new Set());
-    setLassoRect(null);
-    lassoStart.current = null;
-    lastSelectedIndex.current = null;
-  };
-
   const toggleSelectionMode = () => {
     if (selectionMode) {
       exitSelectionMode();
@@ -1550,7 +1557,11 @@ export default function App() {
 
   // Latest-value ref: the shortcut listener registers once.
   const selectionActionsRef = useRef({ handleSelectAll, handleDeleteSelected });
-  selectionActionsRef.current = { handleSelectAll, handleDeleteSelected };
+  // Se actualiza en un efecto, no en render: asignar refs durante el render
+  // está prohibido por el compilador de React.
+  useEffect(() => {
+    selectionActionsRef.current = { handleSelectAll, handleDeleteSelected };
+  });
 
   // ── Lasso (selección por arrastre) ──
   const handleLassoMouseDown = (e: React.MouseEvent) => {
@@ -1834,8 +1845,11 @@ export default function App() {
   };
 
   // Referencia siempre actualizada: los listeners de IPC se registran una sola
-  // vez y no deben capturar un estado obsoleto.
-  handleTogglePinRef.current = handleTogglePin;
+  // vez y no deben capturar un estado obsoleto. Se asigna en un efecto, no en
+  // render.
+  useEffect(() => {
+    handleTogglePinRef.current = handleTogglePin;
+  });
 
   const handleChangeLanguage = (lang: string) => {
     setLocale(lang);
@@ -1936,7 +1950,9 @@ export default function App() {
   // Los sonidos, sus preload y el listener de lanzamiento viven en useAppSounds.
   const { playCyberBeep, playFolderSound, playLaunchSound, playBlockedSound } = useAppSounds(config);
   const playBlockedSoundRef = useRef(playBlockedSound);
-  playBlockedSoundRef.current = playBlockedSound;
+  useEffect(() => {
+    playBlockedSoundRef.current = playBlockedSound;
+  });
   // Accesos usados hace poco, para la tira de "Recientes".
   const recentShortcuts = useMemo(() => {
     return shortcuts
