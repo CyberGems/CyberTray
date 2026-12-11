@@ -187,6 +187,36 @@ export default function App() {
     localStorage.setItem('cybertray_view_mode', viewMode);
   }, [viewMode]);
 
+  const applyLoadedConfig = useCallback(async (loadedConfig: CyberTrayConfig | null) => {
+    const applied = normalizeLoadedConfig(loadedConfig, appliedConfigRevRef.current);
+    if (!applied || !loadedConfig) return;
+    if (applied.revision) appliedConfigRevRef.current = applied.revision;
+
+    setConfig(applied.effectiveConfig);
+    if (loadedConfig.alwaysOnTop !== undefined) {
+      setIsPinned(loadedConfig.alwaysOnTop);
+    }
+    if (loadedConfig.language) {
+      // Store the resolved bare code, not the raw setting: the UI compares
+      // against registry codes, so a legacy value such as "pt-BR" or "es-ES"
+      // would otherwise render translated but highlight nothing.
+      setLocale(resolveLanguage(loadedConfig.language));
+    }
+    setCategories(applied.sanitizedCategories);
+    setShortcuts(applied.sanitizedShortcuts);
+    shortcutsRef.current = applied.sanitizedShortcuts;
+
+    // La config migrada se devuelve al disco, sin rebotar la recarga al
+    // resto de ventanas.
+    if (applied.needsSchemaUpgrade || applied.needsLegacyDefaults) {
+      await window.electronAPI!.saveConfig({
+        ...applied.effectiveConfig,
+        folderSchemaVersion: FOLDER_SCHEMA_VERSION,
+        categoriesList: applied.sanitizedCategories,
+        shortcutsList: applied.sanitizedShortcuts,
+      }, { broadcastReload: false });
+    }
+  }, []);
   useEffect(() => {
     localStorage.setItem('cybertray_icon_sort', iconSortOrder);
   }, [iconSortOrder]);
@@ -323,7 +353,7 @@ export default function App() {
     } catch {
       // Sin recarga, la próxima apertura de la app sí verá los cambios.
     }
-  }, []);
+  }, [applyLoadedConfig]);
 
   // Deshacer también desde el aviso posterior: el panel del importador se cierra
   // al aplicar, así que si el botón solo viviera ahí habría que reabrirlo y
@@ -533,36 +563,6 @@ export default function App() {
   // Normaliza y aplica una config cargada. El arranque y las recargas
   // posteriores (importar, deshacer) usan este mismo camino: defaults,
   // migraciones heredadas, PIN en claro y revisiones se resuelven igual.
-  const applyLoadedConfig = useCallback(async (loadedConfig: CyberTrayConfig | null) => {
-    const applied = normalizeLoadedConfig(loadedConfig, appliedConfigRevRef.current);
-    if (!applied || !loadedConfig) return;
-    if (applied.revision) appliedConfigRevRef.current = applied.revision;
-
-    setConfig(applied.effectiveConfig);
-    if (loadedConfig.alwaysOnTop !== undefined) {
-      setIsPinned(loadedConfig.alwaysOnTop);
-    }
-    if (loadedConfig.language) {
-      // Store the resolved bare code, not the raw setting: the UI compares
-      // against registry codes, so a legacy value such as "pt-BR" or "es-ES"
-      // would otherwise render translated but highlight nothing.
-      setLocale(resolveLanguage(loadedConfig.language));
-    }
-    setCategories(applied.sanitizedCategories);
-    setShortcuts(applied.sanitizedShortcuts);
-    shortcutsRef.current = applied.sanitizedShortcuts;
-
-    // La config migrada se devuelve al disco, sin rebotar la recarga al
-    // resto de ventanas.
-    if (applied.needsSchemaUpgrade || applied.needsLegacyDefaults) {
-      await window.electronAPI!.saveConfig({
-        ...applied.effectiveConfig,
-        folderSchemaVersion: FOLDER_SCHEMA_VERSION,
-        categoriesList: applied.sanitizedCategories,
-        shortcutsList: applied.sanitizedShortcuts,
-      }, { broadcastReload: false });
-    }
-  }, []);
 
   // Carga Inicial
   useEffect(() => {
@@ -602,7 +602,7 @@ export default function App() {
       });
       return () => unsub();
     }
-  }, []);
+  }, [applyLoadedConfig]);
 
   // La pantalla de arranque se queda un instante mínimo aunque la config
   // cargue al instante: sin eso se ve un parpadeo en lugar de una transición.
@@ -772,6 +772,30 @@ export default function App() {
     return () => unsub();
   }, []);
 
+  const scheduleUsagePersist = useCallback((newShortcuts: LibraryShortcut[], totalLaunches: number) => {
+    pendingUsageRef.current = { shortcuts: newShortcuts, totalLaunches };
+    if (usagePersistTimerRef.current) {
+      clearTimeout(usagePersistTimerRef.current);
+    }
+    usagePersistTimerRef.current = setTimeout(async () => {
+      const pending = pendingUsageRef.current;
+      pendingUsageRef.current = null;
+      usagePersistTimerRef.current = null;
+      if (!pending || !isElectron) return;
+      try {
+        await window.electronAPI!.saveConfig(
+          {
+            ...configRef.current,
+            shortcutsList: pending.shortcuts,
+            totalLaunches: Math.max(pending.totalLaunches, configRef.current?.totalLaunches || 0),
+          },
+          { broadcastReload: false }
+        );
+      } catch (err) {
+        console.error('Error persisting usage stats:', err);
+      }
+    }, 2000);
+  }, []);
   useEffect(() => {
     if (!isElectron || !window.electronAPI?.onShortcutLaunched) return;
     const unsub = window.electronAPI.onShortcutLaunched((payload) => {
@@ -791,7 +815,7 @@ export default function App() {
       scheduleUsagePersist(updated, nextTotal);
     });
     return () => unsub();
-  }, []);
+  }, [scheduleUsagePersist]);
 
   // Un atajo por acceso directo no se pudo registrar (ya está en uso).
   useEffect(() => {
@@ -932,30 +956,6 @@ export default function App() {
     pendingUsageRef.current = null;
   }, []);
 
-  const scheduleUsagePersist = useCallback((newShortcuts: LibraryShortcut[], totalLaunches: number) => {
-    pendingUsageRef.current = { shortcuts: newShortcuts, totalLaunches };
-    if (usagePersistTimerRef.current) {
-      clearTimeout(usagePersistTimerRef.current);
-    }
-    usagePersistTimerRef.current = setTimeout(async () => {
-      const pending = pendingUsageRef.current;
-      pendingUsageRef.current = null;
-      usagePersistTimerRef.current = null;
-      if (!pending || !isElectron) return;
-      try {
-        await window.electronAPI!.saveConfig(
-          {
-            ...configRef.current,
-            shortcutsList: pending.shortcuts,
-            totalLaunches: Math.max(pending.totalLaunches, configRef.current?.totalLaunches || 0),
-          },
-          { broadcastReload: false }
-        );
-      } catch (err) {
-        console.error('Error persisting usage stats:', err);
-      }
-    }, 2000);
-  }, []);
 
   // Persistencia de Atajos y Categorías
   const saveDataToConfig = async (newShortcuts: LibraryShortcut[], newCategories: CyberFolder[]) => {
