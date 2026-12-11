@@ -8,12 +8,14 @@ when it is left in place.
 
 ## How the compiler rules are measured
 
-The full `reactHooks.configs.recommended` set is applied read-only with a
-temporary config outside the repo. It reports the remaining findings without
-failing CI:
+`npm run lint:compiler` applies the full `reactHooks.configs.recommended` set
+read-only through `scripts/lint-compiler.mjs`. It prints a summary per rule and
+always exits 0, so it never fails CI:
 
 ```bash
-npx eslint --no-config-lookup -c <probe-config> src/App.tsx
+npm run lint:compiler                  # summary for src
+npm run lint:compiler -- --list        # one line per finding
+npm run lint:compiler -- src/App.tsx   # limit to a path
 ```
 
 Count the findings before and after a change. A migration is worth it only
@@ -70,5 +72,20 @@ ones in the app are documented in their components:
 | `src/components/ShelfOverlays.tsx` | Measures the menu in a layout effect; the state mirrors DOM geometry that cannot be read during render |
 | `src/components/ShortcutFormModal.tsx` | Resets the drawer state on the closed to open transition, which render cannot observe without storing the previous value |
 
+## Remaining compiler debt
+
+After the latest pass, `src/App.tsx` reports 7 findings, all
+`react-hooks/immutability`:
+
+| Location | Value | Why it is still there |
+| --- | --- | --- |
+| `src/App.tsx:496`, `:988`, `:1269` | `shortcutsRef` | The ref is also mutated inside `applyLoadedConfig`, a callback passed to a hook, so every later mutation is flagged. Removing it means replacing the synchronous ref authority with state or an event-driven update, a behavior change that needs its own round and tests |
+| `src/App.tsx:692` | `playCyberBeep` | Called before the `useAppSounds` declaration; the hook returns values used across a 15k-line component. Fixing it means moving the hook call earlier |
+| `src/App.tsx:1298` | `getFilteredShortcuts` | Declared at the end of the component; moving it up drags the memoized filter chain with it |
+| `src/App.tsx:1563` | `selectionActionsRef` | Latest-value ref assigned in an effect declared after the keydown effect that reads it; the compiler wants the assignment first |
+| `src/App.tsx:1954` | `playBlockedSoundRef` | Same pattern for the blur listener |
+
 The refs, immutability and purity findings of the compiler probe are a
-separate migration and are not part of this guard.
+separate migration and are not part of this guard. The two findings at `:692`
+and `:1298` are runtime-safe (they run inside event handlers, after render)
+but are reported because the compiler cannot prove the ordering.

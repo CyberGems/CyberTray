@@ -25,7 +25,8 @@
     "installer-graphics": "node scripts/generate-installer-graphics.mjs",
     "shots": "node scripts/capture-shots.mjs",
     "demo": "node scripts/record-demo.mjs",
-    "lint:hooks": "eslint src --max-warnings 0"
+    "lint:hooks": "eslint src --max-warnings 0",
+    "lint:compiler": "node scripts/lint-compiler.mjs"
   },
   "build": {
     "artifactBuildStarted": "./scripts/fix-nsis-process-close.mjs",
