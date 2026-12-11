@@ -514,10 +514,10 @@ export default function App() {
         exitSelectionMode();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
         e.preventDefault();
-        handleSelectAll();
+        selectionActionsRef.current.handleSelectAll();
       } else if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && selectedIds.size > 0) {
         e.preventDefault();
-        handleDeleteSelected();
+        selectionActionsRef.current.handleDeleteSelected();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -706,7 +706,7 @@ export default function App() {
     const api = window.electronAPI;
     if (!isElectron || !api?.onAlwaysOnTopBlurAttempt) return;
     const unsub = api.onAlwaysOnTopBlurAttempt(() => {
-      playBlockedSound();
+      playBlockedSoundRef.current();
       setIsPinFlashing(true);
       setTimeout(() => setIsPinFlashing(false), 1200);
       pushToast('info', translate('toast_pinned_stays'), {
@@ -1544,6 +1544,10 @@ export default function App() {
     );
   };
 
+  // Latest-value ref: the shortcut listener registers once.
+  const selectionActionsRef = useRef({ handleSelectAll, handleDeleteSelected });
+  selectionActionsRef.current = { handleSelectAll, handleDeleteSelected };
+
   // ── Lasso (selección por arrastre) ──
   const handleLassoMouseDown = (e: React.MouseEvent) => {
     if (!selectionMode || e.button !== 0) return;
@@ -1927,6 +1931,8 @@ export default function App() {
   };
   // Los sonidos, sus preload y el listener de lanzamiento viven en useAppSounds.
   const { playCyberBeep, playFolderSound, playLaunchSound, playBlockedSound } = useAppSounds(config);
+  const playBlockedSoundRef = useRef(playBlockedSound);
+  playBlockedSoundRef.current = playBlockedSound;
   // Accesos usados hace poco, para la tira de "Recientes".
   const recentShortcuts = useMemo(() => {
     return shortcuts
