@@ -678,12 +678,11 @@ export default function App() {
     }
   };
 
-  // Clear running processes list when the matrix modal is closed to release memory
-  useEffect(() => {
-    if (!showProcessMatrixModal) {
-      setRunningProcesses([]);
-    }
-  }, [showProcessMatrixModal]);
+  // Release the process list as soon as the matrix modal closes.
+  const setProcessMatrixOpen = (open: boolean) => {
+    setShowProcessMatrixModal(open);
+    if (!open) setRunningProcesses([]);
+  };
 
   // Auto-focus search input when shelf becomes visible
   useEffect(() => {
@@ -2266,7 +2265,7 @@ export default function App() {
           </button>
 
           <button
-            onClick={() => { setShowProcessMatrixModal(true); playCyberBeep(); }}
+            onClick={() => { setProcessMatrixOpen(true); playCyberBeep(); }}
             onMouseEnter={(e) => showTooltip(e, translate('tab_process_matrix'), translate('tooltip_process_matrix'), 'rgba(239,68,68,0.5)')}
             onMouseLeave={hideTooltip}
             className="h-8 w-8 bg-red-500/10 border border-red-500/30 hover:border-red-400 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-lg flex items-center justify-center transition-all cursor-pointer"
@@ -2802,7 +2801,7 @@ export default function App() {
 
       <ProcessMatrixModal
         showProcessMatrixModal={showProcessMatrixModal}
-        setShowProcessMatrixModal={setShowProcessMatrixModal}
+        setShowProcessMatrixModal={setProcessMatrixOpen}
         runningProcesses={runningProcesses}
         setRunningProcesses={setRunningProcesses}
         processSearchQuery={processSearchQuery}
