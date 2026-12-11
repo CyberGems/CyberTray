@@ -178,7 +178,9 @@ export default function App() {
   };
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [helpMenuOpen, setHelpMenuOpen] = useState(false);
-  useEffect(() => { if (!isMoreMenuOpen) setHelpMenuOpen(false); }, [isMoreMenuOpen]);
+  // The help submenu only exists inside the More menu; deriving it hides it
+  // in the same render instead of one effect later.
+  const helpMenuVisible = isMoreMenuOpen && helpMenuOpen;
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const [notifications, setNotifications] = useState<NotificationState>(emptyNotificationState);
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
@@ -2361,7 +2363,7 @@ export default function App() {
           <div className="relative" ref={moreMenuRef}>
             <button
               type="button"
-              onClick={() => { setIsMoreMenuOpen(prev => !prev); playCyberBeep(); hideTooltip(); }}
+              onClick={() => { setHelpMenuOpen(false); setIsMoreMenuOpen(prev => !prev); playCyberBeep(); hideTooltip(); }}
               onMouseEnter={(e) => showTooltip(e, translate('tooltip_more'))}
               onMouseLeave={hideTooltip}
               aria-label={translate('tooltip_more')}
@@ -2404,12 +2406,12 @@ export default function App() {
                   <div className="h-px bg-white/10 my-1 mx-1.5" />
 
                   <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                    aria-haspopup="menu" aria-expanded={helpMenuOpen} onClick={() => setHelpMenuOpen(!helpMenuOpen)}>
+                    aria-haspopup="menu" aria-expanded={helpMenuVisible} onClick={() => setHelpMenuOpen(!helpMenuOpen)}>
                     <HelpCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{translate('menu_help')}</span>
                     <ChevronRight className="w-3.5 h-3.5 ml-auto" />
                   </button>
-                  {helpMenuOpen && <div role="menu" aria-label={translate('menu_help')}
+                  {helpMenuVisible && <div role="menu" aria-label={translate('menu_help')}
                     onKeyDown={(event) => { if (event.key === 'ArrowLeft') { setHelpMenuOpen(false); (event.currentTarget.previousElementSibling as HTMLButtonElement)?.focus(); } }}>
                     <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
                       onClick={() => { setIsMoreMenuOpen(false); void window.electronAPI!.starRepository().catch(console.error); }}>
