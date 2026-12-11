@@ -36,22 +36,30 @@ export default function FolderPicker({
     [categories]
   );
 
-  useEffect(() => {
+  // Reset the query on close and expand the selected path on open. Adjusting
+  // state during render is the documented alternative to an effect.
+  const [lastSync, setLastSync] = useState({ open, value });
+  if (lastSync.open !== open || lastSync.value !== value) {
+    setLastSync({ open, value });
     if (!open) {
       setQuery('');
-      return;
-    }
-    const path = getFolderPath(categories, value);
-    setExpandedIds(prev => {
-      const next = new Set(prev);
-      path.forEach(folder => {
-        if (folder.id !== ROOT_FOLDER_ID) next.add(folder.id);
+    } else {
+      const path = getFolderPath(categories, value);
+      setExpandedIds(prev => {
+        const next = new Set(prev);
+        path.forEach(folder => {
+          if (folder.id !== ROOT_FOLDER_ID) next.add(folder.id);
+        });
+        return next;
       });
-      return next;
-    });
+    }
+  }
+
+  useEffect(() => {
+    if (!open) return;
     const id = window.setTimeout(() => searchRef.current?.focus(), 30);
     return () => window.clearTimeout(id);
-  }, [open, categories, value]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
