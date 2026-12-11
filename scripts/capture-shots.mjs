@@ -56,7 +56,7 @@ const WEBSITE_RECENT_TILES = [
 ];
 
 /** The app's own dark canvas (BootLoader background); the tray window is
- * transparent in daily use so captures need it set to avoid white pixels. */
+ * transparent in daily use, so tray captures composite over this color. */
 const WEBSITE_CANVAS_COLOR = '#070b13';
 
 /** Folder names and tile labels follow the capture language, per SUITE-CAPTURES. */
@@ -215,24 +215,24 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
     undefined,
     { timeout: 10000 },
   );
-  // Transparent window over nothing flattens to white; give it the app's
-  // own dark canvas for the gallery background.
-  await app.evaluate(({ BrowserWindow }, color) => {
-    const win = BrowserWindow.getAllWindows().find((w) => {
-      if (w.isDestroyed()) return false;
-      return w.webContents.getURL().includes('tray-menu');
-    });
-    if (!win) return false;
-    win.setBackgroundColor(color);
-    return true;
-  }, WEBSITE_CANVAS_COLOR);
   // Open the recents flyout like a user hovering the trigger row; the window
   // keeps the app's own geometry (card + flyout), no resize: the ready
   // handler would snap it back and the tight crop beats empty canvas.
   await trayPage.hover('[data-flyout-trigger="recents"]');
   await trayPage.waitForSelector('#flyoutRecents:not([aria-hidden="true"])', { state: 'visible', timeout: 5000 });
   await trayPage.waitForTimeout(450);
-  await capture(trayPage, outDir, filename, { lang, view }, manifest);
+  // The tray window is transparent and setBackgroundColor is ignored on
+  // transparent windows, so a raw screenshot lets the desktop shine through.
+  // Capture with alpha and composite over the app's own canvas token.
+  const alphaPath = path.join(outDir, `.tray-alpha-${lang}.png`);
+  await trayPage.screenshot({ path: alphaPath, omitBackground: true });
+  const sharp = (await import('sharp')).default;
+  const finalPath = path.join(outDir, filename);
+  await sharp(alphaPath).flatten({ background: WEBSITE_CANVAS_COLOR }).png().toFile(finalPath);
+  fs.rmSync(alphaPath, { force: true });
+  const stat = fs.statSync(finalPath);
+  manifest.push({ file: filename, lang, view, bytes: stat.size });
+  console.log(`Captured ${filename} (${Math.round(stat.size / 1024)} KB)`);
 }
 
 async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
