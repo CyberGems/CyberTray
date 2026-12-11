@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { _electron as electron } from '@playwright/test';
 
 const SUPPORTED_LANGS = ['en', 'es', 'de', 'fr', 'it', 'pt'];
@@ -145,6 +146,16 @@ async function writeWebsiteSeedConfig(dataDir, lang) {
   return { recentIcons: await recentIconDataUrls() };
 }
 
+/** Moves the real cursor; the tray placement anchors on the cursor when no
+ * tray bounds arrive, which is how captures pick the standard orientation. */
+function moveCursor(point) {
+  execFileSync('powershell.exe', [
+    '-NoProfile',
+    '-Command',
+    `Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(${point.x}, ${point.y})`,
+  ]);
+}
+
 async function waitForTrayWindow(app, timeoutMs = 8000) {
   const started = Date.now();
   for (;;) {
@@ -187,6 +198,13 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
     WEBSITE_RECENTS.map((item, index) => ({ ...item, iconPath: seed.recentIcons[index] })),
   );
   await page.waitForTimeout(400);
+  // SUITE-CAPTURES fixes the tray orientation: card on the left, flyout on
+  // its right, toward the chevrons. The placement picks the side from the
+  // anchor and the Windows tray sits in the right half, so anchor the menu
+  // with the real cursor parked in the left half, then restore it.
+  const work = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().workArea);
+  const savedCursor = await app.evaluate(({ screen }) => screen.getCursorScreenPoint());
+  moveCursor({ x: work.x + Math.round(work.width * 0.25), y: work.y + Math.round(work.height * 0.45) });
   await app.evaluate(() => globalThis.__cybertrayShots?.showTrayMenu());
   const trayPage = await waitForTrayWindow(app);
   await trayPage.waitForLoadState('domcontentloaded');
@@ -221,24 +239,32 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
     `v${pkgVersion}`,
   );
   if (!headVersion) throw new Error(`Capture assertion failed: tray header does not show v${pkgVersion}.`);
-  // Open the recents flyout like a user hovering the trigger row; the window
-  // keeps the app's own geometry (card + flyout), no resize: the ready
-  // handler would snap it back and the tight crop beats empty canvas.
-  await trayPage.hover('[data-flyout-trigger="recents"]');
-  await trayPage.waitForSelector('#flyoutRecents:not([aria-hidden="true"])', { state: 'visible', timeout: 5000 });
-  await trayPage.waitForTimeout(450);
-  // The tray window is transparent and setBackgroundColor is ignored on
-  // transparent windows, so a raw screenshot lets the desktop shine through.
-  // Capture with alpha and composite over the app's own canvas token.
-  const alphaPath = path.join(outDir, `.tray-alpha-${lang}.png`);
-  await trayPage.screenshot({ path: alphaPath, omitBackground: true });
-  const sharp = (await import('sharp')).default;
-  const finalPath = path.join(outDir, filename);
-  await sharp(alphaPath).flatten({ background: WEBSITE_CANVAS_COLOR }).png().toFile(finalPath);
-  fs.rmSync(alphaPath, { force: true });
-  const stat = fs.statSync(finalPath);
-  manifest.push({ file: filename, lang, view, bytes: stat.size });
-  console.log(`Captured ${filename} (${Math.round(stat.size / 1024)} KB)`);
+  const flyoutSide = await trayPage.evaluate(() => document.querySelector('#stage')?.dataset.flyoutSide);
+  if (flyoutSide !== 'right') {
+    throw new Error(`Capture assertion failed: tray flyout side is "${flyoutSide}"; SUITE-CAPTURES fixes card-left / flyout-right.`);
+  }
+  try {
+    // Open the recents flyout like a user hovering the trigger row; the window
+    // keeps the app's own geometry (card + flyout), no resize: the ready
+    // handler would snap it back and the tight crop beats empty canvas.
+    await trayPage.hover('[data-flyout-trigger="recents"]');
+    await trayPage.waitForSelector('#flyoutRecents:not([aria-hidden="true"])', { state: 'visible', timeout: 5000 });
+    await trayPage.waitForTimeout(450);
+    // The tray window is transparent and setBackgroundColor is ignored on
+    // transparent windows, so a raw screenshot lets the desktop shine through.
+    // Capture with alpha and composite over the app's own canvas token.
+    const alphaPath = path.join(outDir, `.tray-alpha-${lang}.png`);
+    await trayPage.screenshot({ path: alphaPath, omitBackground: true });
+    const sharp = (await import('sharp')).default;
+    const finalPath = path.join(outDir, filename);
+    await sharp(alphaPath).flatten({ background: WEBSITE_CANVAS_COLOR }).png().toFile(finalPath);
+    fs.rmSync(alphaPath, { force: true });
+    const stat = fs.statSync(finalPath);
+    manifest.push({ file: filename, lang, view, bytes: stat.size });
+    console.log(`Captured ${filename} (${Math.round(stat.size / 1024)} KB)`);
+  } finally {
+    moveCursor(savedCursor);
+  }
 }
 
 async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
