@@ -82,13 +82,15 @@ Your taskbar runs out of room, the Start menu takes three clicks and the files y
 
 ![CyberTray floating shelf with categorized shortcuts, folder sidebar, search bar, and system telemetry footer](docs/screenshots/main-en.png)
 
-*Shortcut shelf with color-coded folder categories, real application icons, live search, and system telemetry footer.*
+*Shortcut shelf with color-coded folder categories, CyberGems sample tiles, live search, and system telemetry footer.*
 
 ![CyberTray system tray menu with quick shelf toggle, recent shortcuts flyout, settings, and help options](docs/screenshots/tray-menu-en.png)
 
 *Custom themed system tray menu with visibility status, shortcut hotkey badge, and quick recent-shortcuts flyout.*
 
 See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cybertray#screenshots).
+
+Gallery assets regenerate from the running build with `npm run shots`: the default mode captures onboarding, Settings → Appearance and the shelf per language and theme (the shelf is seeded with CyberGems sample data right after the onboarding capture), and `--seed --webp <dir>` produces the website pairs as lossless WebP at 1920x1043 for the main window and 954x773 for the tray menu.
 
 ---
 
