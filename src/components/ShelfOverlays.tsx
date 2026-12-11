@@ -99,7 +99,7 @@ export default function ShelfOverlays({
     if (menuBox && menuBox.left === left && menuBox.top === top
       && menuBox.width === width && menuBox.height === height) return;
     setMenuBox({ left, top, width, height });
-  });
+  }, [shortcutMenu?.visible, shortcutMenu?.x, shortcutMenu?.y, menuBox]);
 
   /** El menú se abrió hacia arriba porque no cabía: el submenú debe crecer en el mismo sentido. */
   const menuFlipped = !!menuBox && (shortcutMenu?.y ?? 0) > menuBox.top;
@@ -149,7 +149,7 @@ export default function ShelfOverlays({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [shortcutMenu]);
+  }, [shortcutMenu, setShortcutMenu]);
 
   return (
     <>
