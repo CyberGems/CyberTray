@@ -633,15 +633,24 @@ export default function App() {
     }
   }, [configLoaded]);
 
-  // Listen to shelf visibility change to suspend/resume process monitoring
+  // Listen to shelf visibility change to suspend/resume process monitoring.
+  // Al ocultarse el panel se cierran los menús y el tooltip: el árbol ya no se
+  // desmonta, así que sin esto reaparecerían abiertos en la siguiente apertura.
+  // Es una reacción al evento, así que se hace aquí y no en un efecto sobre
+  // `isShelfVisible`.
   useEffect(() => {
     if (isElectron) {
       const unsub = window.electronAPI!.onShelfStateChange((visible) => {
         setIsShelfVisible(visible);
+        if (!visible) {
+          setIsMoreMenuOpen(false);
+          setIsNotificationCenterOpen(false);
+          hideTooltip();
+        }
       });
       return () => unsub();
     }
-  }, []);
+  }, [hideTooltip]);
 
   // El modal de importación guarda en memoria el plan escaneado. Si el panel se
   // ocultara al perder el foco, React desmontaría el árbol entero (ver el
@@ -690,15 +699,6 @@ export default function App() {
       searchInputRef.current.focus();
     }
   }, [isShelfVisible]);
-
-  // Al ocultarse el panel se cierran los menús y el tooltip: el árbol ya no se
-  // desmonta, así que sin esto reaparecerían abiertos en la siguiente apertura.
-  useEffect(() => {
-    if (isShelfVisible) return;
-    setIsMoreMenuOpen(false);
-    setIsNotificationCenterOpen(false);
-    hideTooltip();
-  }, [isShelfVisible, hideTooltip]);
 
   // El shelf está anclado: no se oculta al perder el foco. Se avisa (con sonido
   // y destello) y se ofrece desanclarlo, en lugar de dejar al usuario sin
@@ -903,11 +903,14 @@ export default function App() {
   };
   useTelemetryPolling(isShelfVisible, telemetryFetchers);
 
-
-  // Sincronizar tempBgPath cuando cambie en la configuración
-  useEffect(() => {
+  // Sincronizar el borrador de la ruta de fondo cuando cambie en la configuración.
+  // Ajustar el estado durante el render es la alternativa documentada al efecto,
+  // y evita un render extra con el valor viejo.
+  const [syncedBgCustomPath, setSyncedBgCustomPath] = useState(config.bgCustomPath);
+  if (syncedBgCustomPath !== config.bgCustomPath) {
+    setSyncedBgCustomPath(config.bgCustomPath);
     setTempBgPath(config.bgCustomPath || '');
-  }, [config.bgCustomPath]);
+  }
 
   // El menú contextual de los campos de texto lo gestiona TextFieldContextMenu
   // (componente montado más abajo): escucha el documento y cubre todos los
