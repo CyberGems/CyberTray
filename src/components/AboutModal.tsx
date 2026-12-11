@@ -66,9 +66,16 @@ export default function AboutModal({
   const { giveStar, starState, starLabel } = useGitHubStar(() => window.electronAPI!.starRepository());
   const [suitePick, setSuitePick] = useState(pickSuiteApps);
 
-  useEffect(() => {
+  // Refresh the pick when the modal opens. Adjusting state during render is the
+  // documented alternative to an effect that sets state and cascades a render.
+  const [wasAboutOpen, setWasAboutOpen] = useState(showAboutModal);
+  if (wasAboutOpen !== showAboutModal) {
+    setWasAboutOpen(showAboutModal);
     if (showAboutModal) setSuitePick(pickSuiteApps());
-    else hideTooltip();
+  }
+
+  useEffect(() => {
+    if (!showAboutModal) hideTooltip();
   }, [showAboutModal, hideTooltip]);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastHandledSeqRef = useRef(0);
