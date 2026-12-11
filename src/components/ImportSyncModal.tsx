@@ -51,10 +51,14 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
   const [confirmUndo, setConfirmUndo] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  // Latest-value ref: the reset below runs when the modal opens, and listing
+  // the prop would reset the form whenever the parent passes a new array.
+  const initialSourcesRef = useRef(initialSources);
+  initialSourcesRef.current = initialSources;
 
   useEffect(() => {
     if (!open) return;
-    setSources(initialSources.length ? initialSources : DEFAULT_SOURCES);
+    setSources(initialSourcesRef.current.length ? initialSourcesRef.current : DEFAULT_SOURCES);
     setPlan(null);
     setErrors([]);
     setApplyError('');
