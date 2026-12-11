@@ -74,18 +74,15 @@ ones in the app are documented in their components:
 
 ## Remaining compiler debt
 
-After the latest pass, `src/App.tsx` reports 7 findings, all
-`react-hooks/immutability`:
+`src/App.tsx` now reports 0 findings. The app reports 8 in total:
 
-| Location | Value | Why it is still there |
+| Location | Rule | Why it is still there |
 | --- | --- | --- |
-| `src/App.tsx:496`, `:988`, `:1269` | `shortcutsRef` | The ref is also mutated inside `applyLoadedConfig`, a callback passed to a hook, so every later mutation is flagged. Removing it means replacing the synchronous ref authority with state or an event-driven update, a behavior change that needs its own round and tests |
-| `src/App.tsx:692` | `playCyberBeep` | Called before the `useAppSounds` declaration; the hook returns values used across a 15k-line component. Fixing it means moving the hook call earlier |
-| `src/App.tsx:1298` | `getFilteredShortcuts` | Declared at the end of the component; moving it up drags the memoized filter chain with it |
-| `src/App.tsx:1563` | `selectionActionsRef` | Latest-value ref assigned in an effect declared after the keydown effect that reads it; the compiler wants the assignment first |
-| `src/App.tsx:1954` | `playBlockedSoundRef` | Same pattern for the blur listener |
+| `src/components/BackupPanel.tsx:83` | set-state-in-effect | Subscribes to the `backup.onCompleted` IPC event; the list refresh runs in the callback |
+| `src/components/ShelfOverlays.tsx:92` | set-state-in-effect | Measures the menu in a layout effect; the state mirrors DOM geometry |
+| `src/components/ShortcutFormModal.tsx:93` | set-state-in-effect | Resets the drawer state on the closed to open transition |
+| `src/components/ImportSyncModal.tsx:189`, `ProcessMatrixView.tsx:118`, `ShortcutGrid.tsx:207` | incompatible-library | A third-party component (virtualizer) is opaque to the compiler; compilation is skipped, not broken |
+| `src/components/NotificationCenter.tsx:81`, `src/lib/useTelemetryPolling.ts:35` | refs | Refs read during render; each needs its own refactor |
 
 The refs, immutability and purity findings of the compiler probe are a
-separate migration and are not part of this guard. The two findings at `:692`
-and `:1298` are runtime-safe (they run inside event handlers, after render)
-but are reported because the compiler cannot prove the ordering.
+separate migration and are not part of this guard.

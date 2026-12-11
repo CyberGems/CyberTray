@@ -206,7 +206,9 @@ export default function App() {
     }
     setCategories(applied.sanitizedCategories);
     setShortcuts(applied.sanitizedShortcuts);
-    shortcutsRef.current = applied.sanitizedShortcuts;
+    // shortcutsRef se sincroniza con el estado en su efecto espejo: mutarlo
+    // aquí, dentro de un callback pasado a un hook, lo congela para el
+    // compilador de React y marca toda mutación posterior.
 
     // La config migrada se devuelve al disco, sin rebotar la recarga al
     // resto de ventanas.
@@ -516,26 +518,6 @@ export default function App() {
     lastSelectedIndex.current = null;
   };
 
-  // Atajos del modo selección: Esc sale, Ctrl/Cmd+A selecciona todo, Delete borra.
-  useEffect(() => {
-    if (!selectionMode) return;
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-      if (e.key === 'Escape') {
-        exitSelectionMode();
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
-        e.preventDefault();
-        selectionActionsRef.current.handleSelectAll();
-      } else if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && selectedIds.size > 0) {
-        e.preventDefault();
-        selectionActionsRef.current.handleDeleteSelected();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectionMode, selectedIds]);
-
   // Form de Accesos Directos
   const [formName, setFormName] = useState<string>('');
   const [formPath, setFormPath] = useState<string>('');
@@ -686,6 +668,11 @@ export default function App() {
 
   const [isScanningProcesses, setIsScanningProcesses] = useState<boolean>(false);
 
+  // Los sonidos, sus preload y el listener de lanzamiento viven en useAppSounds.
+  // Se declara antes de sus primeros consumidores para no leer valores antes
+  // de su declaración.
+  const { playCyberBeep, playFolderSound, playLaunchSound, playBlockedSound } = useAppSounds(config);
+
   const handleScanProcesses = async () => {
     if (!isElectron) return;
     setIsScanningProcesses(true);
@@ -718,6 +705,10 @@ export default function App() {
   // El shelf está anclado: no se oculta al perder el foco. Se avisa (con sonido
   // y destello) y se ofrece desanclarlo, en lugar de dejar al usuario sin
   // explicación de por qué el panel sigue encima.
+  const playBlockedSoundRef = useRef(playBlockedSound);
+  useEffect(() => {
+    playBlockedSoundRef.current = playBlockedSound;
+  });
   useEffect(() => {
     const api = window.electronAPI;
     if (!isElectron || !api?.onAlwaysOnTopBlurAttempt) return;
@@ -1293,6 +1284,35 @@ export default function App() {
     playCyberBeep();
   };
 
+  // Lista visible (búsqueda, categoría y tipo) antes de sus consumidores.
+  const scopedShortcuts = useMemo(() => {
+    return shortcuts.filter(s => {
+      const matchSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          s.path.toLowerCase().includes(searchQuery.toLowerCase());
+      if (!matchSearch) return false;
+      if (activeCategory === 'favorites') return s.isFavorite === true;
+      if (activeCategory === 'all') return true;
+      return s.category === activeCategory;
+    });
+  }, [shortcuts, searchQuery, activeCategory]);
+
+  const filteredShortcutsList = useMemo(() => {
+    let list = kindFilter === 'all'
+      ? scopedShortcuts
+      : scopedShortcuts.filter(s => classifyShortcut(s) === kindFilter);
+
+    if (iconSortOrder === 'alpha') {
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    } else if (iconSortOrder === 'recent') {
+      list = [...list].sort((a, b) => (b.usageCount || 0) - (a.usageCount || 0));
+    } else if (iconSortOrder === 'added') {
+      list = [...list].sort((a, b) => (b.addedTimestamp || 0) - (a.addedTimestamp || 0));
+    }
+    return list;
+  }, [scopedShortcuts, kindFilter, iconSortOrder]);
+
+  const getFilteredShortcuts = () => filteredShortcutsList;
+
   // Lanzar Todos en la Categoría (Lanzamiento en Grupo)
   const handleLaunchAll = async () => {
     const list = getFilteredShortcuts();
@@ -1689,6 +1709,27 @@ export default function App() {
     });
   };
 
+  // Atajos del modo selección: Esc sale, Ctrl/Cmd+A selecciona todo, Delete borra.
+  // Se declara después del ref que consume y de exitSelectionMode.
+  useEffect(() => {
+    if (!selectionMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (e.key === 'Escape') {
+        exitSelectionMode();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        selectionActionsRef.current.handleSelectAll();
+      } else if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && selectedIds.size > 0) {
+        e.preventDefault();
+        selectionActionsRef.current.handleDeleteSelected();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectionMode, selectedIds]);
+
   const handleCreateFolder = (parentId: string | null) => {
     setNewCatName('');
     setNewCatColor('#3b82f6');
@@ -1947,12 +1988,6 @@ export default function App() {
       );
     }
   };
-  // Los sonidos, sus preload y el listener de lanzamiento viven en useAppSounds.
-  const { playCyberBeep, playFolderSound, playLaunchSound, playBlockedSound } = useAppSounds(config);
-  const playBlockedSoundRef = useRef(playBlockedSound);
-  useEffect(() => {
-    playBlockedSoundRef.current = playBlockedSound;
-  });
   // Accesos usados hace poco, para la tira de "Recientes".
   const recentShortcuts = useMemo(() => {
     return shortcuts
@@ -1961,39 +1996,9 @@ export default function App() {
       .slice(0, 8);
   }, [shortcuts]);
 
-  // Accesos del alcance actual (carpeta + búsqueda) antes de filtrar por tipo:
-  // el menú de tipos necesita sus recuentos reales para no ofrecer filtros
-  // vacíos.
-  const scopedShortcuts = useMemo(() => {
-    return shortcuts.filter(s => {
-      const matchSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          s.path.toLowerCase().includes(searchQuery.toLowerCase());
-      if (!matchSearch) return false;
-      if (activeCategory === 'favorites') return s.isFavorite === true;
-      if (activeCategory === 'all') return true;
-      return s.category === activeCategory;
-    });
-  }, [shortcuts, searchQuery, activeCategory]);
-
-
+  // Accesos del alcance actual (carpeta + búsqueda) definidos arriba; los
+  // recuentos por tipo se calculan aquí porque solo los usa el menú de tipos.
   const kindCounts = useMemo(() => countShortcutKinds(scopedShortcuts), [scopedShortcuts]);
-
-  const filteredShortcutsList = useMemo(() => {
-    let list = kindFilter === 'all'
-      ? scopedShortcuts
-      : scopedShortcuts.filter(s => classifyShortcut(s) === kindFilter);
-
-    if (iconSortOrder === 'alpha') {
-      list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    } else if (iconSortOrder === 'recent') {
-      list = [...list].sort((a, b) => (b.usageCount || 0) - (a.usageCount || 0));
-    } else if (iconSortOrder === 'added') {
-      list = [...list].sort((a, b) => (b.addedTimestamp || 0) - (a.addedTimestamp || 0));
-    }
-    return list;
-  }, [scopedShortcuts, kindFilter, iconSortOrder]);
-
-  const getFilteredShortcuts = () => filteredShortcutsList;
 
   // Variables defensivas contra configuraciones anteriores (fallback defaults)
   const bgType = config.bgType || 'solid';
