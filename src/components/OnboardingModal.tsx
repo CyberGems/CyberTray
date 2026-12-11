@@ -54,15 +54,19 @@ export default function OnboardingModal({
 
   useModalAccessibility(modalRef, open, onFinish);
 
-  // Al reabrirse desde Ajustes el asistente vuelve a empezar.
-  useEffect(() => {
-    if (!open) return;
-    setStep(0);
-    setError('');
-    setResult(null);
-    setBusy(false);
-    setProgress({ completed: 0, total: 0 });
-  }, [open]);
+  // Al reabrirse desde Ajustes el asistente vuelve a empezar. Adjusting state
+  // during render is the documented alternative to an effect that sets state.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setStep(0);
+      setError('');
+      setResult(null);
+      setBusy(false);
+      setProgress({ completed: 0, total: 0 });
+    }
+  }
 
   useEffect(() => {
     if (!open || !isElectron) return;
