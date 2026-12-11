@@ -22,6 +22,7 @@ import FolderTree from './components/FolderTree';
 import NotificationCenter from './components/NotificationCenter';
 import TypeFilterMenu from './components/TypeFilterMenu';
 import { classifyShortcut, countShortcutKinds, isStoreAppId, type ShortcutKindFilter } from './lib/shortcutKind';
+import { isDeadZoneClick } from './lib/deadZoneClick';
 import { emptyNotificationState, type NotificationState } from './lib/notificationCenter';
 import type { PendingUpdate } from './lib/update';
 import {
@@ -1726,45 +1727,15 @@ export default function App() {
     if (selectionMode) return;
     if (!config.hideOnDeadZoneClick) return;
 
-    const target = e.target as HTMLElement;
-
-    // Sidebar, header, dock, and other chrome are not dead zone.
-    if (target.closest('[data-no-dead-zone]')) {
-      return;
-    }
-
-    // Check if the click is on/within any interactive control
-    if (target.closest('button, input, select, textarea, [role="button"], a, input[type="range"], .cyber-panel-glow')) {
-      return;
-    }
-
-    // Check if the click is inside any overlay, modal, context menu or settings panel
-    if (target.closest('.fixed, .absolute, [class*="context-menu"], [class*="modal"], [class*="Settings"]')) {
+    // Chrome, controls, overlays and scrollbars are not dead zone; the
+    // predicate lives in lib/deadZoneClick so the rules stay unit-tested.
+    if (!isDeadZoneClick(e.target as HTMLElement, { clientX: e.clientX, clientY: e.clientY })) {
       return;
     }
 
     // Check if any overlays/menus/settings are currently open
     if (showSettings || shortcutModal.open || newCatModal || renameCatModal.open || categoryMenu?.visible || isMoreMenuOpen) {
       return;
-    }
-
-    // Detect if scrollbar was clicked (prevent hiding when scrolling)
-    const rect = target.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const clickY = e.clientY - rect.top;
-
-    if (target.scrollHeight > target.clientHeight) {
-      const scrollbarWidth = target.offsetWidth - target.clientWidth;
-      if (scrollbarWidth > 0 && clickX >= target.clientWidth) {
-        return; // Click on vertical scrollbar
-      }
-    }
-
-    if (target.scrollWidth > target.clientWidth) {
-      const scrollbarHeight = target.offsetHeight - target.clientHeight;
-      if (scrollbarHeight > 0 && clickY >= target.clientHeight) {
-        return; // Click on horizontal scrollbar
-      }
     }
 
     // If pinned, flash the pin instead of hiding
