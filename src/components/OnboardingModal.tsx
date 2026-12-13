@@ -243,6 +243,7 @@ export default function OnboardingModal({
                         <button
                           key={option.key}
                           onClick={() => toggleChoice(option.key)}
+                          aria-pressed={active}
                           disabled={busy}
                           className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-50 ${active ? 'border-cyan-500/50 bg-cyan-500/5' : 'border-slate-800 hover:border-slate-700'}`}
                         >
