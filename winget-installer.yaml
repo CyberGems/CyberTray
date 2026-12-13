@@ -2,7 +2,8 @@
 PackageIdentifier: CyberGems.CyberTray
 PackageVersion: {{VERSION}}
 InstallerType: nullsoft
-Scope: user
+Scope: machine
+ElevationRequirement: elevationRequired
 InstallModes:
 - interactive
 - silent
