@@ -23,8 +23,8 @@ const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
  * WebP at fixed gallery dimensions (1920x1043 and 954x773). `--seed` fills a
  * throwaway profile with CyberGems-branded sample data (a nested folder tree,
  * a full grid of shortcuts and original vector icons) over the maintainer's own
- * visual settings, then expands the folders sidebar and captures the dark and
- * Light main shots plus both tray menus per language; `--webp <dir>` also
+ * visual settings, then expands the folders sidebar and captures the dark,
+ * Light and Gray main shots plus both tray menus per language; `--webp <dir>` also
  * writes the published WebP set into that directory. The default gallery mode seeds the
  * same profile after the onboarding capture, so theme shots show a rich shelf
  * instead of an empty placeholder state. `--wiki` captures the wiki context set
@@ -297,6 +297,7 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
   for (const [src, dst, view] of [
     [`main-${lang}.png`, `main-${lang}.webp`, 'main'],
     [`main-light-${lang}.png`, `main-light-${lang}.webp`, 'main'],
+    [`main-gray-${lang}.png`, `main-gray-${lang}.webp`, 'main'],
     [`tray-menu-${lang}.png`, `tray-menu-${lang}.webp`, 'tray-menu'],
     [`tray-menu-light-${lang}.png`, `tray-menu-light-${lang}.webp`, 'tray-menu'],
   ]) {
@@ -465,6 +466,11 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     // seeded shelf with the Light surface and the Light artwork preset.
     await applyLiveSurface(page, 'light');
     await capture(page, outDir, `main-light-${lang}.png`, { lang, view: 'website-main-light' }, manifest);
+    await applyLiveSurface(page, 'default');
+
+    // Gray twin of the hero: the third suite surface, same seeded shelf.
+    await applyLiveSurface(page, 'gray');
+    await capture(page, outDir, `main-gray-${lang}.png`, { lang, view: 'website-main-gray' }, manifest);
     await applyLiveSurface(page, 'default');
 
     const darkTrayPage = await captureTrayMenuScene(app, page, seed, lang, outDir, manifest, `tray-menu-${lang}.png`, 'website-tray-menu');
