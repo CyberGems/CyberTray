@@ -22,8 +22,8 @@ const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
  * keeps the app's own geometry with the flyout open; both publish as lossless
  * WebP at fixed gallery dimensions (1920x1043 and 954x773). `--seed` fills a
  * throwaway profile with CyberGems-branded sample data so the shelf is rich,
- * then captures main + tray per language; `--webp <dir>` also writes the
- * published WebP pair into that directory. The default gallery mode seeds the
+ * then captures the dark and Light main shots plus the tray per language;
+ * `--webp <dir>` also writes the published WebP set into that directory. The default gallery mode seeds the
  * same profile after the onboarding capture, so theme shots show a rich shelf
  * instead of an empty placeholder state. `--wiki` captures the wiki context set
  * per language: folder contents, corner hotspots, the Appearance panel in Light
@@ -174,6 +174,7 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
   fs.mkdirSync(webpOut, { recursive: true });
   for (const [src, dst, view] of [
     [`main-${lang}.png`, `main-${lang}.webp`, 'main'],
+    [`main-light-${lang}.png`, `main-light-${lang}.webp`, 'main'],
     [`tray-menu-${lang}.png`, `tray-menu-${lang}.webp`, 'tray-menu'],
   ]) {
     const inPath = path.join(outDir, src);
@@ -269,6 +270,23 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
   }
 }
 
+/**
+ * Switches the live surface through the renderer's own config API and waits for
+ * the root element to report it, so a silently ignored change cannot publish a
+ * dark file under a Light name.
+ */
+async function applyLiveSurface(page, surface) {
+  await page.evaluate(async (value) => {
+    await window.electronAPI.saveConfig({ surfaceTheme: value });
+  }, surface);
+  await page.waitForFunction(
+    (value) => document.querySelector('[data-surface]')?.getAttribute('data-surface') === value,
+    surface,
+    { timeout: 8000 },
+  );
+  await page.waitForTimeout(400);
+}
+
 async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), `cybertray-site-${lang}-`));
   const seed = await writeWebsiteSeedConfig(dataDir, lang);
@@ -299,6 +317,13 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     await page.locator('input').first().waitFor({ state: 'visible', timeout: 10000 });
 
     await capture(page, outDir, `main-${lang}.png`, { lang, view: 'website-main' }, manifest);
+
+    // Light twin of the hero: the app page lists both, so it carries the same
+    // seeded shelf with the Light surface and the Light artwork preset.
+    await applyLiveSurface(page, 'light');
+    await capture(page, outDir, `main-light-${lang}.png`, { lang, view: 'website-main-light' }, manifest);
+    await applyLiveSurface(page, 'default');
+
     await captureTrayMenuScene(app, page, seed, lang, outDir, manifest, `tray-menu-${lang}.png`, 'website-tray-menu');
 
     if (webpOut) await exportWebsiteWebp(outDir, webpOut, lang);
