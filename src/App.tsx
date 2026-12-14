@@ -2106,7 +2106,7 @@ export default function App() {
       </div>
 
       {/* ── BARRA SUPERIOR ── */}
-      <header data-no-dead-zone className="h-12 shrink-0 border-b border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-3 px-2 sm:px-4 bg-slate-950/75 backdrop-blur-md z-20 overflow-x-hidden">
+      <header data-no-dead-zone className="h-12 shrink-0 border-b border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-3 px-2 sm:px-4 bg-slate-950/75 backdrop-blur-md z-20">
         <button
           type="button"
           onClick={() => { setShowAboutModal(true); playCyberBeep(); hideTooltip(); }}
