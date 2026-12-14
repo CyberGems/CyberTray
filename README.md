@@ -173,7 +173,6 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 - **Backup & Restore**: Export/import configuration as JSON (with embedded icons)
 - **In-app Updates**: Check, download, and install from About via GitHub Releases (`electron-updater`). Auto-check on boot notifies you; install is always confirmed.
 - **Six languages**: Complete interface in English, Spanish, German, French, Italian and Portuguese (Brazil)
-- German, French, Italian and Portuguese (Brazil) have no native reviewer on record, so treat their wording as unverified.
 - **Accessible by design**: Visible focus, real dialogs, screen reader announcements and full keyboard control
 
 ---
