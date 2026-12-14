@@ -766,3 +766,17 @@ html[data-surface="light"] [data-tooltip]::after {
 html[data-surface="light"] .head:hover .head-title { color: #1f2733; }
 html[data-surface="light"] .head:hover .head-title-accent { color: var(--accent); }
 html[data-surface="light"] .head:hover .head-ver { color: #475569; }
+/* Keyboard focus mirrors the hover styling, so it needs the same ink. */
+html[data-surface="light"] .head:focus-visible .head-title { color: #1f2733; }
+html[data-surface="light"] .head:focus-visible .head-title-accent { color: var(--accent); }
+html[data-surface="light"] .head:focus-visible .head-ver { color: #475569; }
+/* Hover paints a pale accent wash on this surface, so the row keeps the dark
+   ink instead of the white used on the dark cards. */
+html[data-surface="light"] .item:hover,
+html[data-surface="light"] .item:focus-visible,
+html[data-surface="light"] .item.is-flyout-open,
+html[data-surface="light"] .item:hover .item-name,
+html[data-surface="light"] .item:focus-visible .item-name { color: #1f2733; }
+html[data-surface="light"] .item-danger:hover { color: #b91c1c; }
+html[data-surface="light"] .back-btn:hover { color: var(--accent); }
+html[data-surface="light"] .suite-brand-mark:hover .suite-brand-name { color: #1f2733; }
