@@ -191,7 +191,7 @@
   "app_surface_default": "Padrão",
   "app_surface_gray": "Cinza",
   "app_surface_light": "Claro",
-  "app_bg_light_disabled": "Os fundos personalizados são ignorados com a superfície Clara ativa. Eles retornam com Padrão ou Cinza.",
+  "app_bg_light_disabled": "Os fundos de imagem são ignorados com a superfície Clara ativa. Os gradientes incluem variantes claras.",
   "preset_cyan": "Ciano",
   "preset_purple": "Roxo",
   "preset_amber": "Âmbar",

@@ -582,6 +582,8 @@ html[data-surface="light"] .check-box {
 }
 html[data-surface="light"] .btn-ghost { background: rgba(31, 39, 51, 0.04); }
 html[data-surface="light"] .btn-ghost:hover { background: rgba(31, 39, 51, 0.08); }
+html[data-surface="light"] .btn-accent { color: #ffffff; }
+html[data-surface="light"] .check-box { color: #ffffff; }
 html[data-surface="light"] .caret-badge {
   background: rgba(31, 39, 51, 0.05);
   border-color: rgba(100, 116, 139, 0.25);

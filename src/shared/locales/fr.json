@@ -191,7 +191,7 @@
   "app_surface_default": "Par défaut",
   "app_surface_gray": "Gris",
   "app_surface_light": "Clair",
-  "app_bg_light_disabled": "Les arrière-plans personnalisés sont ignorés lorsque la surface Claire est active. Ils reviennent avec Par défaut ou Gris.",
+  "app_bg_light_disabled": "Les arrière-plans image sont ignorés lorsque la surface Claire est active. Les dégradés incluent des variantes claires.",
   "preset_cyan": "Cyan",
   "preset_purple": "Violet",
   "preset_amber": "Ambre",

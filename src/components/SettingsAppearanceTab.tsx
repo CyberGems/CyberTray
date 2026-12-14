@@ -169,10 +169,10 @@ export default function SettingsAppearanceTab({
                       </div>
                     </div>
 
-                    {/* Selector de Tipo de Fondo. In the Light surface the
-                        custom background is ignored at render time, so its
-                        controls are disabled here; the stored choice is kept. */}
-                    <fieldset disabled={surfaceTheme === 'light'} className="space-y-8 disabled:opacity-60">
+                    {/* Selector de Tipo de Fondo. In the Light surface, image
+                        backgrounds are ignored at render time (gradients have
+                        Light variants), so image controls are disabled here;
+                        the stored choice is kept. */}
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5">
                       <SectionHead icon={ImageIcon} title={translate('app_bg_type')} />
                       {surfaceTheme === 'light' && (
@@ -185,9 +185,10 @@ export default function SettingsAppearanceTab({
                         ].map((type) => (
                           <button
                             key={type.id}
+                            disabled={type.id === 'image' && surfaceTheme === 'light'}
                             onClick={() => { handleUpdateConfigSetting('bgType', type.id); playCyberBeep(); }}
                             aria-pressed={config.bgType === type.id}
-                            className={`py-2 px-3 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                            className={`py-2 px-3 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
                               config.bgType === type.id 
                                 ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' 
                                 : 'border-slate-900 text-slate-500 hover:border-slate-800'
@@ -206,22 +207,22 @@ export default function SettingsAppearanceTab({
                         <SectionHead icon={Palette} title={translate('app_bg_gradients')} desc={translate('app_bg_gradients_desc')} />
                         <div className="grid grid-cols-2 gap-3">
                           {[
-                            { id: 'preset-1', name: translate('app_bg_gradient_cyan'), css: 'bg-gradient-to-br from-[#061826] via-[#070b13] to-[#042f40] border-cyan-800' },
-                            { id: 'preset-2', name: translate('app_bg_gradient_purple'), css: 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b] border-purple-800' },
-                            { id: 'preset-3', name: translate('app_bg_gradient_amber'), css: 'bg-gradient-to-br from-[#1c0d02] via-[#070b13] to-[#3a1a03] border-amber-800' },
-                            { id: 'preset-4', name: translate('app_bg_gradient_crimson'), css: 'bg-gradient-to-br from-[#1c0202] via-[#070b13] to-[#3d0303] border-red-950' }
+                            { id: 'preset-1', name: translate('app_bg_gradient_cyan'), css: 'bg-gradient-to-br from-[#061826] via-[#070b13] to-[#042f40] border-cyan-800', lightCss: 'bg-gradient-to-br from-[#d9ecf7] via-[#eef1f6] to-[#c4e2f2] border-cyan-700/40' },
+                            { id: 'preset-2', name: translate('app_bg_gradient_purple'), css: 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b] border-purple-800', lightCss: 'bg-gradient-to-br from-[#eaddfa] via-[#eef1f6] to-[#d8c6f5] border-purple-700/40' },
+                            { id: 'preset-3', name: translate('app_bg_gradient_amber'), css: 'bg-gradient-to-br from-[#1c0d02] via-[#070b13] to-[#3a1a03] border-amber-800', lightCss: 'bg-gradient-to-br from-[#f9ecca] via-[#eef1f6] to-[#f3dfae] border-amber-700/40' },
+                            { id: 'preset-4', name: translate('app_bg_gradient_crimson'), css: 'bg-gradient-to-br from-[#1c0202] via-[#070b13] to-[#3d0303] border-red-950', lightCss: 'bg-gradient-to-br from-[#f9e2dc] via-[#eef1f6] to-[#f3cec6] border-red-700/40' }
                           ].map((gradient) => (
                             <button
                               key={gradient.id}
                               onClick={() => { handleUpdateConfigSetting('bgGradient', gradient.id); playCyberBeep(); }}
                               aria-pressed={config.bgGradient === gradient.id}
-                              className={`h-16 rounded-xl border flex flex-col justify-end p-2.5 text-left transition-all relative overflow-hidden cursor-pointer group ${gradient.css} ${
+                              className={`h-16 rounded-xl border flex flex-col justify-end p-2.5 text-left transition-all relative overflow-hidden cursor-pointer group ${surfaceTheme === 'light' ? gradient.lightCss : gradient.css} ${
                                 config.bgGradient === gradient.id 
                                   ? 'ring-2 ring-[var(--neon-glow-color)] border-white scale-[1.02] shadow-[0_0_10px_var(--neon-glow-color-raw)]' 
                                   : 'hover:scale-[1.01]'
                               }`}
                             >
-                              <span className="text-[9px] font-cyber font-extrabold text-white tracking-widest group-hover:text-[var(--neon-glow-color)] transition-colors">{gradient.name}</span>
+                              <span className={`text-[9px] font-cyber font-extrabold tracking-widest group-hover:text-[var(--neon-glow-color)] transition-colors ${surfaceTheme === 'light' ? 'text-slate-700' : 'text-white'}`}>{gradient.name}</span>
                             </button>
                           ))}
                         </div>
@@ -229,7 +230,7 @@ export default function SettingsAppearanceTab({
                     )}
 
                     {config.bgType === 'image' && (
-                      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
+                      <fieldset disabled={surfaceTheme === 'light'} className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4 disabled:opacity-60">
                         <SectionHead icon={ImageIcon} title={translate('app_bg_preset_images')} desc={translate('app_bg_preset_images_desc')} />
                         
                         {/* Presets Grid */}
@@ -281,7 +282,7 @@ export default function SettingsAppearanceTab({
                             </button>
                           </div>
                         </div>
-                      </div>
+                      </fieldset>
                     )}
 
                     {/* Sliders de Transparencia y/o Desenfoque */}
@@ -299,6 +300,7 @@ export default function SettingsAppearanceTab({
                               min="10"
                               max="100"
                               value={config.opacity}
+                              disabled={surfaceTheme === 'light'}
                               aria-label={translate('app_opacity')}
                               onChange={(e) => handleUpdateConfigSetting('opacity', parseInt(e.target.value))}
                               className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-lg cursor-pointer"
@@ -324,7 +326,6 @@ export default function SettingsAppearanceTab({
                         </div>
 
                       </div>
-                    </fieldset>
 
                   </div>
                 
