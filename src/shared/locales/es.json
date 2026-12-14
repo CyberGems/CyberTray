@@ -191,7 +191,6 @@
   "app_surface_default": "Predeterminado",
   "app_surface_gray": "Gris",
   "app_surface_light": "Claro",
-  "app_bg_light_disabled": "Los fondos de imagen se ignoran con la superficie Clara activa. Los degradados incluyen variantes claras.",
   "preset_cyan": "Cian",
   "preset_purple": "Púrpura",
   "preset_amber": "Ámbar",

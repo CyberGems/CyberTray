@@ -187,7 +187,6 @@
   "app_surface_default": "Default",
   "app_surface_gray": "Gray",
   "app_surface_light": "Light",
-  "app_bg_light_disabled": "Image backgrounds are ignored while the Light surface is active. Gradient presets include Light variants.",
   "preset_cyan": "Cyan",
   "preset_purple": "Purple",
   "preset_amber": "Amber",

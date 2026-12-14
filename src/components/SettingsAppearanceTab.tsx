@@ -169,15 +169,11 @@ export default function SettingsAppearanceTab({
                       </div>
                     </div>
 
-                    {/* Selector de Tipo de Fondo. In the Light surface, image
-                        backgrounds are ignored at render time (gradients have
-                        Light variants), so image controls are disabled here;
-                        the stored choice is kept. */}
+                    {/* Selector de Tipo de Fondo. Both types render under every
+                        surface: gradients have Light variants and images get a
+                        paler treatment in Light (see App background layer). */}
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5">
                       <SectionHead icon={ImageIcon} title={translate('app_bg_type')} />
-                      {surfaceTheme === 'light' && (
-                        <p className="text-[11px] leading-relaxed text-amber-400 border border-amber-500/30 bg-amber-500/10 rounded-lg px-3 py-2 mb-3">{translate('app_bg_light_disabled')}</p>
-                      )}
                       <div className="grid grid-cols-2 gap-2">
                         {[
                           { id: 'gradient', name: translate('app_bg_type_gradient'), icon: Palette },
@@ -185,7 +181,6 @@ export default function SettingsAppearanceTab({
                         ].map((type) => (
                           <button
                             key={type.id}
-                            disabled={type.id === 'image' && surfaceTheme === 'light'}
                             onClick={() => { handleUpdateConfigSetting('bgType', type.id); playCyberBeep(); }}
                             aria-pressed={config.bgType === type.id}
                             className={`py-2 px-3 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -230,16 +225,16 @@ export default function SettingsAppearanceTab({
                     )}
 
                     {config.bgType === 'image' && (
-                      <fieldset disabled={surfaceTheme === 'light'} className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4 disabled:opacity-60">
+                      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
                         <SectionHead icon={ImageIcon} title={translate('app_bg_preset_images')} desc={translate('app_bg_preset_images_desc')} />
                         
                         {/* Presets Grid */}
                         <div className="grid grid-cols-2 gap-3">
                           {[
-                            { id: 'preset-1', name: translate('preset_cyan'), path: 'backgrounds/cyber_bg_1.png' },
-                            { id: 'preset-2', name: translate('preset_purple'), path: 'backgrounds/cyber_bg_2.png' },
-                            { id: 'preset-3', name: translate('preset_amber'), path: 'backgrounds/cyber_bg_3.png' },
-                            { id: 'preset-4', name: translate('preset_emerald'), path: 'backgrounds/cyber_bg_4.png' }
+                            { id: 'preset-1', name: translate('preset_cyan'), path: `backgrounds/cyber_bg_${surfaceTheme === 'light' ? 'light_' : ''}1.png` },
+                            { id: 'preset-2', name: translate('preset_purple'), path: `backgrounds/cyber_bg_${surfaceTheme === 'light' ? 'light_' : ''}2.png` },
+                            { id: 'preset-3', name: translate('preset_amber'), path: `backgrounds/cyber_bg_${surfaceTheme === 'light' ? 'light_' : ''}3.png` },
+                            { id: 'preset-4', name: translate('preset_emerald'), path: `backgrounds/cyber_bg_${surfaceTheme === 'light' ? 'light_' : ''}4.png` }
                           ].map((img) => (
                             <BackgroundPreset
                               key={img.id}
@@ -282,7 +277,7 @@ export default function SettingsAppearanceTab({
                             </button>
                           </div>
                         </div>
-                      </fieldset>
+                      </div>
                     )}
 
                     {/* Sliders de Transparencia y/o Desenfoque */}
@@ -300,7 +295,6 @@ export default function SettingsAppearanceTab({
                               min="10"
                               max="100"
                               value={config.opacity}
-                              disabled={surfaceTheme === 'light'}
                               aria-label={translate('app_opacity')}
                               onChange={(e) => handleUpdateConfigSetting('opacity', parseInt(e.target.value))}
                               className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-lg cursor-pointer"

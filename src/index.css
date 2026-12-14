@@ -555,6 +555,13 @@ textarea:focus-visible,
   background: linear-gradient(to bottom, #1b1b1e, #101012);
   box-shadow: 0 0 40px rgba(212, 212, 216, 0.1);
 }
+.preset-overlay {
+  background: linear-gradient(to top, rgb(2 6 23 / 0.92), rgb(2 6 23 / 0.3) 45%, transparent);
+}
+[data-surface="light"] .preset-overlay {
+  background: linear-gradient(to top, rgb(238 241 246 / 0.85), rgb(238 241 246 / 0.25) 45%, transparent);
+}
+
 [data-surface="light"] .about-panel {
   background: linear-gradient(to bottom, #ffffff, #eef1f6);
   box-shadow: 0 12px 40px rgba(31, 39, 51, 0.18);
