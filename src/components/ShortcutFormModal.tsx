@@ -184,6 +184,8 @@ export default function ShortcutFormModal({
                   <button
                     type="button"
                     onClick={() => setAdvancedOpen(false)}
+                    aria-label={translate('app_advanced_hide')}
+                    aria-expanded={advancedOpen}
                     onMouseEnter={(e) => showTooltip(e, translate('app_advanced_hide'))}
                     onMouseLeave={hideTooltip}
                     className="p-1.5 rounded-lg text-slate-400 hover:text-[var(--logo-accent)] hover:bg-cyan-500/10 transition-colors shrink-0 cursor-pointer"
@@ -241,6 +243,7 @@ export default function ShortcutFormModal({
                         <p className="text-[11px] text-slate-500 leading-snug">{translate('app_delay_desc')}</p>
                         <input
                           type="number"
+                          aria-label={translate('app_delay_title')}
                           min={0}
                           max={60}
                           value={formDelay}
@@ -258,6 +261,7 @@ export default function ShortcutFormModal({
                       <p className="text-[11px] text-slate-500 leading-snug">{translate('app_args_desc')}</p>
                       <input
                         type="text"
+                        aria-label={translate('app_args_title')}
                         value={formArgs}
                         onChange={(e) => setFormArgs(e.target.value)}
                         placeholder={translate('app_args_placeholder')}
@@ -274,6 +278,7 @@ export default function ShortcutFormModal({
                       <div className="flex gap-2">
                         <input
                           type="text"
+                          aria-label={translate('app_cwd_title')}
                           value={formCwd}
                           onChange={(e) => setFormCwd(e.target.value)}
                           placeholder={translate('app_cwd_placeholder')}
@@ -288,7 +293,7 @@ export default function ShortcutFormModal({
                               if (selected) setFormCwd(selected);
                             }}
                             className="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-slate-300 hover:text-white hover:border-cyan-500/30 transition-all cursor-pointer shrink-0"
-                            title={translate('app_cwd_browse')}
+                            aria-label={translate('app_cwd_browse')}
                           >
                             <FolderOpen className="w-4 h-4" />
                           </button>
@@ -358,6 +363,8 @@ export default function ShortcutFormModal({
                   <button
                     type="button"
                     onClick={() => setAdvancedOpen(prev => !prev)}
+                    aria-label={advancedOpen ? translate('app_advanced_hide') : translate('app_advanced_show')}
+                    aria-expanded={advancedOpen}
                     onMouseEnter={(e) => showTooltip(e, advancedOpen ? translate('app_advanced_hide') : translate('app_advanced_show'))}
                     onMouseLeave={hideTooltip}
                     className={`p-1.5 rounded-lg border transition-all shrink-0 focus:outline-none cursor-pointer ${
@@ -373,6 +380,7 @@ export default function ShortcutFormModal({
                 <button
                   type="button"
                   onClick={close}
+                  aria-label={translate('close_btn')}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none shrink-0 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
@@ -410,8 +418,9 @@ export default function ShortcutFormModal({
                 {!isBatch && (
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs font-bold text-slate-400 tracking-wider mb-2 block">{translate('app_field_name')}</label>
+                      <label htmlFor="shortcut-form-name" className="text-xs font-bold text-slate-400 tracking-wider mb-2 block">{translate('app_field_name')}</label>
                       <input
+                        id="shortcut-form-name"
                         type="text"
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
@@ -422,9 +431,10 @@ export default function ShortcutFormModal({
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold text-slate-400 tracking-wider mb-2 block">{translate('app_field_path')}</label>
+                      <label htmlFor="shortcut-form-path" className="text-xs font-bold text-slate-400 tracking-wider mb-2 block">{translate('app_field_path')}</label>
                       <div className="flex gap-2">
                         <input
+                          id="shortcut-form-path"
                           type="text"
                           value={formPath}
                           onChange={(e) => setFormPath(e.target.value)}
@@ -478,6 +488,7 @@ export default function ShortcutFormModal({
                               }}
                                 onMouseEnter={(e) => showTooltip(e, translate('app_browse'))}
                               onMouseLeave={hideTooltip}
+                              aria-label={translate('app_browse')}
                               className="flex items-center justify-center bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors border border-white/5 shrink-0 outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/40"
                             >
                               <Upload className="w-4 h-4" />

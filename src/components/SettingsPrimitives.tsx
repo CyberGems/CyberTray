@@ -43,7 +43,7 @@ export function SectionHead({
       <Icon className="w-4 h-4 text-slate-500 mt-px shrink-0" />
       <div className="min-w-0">
         <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{title}</h4>
-        {desc && <p className="text-xs text-slate-500 mt-1">{desc}</p>}
+        {desc && <p className="text-xs text-slate-400 mt-1">{desc}</p>}
       </div>
     </div>
   );
@@ -133,7 +133,7 @@ export function ActionRow({
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0">
           <h4 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight">{title}</h4>
-          <p className="text-xs text-slate-500 mt-1 leading-relaxed">{desc}</p>
+          <p className="text-xs text-slate-400 mt-1 leading-relaxed">{desc}</p>
         </div>
       </div>
       {children}

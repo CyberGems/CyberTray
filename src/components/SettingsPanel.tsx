@@ -131,7 +131,7 @@ export default function SettingsPanel({
               <div className="flex flex-1 min-h-0">
                 {/* Raíl de pestañas */}
                 <div className="w-48 border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
-                  <div className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+                  <div role="tablist" aria-label={translate('settings_title')} className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar">
 
                     {([
                       ['general', translate('tab_general'), Keyboard],
@@ -142,7 +142,8 @@ export default function SettingsPanel({
                       <button
                         key={id}
                         onClick={() => { setSettingsTab(id); playFolderSound(); }}
-                        aria-current={settingsTab === id ? 'page' : undefined}
+                        role="tab"
+                        aria-selected={settingsTab === id}
                         className={`flex items-center gap-2.5 px-4 py-3.5 text-[11px] font-cyber font-bold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
                           settingsTab === id
                             ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
@@ -183,7 +184,7 @@ export default function SettingsPanel({
               </div>
 
               {/* Contenido de la pestaña */}
-              <div className="p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8">
+              <div role="tabpanel" className="p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8">
                 
                 {/* 1. GENERAL SYSTEM SETTINGS */}
                 {settingsTab === 'general' && (

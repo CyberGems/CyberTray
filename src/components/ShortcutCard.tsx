@@ -139,7 +139,7 @@ export default function ShortcutCard({
               if (!catObj) return null;
               return (
                 <span
-                  className="text-[8px] font-cyber font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider select-none mr-1"
+                  className="text-[9px] font-cyber font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider select-none mr-1"
                   style={{
                     backgroundColor: `${catObj.color}15`,
                     borderColor: `${catObj.color}40`,
@@ -159,7 +159,7 @@ export default function ShortcutCard({
             )}
             {item.isAdmin && (
               <span
-                className="text-[7.5px] font-ui font-bold bg-amber-500/10 border border-amber-500/30 text-amber-500 px-1 py-0.2 rounded"
+                className="text-[9px] font-ui font-bold bg-amber-500/10 border border-amber-500/30 text-amber-500 px-1 py-0.2 rounded"
                 onMouseEnter={(e) => showTooltip(e, translate('shortcut_run_admin'))}
                 onMouseLeave={hideTooltip}
               >
@@ -167,7 +167,7 @@ export default function ShortcutCard({
               </span>
             )}
             {(item.delay ?? 0) > 0 && (
-              <span className="text-[8px] font-mono text-cyan-400 bg-cyan-950/20 px-1 py-0.2 rounded flex items-center gap-0.5">
+              <span className="text-[9px] font-mono text-cyan-400 bg-cyan-950/20 px-1 py-0.2 rounded flex items-center gap-0.5">
                 <Clock className="w-2.5 h-2.5" />
                 {(item.delay ?? 0)}s
               </span>
@@ -176,9 +176,10 @@ export default function ShortcutCard({
             {!selectionMode && (
             <button
               onClick={(e) => onOpenEditModal(item, e)}
+              aria-label={translate('edit_launch_config')}
               onMouseEnter={(e) => showTooltip(e, translate('edit_launch_config'))}
               onMouseLeave={hideTooltip}
-              className="opacity-0 group-hover:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer h-5 w-5 p-0"
+              className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer h-5 w-5 p-0"
             >
               <Edit className="w-2.5 h-2.5" />
             </button>
@@ -243,7 +244,7 @@ export default function ShortcutCard({
 
           {item.isFavorite && isSmallGrid && (
             <span
-              className="absolute -top-0.5 -right-0.5 text-[8px] text-amber-400 bg-slate-950/90 border border-amber-500/30 rounded-full w-3.5 h-3.5 flex items-center justify-center shadow-[0_0_4px_rgba(251,191,36,0.5)] z-10 font-sans"
+              className="absolute -top-0.5 -right-0.5 text-[9px] text-amber-400 bg-slate-950/90 border border-amber-500/30 rounded-full w-3.5 h-3.5 flex items-center justify-center shadow-[0_0_4px_rgba(251,191,36,0.5)] z-10 font-sans"
               onMouseEnter={(e) => showTooltip(e, translate('favorite_badge'))}
               onMouseLeave={hideTooltip}
             >
@@ -279,12 +280,12 @@ export default function ShortcutCard({
                 if (!catObj) return null;
                 return (
                   <span
-                    className="text-[7.5px] font-cyber font-bold px-1.2 py-0.3 rounded border uppercase tracking-wider select-none animate-fade-in"
+                    className="text-[9px] font-cyber font-bold px-1.2 py-0.3 rounded border uppercase tracking-wider select-none animate-fade-in"
                     style={{
                       backgroundColor: `${catObj.color}12`,
                       borderColor: `${catObj.color}30`,
                       color: catObj.color,
-                      fontSize: isSmallGrid ? '6.5px' : '7.5px'
+                      fontSize: '9px'
                     }}
                   >
                     {catObj.name}
@@ -293,7 +294,7 @@ export default function ShortcutCard({
               })()}
               {item.isAdmin && !isSmallGrid && (
                 <span
-                  className="text-[7.5px] font-ui font-bold bg-amber-500/10 border border-amber-500/30 text-amber-500 px-1 py-0.2 rounded"
+                  className="text-[9px] font-ui font-bold bg-amber-500/10 border border-amber-500/30 text-amber-500 px-1 py-0.2 rounded"
                   onMouseEnter={(e) => showTooltip(e, translate('shortcut_run_admin'))}
                   onMouseLeave={hideTooltip}
                 >
@@ -301,13 +302,13 @@ export default function ShortcutCard({
                 </span>
               )}
               {(item.delay ?? 0) > 0 && !isSmallGrid && (
-                <span className="text-[8px] font-mono text-cyan-400 bg-cyan-950/20 px-1 py-0.2 rounded flex items-center gap-0.5">
+                <span className="text-[9px] font-mono text-cyan-400 bg-cyan-950/20 px-1 py-0.2 rounded flex items-center gap-0.5">
                   <Clock className="w-2.5 h-2.5" />
                   {item.delay}s
                 </span>
               )}
               {(item.usageCount ?? 0) > 0 && !isSmallGrid && (
-                <span className="text-[8px] font-ui tracking-wide text-slate-500/75 whitespace-nowrap">
+                <span className="text-[9px] font-ui tracking-wide text-slate-500/75 whitespace-nowrap">
                   {translatePlural('launch_count', item.usageCount ?? 0)}
                 </span>
               )}
@@ -330,7 +331,7 @@ export default function ShortcutCard({
           onClick={(e) => onOpenEditModal(item, e)}
           onMouseEnter={(e) => showTooltip(e, translate('edit_launch_config'))}
           onMouseLeave={hideTooltip}
-          className="absolute opacity-0 group-hover:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer"
+          className="absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer"
           style={{
             width: isSmallGrid ? '18px' : '24px',
             height: isSmallGrid ? '18px' : '24px',

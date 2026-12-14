@@ -41,10 +41,10 @@ export default function SettingsShortcutsTab({
                     <p className="text-xs text-slate-500 leading-relaxed">{translate('sys_backup_desc')}</p>
 
                     <div className="space-y-3">
-                      <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
+                      <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <Download className="w-4 h-4 text-cyan-400" />
                         {translate('import_section')}
-                      </label>
+                      </h4>
                       <ActionRow
                         icon={Download}
                         tone="cyan"
@@ -70,10 +70,10 @@ export default function SettingsShortcutsTab({
                     </div>
 
                     <div className="space-y-3">
-                      <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
+                      <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <FileJson className="w-4 h-4 text-emerald-400" />
                         {translate('backup_section_backup')}
-                      </label>
+                      </h4>
                       <div className="flex flex-col gap-2">
                         <ActionRow
                           icon={FileJson}
@@ -107,10 +107,10 @@ export default function SettingsShortcutsTab({
                     </div>
 
                     <div className="space-y-3 pt-2">
-                      <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
+                      <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <FolderOpen className="w-4 h-4 text-cyan-400" />
                         {translate('backup_section_storage')}
-                      </label>
+                      </h4>
                       <div className="flex flex-col gap-2">
                         <ActionRow
                           icon={FolderOpen}
@@ -144,10 +144,10 @@ export default function SettingsShortcutsTab({
                     </div>
 
                     <div className="space-y-3 pt-2">
-                      <label className="text-xs font-cyber font-bold text-red-400/80 tracking-widest drop-shadow-sm flex items-center gap-2">
+                      <h4 className="text-xs font-cyber font-bold text-red-400/80 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4 text-red-400" />
                         {translate('sys_danger_title')}
-                      </label>
+                      </h4>
                       <ActionRow
                         icon={Trash2}
                         tone="red"

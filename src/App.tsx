@@ -2283,6 +2283,7 @@ export default function App() {
             onMouseEnter={(e) => showTooltip(e, translate('toolbar_group_launch'), translate('tooltip_launch_all'), 'rgba(16,185,129,0.5)')}
             onMouseLeave={hideTooltip}
             disabled={filteredShortcutsList.length === 0}
+            aria-label={translate('toolbar_group_launch')}
             className="h-8 w-8 bg-emerald-500/15 border border-emerald-500/30 hover:border-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-emerald-400 hover:text-emerald-300 rounded-lg flex items-center justify-center transition-all cursor-pointer"
           >
             <Play className="w-4 h-4" />
@@ -2552,6 +2553,7 @@ export default function App() {
             }}
             onMouseEnter={(e) => showTooltip(e, translate('tooltip_minimize'))}
             onMouseLeave={hideTooltip}
+            aria-label={translate('tooltip_minimize')}
             className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer"
           >
             <Shrink className="w-3.5 h-3.5 text-slate-400 group-hover:text-white" />
@@ -2629,6 +2631,7 @@ export default function App() {
                 type="text"
                 data-focus-ring="none"
                 placeholder={translate('search_placeholder')}
+                aria-label={translate('search_placeholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -2654,7 +2657,8 @@ export default function App() {
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={(e) => showTooltip(e, translate('clear_search'))}
                   onMouseLeave={hideTooltip}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white cursor-pointer"
+                  aria-label={translate('clear_search')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-slate-500 hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>

@@ -177,6 +177,7 @@ export default function TelemetryBar({
               onContextMenu={(e) => onShortcutContextMenu(e, item)}
               onMouseEnter={(e) => showTooltip(e, item.name)}
               onMouseLeave={hideTooltip}
+              aria-label={item.name}
               className="group relative shrink-0 p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
             >
               <span className="w-8 h-8 rounded-lg bg-slate-900/80 border border-white/5 flex items-center justify-center overflow-hidden">

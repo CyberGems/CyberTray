@@ -369,7 +369,7 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
     await page.waitForTimeout(350);
     await capture(page, outDir, `wiki-hotspots-${lang}.png`, { lang, view: 'wiki-hotspots' }, manifest);
     await page.keyboard.press('Escape');
-    await page.locator('button[aria-current="page"]').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+    await page.locator('button[aria-selected="true"]').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(300);
 
     // 3. Tray menu with the recents flyout open.
@@ -473,7 +473,7 @@ async function openSettingsAppearance(page) {
   if ((await settingsBtn.getAttribute('aria-expanded')) !== 'true') {
     await settingsBtn.click();
   }
-  const activeTab = page.locator('button[aria-current="page"]');
+  const activeTab = page.locator('button[aria-selected="true"]');
   await activeTab.waitFor({ state: 'visible' });
   await activeTab.locator('..').locator('button').nth(1).click();
   await page.locator('.grid.grid-cols-2.sm\\:grid-cols-3 button').first().waitFor({ state: 'visible' });
@@ -543,7 +543,7 @@ async function captureLang(lang, opts, outDir, manifest) {
       }
 
       await page.keyboard.press('Escape');
-      await page.locator('button[aria-current="page"]').waitFor({ state: 'hidden' });
+      await page.locator('button[aria-selected="true"]').waitFor({ state: 'hidden' });
       await capture(page, outDir, `shelf-${lang}-${theme}.png`, { lang, theme, view: 'shelf' }, manifest);
     }
   } finally {

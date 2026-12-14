@@ -260,7 +260,7 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
 
                 <div>
                   <label className="text-[10px] font-cyber font-bold text-slate-400 tracking-widest">{translate('import_target_category')}</label>
-                  <select value={sources[0]?.targetCategory || UNCATEGORIZED_ID} disabled={busy} onChange={event => updateSources({ targetCategory: event.target.value })} className="mt-2 w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200">
+                  <select value={sources[0]?.targetCategory || UNCATEGORIZED_ID} disabled={busy} aria-label={translate('import_target_category')} onChange={event => updateSources({ targetCategory: event.target.value })} className="mt-2 w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200">
                     <option value={UNCATEGORIZED_ID}>{translate('folder_all')}</option>
                     {categories.filter(category => category.id !== 'all').map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                   </select>
@@ -295,14 +295,14 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                 <div className="p-4 border-b border-slate-900 space-y-3">
                   <div className="flex flex-wrap gap-1.5">
                     {['all', 'create', 'update', 'missing', 'duplicate', 'skipped', 'error'].map(action => (
-                      <button key={action} onClick={() => setFilter(action)} className={`px-2.5 py-1 rounded-md text-[10px] border ${filter === action ? 'border-cyan-500/50 text-cyan-300 bg-cyan-500/10' : 'border-slate-800 text-slate-500'}`}>
+                      <button key={action} onClick={() => setFilter(action)} aria-pressed={filter === action} className={`px-2.5 py-1 rounded-md text-[10px] border ${filter === action ? 'border-cyan-500/50 text-cyan-300 bg-cyan-500/10' : 'border-slate-800 text-slate-500'}`}>
                         {translate(`import_filter_${action}` as TranslationKey)}{action !== 'all' && plan ? ` (${counts[action] || 0})` : ''}
                       </button>
                     ))}
                   </div>
                   <div className="relative">
                     <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-600" />
-                    <input value={query} onChange={event => setQuery(event.target.value)} placeholder={translate('import_search')} className="w-full bg-slate-950/70 border border-slate-900 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500/50" />
+                    <input value={query} onChange={event => setQuery(event.target.value)} placeholder={translate('import_search')} aria-label={translate('import_search')} className="w-full bg-slate-950/70 border border-slate-900 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500/50" />
                   </div>
                 </div>
 
