@@ -66,8 +66,7 @@ export interface CyberTrayConfig {
   theme: string;
   blurLevel: number;
   opacity: number;
-  bgType: 'solid' | 'gradient' | 'image';
-  bgSolidColor: string;
+  bgType: 'gradient' | 'image';
   bgGradient: string;
   bgImage: string;
   bgCustomPath: string;
@@ -126,7 +125,6 @@ const KNOWN_CONFIG_KEYS = new Set<keyof CyberTrayConfig>([
   'blurLevel',
   'opacity',
   'bgType',
-  'bgSolidColor',
   'bgGradient',
   'bgImage',
   'bgCustomPath',
@@ -212,8 +210,9 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
   setIfPresent('opacity', (v) => clampNumber(v, 10, 100, 85));
   setIfPresent('surfaceTheme', (v) => (v === 'gray' || v === 'light' ? v : 'default'));
   setIfPresent('theme', (v) => keepString(v, 32, 'cyan'));
-  setIfPresent('bgType', (v) => (v === 'solid' || v === 'gradient' || v === 'image' ? v : 'solid'));
-  setIfPresent('bgSolidColor', (v) => keepString(v, 32, '#070b13'));
+  // The solid background type was removed with the surface themes: stored
+  // configs that still say 'solid' migrate to the gradient background.
+  setIfPresent('bgType', (v) => (v === 'image' ? 'image' : 'gradient'));
   setIfPresent('bgGradient', (v) => keepString(v, 4096, 'preset-1'));
   setIfPresent('bgImage', (v) => keepString(v, 2_000_000, 'preset-1'));
   setIfPresent('bgCustomPath', (v) => keepPath(v, ''));
@@ -293,8 +292,7 @@ export function createDefaultConfig(): CyberTrayConfig {
     theme: 'cyan',
     blurLevel: 20,
     opacity: 85,
-    bgType: 'solid',
-    bgSolidColor: '#070b13',
+    bgType: 'gradient',
     bgGradient: 'preset-1',
     bgImage: 'preset-1',
     bgCustomPath: '',
