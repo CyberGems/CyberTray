@@ -74,6 +74,8 @@ describe('buildWatcherPromptStatePayload', () => {
       ],
       folders: [{ id: 'f1', name: 'Tools', color: '#fff' }],
       defaultFolderId: 'uncategorized',
+      surfaceTheme: 'gray',
+      theme: 'emerald',
     });
     expect(state).toEqual({
       lang: 'es',
@@ -86,6 +88,8 @@ describe('buildWatcherPromptStatePayload', () => {
       ],
       folders: [{ id: 'f1', name: 'Tools', color: '#fff' }],
       defaultFolderId: 'uncategorized',
+      surfaceTheme: 'gray',
+      theme: 'emerald',
     });
   });
 });

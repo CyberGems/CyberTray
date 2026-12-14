@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createDefaultConfig,
+  normalizeSurfaceTheme,
   sanitizeConfig,
   applyLegacyDefaults,
   FOLDER_SCHEMA_VERSION,
@@ -8,6 +9,23 @@ import {
   DEFAULT_WATCHER_PROMPT_SECONDS,
   LEGACY_WATCHER_PROMPT_SECONDS,
 } from './configDefaults';
+
+describe('normalizeSurfaceTheme', () => {
+  it('keeps known surfaces and falls back to default for anything else', () => {
+    expect(normalizeSurfaceTheme('gray')).toBe('gray');
+    expect(normalizeSurfaceTheme('light')).toBe('light');
+    expect(normalizeSurfaceTheme('default')).toBe('default');
+    expect(normalizeSurfaceTheme('bogus')).toBe('default');
+    expect(normalizeSurfaceTheme(undefined)).toBe('default');
+    expect(normalizeSurfaceTheme(null)).toBe('default');
+  });
+
+  it('migrates a stored solid background type to gradient and drops the color', () => {
+    const sanitized = sanitizeConfig({ bgType: 'solid', bgSolidColor: '#4270cd' } as Record<string, unknown>);
+    expect(sanitized.bgType).toBe('gradient');
+    expect('bgSolidColor' in sanitized).toBe(false);
+  });
+});
 
 describe('createDefaultConfig', () => {
   it('devuelve una copia nueva en cada llamada', () => {
@@ -28,6 +46,8 @@ describe('createDefaultConfig', () => {
   it('incluye los valores que el renderer necesita', () => {
     const config = createDefaultConfig();
     expect(config.theme).toBe('cyan');
+    expect(config.surfaceTheme).toBe('default');
+    expect(config.bgType).toBe('gradient');
     expect(config.opacity).toBe(85);
     expect(config.blurLevel).toBe(20);
     expect(config.iconSize).toBe(60);

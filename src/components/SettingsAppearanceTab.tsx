@@ -6,7 +6,7 @@
 import { ArrowUpDown, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
 import { translate } from '../locales';
 import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
-import type { CyberTrayConfig } from '../lib/configDefaults';
+import { normalizeSurfaceTheme, type CyberTrayConfig } from '../lib/configDefaults';
 
 interface SettingsAppearanceTabProps {
   config: CyberTrayConfig;
@@ -35,7 +35,7 @@ export default function SettingsAppearanceTab({
   handleApplyCustomBg,
   handleBrowseBgImage,
 }: SettingsAppearanceTabProps) {
-  const surfaceTheme = config.surfaceTheme === 'gray' || config.surfaceTheme === 'light' ? config.surfaceTheme : 'default';
+  const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
 
   return (
 

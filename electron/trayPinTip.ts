@@ -64,5 +64,6 @@ export function computeTrayPinTipBounds(workArea: Rect, height = TRAY_PIN_TIP_HE
 export interface TrayPinTipState {
   lang: string;
   theme: string;
+  surfaceTheme: string;
   automatic: boolean;
 }

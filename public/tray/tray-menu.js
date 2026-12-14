@@ -624,6 +624,10 @@ function applyState(state) {
   // Declare the active language so assistive tech and font selection follow it.
   const active = currentState && I18N[currentState.lang] ? currentState.lang : 'en';
   document.documentElement.lang = (currentState && currentState.htmlLang) || active;
+  const surfaces = ['default', 'gray', 'light'];
+  document.documentElement.dataset.surface = currentState && surfaces.includes(currentState.surfaceTheme) ? currentState.surfaceTheme : 'default';
+  const accentThemes = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
+  document.documentElement.dataset.theme = currentState && accentThemes.includes(currentState.theme) ? currentState.theme : 'cyan';
   if (state && state.resetView) {
     cancelFlyoutTimers();
     activeFlyout = null;
