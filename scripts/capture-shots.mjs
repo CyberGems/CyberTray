@@ -22,8 +22,9 @@ const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
  * keeps the app's own geometry with the flyout open; both publish as lossless
  * WebP at fixed gallery dimensions (1920x1043 and 954x773). `--seed` fills a
  * throwaway profile with CyberGems-branded sample data so the shelf is rich,
- * then captures the dark and Light main shots plus the tray per language;
- * `--webp <dir>` also writes the published WebP set into that directory. The default gallery mode seeds the
+ * then captures the dark and Light main shots plus both tray menus per
+ * language; `--webp <dir>` also writes the published WebP set into that
+ * directory. The default gallery mode seeds the
  * same profile after the onboarding capture, so theme shots show a rich shelf
  * instead of an empty placeholder state. `--wiki` captures the wiki context set
  * per language: folder contents, corner hotspots, the Appearance panel in Light
@@ -61,6 +62,9 @@ const WEBSITE_RECENT_TILES = [
 /** The app's own dark canvas (BootLoader background); the tray window is
  * transparent in daily use, so tray captures composite over this color. */
 const WEBSITE_CANVAS_COLOR = '#070b13';
+/** Light-surface counterpart for the transparent tray window, so a Light menu
+ * is not composited over the dark canvas. */
+const WEBSITE_CANVAS_COLOR_LIGHT = '#eef1f6';
 
 /** Folder names and tile labels follow the capture language, per SUITE-CAPTURES. */
 function websiteSampleData(lang) {
@@ -158,10 +162,13 @@ function moveCursor(point) {
   ]);
 }
 
-async function waitForTrayWindow(app, timeoutMs = 8000) {
+async function waitForTrayWindow(app, timeoutMs = 8000, notThis = null) {
   const started = Date.now();
   for (;;) {
-    const win = app.windows().find((w) => w.url().includes('tray-menu'));
+    // A previous tray scene destroys its window on the next open, so a closed
+    // page can still be listed for a moment; only a live page that is not the
+    // one we already captured from is usable.
+    const win = app.windows().find((w) => w !== notThis && !w.isClosed() && w.url().includes('tray-menu'));
     if (win) return win;
     if (Date.now() - started > timeoutMs) throw new Error('Tray menu window never appeared.');
     await new Promise((r) => setTimeout(r, 100));
@@ -176,6 +183,7 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
     [`main-${lang}.png`, `main-${lang}.webp`, 'main'],
     [`main-light-${lang}.png`, `main-light-${lang}.webp`, 'main'],
     [`tray-menu-${lang}.png`, `tray-menu-${lang}.webp`, 'tray-menu'],
+    [`tray-menu-light-${lang}.png`, `tray-menu-light-${lang}.webp`, 'tray-menu'],
   ]) {
     const inPath = path.join(outDir, src);
     const outPath = path.join(webpOut, dst);
@@ -195,7 +203,7 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
  * the menu through the capture hook, wait for the show handshake, paint the
  * app's dark canvas and open the recents flyout.
  */
-async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, filename, view) {
+async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, filename, view, canvas = WEBSITE_CANVAS_COLOR, previousTrayPage = null) {
   await page.evaluate(
     (items) => window.electronAPI.setTrayRecents(items),
     WEBSITE_RECENTS.map((item, index) => ({ ...item, iconPath: seed.recentIcons[index] })),
@@ -209,7 +217,7 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
   const savedCursor = await app.evaluate(({ screen }) => screen.getCursorScreenPoint());
   moveCursor({ x: work.x + Math.round(work.width * 0.25), y: work.y + Math.round(work.height * 0.45) });
   await app.evaluate(() => globalThis.__cybertrayShots?.showTrayMenu());
-  const trayPage = await waitForTrayWindow(app);
+  const trayPage = await waitForTrayWindow(app, 8000, previousTrayPage);
   await trayPage.waitForLoadState('domcontentloaded');
   // The stage leaves is-offscreen only on the tray-menu-show event; if that
   // event raced the renderer load the menu stays hidden, so push reveal
@@ -260,7 +268,7 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
     await trayPage.screenshot({ path: alphaPath, omitBackground: true });
     const sharp = (await import('sharp')).default;
     const finalPath = path.join(outDir, filename);
-    await sharp(alphaPath).flatten({ background: WEBSITE_CANVAS_COLOR }).png().toFile(finalPath);
+    await sharp(alphaPath).flatten({ background: canvas }).png().toFile(finalPath);
     fs.rmSync(alphaPath, { force: true });
     const stat = fs.statSync(finalPath);
     manifest.push({ file: filename, lang, view, bytes: stat.size });
@@ -268,6 +276,7 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
   } finally {
     moveCursor(savedCursor);
   }
+  return trayPage;
 }
 
 /**
@@ -324,7 +333,16 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     await capture(page, outDir, `main-light-${lang}.png`, { lang, view: 'website-main-light' }, manifest);
     await applyLiveSurface(page, 'default');
 
-    await captureTrayMenuScene(app, page, seed, lang, outDir, manifest, `tray-menu-${lang}.png`, 'website-tray-menu');
+    const darkTrayPage = await captureTrayMenuScene(app, page, seed, lang, outDir, manifest, `tray-menu-${lang}.png`, 'website-tray-menu');
+
+    // The tray menu follows the surface too, so the gallery carries its Light
+    // twin as well, composited over the Light canvas instead of the dark one.
+    await applyLiveSurface(page, 'light');
+    await captureTrayMenuScene(
+      app, page, seed, lang, outDir, manifest,
+      `tray-menu-light-${lang}.png`, 'website-tray-menu', WEBSITE_CANVAS_COLOR_LIGHT, darkTrayPage,
+    );
+    await applyLiveSurface(page, 'default');
 
     if (webpOut) await exportWebsiteWebp(outDir, webpOut, lang);
   } finally {
