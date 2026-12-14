@@ -24,7 +24,7 @@ const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
  * throwaway profile with CyberGems-branded sample data (a nested folder tree,
  * a full grid of shortcuts and original vector icons) over the maintainer's own
  * visual settings, then expands the folders sidebar and captures the dark,
- * Light and Gray main shots plus both tray menus per language; `--webp <dir>` also
+ * Light and Gray main shots plus the tray menus in all three surfaces per language; `--webp <dir>` also
  * writes the published WebP set into that directory. The default gallery mode seeds the
  * same profile after the onboarding capture, so theme shots show a rich shelf
  * instead of an empty placeholder state. `--wiki` captures the wiki context set
@@ -66,6 +66,9 @@ const WEBSITE_CANVAS_COLOR = '#070b13';
 /** Light-surface counterpart for the transparent tray window, so a Light menu
  * is not composited over the dark canvas. */
 const WEBSITE_CANVAS_COLOR_LIGHT = '#eef1f6';
+
+/** Tray Gray canvas: the end stop of the tray Gray card gradient (--bg-card). */
+const WEBSITE_CANVAS_COLOR_GRAY = '#09090b';
 
 /**
  * CyberGems-branded sample shelf for the capture, per SUITE-CAPTURES: a nested
@@ -300,6 +303,7 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
     [`main-gray-${lang}.png`, `main-gray-${lang}.webp`, 'main'],
     [`tray-menu-${lang}.png`, `tray-menu-${lang}.webp`, 'tray-menu'],
     [`tray-menu-light-${lang}.png`, `tray-menu-light-${lang}.webp`, 'tray-menu'],
+    [`tray-menu-gray-${lang}.png`, `tray-menu-gray-${lang}.webp`, 'tray-menu'],
   ]) {
     const inPath = path.join(outDir, src);
     const outPath = path.join(webpOut, dst);
@@ -377,6 +381,22 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
     await trayPage.hover('[data-flyout-trigger="recents"]');
     await trayPage.waitForSelector('#flyoutRecents:not([aria-hidden="true"])', { state: 'visible', timeout: 5000 });
     await trayPage.waitForTimeout(450);
+    // SUITE-CAPTURES: the flyout must sit aligned with the row that opened
+    // it (clamped inside its slot), never floating at the card edge.
+    const alignment = await trayPage.evaluate(() => {
+      const trigger = document.querySelector('[data-flyout-trigger="recents"]');
+      const flyout = document.getElementById('flyoutRecents');
+      if (!trigger || !flyout || !flyout.parentElement) return null;
+      const triggerRect = trigger.getBoundingClientRect();
+      const flyoutRect = flyout.getBoundingClientRect();
+      const slotRect = flyout.parentElement.getBoundingClientRect();
+      const maxTop = Math.max(0, slotRect.height - flyoutRect.height);
+      const expected = slotRect.top + Math.min(Math.max(triggerRect.top - slotRect.top, 0), maxTop);
+      return { actual: flyoutRect.top, expected };
+    });
+    if (!alignment || Math.abs(alignment.actual - alignment.expected) > 2) {
+      throw new Error(`Capture assertion failed: tray flyout is not aligned with its trigger row (top ${alignment?.actual}px, expected ${alignment?.expected}px).`);
+    }
     // The tray window is transparent and setBackgroundColor is ignored on
     // transparent windows, so a raw screenshot lets the desktop shine through.
     // Capture with alpha and composite over the app's own canvas token.
@@ -476,11 +496,16 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     const darkTrayPage = await captureTrayMenuScene(app, page, seed, lang, outDir, manifest, `tray-menu-${lang}.png`, 'website-tray-menu');
 
     // The tray menu follows the surface too, so the gallery carries its Light
-    // twin as well, composited over the Light canvas instead of the dark one.
+    // and Gray twins as well, each composited over its own surface canvas.
     await applyLiveSurface(page, 'light');
-    await captureTrayMenuScene(
+    const lightTrayPage = await captureTrayMenuScene(
       app, page, seed, lang, outDir, manifest,
       `tray-menu-light-${lang}.png`, 'website-tray-menu', WEBSITE_CANVAS_COLOR_LIGHT, darkTrayPage,
+    );
+    await applyLiveSurface(page, 'gray');
+    await captureTrayMenuScene(
+      app, page, seed, lang, outDir, manifest,
+      `tray-menu-gray-${lang}.png`, 'website-tray-menu', WEBSITE_CANVAS_COLOR_GRAY, lightTrayPage,
     );
     await applyLiveSurface(page, 'default');
 
