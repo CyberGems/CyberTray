@@ -24,6 +24,8 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   /* UI chrome / labels — same role as CyberLauncher */
   --font-cyber: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* Branding wordmark — same stack as CyberLauncher (--font-brand) */
+  --font-brand: "Outfit", "Space Grotesk", "Segoe UI Variable", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   /* Compatibility alias for migrated component classes */
   --font-ui: var(--font-cyber);
   /* Árbol de carpetas: Manrope sostiene mejor las mayúsculas pequeñas y los
@@ -538,9 +540,23 @@ textarea:focus-visible,
 [data-surface="gray"] .hover\:border-emerald-400:hover { border-color: rgb(212 212 216 / 0.45); }
 [data-surface="gray"] .accent-cyan-400 { accent-color: #d4d4d8; }
 
-/* Light surface: the About panel gradient flips to the light scheme. */
-[data-surface="light"] [class~="from-[#0d1520]"] {
-  --tw-gradient-from: #ffffff var(--tw-gradient-from-position);
-  --tw-gradient-to: #eef1f6 var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+/* Branding wordmark: the accent half keeps the logo cyan on dark surfaces;
+   on Light it takes the (darkened) accent variable, the same color the
+   sliders use, so it stays readable on the light background. */
+.ct-wordmark-tray { color: var(--logo-accent); }
+[data-surface="light"] .ct-wordmark-tray { color: var(--neon-glow-color); }
+
+/* About panel background per surface (solid gradients, not utility colors). */
+.about-panel {
+  background: linear-gradient(to bottom, #0d1520, #0a0f18);
+  box-shadow: 0 0 40px rgba(6, 182, 212, 0.12);
 }
+[data-surface="gray"] .about-panel {
+  background: linear-gradient(to bottom, #1b1b1e, #101012);
+  box-shadow: 0 0 40px rgba(212, 212, 216, 0.1);
+}
+[data-surface="light"] .about-panel {
+  background: linear-gradient(to bottom, #ffffff, #eef1f6);
+  box-shadow: 0 12px 40px rgba(31, 39, 51, 0.18);
+}
+

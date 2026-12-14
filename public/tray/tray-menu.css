@@ -740,3 +740,6 @@ html[data-surface="light"] [data-tooltip]::after {
   background: #1f2733;
   color: #f7f9fc;
 }
+html[data-surface="light"] .head:hover .head-title { color: #1f2733; }
+html[data-surface="light"] .head:hover .head-title-accent { color: var(--accent); }
+html[data-surface="light"] .head:hover .head-ver { color: #475569; }

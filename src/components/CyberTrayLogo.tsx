@@ -2,9 +2,9 @@ import { useBundledAssetUrl } from '../lib/useBundledAsset';
 
 export function CyberTrayWordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`font-cyber font-bold tracking-wide ${className}`}>
+    <span className={`font-brand font-bold tracking-wide ${className}`}>
       <span className="text-white">Cyber</span>
-      <span className="text-[var(--logo-accent)]">Tray</span>
+      <span className="ct-wordmark-tray">Tray</span>
     </span>
   );
 }
