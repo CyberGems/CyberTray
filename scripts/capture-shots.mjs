@@ -21,10 +21,11 @@ const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
  * the main window is captured maximized at 1536x835 DIP and the tray menu
  * keeps the app's own geometry with the flyout open; both publish as lossless
  * WebP at fixed gallery dimensions (1920x1043 and 954x773). `--seed` fills a
- * throwaway profile with CyberGems-branded sample data so the shelf is rich,
- * then captures the dark and Light main shots plus both tray menus per
- * language; `--webp <dir>` also writes the published WebP set into that
- * directory. The default gallery mode seeds the
+ * throwaway profile with CyberGems-branded sample data (a nested folder tree,
+ * a full grid of shortcuts and original vector icons) over the maintainer's own
+ * visual settings, then expands the folders sidebar and captures the dark and
+ * Light main shots plus both tray menus per language; `--webp <dir>` also
+ * writes the published WebP set into that directory. The default gallery mode seeds the
  * same profile after the onboarding capture, so theme shots show a rich shelf
  * instead of an empty placeholder state. `--wiki` captures the wiki context set
  * per language: folder contents, corner hotspots, the Appearance panel in Light
@@ -46,17 +47,17 @@ const WEBSITE_RECENTS = [
   { name: 'Chrome', path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' },
   { name: 'Windows Terminal', path: 'C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\WindowsTerminal.exe' },
   { name: 'Steam', path: 'C:\\Program Files (x86)\\Steam\\steam.exe' },
-  { name: 'Notes', path: 'C:\\Program Files\\CyberGems\\CyberNotes\\CyberNotes.exe' },
+  { name: 'CyberNotes', path: 'C:\\Program Files\\CyberGems\\CyberNotes\\CyberNotes.exe' },
 ];
 
-/** Monogram tiles for the recents, in WEBSITE_RECENTS order. */
-const WEBSITE_RECENT_TILES = [
-  { color: '#38bdf8', mono: 'VS' },
-  { color: '#fbbf24', mono: 'FE' },
-  { color: '#34d399', mono: 'CH' },
-  { color: '#a78bfa', mono: 'WT' },
-  { color: '#94a3b8', mono: 'ST' },
-  { color: '#fb7185', mono: 'NO' },
+/** Vector icons for the recents, in WEBSITE_RECENTS order. */
+const WEBSITE_RECENT_ICONS = [
+  { from: '#3b82f6', to: '#1d4ed8', glyph: 'code' },
+  { from: '#f59e0b', to: '#d97706', glyph: 'folder' },
+  { from: '#38bdf8', to: '#0284c7', glyph: 'globe' },
+  { from: '#475569', to: '#1e293b', glyph: 'terminal' },
+  { from: '#1e3a8a', to: '#0f172a', glyph: 'gamepad' },
+  { from: '#a78bfa', to: '#7c3aed', glyph: 'note' },
 ];
 
 /** The app's own dark canvas (BootLoader background); the tray window is
@@ -66,87 +67,201 @@ const WEBSITE_CANVAS_COLOR = '#070b13';
  * is not composited over the dark canvas. */
 const WEBSITE_CANVAS_COLOR_LIGHT = '#eef1f6';
 
-/** Folder names and tile labels follow the capture language, per SUITE-CAPTURES. */
+/**
+ * CyberGems-branded sample shelf for the capture, per SUITE-CAPTURES: a nested
+ * folder tree (so the FOLDERS sidebar shows subfolders) and enough shortcuts
+ * to fill the grid instead of leaving it half empty, each with an original
+ * vector icon. Folder and shortcut names follow the capture language (English
+ * base, Spanish shipped); the other languages fall back to English like the
+ * app's own default folders do.
+ */
 function websiteSampleData(lang) {
   const es = lang === 'es';
-  const categoriesList = [
-    { id: 'cat_dev', name: es ? 'Desarrollo' : 'Development', color: '#60a5fa', order: 0 },
-    { id: 'cat_util', name: es ? 'Utilidades' : 'Utilities', color: '#34d399', order: 1 },
-    { id: 'cat_design', name: es ? 'Diseño' : 'Design', color: '#f472b6', order: 2 },
-    { id: 'cat_cg', name: 'CyberGems', color: '#fbbf24', order: 3 },
+  const L = (en, esText) => (es ? esText : en);
+  const folder = (id, name, color, parentId, order) => ({ id, name, color, parentId, order });
+  const folders = [
+    folder('cat_dev', L('Development', 'Desarrollo'), '#38bdf8', null, 0),
+    folder('cat_dev_editors', L('Editors', 'Editores'), '#60a5fa', 'cat_dev', 0),
+    folder('cat_dev_term', L('Terminals', 'Terminales'), '#22d3ee', 'cat_dev', 1),
+    folder('cat_util', L('Utilities', 'Utilidades'), '#34d399', null, 1),
+    folder('cat_util_sys', L('System', 'Sistema'), '#10b981', 'cat_util', 0),
+    folder('cat_util_files', L('Files', 'Archivos'), '#fbbf24', 'cat_util', 1),
+    folder('cat_design', L('Design', 'Diseño'), '#f472b6', null, 2),
+    folder('cat_media', L('Media', 'Multimedia'), '#fb7185', null, 3),
+    folder('cat_media_video', L('Video', 'Vídeo'), '#f97316', 'cat_media', 0),
+    folder('cat_media_audio', 'Audio', '#a78bfa', 'cat_media', 1),
+    folder('cat_chat', 'Chat', '#6366f1', null, 4),
+    folder('cat_cg', 'CyberGems', '#fbbf24', null, 5),
   ];
-  const tiles = [
-    // [label, target, folder id, launch count, favorite]
-    ['CyberTray', 'C:\\Program Files\\CyberGems\\CyberTray\\CyberTray.exe', 'cat_util', 64, true, '#22d3ee', 'CT'],
-    ['CyberClock', 'C:\\Program Files\\CyberGems\\CyberClock\\CyberClock.exe', 'cat_util', 24, false, '#38bdf8', 'CK'],
-    ['CyberFeeds', 'C:\\Program Files\\CyberGems\\CyberFeeds\\CyberFeeds.exe', 'cat_util', 18, false, '#fb7185', 'CF'],
-    ['CyberNotes', 'C:\\Program Files\\CyberGems\\CyberNotes\\CyberNotes.exe', 'cat_dev', 41, true, '#a78bfa', 'CN'],
-    ['CyberPaste', 'C:\\Program Files\\CyberGems\\CyberPaste\\CyberPaste.exe', 'cat_util', 35, false, '#34d399', 'CP'],
-    ['CyberSnap', 'C:\\Program Files\\CyberGems\\CyberSnap\\CyberSnap.exe', 'cat_util', 31, false, '#f472b6', 'CS'],
-    ['CyberViewer', 'C:\\Program Files\\CyberGems\\CyberViewer\\CyberViewer.exe', 'cat_design', 22, false, '#60a5fa', 'CV'],
-    ['CyberWall', 'C:\\Program Files\\CyberGems\\CyberWall\\CyberWall.exe', 'cat_dev', 53, true, '#fbbf24', 'CW'],
-    ['CyberGems Portal', 'https://cybergems.org', 'cat_cg', 26, false, '#c084fc', 'GP'],
-    ['CyberGems Roadmap', 'C:\\Program Files\\CyberGems\\Docs\\Roadmap.pdf', 'cat_cg', 15, true, '#facc15', 'GR'],
-    [es ? 'Panel de telemetría' : 'Telemetry Dashboard', 'https://metrics.cybergems.org', 'cat_dev', 14, false, '#818cf8', es ? 'PT' : 'TD'],
-    ['Terminal', 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', 'cat_dev', 49, false, '#94a3b8', 'TS'],
+  // [name, target, folder id, launch count, favorite, icon (from, to, glyph)]
+  const rows = [
+    ['Git Client', 'C:\\Program Files\\Git\\cmd\\git.exe', 'cat_dev', 57, true, { from: '#f97316', to: '#c2410c', glyph: 'git' }],
+    ['API Client', 'C:\\Program Files\\CyberGems\\ApiClient\\ApiClient.exe', 'cat_dev', 44, false, { from: '#14b8a6', to: '#0f766e', glyph: 'link' }],
+    ['Database Studio', 'C:\\Program Files\\CyberGems\\DbStudio\\DbStudio.exe', 'cat_dev', 21, false, { from: '#8b5cf6', to: '#6d28d9', glyph: 'database' }],
+    ['Code Editor', 'C:\\Program Files\\Microsoft VS Code\\Code.exe', 'cat_dev_editors', 128, true, { from: '#3b82f6', to: '#1d4ed8', glyph: 'code' }],
+    ['Markdown Studio', 'C:\\Program Files\\CyberGems\\Markdown\\Markdown.exe', 'cat_dev_editors', 33, false, { from: '#6366f1', to: '#4338ca', glyph: 'filetext' }],
+    ['Terminal', 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', 'cat_dev_term', 96, true, { from: '#475569', to: '#1e293b', glyph: 'terminal' }],
+    ['PowerShell ISE', 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell_ise.exe', 'cat_dev_term', 51, false, { from: '#2563eb', to: '#1e3a8a', glyph: 'bolt' }],
+    ['SSH Tunnel', 'C:\\Program Files\\CyberGems\\SshTunnel\\SshTunnel.exe', 'cat_dev_term', 12, false, { from: '#7c3aed', to: '#5b21b6', glyph: 'shield' }],
+    ['CyberPaste', 'C:\\Program Files\\CyberGems\\CyberPaste\\CyberPaste.exe', 'cat_util', 62, false, { from: '#34d399', to: '#059669', glyph: 'clipboard' }],
+    ['CyberClock', 'C:\\Program Files\\CyberGems\\CyberClock\\CyberClock.exe', 'cat_util_sys', 41, false, { from: '#22d3ee', to: '#0891b2', glyph: 'clock' }],
+    ['Disk Info', 'C:\\Program Files\\CyberGems\\DiskInfo\\DiskInfo.exe', 'cat_util_sys', 17, false, { from: '#64748b', to: '#334155', glyph: 'drive' }],
+    ['Task Manager', 'C:\\Windows\\System32\\Taskmgr.exe', 'cat_util_sys', 73, false, { from: '#10b981', to: '#047857', glyph: 'gauge' }],
+    ['Password Vault', 'C:\\Program Files\\CyberGems\\Vault\\Vault.exe', 'cat_util_sys', 36, false, { from: '#f59e0b', to: '#b45309', glyph: 'lock' }],
+    ['CyberNotes', 'C:\\Program Files\\CyberGems\\CyberNotes\\CyberNotes.exe', 'cat_util_sys', 88, true, { from: '#a78bfa', to: '#7c3aed', glyph: 'note' }],
+    ['CyberFiles', 'C:\\Program Files\\CyberGems\\CyberFiles\\CyberFiles.exe', 'cat_util_files', 54, false, { from: '#fbbf24', to: '#d97706', glyph: 'folder' }],
+    ['CyberPDF', 'C:\\Program Files\\CyberGems\\CyberPDF\\CyberPDF.exe', 'cat_util_files', 30, false, { from: '#ef4444', to: '#b91c1c', glyph: 'pdf' }],
+    ['CyberViewer', 'C:\\Program Files\\CyberGems\\CyberViewer\\CyberViewer.exe', 'cat_design', 47, true, { from: '#f472b6', to: '#db2777', glyph: 'image' }],
+    ['CyberSnap', 'C:\\Program Files\\CyberGems\\CyberSnap\\CyberSnap.exe', 'cat_design', 112, false, { from: '#ec4899', to: '#be185d', glyph: 'camera' }],
+    ['CyberWords', 'C:\\Program Files\\CyberGems\\CyberWords\\CyberWords.exe', 'cat_design', 26, false, { from: '#a855f7', to: '#7e22ce', glyph: 'text' }],
+    ['Color Picker', 'C:\\Program Files\\CyberGems\\ColorPicker\\ColorPicker.exe', 'cat_design', 15, false, { from: '#fb7185', to: '#e11d48', glyph: 'palette' }],
+    ['Media Player', 'C:\\Program Files\\CyberGems\\MediaPlayer\\MediaPlayer.exe', 'cat_media', 39, false, { from: '#f97316', to: '#ea580c', glyph: 'play' }],
+    ['Screen Recorder', 'C:\\Program Files\\CyberGems\\ScreenRec\\ScreenRec.exe', 'cat_media_video', 28, false, { from: '#ef4444', to: '#991b1b', glyph: 'record' }],
+    ['Video Converter', 'C:\\Program Files\\CyberGems\\VideoConvert\\VideoConvert.exe', 'cat_media_video', 11, false, { from: '#0ea5e9', to: '#0369a1', glyph: 'film' }],
+    ['Music Player', 'C:\\Program Files\\CyberGems\\MusicPlayer\\MusicPlayer.exe', 'cat_media_audio', 65, false, { from: '#8b5cf6', to: '#6d28d9', glyph: 'music' }],
+    ['Audio Editor', 'C:\\Program Files\\CyberGems\\AudioEditor\\AudioEditor.exe', 'cat_media_audio', 21, false, { from: '#a78bfa', to: '#6d28d9', glyph: 'audio' }],
+    ['Chat Desktop', 'C:\\Program Files\\CyberGems\\ChatDesktop\\ChatDesktop.exe', 'cat_chat', 84, false, { from: '#6366f1', to: '#4f46e5', glyph: 'chat' }],
+    ['Mail Client', 'C:\\Program Files\\CyberGems\\MailClient\\MailClient.exe', 'cat_chat', 59, false, { from: '#3b82f6', to: '#2563eb', glyph: 'mail' }],
+    ['CyberTray', 'C:\\Program Files\\CyberGems\\CyberTray\\CyberTray.exe', 'cat_cg', 74, true, { from: '#22d3ee', to: '#0e7490', glyph: 'tray' }],
+    ['CyberLauncher', 'C:\\Program Files\\CyberGems\\CyberLauncher\\CyberLauncher.exe', 'cat_cg', 43, false, { from: '#f59e0b', to: '#b45309', glyph: 'rocket' }],
+    ['CyberGo', 'C:\\Program Files\\CyberGems\\CyberGo\\CyberGo.exe', 'cat_cg', 38, false, { from: '#38bdf8', to: '#0284c7', glyph: 'zap' }],
+    ['CyberFeeds', 'C:\\Program Files\\CyberGems\\CyberFeeds\\CyberFeeds.exe', 'cat_cg', 29, false, { from: '#fb7185', to: '#be123c', glyph: 'rss' }],
+    ['CyberWall', 'C:\\Program Files\\CyberGems\\CyberWall\\CyberWall.exe', 'cat_cg', 67, true, { from: '#fbbf24', to: '#b45309', glyph: 'monitor' }],
+    ['CyberManager', 'C:\\Program Files\\CyberGems\\CyberManager\\CyberManager.exe', 'cat_cg', 22, false, { from: '#34d399', to: '#0f766e', glyph: 'sliders' }],
+    ['CyberGems Portal', 'https://cybergems.org', 'cat_cg', 18, false, { from: '#c084fc', to: '#7e22ce', glyph: 'gem' }],
+    ['Roadmap', 'https://cybergems.org/roadmap', 'cat_cg', 13, false, { from: '#facc15', to: '#ca8a04', glyph: 'map' }],
+    ['Telemetry Dashboard', 'https://metrics.cybergems.org', 'cat_cg', 24, false, { from: '#818cf8', to: '#4338ca', glyph: 'chart' }],
   ];
-  const shortcutsList = tiles.map(([name, target, category, usageCount, isFavorite], index) => ({
+  const shortcuts = rows.map(([name, target, category, usageCount, isFavorite, icon], index) => ({
     id: `sc_${String(index + 1).padStart(2, '0')}`,
     name,
     path: target,
     category,
     usageCount,
     ...(isFavorite ? { isFavorite: true } : {}),
+    icon,
   }));
-  return { categoriesList, shortcutsList, tiles };
+  return { folders, shortcuts };
 }
 
-/** Monogram tile SVG: colored rounded square with the label's initials. */
-function tileIconSvg(color, mono) {
+/**
+ * Original vector icons for the sample shelf: a tinted rounded square with a
+ * stroked glyph. Drawn here on purpose so no third-party logo or icon set ends
+ * up in the published gallery (SUITE-CAPTURES), and so the tiles read as real
+ * apps instead of two-letter placeholders.
+ */
+const WEBSITE_GLYPHS = {
+  code: '<polyline points="8.5 7 4 12 8.5 17"/><polyline points="15.5 7 20 12 15.5 17"/>',
+  git: '<circle cx="6.5" cy="6" r="2.3"/><circle cx="6.5" cy="18" r="2.3"/><circle cx="17.5" cy="9" r="2.3"/><path d="M6.5 8.3v7.4"/><path d="M17.5 11.3c0 3.4-2.7 4.6-5.7 5"/><path d="M12 16.3a3 3 0 0 0-3.2 2"/>',
+  link: '<path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l2.6-2.6a3.5 3.5 0 1 0-5-5l-1.3 1.3"/><path d="M13.5 10.5a3.5 3.5 0 0 0-5 0l-2.6 2.6a3.5 3.5 0 1 0 5 5l1.3-1.3"/>',
+  database: '<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>',
+  filetext: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><line x1="10" y1="12" x2="17" y2="12"/><line x1="10" y1="16" x2="15" y2="16"/>',
+  terminal: '<polyline points="4.5 7 9 12 4.5 17"/><line x1="11.5" y1="17" x2="19" y2="17"/>',
+  bolt: '<path d="M13 2 5 13.5h6L10 22l8-11.5h-6z"/>',
+  shield: '<path d="M12 3 19 6v6c0 4.6-3 7.8-7 9-4-1.2-7-4.4-7-9V6z"/><polyline points="9 12 11.2 14.2 15.2 10"/>',
+  clipboard: '<rect x="5.5" y="4.5" width="13" height="16" rx="2.4"/><rect x="9" y="2.6" width="6" height="3.6" rx="1.4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/>',
+  drive: '<rect x="3.5" y="5.5" width="17" height="6.5" rx="2"/><rect x="3.5" y="13" width="17" height="5.5" rx="1.8"/><circle cx="7" cy="8.75" r=".9" fill="#ffffff" stroke="none"/><circle cx="7" cy="15.75" r=".9" fill="#ffffff" stroke="none"/>',
+  gauge: '<path d="M4 18a8 8 0 0 1 16 0"/><line x1="12" y1="18" x2="16" y2="12"/><circle cx="12" cy="18" r="1" fill="#ffffff" stroke="none"/>',
+  note: '<path d="M6.5 3h8l3.5 3.6V21h-11.5z"/><path d="M14.5 3v4h3.5"/><line x1="9.5" y1="13" x2="15.5" y2="13"/><line x1="9.5" y1="16.5" x2="13.5" y2="16.5"/>',
+  folder: '<path d="M3.5 7a2 2 0 0 1 2-2h3.7l2 2h7.3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2z"/>',
+  pdf: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.6 17.5v-5h1.7a1.4 1.4 0 0 1 0 2.8H9.6"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/><circle cx="8.7" cy="9.6" r="1.6"/><path d="M4.4 17.4 9.5 13l3 3 2.6-2.5 4.6 4"/>',
+  camera: '<path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h2.2l1.4-2.1h5.8L16.3 7h2.2A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.8" r="3.4"/>',
+  text: '<path d="M5 7V4.5h14V7"/><line x1="12" y1="4.5" x2="12" y2="19.5"/><line x1="8.5" y1="19.5" x2="15.5" y2="19.5"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.4-2.2-.6-1.2.2-2.3 1.6-2.3H17a4 4 0 0 0 4-4c0-4.9-4-9.5-9-9.5z"/><circle cx="7.8" cy="11" r="1.1" fill="#ffffff" stroke="none"/><circle cx="11.6" cy="7.6" r="1.1" fill="#ffffff" stroke="none"/><circle cx="15.8" cy="10.6" r="1.1" fill="#ffffff" stroke="none"/>',
+  play: '<circle cx="12" cy="12" r="9"/><polygon points="10 8.6 16 12 10 15.4" fill="#ffffff" stroke="none"/>',
+  record: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6" fill="#ffffff" stroke="none"/>',
+  film: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><line x1="8" y1="4.5" x2="8" y2="19.5"/><line x1="16" y1="4.5" x2="16" y2="19.5"/><line x1="3.5" y1="9.5" x2="20.5" y2="9.5"/><line x1="3.5" y1="14.5" x2="20.5" y2="14.5"/>',
+  music: '<circle cx="7" cy="17.5" r="2.6"/><circle cx="17" cy="15.5" r="2.6"/><path d="M9.6 17.5V7l9.4-2.2v8.9"/>',
+  audio: '<path d="M3 12h2l2-5 3 12 3-16 3 11 2-2.5h3"/>',
+  chat: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-5 4z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2.4"/><polyline points="4 7.5 12 13.5 20 7.5"/>',
+  tray: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+  rocket: '<path d="M12 2.5c3 1.6 4.5 4.6 4.5 8.2L19 14l-3.4 1"/><path d="M12 2.5c-3 1.6-4.5 4.6-4.5 8.2L5 14l3.4 1"/><path d="M8.6 15.5c0 2-.7 3.4-2 4.5 1.6.3 3.2-.2 4-1"/><path d="M15.4 15.5c0 2 .7 3.4 2 4.5-1.6.3-3.2-.2-4-1"/><circle cx="12" cy="9.5" r="1.6"/>',
+  zap: '<path d="M13 2 4.5 13h6L9 22l8.5-11h-6z"/>',
+  rss: '<circle cx="5.5" cy="18.5" r="1.6" fill="#ffffff" stroke="none"/><path d="M4 11.5a8.5 8.5 0 0 1 8.5 8.5"/><path d="M4 5a15 15 0 0 1 15 15"/>',
+  monitor: '<rect x="3" y="4.5" width="18" height="12" rx="2.2"/><line x1="9" y1="20.5" x2="15" y2="20.5"/><line x1="12" y1="16.5" x2="12" y2="20.5"/>',
+  sliders: '<line x1="5" y1="6" x2="19" y2="6"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="18" x2="19" y2="18"/><circle cx="9" cy="6" r="2" fill="#ffffff" stroke="none"/><circle cx="15" cy="12" r="2" fill="#ffffff" stroke="none"/><circle cx="8" cy="18" r="2" fill="#ffffff" stroke="none"/>',
+  gem: '<path d="M6.5 3.5h11l3 5L12 21 3.5 8.5z"/><path d="M3.5 8.5h17"/><path d="M9 3.5 12 8.5l3-5"/>',
+  chart: '<line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="11.5" width="3" height="8.5" rx="1"/><rect x="10.5" y="7.5" width="3" height="12.5" rx="1"/><rect x="15" y="4" width="3" height="16" rx="1"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3c2.6 2.3 4 5.6 4 9s-1.4 6.7-4 9c-2.6-2.3-4-5.6-4-9s1.4-6.7 4-9z"/>',
+  gamepad: '<path d="M7 8h10a4 4 0 0 1 4 4l-1 4.5a2.4 2.4 0 0 1-4.3.8L14 15h-4l-1.7 2.3A2.4 2.4 0 0 1 4 16.5L3 12a4 4 0 0 1 4-4z"/><line x1="7.5" y1="11" x2="7.5" y2="14"/><line x1="6" y1="12.5" x2="9" y2="12.5"/><circle cx="16.5" cy="11.6" r="1" fill="#ffffff" stroke="none"/><circle cx="18.2" cy="13.4" r="1" fill="#ffffff" stroke="none"/>',
+  lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.2" fill="#ffffff" stroke="none"/>',
+  map: '<path d="M9.5 4.5 3.5 6.5v13l6-2 5 2 6-2v-13l-6 2z"/><line x1="9.5" y1="4.5" x2="9.5" y2="17.5"/><line x1="14.5" y1="6.5" x2="14.5" y2="19.5"/>',
+};
+
+/** One app icon: a tinted rounded square with the glyph, as a 128px SVG. */
+function appIconSvg({ from, to, glyph }) {
+  const body = WEBSITE_GLYPHS[glyph] || '';
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">`
-    + `<rect x="4" y="4" width="120" height="120" rx="28" fill="${color}"/>`
-    + `<text x="64" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="50" font-weight="700" fill="#0b1220" text-anchor="middle">${mono}</text>`
+    + `<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">`
+    + `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>`
+    + `</linearGradient></defs>`
+    + `<rect x="4" y="4" width="120" height="120" rx="30" fill="url(#bg)"/>`
+    + `<g transform="translate(32 32) scale(2.66667)" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${body}</g>`
     + `</svg>`,
     'utf-8',
   );
 }
 
-/** Rasterizes a monogram tile icon; real PNG files the app loads via iconPath. */
-async function writeTileIcons(dataDir, tiles) {
+/** Rasterizes one PNG per shortcut; real files the app loads via iconPath. */
+async function writeTileIcons(dataDir, shortcuts) {
   const sharp = (await import('sharp')).default;
   const iconsDir = path.join(dataDir, 'icons');
   fs.mkdirSync(iconsDir, { recursive: true });
-  const paths = [];
-  for (const [, , , , , color, mono] of tiles) {
-    const file = path.join(iconsDir, `tile-${mono.toLowerCase()}.png`);
-    await sharp(tileIconSvg(color, mono)).png().toFile(file);
-    paths.push(file);
+  for (const shortcut of shortcuts) {
+    const file = path.join(iconsDir, `${shortcut.id}.png`);
+    await sharp(appIconSvg(shortcut.icon)).png().toFile(file);
+    shortcut.iconPath = file;
   }
-  return paths;
 }
 
 /** Recents carry their icon as a data URL, which loadRecentIcon accepts. */
 async function recentIconDataUrls() {
   const sharp = (await import('sharp')).default;
   const urls = [];
-  for (const { color, mono } of WEBSITE_RECENT_TILES) {
-    const buffer = await sharp(tileIconSvg(color, mono)).png().toBuffer();
+  for (const icon of WEBSITE_RECENT_ICONS) {
+    const buffer = await sharp(appIconSvg(icon)).png().toBuffer();
     urls.push(`data:image/png;base64,${buffer.toString('base64')}`);
   }
   return urls;
 }
 
-/** Writes the config file the app itself loads at boot (userData/cyber-tray-config.json). */
+/**
+ * Writes the config the app loads at boot (userData/cyber-tray-config.json).
+ *
+ * The visual settings mirror the maintainer's own dev profile so the published
+ * shelf looks like the app in daily use: cyan accent, the preset-2 artwork
+ * behind a soft blur and a light glass over it, and 59px tiles. The Light
+ * capture keeps the same backdrop; the app ships a Light variant of it.
+ */
 async function writeWebsiteSeedConfig(dataDir, lang) {
-  const { categoriesList, shortcutsList, tiles } = websiteSampleData(lang);
-  const iconPaths = await writeTileIcons(dataDir, tiles);
+  const { folders, shortcuts } = websiteSampleData(lang);
+  await writeTileIcons(dataDir, shortcuts);
   const config = {
     __rev: 1,
     language: lang,
     onboardingDone: true,
-    categoriesList,
-    shortcutsList: shortcutsList.map((shortcut, index) => ({ ...shortcut, iconPath: iconPaths[index] })),
+    theme: 'cyan',
+    surfaceTheme: 'default',
+    iconSize: 59,
+    sidebarCollapsed: false,
+    hideOnBlur: true,
+    hotspotCorners: ['top-right'],
+    hotspotDelay: 300,
+    bgType: 'image',
+    bgGradient: 'preset-2',
+    bgImage: 'preset-2',
+    blurLevel: 17,
+    opacity: 42,
+    folderSchemaVersion: 2,
+    categoriesList: [
+      { id: 'all', name: 'All', color: '#a1a1a1', parentId: null, order: -1 },
+      ...folders,
+    ],
+    shortcutsList: shortcuts.map(({ icon, ...shortcut }) => shortcut),
   };
   fs.writeFileSync(path.join(dataDir, 'cyber-tray-config.json'), JSON.stringify(config, null, 2), 'utf-8');
   return { recentIcons: await recentIconDataUrls() };
@@ -280,6 +395,23 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
 }
 
 /**
+ * Opens every folder that has children so the FOLDERS sidebar shows the seeded
+ * tree (the sidebar only auto-expands the active path). The chevron is the only
+ * control in the aside carrying aria-expanded, so it doubles as the selector.
+ */
+async function expandSidebarTree(page) {
+  for (let i = 0; i < 24; i++) {
+    const collapsed = page.locator('aside button[aria-expanded="false"]');
+    if ((await collapsed.count()) === 0) return;
+    // el.click() dispatches the event without moving the pointer, so no folder
+    // is left painted with the hover background in the shot.
+    await collapsed.first().evaluate((el) => el.click()).catch(() => {});
+    await page.waitForTimeout(60);
+  }
+  throw new Error('Capture assertion failed: the folders sidebar never finished expanding.');
+}
+
+/**
  * Switches the live surface through the renderer's own config API and waits for
  * the root element to report it, so a silently ignored change cannot publish a
  * dark file under a Light name.
@@ -324,6 +456,8 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     // wait for it to unmount plus one settled frame before capturing.
     await page.waitForSelector('div[class*="z-[100]"]', { state: 'detached', timeout: 20000 }).catch(() => {});
     await page.locator('input').first().waitFor({ state: 'visible', timeout: 10000 });
+    // Show the nested folders, like the maintainer's own profile.
+    await expandSidebarTree(page);
 
     await capture(page, outDir, `main-${lang}.png`, { lang, view: 'website-main' }, manifest);
 
