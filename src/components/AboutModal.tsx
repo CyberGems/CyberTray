@@ -171,7 +171,7 @@ export default function AboutModal({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.94, opacity: 0, y: 20 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[460px] bg-gradient-to-b from-[#0d1520] to-[#0a0f18] border border-[var(--neon-glow-border)] rounded-2xl shadow-[0_0_40px_rgba(6,182,212,0.12)] flex flex-col max-h-[90vh] overflow-hidden"
+            className="about-panel relative w-full max-w-[460px] border border-[var(--neon-glow-border)] rounded-2xl flex flex-col max-h-[90vh] overflow-hidden"
           >
             <div className="flex justify-end px-4 pt-4 shrink-0">
               <button
