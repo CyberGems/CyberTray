@@ -84,10 +84,11 @@ export default function SettingsGeneralTab({
         <div className="space-y-1.5">
           <button
             onClick={() => setMonitor('follow-cursor')}
+            aria-pressed={config.monitorId === 'follow-cursor'}
             className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === 'follow-cursor' ? 'border-[var(--neon-glow-color)] text-white bg-slate-900' : 'border-slate-900 text-slate-400 hover:border-slate-800'}`}
           >
             <span>{translate('general_monitor_follow')}</span>
-            <span className="text-[8.5px] font-cyber bg-cyan-500/10 text-cyan-400 px-1 py-0.2 rounded">{translate('general_monitor_follow_tag')}</span>
+            <span className="text-[9px] font-cyber bg-cyan-500/10 text-cyan-400 px-1 py-0.2 rounded">{translate('general_monitor_follow_tag')}</span>
           </button>
           {monitors.length === 0 ? (
             <span className="text-slate-600 text-xs italic">{translate('general_monitor_loading')}</span>
@@ -96,10 +97,11 @@ export default function SettingsGeneralTab({
               <button
                 key={mon.id}
                 onClick={() => setMonitor(mon.id)}
+                aria-pressed={config.monitorId === mon.id || (mon.isPrimary && !config.monitorId)}
                 className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === mon.id || (mon.isPrimary && !config.monitorId) ? 'border-[var(--neon-glow-color)] text-white bg-slate-900' : 'border-slate-900 text-slate-400 hover:border-slate-800'}`}
               >
                 <span>{mon.label}</span>
-                {mon.isPrimary && <span className="text-[8.5px] font-cyber bg-cyan-500/10 text-cyan-400 px-1 py-0.2 rounded">{translate('general_monitor_primary')}</span>}
+                {mon.isPrimary && <span className="text-[9px] font-cyber bg-cyan-500/10 text-cyan-400 px-1 py-0.2 rounded">{translate('general_monitor_primary')}</span>}
               </button>
             ))
           )}

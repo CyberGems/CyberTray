@@ -132,7 +132,7 @@ async function main() {
 
     // Open Settings -> Appearance and cycle theme presets.
     await page.locator('button[aria-expanded]:has(svg.lucide-settings)').first().click();
-    const activeTab = page.locator('button[aria-current="page"]');
+    const activeTab = page.locator('button[aria-selected="true"]');
     await activeTab.waitFor({ state: 'visible' });
     await page.waitForTimeout(400);
 

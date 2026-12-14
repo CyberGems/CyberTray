@@ -36,10 +36,11 @@ export default function SettingsSoundSection({
                       {config.soundEnabled !== false && (
                         <div className="border-t border-white/5 pt-3 space-y-2">
                           <h5 className="font-cyber font-bold text-white text-xs tracking-wider">{translate('settings_sound_launch_path')}</h5>
-                          <p className="text-xs text-slate-500">{translate('settings_sound_launch_path_desc')}</p>
+                          <p className="text-xs text-slate-400">{translate('settings_sound_launch_path_desc')}</p>
                           <div className="flex flex-nowrap items-center gap-2 min-w-0">
                             <input
                               type="text"
+                              aria-label={translate('settings_sound_launch_path')}
                               readOnly
                               value={config.soundPath ? config.soundPath : translate('settings_sound_default_label')}
                               className="flex-1 min-w-0 bg-slate-950 border border-slate-900 text-slate-300 font-mono text-[10px] rounded-lg px-3 py-1.5 focus:outline-none truncate"

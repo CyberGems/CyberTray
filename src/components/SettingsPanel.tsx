@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Archive,
@@ -85,6 +85,12 @@ export default function SettingsPanel({
   onAutoUpdateChange,
 }: SettingsPanelProps) {
   const settingsPanelRef = useRef<HTMLDivElement>(null);
+  const settingsContentRef = useRef<HTMLDivElement>(null);
+
+  // Each tab starts at the top instead of inheriting the previous scroll.
+  useEffect(() => {
+    if (showSettings) settingsContentRef.current?.scrollTo({ top: 0 });
+  }, [showSettings, settingsTab]);
 
   useModalAccessibility(settingsPanelRef, showSettings, () => setShowSettings(false));
 
@@ -130,8 +136,8 @@ export default function SettingsPanel({
 
               <div className="flex flex-1 min-h-0">
                 {/* Raíl de pestañas */}
-                <div className="w-48 border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
-                  <div className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+                <div className="w-14 sm:w-48 border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
+                  <div role="tablist" aria-label={translate('settings_title')} className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar">
 
                     {([
                       ['general', translate('tab_general'), Keyboard],
@@ -142,15 +148,17 @@ export default function SettingsPanel({
                       <button
                         key={id}
                         onClick={() => { setSettingsTab(id); playFolderSound(); }}
-                        aria-current={settingsTab === id ? 'page' : undefined}
-                        className={`flex items-center gap-2.5 px-4 py-3.5 text-[11px] font-cyber font-bold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
+                        role="tab"
+                        aria-selected={settingsTab === id}
+                        aria-label={label}
+                        className={`flex items-center justify-center sm:justify-start gap-2.5 px-2 sm:px-4 py-3.5 text-[11px] font-cyber font-bold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
                           settingsTab === id
                             ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
                             : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.01]'
                         }`}
                       >
                         <IconComponent className={`w-4 h-4 shrink-0 transition-colors ${settingsTab === id ? 'text-[var(--neon-glow-color)]' : 'text-slate-500 group-hover:text-slate-300'}`} />
-                        <span>{label.toUpperCase()}</span>
+                        <span className="hidden sm:inline">{label.toUpperCase()}</span>
                       </button>
                     ))}
                   </div>
@@ -167,7 +175,7 @@ export default function SettingsPanel({
                         className="flex items-center justify-center gap-1.5 py-1.5 text-[10px] font-cyber font-bold tracking-widest text-emerald-400"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
-                        {translate('settings_saved')}
+                        <span className="hidden sm:inline">{translate('settings_saved')}</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -176,14 +184,14 @@ export default function SettingsPanel({
                     onClick={() => { setShowSettings(false); playCyberBeep(); }}
                     className="w-full py-2.5 rounded-xl text-[11px] font-cyber font-bold tracking-widest text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>{translate('close_btn').toUpperCase()}</span>
-                    <kbd className="text-[9px] font-mono font-bold leading-none px-1.5 py-1 rounded border border-white/10 bg-white/5 text-slate-400">Esc</kbd>
+                    <span className="hidden sm:inline">{translate('close_btn').toUpperCase()}</span>
+                    <kbd className="hidden sm:inline-block text-[9px] font-mono font-bold leading-none px-1.5 py-1 rounded border border-white/10 bg-white/5 text-slate-400">Esc</kbd>
                   </button>
                 </div>
               </div>
 
               {/* Contenido de la pestaña */}
-              <div className="p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8">
+              <div ref={settingsContentRef} role="tabpanel" className="p-4 sm:p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8">
                 
                 {/* 1. GENERAL SYSTEM SETTINGS */}
                 {settingsTab === 'general' && (

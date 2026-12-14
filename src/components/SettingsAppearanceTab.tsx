@@ -3,7 +3,7 @@
  * background presets and the launch sound. Pure presentation: every
  * change flows through the config handlers the panel passes in.
  */
-import { ArrowUpDown, Droplets, Grid, Image as ImageIcon, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
+import { ArrowUpDown, Droplets, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
 import { translate } from '../locales';
 import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
 import type { CyberTrayConfig } from '../lib/configDefaults';
@@ -35,9 +35,47 @@ export default function SettingsAppearanceTab({
   handleApplyCustomBg,
   handleBrowseBgImage,
 }: SettingsAppearanceTabProps) {
+  const surfaceTheme = config.surfaceTheme === 'gray' || config.surfaceTheme === 'light' ? config.surfaceTheme : 'default';
+  // Relative luminance of a valid #rrggbb solid background. Above this range
+  // the light text of the Default/Gray surfaces loses readability.
+  const solidIsLight = (() => {
+    const hex = config.bgSolidColor || '';
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return false;
+    const channel = (start: number) => {
+      const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+      return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5) > 0.35;
+  })();
+
   return (
 
                   <div className="space-y-8 text-xs">
+
+                    <div className="bg-black/40 p-4 rounded-xl border border-white/5">
+                      <SectionHead icon={Layers} title={translate('app_surface_title')} desc={translate('app_surface_desc')} />
+                      <div className="grid grid-cols-3 gap-2" role="group" aria-label={translate('app_surface_title')}>
+                        {([
+                          ['default', 'app_surface_default', '#0a0f18', '#22d3ee'],
+                          ['gray', 'app_surface_gray', '#27272a', '#d4d4d8'],
+                          ['light', 'app_surface_light', '#f7f3ec', '#0e7490'],
+                        ] as const).map(([id, key, swatch, dot]) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => handleUpdateConfigSetting('surfaceTheme', id)}
+                            aria-pressed={surfaceTheme === id}
+                            className={`py-2 px-2.5 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer ${surfaceTheme === id ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' : 'border-slate-900 text-slate-500 hover:border-slate-800'}`}
+                          >
+                            <span className="block w-full h-8 rounded-md border border-white/10 mb-1.5 relative overflow-hidden" style={{ backgroundColor: swatch }} aria-hidden="true">
+                              <span className="absolute left-1.5 bottom-1.5 w-2 h-2 rounded-full" style={{ backgroundColor: dot }} />
+                              <span className="absolute left-1.5 top-1.5 right-3 h-1 rounded-full opacity-60" style={{ backgroundColor: id === 'light' ? '#292524' : '#e2e8f0' }} />
+                            </span>
+                            {translate(key)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
                       <SectionHead icon={LayoutGrid} title={translate('app_layout')} desc={translate('app_layout_desc')} />
@@ -52,6 +90,7 @@ export default function SettingsAppearanceTab({
                           min={40}
                           max={90}
                           value={config.iconSize}
+                          aria-label={translate('app_icon_size')}
                           onChange={(e) => handleUpdateConfigSetting('iconSize', parseInt(e.target.value, 10))}
                           className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-full cursor-pointer"
                         />
@@ -63,6 +102,7 @@ export default function SettingsAppearanceTab({
                           <button
                             type="button"
                             onClick={() => { setViewMode('grid'); playCyberBeep(); }}
+                            aria-pressed={viewMode === 'grid'}
                             className={`py-2 px-3 border rounded-lg text-xs font-cyber font-bold flex items-center justify-center gap-2 cursor-pointer ${
                               viewMode === 'grid'
                                 ? 'border-[var(--neon-glow-color)] text-white bg-slate-900'
@@ -75,6 +115,7 @@ export default function SettingsAppearanceTab({
                           <button
                             type="button"
                             onClick={() => { setViewMode('list'); playCyberBeep(); }}
+                            aria-pressed={viewMode === 'list'}
                             className={`py-2 px-3 border rounded-lg text-xs font-cyber font-bold flex items-center justify-center gap-2 cursor-pointer ${
                               viewMode === 'list'
                                 ? 'border-[var(--neon-glow-color)] text-white bg-slate-900'
@@ -99,6 +140,7 @@ export default function SettingsAppearanceTab({
                               key={id}
                               type="button"
                               onClick={() => { setIconSortOrder(id); playCyberBeep(); }}
+                              aria-pressed={iconSortOrder === id}
                               className={`py-1.5 px-3 border rounded-lg text-left text-xs font-cyber font-bold flex items-center gap-2 cursor-pointer ${
                                 iconSortOrder === id
                                   ? 'border-[var(--neon-glow-color)] text-white bg-slate-900'
@@ -128,6 +170,7 @@ export default function SettingsAppearanceTab({
                           <button
                             key={preset.id}
                             onClick={() => handleUpdateConfigSetting('theme', preset.id)}
+                            aria-pressed={config.theme === preset.id}
                             className={`py-2 px-3 border rounded-lg text-left text-xs font-cyber font-bold flex items-center justify-between cursor-pointer ${config.theme === preset.id ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' : 'border-slate-900 text-slate-500 hover:border-slate-800'}`}
                           >
                             <span>{preset.name}</span>
@@ -149,6 +192,7 @@ export default function SettingsAppearanceTab({
                           <button
                             key={type.id}
                             onClick={() => { handleUpdateConfigSetting('bgType', type.id); playCyberBeep(); }}
+                            aria-pressed={config.bgType === type.id}
                             className={`py-2 px-3 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                               config.bgType === type.id 
                                 ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' 
@@ -167,14 +211,16 @@ export default function SettingsAppearanceTab({
                       <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
                         <SectionHead icon={Droplets} title={translate('app_bg_solid_color')} desc={translate('app_bg_solid_color_desc')} />
                         <div className="flex items-center gap-3">
-                          <input 
-                            type="color" 
+                          <input
+                            type="color"
+                            aria-label={translate('app_bg_solid_color')}
                             value={config.bgSolidColor || '#070b13'}
                             onChange={(e) => handleUpdateConfigSetting('bgSolidColor', e.target.value)}
                             className="w-10 h-10 rounded border border-slate-800 bg-transparent cursor-pointer"
                           />
-                          <input 
-                            type="text" 
+                          <input
+                            type="text"
+                            aria-label={translate('app_bg_solid_color')}
                             value={config.bgSolidColor || '#070b13'}
                             onChange={(e) => handleUpdateConfigSetting('bgSolidColor', e.target.value)}
                             placeholder="#070b13"
@@ -187,6 +233,9 @@ export default function SettingsAppearanceTab({
                             {translate('app_bg_reset')} (#070B13)
                           </button>
                         </div>
+                        {surfaceTheme !== 'light' && solidIsLight && (
+                          <p className="text-[11px] leading-relaxed text-amber-300/90 border border-amber-500/30 bg-amber-500/10 rounded-lg px-3 py-2">{translate('app_bg_light_warning')}</p>
+                        )}
                       </div>
                     )}
 
@@ -203,6 +252,7 @@ export default function SettingsAppearanceTab({
                             <button
                               key={gradient.id}
                               onClick={() => { handleUpdateConfigSetting('bgGradient', gradient.id); playCyberBeep(); }}
+                              aria-pressed={config.bgGradient === gradient.id}
                               className={`h-16 rounded-xl border flex flex-col justify-end p-2.5 text-left transition-all relative overflow-hidden cursor-pointer group ${gradient.css} ${
                                 config.bgGradient === gradient.id 
                                   ? 'ring-2 ring-[var(--neon-glow-color)] border-white scale-[1.02] shadow-[0_0_10px_var(--neon-glow-color-raw)]' 
@@ -247,6 +297,7 @@ export default function SettingsAppearanceTab({
                           <div className="flex gap-2">
                             <input
                               type="text"
+                              aria-label={translate('app_bg_custom')}
                               value={tempBgPath}
                               onChange={(e) => setTempBgPath(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') handleApplyCustomBg(); }}
@@ -287,6 +338,7 @@ export default function SettingsAppearanceTab({
                               min="10"
                               max="100"
                               value={config.opacity}
+                              aria-label={translate('app_opacity')}
                               onChange={(e) => handleUpdateConfigSetting('opacity', parseInt(e.target.value))}
                               className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-lg cursor-pointer"
                             />
@@ -304,6 +356,7 @@ export default function SettingsAppearanceTab({
                             min="0"
                             max="40"
                             value={config.blurLevel}
+                              aria-label={translate('app_blur')}
                             onChange={(e) => handleUpdateConfigSetting('blurLevel', parseInt(e.target.value))}
                             className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-lg cursor-pointer"
                           />

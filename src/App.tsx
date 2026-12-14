@@ -2037,6 +2037,7 @@ export default function App() {
   // procesos) y los efectos que deben correr solo con el panel a la vista.
   return (
     <div 
+      data-surface={config.surfaceTheme === 'gray' || config.surfaceTheme === 'light' ? config.surfaceTheme : 'default'}
       className={`theme-${config.theme} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[#070b13] flex flex-col justify-between overflow-hidden shadow-2xl relative select-none`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
@@ -2099,7 +2100,7 @@ export default function App() {
       </div>
 
       {/* ── BARRA SUPERIOR ── */}
-      <header data-no-dead-zone className="h-12 shrink-0 border-b border-[var(--neon-glow-border)] flex items-center gap-3 px-4 bg-slate-950/75 backdrop-blur-md z-20">
+      <header data-no-dead-zone className="h-12 shrink-0 border-b border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-3 px-2 sm:px-4 bg-slate-950/75 backdrop-blur-md z-20 overflow-x-hidden">
         <button
           type="button"
           onClick={() => { setShowAboutModal(true); playCyberBeep(); hideTooltip(); }}
@@ -2109,13 +2110,15 @@ export default function App() {
           aria-label={translate('tooltip_about')}
         >
           <CyberTrayLogo className="w-6 h-6 shrink-0" animated={activeTasksCount > 0} alt="" />
-          <CyberTrayWordmark className="text-[13px]" />
+          <span className="hidden sm:inline-flex">
+            <CyberTrayWordmark className="text-[13px]" />
+          </span>
         </button>
 
         {/* La búsqueda ya no vive aquí: comparte barra con el contenido que
             filtra (migas de pan), justo debajo. */}
         <div
-          className="ml-auto flex items-center gap-2 h-8 px-2.5 rounded-lg border border-slate-800/80 bg-slate-950/50 shrink-0"
+          className="ml-auto hidden lg:flex items-center gap-2 h-8 px-2.5 rounded-lg border border-slate-800/80 bg-slate-950/50 shrink-0"
           onMouseEnter={(e) => showTooltip(e, translate('tooltip_size_slider'))}
           onMouseLeave={hideTooltip}
         >
@@ -2184,7 +2187,7 @@ export default function App() {
           onMouseLeave={hideTooltip}
           aria-pressed={!!config.watcherEnabled}
           aria-label={translate('watcher_title')}
-          className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
+          className={`h-8 w-8 rounded-lg border hidden md:flex items-center justify-center transition-all cursor-pointer ${
             config.watcherEnabled
               ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:border-emerald-400 hover:bg-emerald-500/20 shadow-[0_0_8px_rgba(16,185,129,0.25)]'
               : 'bg-slate-800/40 border-slate-700/50 text-slate-500 hover:text-slate-300 hover:border-slate-500'
@@ -2199,7 +2202,7 @@ export default function App() {
           onMouseEnter={(e) => showTooltip(e, translate('import_open_title'), translate('import_open_desc'), 'rgba(6,182,212,0.5)')}
           onMouseLeave={hideTooltip}
           aria-label={translate('import_open_title')}
-          className="h-8 w-8 bg-cyan-500/10 border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 rounded-lg flex items-center justify-center transition-all cursor-pointer"
+          className="h-8 w-8 bg-cyan-500/10 border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 rounded-lg hidden lg:flex items-center justify-center transition-all cursor-pointer"
         >
           <Download className="w-4 h-4" />
         </button>
@@ -2283,6 +2286,7 @@ export default function App() {
             onMouseEnter={(e) => showTooltip(e, translate('toolbar_group_launch'), translate('tooltip_launch_all'), 'rgba(16,185,129,0.5)')}
             onMouseLeave={hideTooltip}
             disabled={filteredShortcutsList.length === 0}
+            aria-label={translate('toolbar_group_launch')}
             className="h-8 w-8 bg-emerald-500/15 border border-emerald-500/30 hover:border-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-emerald-400 hover:text-emerald-300 rounded-lg flex items-center justify-center transition-all cursor-pointer"
           >
             <Play className="w-4 h-4" />
@@ -2292,7 +2296,7 @@ export default function App() {
             onClick={() => { setProcessMatrixOpen(true); playCyberBeep(); }}
             onMouseEnter={(e) => showTooltip(e, translate('tab_process_matrix'), translate('tooltip_process_matrix'), 'rgba(239,68,68,0.5)')}
             onMouseLeave={hideTooltip}
-            className="h-8 w-8 bg-red-500/10 border border-red-500/30 hover:border-red-400 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-lg flex items-center justify-center transition-all cursor-pointer"
+            className="h-8 w-8 bg-red-500/10 border border-red-500/30 hover:border-red-400 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-lg hidden lg:flex items-center justify-center transition-all cursor-pointer"
             aria-label={translate('tab_process_matrix')}
           >
             <Activity className="w-4 h-4" />
@@ -2302,10 +2306,11 @@ export default function App() {
             onClick={handleOpenAddModal}
             onMouseEnter={(e) => showTooltip(e, translate('app_add_title'), translate('tooltip_add_shortcut'))}
             onMouseLeave={hideTooltip}
+            aria-label={translate('add_btn')}
             className="h-8 px-3 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-slate-950 font-cyber font-bold tracking-widest text-[10px] rounded-lg border border-[var(--neon-glow-border)] hover:shadow-[0_0_10px_var(--neon-glow-color)] transition-all flex items-center gap-1 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            {translate('add_btn')}
+            <span className="hidden sm:inline">{translate('add_btn')}</span>
           </button>
 
           <div className="w-px h-3.5 bg-white/10 mx-1" />
@@ -2352,7 +2357,7 @@ export default function App() {
             aria-pressed={isPinned}
             onMouseEnter={(e) => showTooltip(e, isPinned ? translate('tooltip_pin_on') : translate('tooltip_pin_off'))}
             onMouseLeave={hideTooltip}
-            className={`flex items-center justify-center w-7 h-7 rounded-md transition-all group cursor-pointer ${
+            className={`hidden sm:flex items-center justify-center w-7 h-7 rounded-md transition-all group cursor-pointer ${
               isPinFlashing
                 ? 'bg-red-500/30 text-red-400 border border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.7)] animate-bounce'
                 : isPinned
@@ -2552,6 +2557,7 @@ export default function App() {
             }}
             onMouseEnter={(e) => showTooltip(e, translate('tooltip_minimize'))}
             onMouseLeave={hideTooltip}
+            aria-label={translate('tooltip_minimize')}
             className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer"
           >
             <Shrink className="w-3.5 h-3.5 text-slate-400 group-hover:text-white" />
@@ -2593,7 +2599,7 @@ export default function App() {
           <div data-no-dead-zone className="h-11 shrink-0 flex items-center gap-3 px-5 border-b border-slate-900/80 bg-slate-950/25">
             <nav className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto custom-scrollbar" aria-label={translate('explorer_folder_contents')}>
             <span
-              className="text-slate-600 font-mono uppercase tracking-wider shrink-0"
+              className="hidden md:inline text-slate-600 font-mono uppercase tracking-wider shrink-0"
               style={{ fontSize: `${density.breadcrumbPx}px` }}
             >
               {translate('explorer_folder_contents')}:
@@ -2607,7 +2613,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleTabClick(folder.id)}
-                  className={`font-ui tracking-wide uppercase truncate max-w-44 cursor-pointer ${
+                  className={`font-ui tracking-wide uppercase truncate max-w-24 sm:max-w-44 cursor-pointer ${
                     index === path.length - 1 ? 'text-[var(--neon-glow-color)]' : 'text-slate-500 hover:text-slate-200'
                   }`}
                   style={{ fontSize: `${density.breadcrumbPx}px` }}
@@ -2622,13 +2628,14 @@ export default function App() {
                 contenido al que filtra. El foco no dibuja una caja: el borde se
                 desvanece, la superficie sube un punto y el acento lo lleva un
                 subrayado que se abre desde el centro. */}
-            <div className="group relative flex items-center shrink-0 h-8 w-[clamp(180px,24vw,300px)] focus-within:w-[clamp(200px,27vw,340px)] rounded-lg bg-white/[0.02] border border-white/[0.06] transition-[width,background-color,border-color,box-shadow] duration-300 ease-out hover:border-white/[0.12] hover:bg-white/[0.04] focus-within:border-white/[0.09] focus-within:bg-white/[0.045] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+            <div className="group relative flex items-center shrink-0 h-8 w-[clamp(150px,24vw,300px)] focus-within:w-[min(220px,42vw)] sm:focus-within:w-[clamp(200px,27vw,340px)] rounded-lg bg-white/[0.02] border border-white/[0.06] transition-[width,background-color,border-color,box-shadow] duration-300 ease-out hover:border-white/[0.12] hover:bg-white/[0.04] focus-within:border-white/[0.09] focus-within:bg-white/[0.045] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]" />
               <input
                 ref={searchInputRef}
                 type="text"
                 data-focus-ring="none"
                 placeholder={translate('search_placeholder')}
+                aria-label={translate('search_placeholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -2654,7 +2661,8 @@ export default function App() {
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={(e) => showTooltip(e, translate('clear_search'))}
                   onMouseLeave={hideTooltip}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white cursor-pointer"
+                  aria-label={translate('clear_search')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-slate-500 hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>

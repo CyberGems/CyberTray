@@ -28,10 +28,10 @@ export default function SettingsHotspotsSection({
 
   return (
                     <div className="space-y-4">
-                      <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
+                      <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <MousePointer2 className="w-4 h-4 text-[var(--neon-glow-color)]" />
                         {translate('general_hotspots')}
-                      </label>
+                      </h4>
 
                       <div className="flex flex-col gap-4 bg-black/40 p-4 rounded-xl border border-white/5">
                         <div className="flex flex-col md:flex-row gap-6 items-center">
@@ -77,7 +77,7 @@ export default function SettingsHotspotsSection({
                           <div className="flex-1 space-y-4 w-full">
                             <div>
                               <h4 className="text-sm font-medium text-slate-200 mb-1">{translate('general_hotspots_corners')}</h4>
-                              <p className="text-xs text-slate-500 leading-relaxed">{translate('general_hotspots_corners_desc')}</p>
+                              <p className="text-xs text-slate-400 leading-relaxed">{translate('general_hotspots_corners_desc')}</p>
                             </div>
 
                             <div className="space-y-2 pt-2 border-t border-white/5">
@@ -89,6 +89,7 @@ export default function SettingsHotspotsSection({
                               </div>
                               <input
                                 type="range"
+                                aria-label={translate('general_hotspots_delay')}
                                 min="0"
                                 max="1000"
                                 step="50"
@@ -108,7 +109,7 @@ export default function SettingsHotspotsSection({
                                 }}
                                 className="w-full accent-[var(--neon-glow-color)] h-1 bg-white/10 rounded-full appearance-none outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[var(--neon-glow-color)] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-[0_0_10px_rgba(34,211,238,0.5)] cursor-pointer mt-3"
                               />
-                              <p className="text-[10px] text-slate-500 text-right mt-1">{translate('general_hotspots_delay_desc')}</p>
+                              <p className="text-[10px] text-slate-400 text-right mt-1">{translate('general_hotspots_delay_desc')}</p>
                             </div>
                           </div>
                         </div>

@@ -375,7 +375,6 @@ export default function BackupPanel({
                     type="button"
                     onClick={() => handleRestore(item)}
                     disabled={busy !== 'idle'}
-                    title={translate('backup_restore')}
                     className="flex items-center gap-1 px-2 py-1 rounded border border-cyan-500/20 text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 hover:border-cyan-500/40 transition-colors text-[11px] font-medium disabled:opacity-40 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
@@ -385,7 +384,6 @@ export default function BackupPanel({
                     type="button"
                     onClick={() => handleDelete(item)}
                     disabled={busy !== 'idle'}
-                    title={translate('backup_delete')}
                     aria-label={translate('backup_delete')}
                     className="flex items-center justify-center w-6 h-6 rounded border border-red-500/20 text-red-400 bg-red-500/10 hover:bg-red-500/20 hover:border-red-500/40 transition-colors disabled:opacity-40 cursor-pointer"
                   >
@@ -397,7 +395,7 @@ export default function BackupPanel({
           </div>
         )}
 
-        <p className="text-[10px] text-slate-600 leading-relaxed pt-1">{translate('backup_note')}</p>
+        <p className="text-[11px] text-slate-400 leading-relaxed pt-1">{translate('backup_note')}</p>
       </div>
     </div>
   );

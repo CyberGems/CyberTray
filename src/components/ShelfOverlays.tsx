@@ -642,6 +642,7 @@ export default function ShelfOverlays({
               <div className="flex justify-end gap-3 mt-2">
                 {!confirmModal.isAlert && (
                   <button
+                    {...(confirmModal.danger ? { 'data-autofocus': true as const } : {})}
                     onClick={() => {
                       setConfirmModal({ ...confirmModal, open: false });
                       playCyberBeep();
@@ -652,7 +653,7 @@ export default function ShelfOverlays({
                   </button>
                 )}
                 <button
-                  data-autofocus
+                  {...(confirmModal.danger ? {} : { 'data-autofocus': true as const })}
                   onClick={() => {
                     confirmModal.onConfirm();
                     setConfirmModal({ ...confirmModal, open: false });

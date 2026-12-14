@@ -138,6 +138,16 @@ export default function FolderTree({
           }}
           onContextMenu={(event) => onContextMenu(event, folder)}
           onClick={() => onSelect(folder.id)}
+          role="button"
+          tabIndex={0}
+          aria-label={folder.name}
+          aria-current={selected ? true : undefined}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              onSelect(folder.id);
+            }
+          }}
           onMouseEnter={(event) => {
             if (!collapsed) return;
             const path = getFolderPath(folders, folder.id).map(step => step.name).join(' / ');
@@ -169,6 +179,7 @@ export default function FolderTree({
               }}
               className={`w-4 h-5 flex items-center justify-center text-slate-600 ${hasChildren ? 'cursor-pointer hover:text-slate-300' : 'cursor-default'}`}
               aria-label={hasChildren ? translate(expanded ? 'explorer_collapse' : 'explorer_expand') : undefined}
+              aria-expanded={hasChildren ? expanded : undefined}
             >
               {hasChildren && (
                 <ChevronRight
@@ -200,7 +211,7 @@ export default function FolderTree({
                 }}
                 onMouseEnter={(e) => showTooltip(e, translate('explorer_new_subfolder'))}
                 onMouseLeave={hideTooltip}
-                className="hidden group-hover:flex w-5 h-5 items-center justify-center text-slate-600 hover:text-[var(--neon-glow-color)] cursor-pointer"
+                className="hidden group-hover:flex group-focus-within:flex w-5 h-5 items-center justify-center text-slate-600 hover:text-[var(--neon-glow-color)] cursor-pointer"
                 aria-label={translate('explorer_new_subfolder')}
               >
                 <FolderPlus style={{ width: density.folderIconPx - 2, height: density.folderIconPx - 2 }} />
@@ -290,6 +301,8 @@ export default function FolderTree({
           dropFolderId === ROOT_FOLDER_ID ? 'ring-1 ring-[var(--neon-glow-color)]' : ''
         }`}
         style={{ paddingTop: density.folderRowPy + 2, paddingBottom: density.folderRowPy + 2 }}
+        aria-label={translate('explorer_all')}
+        aria-current={activeFolderId === ROOT_FOLDER_ID ? true : undefined}
         onClick={() => onSelect(ROOT_FOLDER_ID)}
       >
         <Home className="text-slate-500" style={{ width: iconPx, height: iconPx }} />
@@ -307,13 +320,14 @@ export default function FolderTree({
           dropFolderId === 'favorites' ? 'ring-1 ring-amber-400 bg-amber-500/10' : ''
         }`}
         style={{ paddingTop: density.folderRowPy + 2, paddingBottom: density.folderRowPy + 2 }}
+        aria-label={translate('explorer_favorites')}
+        aria-current={activeFolderId === 'favorites' ? true : undefined}
         onClick={() => onSelect('favorites')}
       >
         <Star className="text-amber-400" style={{ width: iconPx, height: iconPx }} />
         {!collapsed && <span className="font-sidebar tracking-wide truncate" style={{ fontSize: `${density.folderLabelPx}px` }}>{translate('explorer_favorites')}</span>}
       </button>
 
-      <div className="border-t border-slate-900/80 my-1" />
       <div className="border-t border-slate-900/80 my-1" />
       {(childrenByParent.get(null) || []).map(folder => renderFolder(folder, 0))}
       {(childrenByParent.get(null) || []).length === 0 && !collapsed && (

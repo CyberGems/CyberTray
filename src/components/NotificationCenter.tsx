@@ -147,9 +147,8 @@ function ItemRow({
         type="button"
         disabled={disabled}
         onClick={onAdd}
-        title={translate('notifications_add')}
         aria-label={translate('notifications_add')}
-        className="shrink-0 flex items-center justify-center w-6 h-6 rounded-md border border-white/10 text-slate-400 opacity-0 group-hover:opacity-100 hover:text-cyan-300 hover:border-cyan-400/40 hover:bg-cyan-500/10 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
+        className="shrink-0 flex items-center justify-center w-6 h-6 rounded-md border border-white/10 text-slate-400 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 hover:text-cyan-300 hover:border-cyan-400/40 hover:bg-cyan-500/10 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
       >
         <Plus className="w-3.5 h-3.5" />
       </button>
@@ -220,7 +219,6 @@ function EntryCard({
         <button
           type="button"
           onClick={() => onRemove([entry.id])}
-          title={translate('notifications_remove')}
           aria-label={translate('notifications_remove')}
           className="flex items-center justify-center w-4 h-4 rounded text-slate-600 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
         >
@@ -301,7 +299,6 @@ function MessageCard({
         <button
           type="button"
           onClick={() => onRemove([entry.id])}
-          title={translate('notifications_remove')}
           aria-label={translate('notifications_remove')}
           className="shrink-0 flex items-center justify-center w-4 h-4 rounded text-slate-600 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
         >
@@ -359,7 +356,6 @@ export default function NotificationCenter({
         onClick={onToggle}
         aria-label={translate('notifications_title')}
         aria-expanded={open}
-        title={translate('notifications_title')}
         className={`relative flex items-center justify-center w-7 h-7 rounded-md transition-colors group cursor-pointer ${
           open ? 'bg-white/15 text-white' : 'hover:bg-white/10 text-slate-400 hover:text-white'
         }`}
@@ -398,7 +394,6 @@ export default function NotificationCenter({
                   type="button"
                   disabled={unseen === 0}
                   onClick={() => onMarkSeen(state.entries.filter(entry => !entry.seen).map(entry => entry.id))}
-                  title={translate('notifications_mark_all')}
                   aria-label={translate('notifications_mark_all')}
                   className="flex items-center justify-center w-5 h-5 rounded text-slate-500 hover:text-cyan-300 hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
                 >
@@ -408,7 +403,6 @@ export default function NotificationCenter({
                   type="button"
                   disabled={state.entries.length === 0}
                   onClick={onClear}
-                  title={translate('notifications_clear')}
                   aria-label={translate('notifications_clear')}
                   className="flex items-center justify-center w-5 h-5 rounded text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
                 >
