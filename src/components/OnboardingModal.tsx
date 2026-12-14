@@ -51,8 +51,15 @@ export default function OnboardingModal({
   const [error, setError] = useState('');
   const [result, setResult] = useState<{ created: number; updated: number; failedSources: number } | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useModalAccessibility(modalRef, open, onFinish);
+
+  // Moving to another step unmounts the focused button; land on the new
+  // step heading instead of dropping focus to the document body.
+  useEffect(() => {
+    if (open) headingRef.current?.focus({ preventScroll: true });
+  }, [open, step]);
 
   // Al reabrirse desde Ajustes el asistente vuelve a empezar. Adjusting state
   // during render is the documented alternative to an effect that sets state.
@@ -196,7 +203,8 @@ export default function OnboardingModal({
                 </div>
                 <button
                   onClick={onFinish}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-slate-900 cursor-pointer"
+                  disabled={busy}
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-slate-900 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   aria-label={translate('onboarding_skip')}
                 >
                   <X className="w-4 h-4" />
@@ -207,7 +215,7 @@ export default function OnboardingModal({
             <div className="px-6 pb-2">
               {step === 0 && (
                 <>
-                  <h2 className="text-xl font-cyber font-bold text-white tracking-wide">{translate('onboarding_title')}</h2>
+                  <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-white tracking-wide outline-none">{translate('onboarding_title')}</h2>
                   <p className="mt-2 text-sm text-slate-400 leading-relaxed">{translate('onboarding_subtitle')}</p>
 
                   <p className="mt-6 text-[10px] font-cyber font-bold text-slate-400 tracking-widest">{translate('onboarding_language')}</p>
@@ -232,7 +240,7 @@ export default function OnboardingModal({
 
               {step === 1 && (
                 <>
-                  <h2 className="text-xl font-cyber font-bold text-white tracking-wide">{translate('onboarding_import_title')}</h2>
+                  <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-white tracking-wide outline-none">{translate('onboarding_import_title')}</h2>
                   <p className="mt-2 text-sm text-slate-400 leading-relaxed">{translate('onboarding_import_desc')}</p>
 
                   <div className="mt-5 space-y-2">
@@ -287,7 +295,7 @@ export default function OnboardingModal({
 
               {step === 2 && (
                 <>
-                  <h2 className="text-xl font-cyber font-bold text-white tracking-wide">{translate('onboarding_hotkey_title')}</h2>
+                  <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-white tracking-wide outline-none">{translate('onboarding_hotkey_title')}</h2>
                   <p className="mt-2 text-sm text-slate-400 leading-relaxed">{translate('onboarding_hotkey_desc')}</p>
 
                   <div className="mt-5 bg-slate-950/60 border border-slate-800 rounded-xl p-4">

@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
+import { translate } from '../locales';
 
 /**
  * Selector de carpeta con estética propia.
@@ -70,6 +71,7 @@ export default function FolderDropdown({
       // El panel también escucha Escape: aquí solo cierra el desplegable.
       event.stopPropagation();
       setOpen(false);
+      triggerRef.current?.focus();
     };
     const close = () => setOpen(false);
     document.addEventListener('mousedown', onPointerDown, true);
@@ -84,6 +86,42 @@ export default function FolderDropdown({
     };
   }, [open]);
 
+  const optionButtons = () =>
+    Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? []);
+
+  const focusOption = (index: number) => {
+    const buttons = optionButtons();
+    if (buttons.length === 0) return;
+    const target = buttons[Math.max(0, Math.min(index, buttons.length - 1))];
+    target?.focus();
+  };
+
+  const openAndFocus = (preferLast: boolean) => {
+    setOpen(true);
+    const selectedIndex = options.findIndex(option => option.id === value);
+    const index = preferLast && selectedIndex === -1 ? options.length - 1 : Math.max(0, selectedIndex);
+    requestAnimationFrame(() => requestAnimationFrame(() => focusOption(index)));
+  };
+
+  const onMenuKeyDown = (event: ReactKeyboardEvent) => {
+    const buttons = optionButtons();
+    if (buttons.length === 0) return;
+    const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      focusOption(currentIndex < 0 ? 0 : (currentIndex + 1) % buttons.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      focusOption(currentIndex <= 0 ? buttons.length - 1 : currentIndex - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      focusOption(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      focusOption(buttons.length - 1);
+    }
+  };
+
   return (
     <>
       <button
@@ -94,6 +132,15 @@ export default function FolderDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen(prev => !prev)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            openAndFocus(false);
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            openAndFocus(true);
+          }
+        }}
         className={`min-w-0 flex-1 h-6 flex items-center gap-1 pl-1.5 pr-1 rounded-md border bg-black/40 text-[10px] text-slate-300 outline-none transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default ${
           open ? 'border-cyan-400/50' : 'border-white/10 hover:border-white/25'
         }`}
@@ -111,9 +158,13 @@ export default function FolderDropdown({
           data-folder-menu
           role="listbox"
           aria-label={ariaLabel}
+          onKeyDown={onMenuKeyDown}
           style={{ left: placement.left, top: placement.top, width: placement.width }}
           className="fixed z-[80] py-1 rounded-lg border border-white/10 bg-[#0b1220]/98 backdrop-blur-xl shadow-[0_12px_28px_rgba(0,0,0,0.85)] overflow-y-auto"
         >
+          {options.length === 0 && (
+            <p className="px-2 py-2 text-[11px] text-slate-500">{translate('explorer_no_folders')}</p>
+          )}
           {options.map((option) => {
             const active = option.id === value;
             return (
@@ -125,6 +176,7 @@ export default function FolderDropdown({
                 onClick={() => {
                   onChange(option.id);
                   setOpen(false);
+                  triggerRef.current?.focus();
                 }}
                 className={`w-full h-7 flex items-center gap-1.5 px-2 text-[11px] text-left transition-colors cursor-pointer ${
                   active ? 'text-cyan-300 bg-cyan-500/12' : 'text-slate-300 hover:text-white hover:bg-white/8'

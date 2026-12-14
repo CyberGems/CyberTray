@@ -35,6 +35,7 @@ const KIND_ICONS: Record<ShortcutKind, React.ComponentType<{ className?: string 
 export default function TypeFilterMenu({ value, counts, total, onChange, showTooltip, hideTooltip }: TypeFilterMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -42,7 +43,10 @@ export default function TypeFilterMenu({ value, counts, total, onChange, showToo
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -60,13 +64,57 @@ export default function TypeFilterMenu({ value, counts, total, onChange, showToo
   const select = (next: ShortcutKindFilter) => {
     onChange(next);
     setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const menuButtons = () =>
+    Array.from(rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]:not(:disabled)') ?? []);
+
+  const focusMenuItem = (index: number) => {
+    const buttons = menuButtons();
+    if (buttons.length === 0) return;
+    buttons[Math.max(0, Math.min(index, buttons.length - 1))]?.focus();
+  };
+
+  const openAndFocus = (preferLast: boolean) => {
+    setOpen(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => focusMenuItem(preferLast ? menuButtons().length - 1 : 0)));
+  };
+
+  const onMenuKeyDown = (event: React.KeyboardEvent) => {
+    const buttons = menuButtons();
+    if (buttons.length === 0) return;
+    const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      focusMenuItem(currentIndex < 0 ? 0 : (currentIndex + 1) % buttons.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      focusMenuItem(currentIndex <= 0 ? buttons.length - 1 : currentIndex - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      focusMenuItem(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      focusMenuItem(buttons.length - 1);
+    }
   };
 
   return (
     <div className="relative shrink-0" ref={rootRef}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => { setOpen(prev => !prev); hideTooltip(); }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            openAndFocus(false);
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            openAndFocus(true);
+          }
+        }}
         onMouseEnter={(e) => showTooltip(
           e,
           translate('filter_type_tooltip'),
@@ -98,6 +146,7 @@ export default function TypeFilterMenu({ value, counts, total, onChange, showToo
             transition={{ duration: 0.12 }}
             role="menu"
             aria-label={translate('filter_type_tooltip')}
+            onKeyDown={onMenuKeyDown}
             className="absolute right-0 top-full mt-1.5 z-50 w-[236px] p-1.5 rounded-xl bg-[#0c121e]/95 backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
           >
             <FilterRow

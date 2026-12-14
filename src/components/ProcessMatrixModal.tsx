@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, RefreshCw, Cpu, MemoryStick } from 'lucide-react';
 import { translate } from '../locales';
 import { isElectron } from '../lib/appUtils';
 import type { SystemInfo } from '../lib/systemInfo';
 import ProcessMatrixView from './ProcessMatrixView';
+import { useModalAccessibility } from '../lib/useModalAccessibility';
 
 interface ProcessMatrixModalProps {
   showProcessMatrixModal: boolean;
@@ -41,6 +42,8 @@ export default function ProcessMatrixModal({
   showTooltip,
   hideTooltip,
 }: ProcessMatrixModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useModalAccessibility(panelRef, showProcessMatrixModal, () => setShowProcessMatrixModal(false));
   const filteredCount = runningProcesses.filter(p =>
     p.name.toLowerCase().includes(processSearchQuery.toLowerCase()) ||
     p.pid.toString().includes(processSearchQuery) ||
@@ -59,6 +62,10 @@ export default function ProcessMatrixModal({
             className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm"
           />
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="process-matrix-title"
             initial={{ opacity: 0, scale: 0.96, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 20 }}
@@ -67,7 +74,7 @@ export default function ProcessMatrixModal({
           >
             <div className="flex items-center justify-between border-b border-slate-900 pb-3 mb-3 shrink-0">
               <div>
-                <h3 className="font-ui font-bold text-white text-sm tracking-widest">{translate('tab_process_matrix')}</h3>
+                <h3 id="process-matrix-title" className="font-ui font-bold text-white text-sm tracking-widest">{translate('tab_process_matrix')}</h3>
                 <p className="text-[10px] text-slate-500 mt-1">
                   {translate('process_matrix_desc')}
                 </p>
@@ -95,6 +102,7 @@ export default function ProcessMatrixModal({
                 )}
                 <button
                   onClick={() => setShowProcessMatrixModal(false)}
+                  aria-label={translate('close_btn')}
                   className="w-7 h-7 rounded-lg border border-slate-800 hover:border-red-500/50 text-slate-500 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-all cursor-pointer flex-shrink-0"
                   onMouseEnter={(e) => showTooltip(e, translate('close_btn'))}
                   onMouseLeave={hideTooltip}

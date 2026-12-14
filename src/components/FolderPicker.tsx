@@ -29,6 +29,7 @@ export default function FolderPicker({
   const [query, setQuery] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const folders = useMemo(
@@ -73,6 +74,7 @@ export default function FolderPicker({
       event.preventDefault();
       event.stopPropagation();
       setOpen(false);
+      triggerRef.current?.focus();
     };
     document.addEventListener('mousedown', onPointer);
     window.addEventListener('keydown', onKey, true);
@@ -85,6 +87,7 @@ export default function FolderPicker({
   const selectFolder = (folderId: string) => {
     onChange(folderId);
     setOpen(false);
+    triggerRef.current?.focus();
   };
 
   const toggleExpanded = (folderId: string) => {
@@ -139,7 +142,9 @@ export default function FolderPicker({
           >
             <button
               type="button"
-              tabIndex={-1}
+              tabIndex={hasChildren ? 0 : -1}
+              aria-expanded={hasChildren ? expanded : undefined}
+              aria-label={hasChildren ? translate(expanded ? 'explorer_collapse' : 'explorer_expand') : undefined}
               onClick={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -176,7 +181,11 @@ export default function FolderPicker({
   return (
     <div ref={rootRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={translate('app_field_folder')}
         onClick={() => setOpen(prev => !prev)}
         className={`w-full flex items-center justify-between gap-2 bg-black/30 border rounded-lg px-4 py-2 text-sm text-left transition-colors cursor-pointer outline-none focus:outline-none ${
           open ? 'border-cyan-500/50' : 'border-white/10 hover:border-white/20'
@@ -206,6 +215,7 @@ export default function FolderPicker({
                   setOpen(false);
                 }
               }}
+              aria-label={translate('app_folder_search')}
               placeholder={translate('app_folder_search')}
               className="flex-1 bg-transparent text-sm text-white placeholder:text-slate-600 outline-none focus:outline-none"
             />
