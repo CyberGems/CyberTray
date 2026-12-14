@@ -377,6 +377,22 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
     await trayPage.hover('[data-flyout-trigger="recents"]');
     await trayPage.waitForSelector('#flyoutRecents:not([aria-hidden="true"])', { state: 'visible', timeout: 5000 });
     await trayPage.waitForTimeout(450);
+    // SUITE-CAPTURES: the flyout must sit aligned with the row that opened
+    // it (clamped inside its slot), never floating at the card edge.
+    const alignment = await trayPage.evaluate(() => {
+      const trigger = document.querySelector('[data-flyout-trigger="recents"]');
+      const flyout = document.getElementById('flyoutRecents');
+      if (!trigger || !flyout || !flyout.parentElement) return null;
+      const triggerRect = trigger.getBoundingClientRect();
+      const flyoutRect = flyout.getBoundingClientRect();
+      const slotRect = flyout.parentElement.getBoundingClientRect();
+      const maxTop = Math.max(0, slotRect.height - flyoutRect.height);
+      const expected = slotRect.top + Math.min(Math.max(triggerRect.top - slotRect.top, 0), maxTop);
+      return { actual: flyoutRect.top, expected };
+    });
+    if (!alignment || Math.abs(alignment.actual - alignment.expected) > 2) {
+      throw new Error(`Capture assertion failed: tray flyout is not aligned with its trigger row (top ${alignment?.actual}px, expected ${alignment?.expected}px).`);
+    }
     // The tray window is transparent and setBackgroundColor is ignored on
     // transparent windows, so a raw screenshot lets the desktop shine through.
     // Capture with alpha and composite over the app's own canvas token.

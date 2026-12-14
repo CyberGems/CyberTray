@@ -66,25 +66,39 @@ function getFlyoutElement(target) {
   return null;
 }
 
+// Aligns the flyout with the row that opened it, clamped inside its slot so
+// a long flyout on a low row never spills past the stage's bottom edge.
+function positionFlyoutAtTrigger(el, trigger) {
+  if (!el || !trigger || !el.parentElement) return;
+  const triggerRect = trigger.getBoundingClientRect();
+  const slotRect = el.parentElement.getBoundingClientRect();
+  const maxTop = Math.max(0, slotRect.height - el.offsetHeight);
+  const top = Math.min(Math.max(triggerRect.top - slotRect.top, 0), maxTop);
+  el.style.top = `${top}px`;
+  el.style.bottom = 'auto';
+}
+
 function setActiveFlyout(target) {
   activeFlyout = target;
   const flyouts = [
     ['recents', flyoutRecentsEl],
     ['help', flyoutHelpEl],
   ];
+  const triggers = cardEl ? cardEl.querySelectorAll('[data-flyout-trigger]') : [];
   for (const [id, el] of flyouts) {
     if (!el) continue;
     const isOpen = id === activeFlyout;
+    if (isOpen) {
+      const trigger = [...triggers].find((btn) => btn.dataset.flyoutTrigger === id);
+      positionFlyoutAtTrigger(el, trigger);
+    }
     el.classList.toggle('is-open', isOpen);
     el.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
   }
-  if (cardEl) {
-    const triggers = cardEl.querySelectorAll('[data-flyout-trigger]');
-    for (const btn of triggers) {
-      const isOpen = btn.dataset.flyoutTrigger === activeFlyout;
-      btn.classList.toggle('is-flyout-open', isOpen);
-      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    }
+  for (const btn of triggers) {
+    const isOpen = btn.dataset.flyoutTrigger === activeFlyout;
+    btn.classList.toggle('is-flyout-open', isOpen);
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   }
 }
 
