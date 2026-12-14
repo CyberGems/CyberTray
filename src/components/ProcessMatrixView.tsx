@@ -242,7 +242,7 @@ export default function ProcessMatrixView({
                     <span className="text-purple-400 font-bold w-20 text-right">{ramMb} MB</span>
                     <button
                       onClick={() => handleKillProcess(proc.pid)}
-                      className="px-2 py-1 bg-red-950/30 border border-red-500/30 hover:bg-red-500/20 text-red-400 hover:text-red-300 text-[9px] font-cyber font-bold rounded cursor-pointer transition-all"
+                      className="px-2.5 py-1.5 bg-red-950/30 border border-red-500/30 hover:bg-red-500/20 text-red-400 hover:text-red-300 text-[10px] font-cyber font-bold rounded cursor-pointer transition-all"
                     >
                       {translate('kill_btn')}
                     </button>

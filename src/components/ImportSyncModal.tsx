@@ -236,7 +236,7 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                       const selected = sources.some(item => item.id === source.id);
                       return (
                         <label key={source.id} className="flex items-center gap-2.5 p-2 rounded-lg border border-slate-900 hover:border-slate-700 cursor-pointer text-xs text-slate-300">
-                          <input type="checkbox" checked={selected} disabled={busy} onChange={() => toggleSource(source)} className="accent-cyan-400" />
+                          <input type="checkbox" checked={selected} disabled={busy} onChange={() => toggleSource(source)} className="w-4 h-4 shrink-0 accent-cyan-400" />
                           {source.kind === 'store' ? <Store className="w-3.5 h-3.5 text-purple-400" /> : <FolderOpen className="w-3.5 h-3.5 text-cyan-400" />}
                           <span>{sourceLabel(source)}</span>
                         </label>
@@ -253,7 +253,7 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                   {sources.filter(source => source.kind === 'folder').map(source => (
                     <div key={source.id} className="mt-2 flex items-center gap-2 text-[10px] text-slate-500">
                       <span className="truncate flex-1">{source.path}</span>
-                      <button onClick={() => toggleSource(source)} disabled={busy} className="text-slate-500 hover:text-red-400 disabled:opacity-40" aria-label={translate('import_remove_source')}><X className="w-3 h-3" /></button>
+                      <button onClick={() => toggleSource(source)} disabled={busy} className="-mr-1 rounded p-1.5 text-slate-500 hover:text-red-400 hover:bg-white/5 disabled:opacity-40" aria-label={translate('import_remove_source')}><X className="w-3.5 h-3.5" /></button>
                     </div>
                   ))}
                 </div>
@@ -266,15 +266,15 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                   </select>
                 </div>
                 <label className="flex items-start gap-2 text-xs text-slate-400 cursor-pointer">
-                  <input type="checkbox" checked={sources[0]?.preserveFolders ?? true} disabled={busy} onChange={event => updateSources({ preserveFolders: event.target.checked })} className="mt-0.5 accent-cyan-400" />
+                  <input type="checkbox" checked={sources[0]?.preserveFolders ?? true} disabled={busy} onChange={event => updateSources({ preserveFolders: event.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-cyan-400" />
                   <span>{translate('import_preserve_folders')}</span>
                 </label>
                 <label className="flex items-start gap-2 text-xs text-slate-400 cursor-pointer">
-                  <input type="checkbox" checked={sources[0]?.skipUninstallers ?? true} disabled={busy} onChange={event => updateSources({ skipUninstallers: event.target.checked })} className="mt-0.5 accent-cyan-400" />
+                  <input type="checkbox" checked={sources[0]?.skipUninstallers ?? true} disabled={busy} onChange={event => updateSources({ skipUninstallers: event.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-cyan-400" />
                   <span>{translate('import_skip_uninstallers')}</span>
                 </label>
                 <label className="flex items-start gap-2 text-xs text-slate-400 cursor-pointer">
-                  <input type="checkbox" checked={sources[0]?.includeFiles ?? false} disabled={busy} onChange={event => updateSources({ includeFiles: event.target.checked })} className="mt-0.5 accent-cyan-400" />
+                  <input type="checkbox" checked={sources[0]?.includeFiles ?? false} disabled={busy} onChange={event => updateSources({ includeFiles: event.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-cyan-400" />
                   <span>{translate('import_include_files')}</span>
                 </label>
                 <button disabled={!sources.length || (busy && !scanning)} onClick={scanning ? cancelScan : runScan} className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold disabled:opacity-40">
@@ -295,7 +295,7 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                 <div className="p-4 border-b border-slate-900 space-y-3">
                   <div className="flex flex-wrap gap-1.5">
                     {['all', 'create', 'update', 'missing', 'duplicate', 'skipped', 'error'].map(action => (
-                      <button key={action} onClick={() => setFilter(action)} aria-pressed={filter === action} className={`px-2.5 py-1 rounded-md text-[10px] border ${filter === action ? 'border-cyan-500/50 text-cyan-300 bg-cyan-500/10' : 'border-slate-800 text-slate-500'}`}>
+                      <button key={action} onClick={() => setFilter(action)} aria-pressed={filter === action} className={`px-3 py-1.5 rounded-md text-[11px] border ${filter === action ? 'border-cyan-500/50 text-cyan-300 bg-cyan-500/10' : 'border-slate-800 text-slate-500'}`}>
                         {translate(`import_filter_${action}` as TranslationKey)}{action !== 'all' && plan ? ` (${counts[action] || 0})` : ''}
                       </button>
                     ))}
@@ -319,7 +319,7 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                           <div key={item.key} data-index={virtualRow.index} ref={virtualizer.measureElement} className="absolute inset-x-0 top-0 px-4 py-1.5" style={{ transform: `translateY(${virtualRow.start}px)` }}>
                             <div className={`flex items-center gap-3 min-h-[60px] p-2.5 rounded-lg border ${item.selected ? 'border-cyan-500/30 bg-cyan-500/5' : 'border-slate-900 bg-slate-950/40'}`}>
                               <label className="flex items-center cursor-pointer">
-                                <input type="checkbox" disabled={!['create', 'update', 'missing', 'skipped'].includes(item.action)} checked={item.selected} onChange={() => toggleItem(item.key)} className="accent-cyan-400" />
+                                <input type="checkbox" disabled={!['create', 'update', 'missing', 'skipped'].includes(item.action)} checked={item.selected} onChange={() => toggleItem(item.key)} className="w-4 h-4 shrink-0 accent-cyan-400" />
                               </label>
                               <div className="w-9 h-9 shrink-0 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden">
                                 {item.iconPath ? <img src={shortcutIconSrc(item.iconPath)} alt="" className="w-7 h-7 object-contain" /> : <ShortcutGlyph className="w-5 h-5 text-[var(--neon-glow-color)]" />}

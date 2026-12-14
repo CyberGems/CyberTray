@@ -324,7 +324,7 @@ export default function OnboardingModal({
 
             <div className="flex items-center justify-between gap-3 px-6 py-5">
               <div>
-                {step > 0 && step < 2 && (
+                {step > 0 && (
                   <button
                     onClick={() => { setStep(step - 1); playCyberBeep(); }}
                     disabled={busy}

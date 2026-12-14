@@ -90,7 +90,7 @@ export default function ProcessMatrixModal({
                   <button
                     onClick={handleScanProcesses}
                     disabled={isScanningProcesses}
-                    className="px-2 py-1 text-[9px] rounded border border-slate-800 hover:border-[var(--neon-glow-border)] bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white flex items-center gap-1 transition-all cursor-pointer font-cyber disabled:opacity-50"
+                    className="px-2.5 py-1.5 text-[10px] rounded border border-slate-800 hover:border-[var(--neon-glow-border)] bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white flex items-center gap-1 transition-all cursor-pointer font-cyber disabled:opacity-50"
                     onMouseEnter={(e) => showTooltip(e, translate('process_scan_tooltip'))}
                     onMouseLeave={hideTooltip}
                   >
