@@ -187,6 +187,7 @@
   "app_surface_default": "Default",
   "app_surface_gray": "Gray",
   "app_surface_light": "Light",
+  "app_bg_light_disabled": "Custom backgrounds are ignored while the Light surface is active. They return with Default or Gray.",
   "preset_cyan": "Cyan",
   "preset_purple": "Purple",
   "preset_amber": "Amber",

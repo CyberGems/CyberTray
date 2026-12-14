@@ -187,6 +187,7 @@
   "app_surface_default": "Standard",
   "app_surface_gray": "Grau",
   "app_surface_light": "Hell",
+  "app_bg_light_disabled": "Eigene Hintergründe werden mit aktiver heller Fläche ignoriert. Sie kehren mit Standard oder Grau zurück.",
   "preset_cyan": "Cyan",
   "preset_purple": "Violett",
   "preset_amber": "Bernstein",

@@ -169,9 +169,15 @@ export default function SettingsAppearanceTab({
                       </div>
                     </div>
 
-                    {/* Selector de Tipo de Fondo */}
+                    {/* Selector de Tipo de Fondo. In the Light surface the
+                        custom background is ignored at render time, so its
+                        controls are disabled here; the stored choice is kept. */}
+                    <fieldset disabled={surfaceTheme === 'light'} className="space-y-8 disabled:opacity-60">
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5">
                       <SectionHead icon={ImageIcon} title={translate('app_bg_type')} />
+                      {surfaceTheme === 'light' && (
+                        <p className="text-[11px] leading-relaxed text-amber-400 border border-amber-500/30 bg-amber-500/10 rounded-lg px-3 py-2 mb-3">{translate('app_bg_light_disabled')}</p>
+                      )}
                       <div className="grid grid-cols-2 gap-2">
                         {[
                           { id: 'gradient', name: translate('app_bg_type_gradient'), icon: Palette },
@@ -318,6 +324,7 @@ export default function SettingsAppearanceTab({
                         </div>
 
                       </div>
+                    </fieldset>
 
                   </div>
                 
