@@ -25,8 +25,9 @@ const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
  * then captures main + tray per language; `--webp <dir>` also writes the
  * published WebP pair into that directory. The default gallery mode seeds the
  * same profile after the onboarding capture, so theme shots show a rich shelf
- * instead of an empty placeholder state. `--wiki` captures the wiki context
- * pair per language: folder contents, corner hotspots and the tray flyout.
+ * instead of an empty placeholder state. `--wiki` captures the wiki context set
+ * per language: folder contents, corner hotspots, the Appearance panel in Light
+ * and the tray flyout.
  */
 const WEBSITE_MAIN_SIZE = { width: 1536, height: 835 };
 /** Published gallery dimensions; the PNGs are resized to these exactly.
@@ -308,9 +309,10 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
 }
 
 /**
- * Wiki context captures (SUITE-CAPTURES "ilustración documental"): one pair
- * per language showing folder contents, the corner hotspots section and the
- * tray menu with its recents flyout, all from the seeded profile.
+ * Wiki context captures (SUITE-CAPTURES "ilustración documental"): one set
+ * per language showing folder contents, the corner hotspots section, the
+ * Appearance panel in Light and the tray menu with its recents flyout, all
+ * from the seeded profile.
  */
 async function captureWikiLang(lang, opts, outDir, manifest) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), `cybertray-wiki-${lang}-`));
@@ -368,6 +370,45 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
     await hotspotsHeading.scrollIntoViewIfNeeded();
     await page.waitForTimeout(350);
     await capture(page, outDir, `wiki-hotspots-${lang}.png`, { lang, view: 'wiki-hotspots' }, manifest);
+
+    // 3. Appearance in Light: the surface switch plus the four Light variants of
+    //    the built-in artwork, which no other scene shows. The surface goes back
+    //    to the default afterwards so the tray scene keeps its dark canvas.
+    await page.getByRole('tab', { name: lang === 'es' ? 'APARIENCIA' : 'APPEARANCE' }).first().click();
+    await page.waitForTimeout(300);
+    const surfaceGroup = page
+      .getByRole('group', { name: lang === 'es' ? 'TEMA DE SUPERFICIE' : 'SURFACE THEME' })
+      .first();
+    const setSurface = async (label, expected) => {
+      await surfaceGroup.getByRole('button', { name: label, exact: true }).click();
+      await page.waitForTimeout(250);
+      const applied = await page.evaluate(
+        (value) => document.querySelector('[data-surface]')?.getAttribute('data-surface') === value,
+        expected,
+      );
+      if (!applied) throw new Error(`Capture assertion failed: the surface did not switch to ${expected}.`);
+    };
+    await setSurface(lang === 'es' ? 'Claro' : 'Light', 'light');
+    await page
+      .getByRole('button', { name: lang === 'es' ? 'Imagen' : 'Image', exact: true })
+      .first()
+      .click();
+    await page.locator('button[data-preset]').first().waitFor({ state: 'visible', timeout: 10000 });
+    const lightArtwork = await page.evaluate(() => {
+      const thumbs = [...document.querySelectorAll('button[data-preset] img')];
+      return thumbs.length >= 4 && thumbs.every((img) => (img.getAttribute('src') || '').includes('light_'));
+    });
+    if (!lightArtwork) {
+      throw new Error('Capture assertion failed: the preset grid is not showing the Light artwork.');
+    }
+    await page
+      .getByText(lang === 'es' ? 'IMÁGENES DE FONDO' : 'BACKGROUND IMAGES', { exact: true })
+      .first()
+      .scrollIntoViewIfNeeded();
+    await page.waitForTimeout(350);
+    await capture(page, outDir, `wiki-appearance-light-${lang}.png`, { lang, view: 'wiki-appearance' }, manifest);
+    await setSurface(lang === 'es' ? 'Predeterminado' : 'Default', 'default');
+
     await page.keyboard.press('Escape');
     await page.locator('button[aria-selected="true"]').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(300);
