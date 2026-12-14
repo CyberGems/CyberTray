@@ -154,8 +154,8 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 - **Mover a carpeta**, **fijar en la barra de tareas**, **añadir a favoritos** y **ejecutar como administrador**
 
 ### 🎨 Personalización de apariencia
-- **5 colores de acento**: Cian, Púrpura, Ámbar, Carmesí y Esmeralda
-- **Tipos de fondo**: color sólido, preajustes de degradado, 4 preajustes de imagen integrados e imagen personalizada
+- **Temas de superficie**: Predeterminado, Gris y Claro, combinados con 5 colores de acento (Cian, Púrpura, Ámbar, Carmesí, Esmeralda)
+- **Tipos de fondo**: preajustes de degradado, 4 preajustes de imagen integrados e imagen personalizada
 - **Nivel de desenfoque**: intensidad del desenfoque del fondo ajustable
 - **Opacidad**: control de transparencia del fondo
 - **Tamaño de icono**: tamaño de los iconos de la cuadrícula ajustable

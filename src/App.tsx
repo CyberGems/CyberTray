@@ -2001,8 +2001,7 @@ export default function App() {
   const kindCounts = useMemo(() => countShortcutKinds(scopedShortcuts), [scopedShortcuts]);
 
   // Variables defensivas contra configuraciones anteriores (fallback defaults)
-  const bgType = config.bgType || 'solid';
-  const bgSolidColor = config.bgSolidColor || '#070b13';
+  const bgType = config.bgType === 'image' ? 'image' : 'gradient';
   const bgGradient = config.bgGradient || 'preset-1';
   const bgImage = config.bgImage || 'preset-1';
   const bgCustomPath = config.bgCustomPath || '';
@@ -2047,14 +2046,8 @@ export default function App() {
 
       <AnimatePresence>{booting && <BootLoader />}</AnimatePresence>
 
-      {/* ── CAPA DE FONDO PERSONALIZADO (Solid / Gradient / Image) ── */}
+      {/* ── CAPA DE FONDO PERSONALIZADO (Gradient / Image) ── */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
-        {bgType === 'solid' && (
-          <div 
-            className="w-full h-full transition-colors duration-300" 
-            style={{ backgroundColor: bgSolidColor }}
-          />
-        )}
         {bgType === 'gradient' && (
           <div className={`w-full h-full transition-all duration-300 ${
             bgGradient === 'preset-2' ? 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b]' :

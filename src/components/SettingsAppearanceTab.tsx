@@ -3,7 +3,7 @@
  * background presets and the launch sound. Pure presentation: every
  * change flows through the config handlers the panel passes in.
  */
-import { ArrowUpDown, Droplets, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
+import { ArrowUpDown, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
 import { translate } from '../locales';
 import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
 import type { CyberTrayConfig } from '../lib/configDefaults';
@@ -36,17 +36,6 @@ export default function SettingsAppearanceTab({
   handleBrowseBgImage,
 }: SettingsAppearanceTabProps) {
   const surfaceTheme = config.surfaceTheme === 'gray' || config.surfaceTheme === 'light' ? config.surfaceTheme : 'default';
-  // Relative luminance of a valid #rrggbb solid background. Above this range
-  // the light text of the Default/Gray surfaces loses readability.
-  const solidIsLight = (() => {
-    const hex = config.bgSolidColor || '';
-    if (!/^#[0-9a-f]{6}$/i.test(hex)) return false;
-    const channel = (start: number) => {
-      const value = parseInt(hex.slice(start, start + 2), 16) / 255;
-      return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
-    };
-    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5) > 0.35;
-  })();
 
   return (
 
@@ -58,7 +47,7 @@ export default function SettingsAppearanceTab({
                         {([
                           ['default', 'app_surface_default', '#0a0f18', '#22d3ee'],
                           ['gray', 'app_surface_gray', '#27272a', '#d4d4d8'],
-                          ['light', 'app_surface_light', '#f7f3ec', '#0e7490'],
+                          ['light', 'app_surface_light', '#eef1f6', '#0e7490'],
                         ] as const).map(([id, key, swatch, dot]) => (
                           <button
                             key={id}
@@ -69,7 +58,7 @@ export default function SettingsAppearanceTab({
                           >
                             <span className="block w-full h-8 rounded-md border border-white/10 mb-1.5 relative overflow-hidden" style={{ backgroundColor: swatch }} aria-hidden="true">
                               <span className="absolute left-1.5 bottom-1.5 w-2 h-2 rounded-full" style={{ backgroundColor: dot }} />
-                              <span className="absolute left-1.5 top-1.5 right-3 h-1 rounded-full opacity-60" style={{ backgroundColor: id === 'light' ? '#292524' : '#e2e8f0' }} />
+                              <span className="absolute left-1.5 top-1.5 right-3 h-1 rounded-full opacity-60" style={{ backgroundColor: id === 'light' ? '#1f2733' : '#e2e8f0' }} />
                             </span>
                             {translate(key)}
                           </button>
@@ -183,9 +172,8 @@ export default function SettingsAppearanceTab({
                     {/* Selector de Tipo de Fondo */}
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5">
                       <SectionHead icon={ImageIcon} title={translate('app_bg_type')} />
-                      <div className="grid grid-cols-3 gap-2">
+                      <div className="grid grid-cols-2 gap-2">
                         {[
-                          { id: 'solid', name: translate('app_bg_type_solid'), icon: Droplets },
                           { id: 'gradient', name: translate('app_bg_type_gradient'), icon: Palette },
                           { id: 'image', name: translate('app_bg_type_image'), icon: ImageIcon }
                         ].map((type) => (
@@ -207,38 +195,6 @@ export default function SettingsAppearanceTab({
                     </div>
 
                     {/* Controles Dinámicos Según Tipo de Fondo */}
-                    {config.bgType === 'solid' && (
-                      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
-                        <SectionHead icon={Droplets} title={translate('app_bg_solid_color')} desc={translate('app_bg_solid_color_desc')} />
-                        <div className="flex items-center gap-3">
-                          <input
-                            type="color"
-                            aria-label={translate('app_bg_solid_color')}
-                            value={config.bgSolidColor || '#070b13'}
-                            onChange={(e) => handleUpdateConfigSetting('bgSolidColor', e.target.value)}
-                            className="w-10 h-10 rounded border border-slate-800 bg-transparent cursor-pointer"
-                          />
-                          <input
-                            type="text"
-                            aria-label={translate('app_bg_solid_color')}
-                            value={config.bgSolidColor || '#070b13'}
-                            onChange={(e) => handleUpdateConfigSetting('bgSolidColor', e.target.value)}
-                            placeholder="#070b13"
-                            className="bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs font-mono w-28 uppercase"
-                          />
-                          <button
-                            onClick={() => handleUpdateConfigSetting('bgSolidColor', '#070b13')}
-                            className="py-1.5 px-3 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white rounded-lg text-[10px] font-bold transition-all cursor-pointer"
-                          >
-                            {translate('app_bg_reset')} (#070B13)
-                          </button>
-                        </div>
-                        {surfaceTheme !== 'light' && solidIsLight && (
-                          <p className="text-[11px] leading-relaxed text-amber-300/90 border border-amber-500/30 bg-amber-500/10 rounded-lg px-3 py-2">{translate('app_bg_light_warning')}</p>
-                        )}
-                      </div>
-                    )}
-
                     {config.bgType === 'gradient' && (
                       <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
                         <SectionHead icon={Palette} title={translate('app_bg_gradients')} desc={translate('app_bg_gradients_desc')} />
@@ -322,8 +278,7 @@ export default function SettingsAppearanceTab({
                       </div>
                     )}
 
-                    {/* Sliders de Transparencia y/o Desenfoque (visibles en modos de degradado/imagen) */}
-                    {(config.bgType === 'image' || config.bgType === 'gradient') && (
+                    {/* Sliders de Transparencia y/o Desenfoque */}
                       <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
                         
                         {config.bgType === 'image' && (
@@ -363,7 +318,6 @@ export default function SettingsAppearanceTab({
                         </div>
 
                       </div>
-                    )}
 
                   </div>
                 
