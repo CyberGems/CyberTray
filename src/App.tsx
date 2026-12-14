@@ -2003,10 +2003,8 @@ export default function App() {
   // Variables defensivas contra configuraciones anteriores (fallback defaults)
   const bgType = config.bgType === 'image' ? 'image' : 'gradient';
   const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
-  // Gradient presets have Light variants; image backgrounds were designed
-  // for the dark surfaces and are ignored while the Light surface is active
-  // (the stored choice is kept and applies again under Default/Gray).
-  const showCustomBackground = surfaceTheme !== 'light';
+  // Gradient and image presets have Light variants. Custom images get the
+  // paler filter treatment under Light instead of being ignored.
   const gradientClasses: Record<string, string> = surfaceTheme === 'light'
     ? {
         'preset-2': 'bg-gradient-to-br from-[#eaddfa] via-[#eef1f6] to-[#d8c6f5]',
@@ -2029,7 +2027,7 @@ export default function App() {
   // Los fondos empaquetados se resuelven por el protocolo propio: bajo file://
   // una ruta absoluta ("/backgrounds/...") apuntaría a la raíz de la unidad.
   const presetBackgroundPath = bgImage.startsWith('preset-')
-    ? `backgrounds/cyber_bg_${bgImage.replace('preset-', '')}.png`
+    ? `backgrounds/cyber_bg_${surfaceTheme === 'light' ? 'light_' : ''}${bgImage.replace('preset-', '')}.png`
     : '';
   const presetBackgroundUrl = useBundledAssetUrl(presetBackgroundPath);
   const fallbackBackgroundUrl = useBundledAssetUrl('backgrounds/cyber_bg_1.png');
@@ -2069,11 +2067,11 @@ export default function App() {
         {bgType === 'gradient' && (
           <div className={`w-full h-full transition-all duration-300 ${gradientClasses[bgGradient] ?? gradientClasses['preset-1']}`} />
         )}
-        {showCustomBackground && bgType === 'image' && (
-          <div 
+        {bgType === 'image' && (
+          <div
             className="w-full h-full relative transition-all duration-300"
             style={{
-              filter: `blur(${blurLevel}px)`,
+              filter: `blur(${blurLevel}px)${surfaceTheme === 'light' && bgImage === 'custom' ? ' brightness(1.65) saturate(0.55) contrast(0.92)' : ''}`,
             }}
           >
             <img
@@ -2087,7 +2085,7 @@ export default function App() {
               alt={translate('app_bg_type')}
               className="w-full h-full object-cover transition-opacity duration-300"
               style={{
-                opacity: opacityVal / 100
+                opacity: surfaceTheme === 'light' && bgImage === 'custom' ? (opacityVal / 100) * 0.55 : opacityVal / 100
               }}
               onError={(e) => {
                 const fallback = fallbackBackgroundUrl || 'backgrounds/cyber_bg_1.png';

@@ -108,7 +108,7 @@ export function BackgroundPreset({
       }`}
     >
       <img src={src} alt={name} className="absolute inset-0 w-full h-full object-cover z-0 group-hover:scale-105 transition-transform duration-300" />
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent z-1" />
+      <div className="preset-overlay absolute inset-0 z-1" />
       <span className="text-[9px] font-cyber font-extrabold text-white tracking-widest relative z-2 uppercase">{name}</span>
     </button>
   );
