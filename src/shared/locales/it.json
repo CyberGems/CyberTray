@@ -191,6 +191,7 @@
   "app_surface_default": "Predefinito",
   "app_surface_gray": "Grigio",
   "app_surface_light": "Chiaro",
+  "app_bg_light_disabled": "Gli sfondi personalizzati sono ignorati con la superficie Chiara attiva. Tornano con Predefinito o Grigio.",
   "preset_cyan": "Ciano",
   "preset_purple": "Viola",
   "preset_amber": "Ambra",

@@ -410,7 +410,8 @@ textarea:focus-visible,
 [data-surface="light"] .bg-slate-950\/75 { background-color: rgb(247 249 252 / 0.95); }
 [data-surface="light"] .bg-slate-950\/80 { background-color: rgb(247 249 252 / 0.96); }
 [data-surface="light"] .bg-slate-950\/90 { background-color: rgb(255 255 255 / 0.97); }
-[data-surface="light"] [class~="bg-[#070b13]"] { background-color: #eef1f6; }
+[data-surface="light"] [class~="bg-[#070b13]"],
+[data-surface="light"][class~="bg-[#070b13]"] { background-color: #eef1f6; }
 [data-surface="light"] [class~="bg-[#070b13]/95"] { background-color: #ffffff; }
 [data-surface="light"] [class~="bg-[#0c121e]"],
 [data-surface="light"] [class~="bg-[#0c121e]/95"],

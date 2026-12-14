@@ -2002,6 +2002,11 @@ export default function App() {
 
   // Variables defensivas contra configuraciones anteriores (fallback defaults)
   const bgType = config.bgType === 'image' ? 'image' : 'gradient';
+  const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
+  // Custom gradient/image backgrounds were designed for the dark surfaces.
+  // The Light surface renders its own app background instead; the stored
+  // background choice is kept and applies again under Default/Gray.
+  const showCustomBackground = surfaceTheme !== 'light';
   const bgGradient = config.bgGradient || 'preset-1';
   const bgImage = config.bgImage || 'preset-1';
   const bgCustomPath = config.bgCustomPath || '';
@@ -2036,7 +2041,7 @@ export default function App() {
   // procesos) y los efectos que deben correr solo con el panel a la vista.
   return (
     <div 
-      data-surface={normalizeSurfaceTheme(config.surfaceTheme)}
+      data-surface={surfaceTheme}
       className={`theme-${config.theme} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[#070b13] flex flex-col justify-between overflow-hidden shadow-2xl relative select-none`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
@@ -2048,7 +2053,7 @@ export default function App() {
 
       {/* ── CAPA DE FONDO PERSONALIZADO (Gradient / Image) ── */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
-        {bgType === 'gradient' && (
+        {showCustomBackground && bgType === 'gradient' && (
           <div className={`w-full h-full transition-all duration-300 ${
             bgGradient === 'preset-2' ? 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b]' :
             bgGradient === 'preset-3' ? 'bg-gradient-to-br from-[#1c0d02] via-[#070b13] to-[#3a1a03]' :
@@ -2056,7 +2061,7 @@ export default function App() {
             'bg-gradient-to-br from-[#061826] via-[#070b13] to-[#042f40]'
           }`} />
         )}
-        {bgType === 'image' && (
+        {showCustomBackground && bgType === 'image' && (
           <div 
             className="w-full h-full relative transition-all duration-300"
             style={{
