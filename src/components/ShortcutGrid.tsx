@@ -59,6 +59,7 @@ interface ShortcutGridProps {
   /** Tipo activo en el filtro, para explicar una lista vacía. */
   kindFilter?: ShortcutKindFilter;
   onClearKindFilter?: () => void;
+  onClearSearch?: () => void;
   /** Accesos por carpeta, para el subtítulo de las tarjetas de subcarpeta. */
   folderShortcutCounts?: Map<string, number>;
   onOpenFolder?: (folderId: string) => void;
@@ -99,6 +100,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     hideTooltip,
     kindFilter = 'all',
     onClearKindFilter,
+    onClearSearch,
     folderShortcutCounts,
     onOpenFolder,
     onFolderContextMenu,
@@ -359,6 +361,15 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
         icon: <Search className="w-11 h-11" strokeWidth={1.5} />,
         title: translate('empty_search_title'),
         body: translate('empty_search_hint', { query: searchQuery }),
+        action: onClearSearch ? (
+          <button
+            type="button"
+            onClick={onClearSearch}
+            className="mt-3 rounded-lg border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color-raw)] px-4 py-1.5 font-cyber text-[10px] font-bold uppercase tracking-widest text-[var(--neon-glow-color)] transition-colors cursor-pointer hover:bg-[var(--neon-glow-color)] hover:text-slate-950"
+          >
+            {translate('clear_search')}
+          </button>
+        ) : undefined,
       });
     }
 

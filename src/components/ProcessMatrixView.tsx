@@ -143,6 +143,8 @@ export default function ProcessMatrixView({
         <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
         <input
           type="text"
+          data-autofocus
+          aria-label={translate('search_process_placeholder')}
           placeholder={translate('search_process_placeholder')}
           value={processSearchQuery}
           onChange={(e) => setProcessSearchQuery(e.target.value)}

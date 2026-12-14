@@ -2718,6 +2718,7 @@ export default function App() {
               searchQuery={searchQuery}
               kindFilter={kindFilter}
               onClearKindFilter={() => setKindFilter('all')}
+              onClearSearch={() => setSearchQuery('')}
               viewMode={viewMode}
               iconSortOrder={iconSortOrder}
               config={config}
