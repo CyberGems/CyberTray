@@ -155,8 +155,8 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 - **Move to folder**, **pin to taskbar**, **add to favorites** and **run as administrator**
 
 ### 🎨 Appearance Customization
-- **5 accent colors**: Cyan, Purple, Amber, Crimson, Emerald
-- **Background Types**: Solid color, gradient presets, 4 built-in image presets, custom image
+- **Surface themes**: Default, Gray and Light, combined with 5 accent colors (Cyan, Purple, Amber, Crimson, Emerald)
+- **Background Types**: gradient presets, 4 built-in image presets, custom image
 - **Blur Level**: Adjustable backdrop blur intensity
 - **Opacity**: Background transparency control
 - **Icon Size**: Adjustable grid icon sizing
