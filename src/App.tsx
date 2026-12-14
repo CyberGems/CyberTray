@@ -2003,10 +2003,23 @@ export default function App() {
   // Variables defensivas contra configuraciones anteriores (fallback defaults)
   const bgType = config.bgType === 'image' ? 'image' : 'gradient';
   const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
-  // Custom gradient/image backgrounds were designed for the dark surfaces.
-  // The Light surface renders its own app background instead; the stored
-  // background choice is kept and applies again under Default/Gray.
+  // Gradient presets have Light variants; image backgrounds were designed
+  // for the dark surfaces and are ignored while the Light surface is active
+  // (the stored choice is kept and applies again under Default/Gray).
   const showCustomBackground = surfaceTheme !== 'light';
+  const gradientClasses: Record<string, string> = surfaceTheme === 'light'
+    ? {
+        'preset-2': 'bg-gradient-to-br from-[#eaddfa] via-[#eef1f6] to-[#d8c6f5]',
+        'preset-3': 'bg-gradient-to-br from-[#f9ecca] via-[#eef1f6] to-[#f3dfae]',
+        'preset-4': 'bg-gradient-to-br from-[#f9e2dc] via-[#eef1f6] to-[#f3cec6]',
+        'preset-1': 'bg-gradient-to-br from-[#d9ecf7] via-[#eef1f6] to-[#c4e2f2]',
+      }
+    : {
+        'preset-2': 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b]',
+        'preset-3': 'bg-gradient-to-br from-[#1c0d02] via-[#070b13] to-[#3a1a03]',
+        'preset-4': 'bg-gradient-to-br from-[#1c0202] via-[#070b13] to-[#3d0303]',
+        'preset-1': 'bg-gradient-to-br from-[#061826] via-[#070b13] to-[#042f40]',
+      };
   const bgGradient = config.bgGradient || 'preset-1';
   const bgImage = config.bgImage || 'preset-1';
   const bgCustomPath = config.bgCustomPath || '';
@@ -2053,13 +2066,8 @@ export default function App() {
 
       {/* ── CAPA DE FONDO PERSONALIZADO (Gradient / Image) ── */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
-        {showCustomBackground && bgType === 'gradient' && (
-          <div className={`w-full h-full transition-all duration-300 ${
-            bgGradient === 'preset-2' ? 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b]' :
-            bgGradient === 'preset-3' ? 'bg-gradient-to-br from-[#1c0d02] via-[#070b13] to-[#3a1a03]' :
-            bgGradient === 'preset-4' ? 'bg-gradient-to-br from-[#1c0202] via-[#070b13] to-[#3d0303]' :
-            'bg-gradient-to-br from-[#061826] via-[#070b13] to-[#042f40]'
-          }`} />
+        {bgType === 'gradient' && (
+          <div className={`w-full h-full transition-all duration-300 ${gradientClasses[bgGradient] ?? gradientClasses['preset-1']}`} />
         )}
         {showCustomBackground && bgType === 'image' && (
           <div 
