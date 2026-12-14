@@ -335,6 +335,15 @@ html, body {
   background: rgba(var(--accent-rgb), 0.08);
 }
 
+/* Keyboard focus stays visible in the watcher window too: the picker resets
+   its own outline, and the other controls only had a hover state. */
+.close:focus-visible,
+.more-btn:focus-visible,
+.picker-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .picker-dot {
   width: 6px;
   height: 6px;

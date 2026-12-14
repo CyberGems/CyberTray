@@ -72,12 +72,23 @@ function meterTextTone(percent: number) {
   return 'text-slate-200';
 }
 
-/** Medidor de 3 px compartido por RAM y disco: antes cada uno tenía su forma. */
-function StatMeter({ percent }: { percent: number }) {
+/** Medidor de 3 px compartido por RAM y disco: antes cada uno tenía su forma.
+ *  Expone el rol `meter` con su valor, de modo que un lector de pantalla anuncia
+ *  la cifra una sola vez, con nombre y porcentaje; el texto visible queda
+ *  oculto a la accesibilidad para no repetirla. */
+function StatMeter({ percent, label }: { percent: number; label: string }) {
   const clamped = Math.max(0, Math.min(100, percent));
   return (
-    <span className="inline-flex w-9 h-[3px] shrink-0 overflow-hidden rounded-full bg-white/[0.08]">
+    <span
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(clamped)}
+      className="inline-flex w-9 h-[3px] shrink-0 overflow-hidden rounded-full bg-white/[0.08]"
+    >
       <span
+        aria-hidden="true"
         className={`h-full rounded-full transition-[width] duration-700 ease-out ${meterTone(clamped)}`}
         style={{ width: `${clamped}%` }}
       />
@@ -249,8 +260,8 @@ export default function TelemetryBar({
         >
           <Sliders className="w-3.5 h-3.5 text-slate-500" />
           <StatLabel>RAM</StatLabel>
-          <StatMeter percent={systemInfo.memory.percent} />
-          <span className="flex items-baseline gap-[1px]">
+          <StatMeter percent={systemInfo.memory.percent} label={translate('stat_ram')} />
+          <span aria-hidden="true" className="flex items-baseline gap-[1px]">
             <StatValue tone={meterTextTone(systemInfo.memory.percent)}>
               {Math.round(systemInfo.memory.percent)}
             </StatValue>
@@ -269,8 +280,8 @@ export default function TelemetryBar({
           {disks[0] ? (
             <>
               <span className="font-mono text-[11.5px] leading-none tabular-nums text-slate-400">{disks[0].drive}</span>
-              <StatMeter percent={disks[0].percent} />
-              <span className="flex items-baseline gap-[1px]">
+              <StatMeter percent={disks[0].percent} label={translate('stat_disks')} />
+              <span aria-hidden="true" className="flex items-baseline gap-[1px]">
                 <StatValue tone={meterTextTone(disks[0].percent)}>
                   {Math.round(disks[0].percent)}
                 </StatValue>
