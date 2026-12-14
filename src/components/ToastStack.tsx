@@ -17,14 +17,15 @@ export interface ToastItem {
 interface ToastStackProps {
   toasts: ToastItem[];
   dismissToast: (id: number) => void;
+  pauseToast?: (id: number) => void;
+  resumeToast?: (id: number) => void;
 }
 
-export default function ToastStack({ toasts, dismissToast }: ToastStackProps) {
+export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToast }: ToastStackProps) {
   if (toasts.length === 0) return null;
 
   return (
     <div
-      role="status"
       aria-live="polite"
       aria-relevant="additions text"
       className="fixed left-1/2 -translate-x-1/2 top-20 z-[90000] flex flex-col gap-2 pointer-events-none w-[min(92%,420px)]"
@@ -33,7 +34,13 @@ export default function ToastStack({ toasts, dismissToast }: ToastStackProps) {
         <div
           key={t.id}
           role={t.type === 'error' ? 'alert' : undefined}
-          className={`pointer-events-auto relative overflow-hidden rounded-xl border bg-[#0c111c]/95 backdrop-blur-md shadow-[0_4px_24px_rgba(0,0,0,0.55)] animate-toast-in ${
+          onMouseEnter={() => pauseToast?.(t.id)}
+          onMouseLeave={() => resumeToast?.(t.id)}
+          onFocus={() => pauseToast?.(t.id)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) resumeToast?.(t.id);
+          }}
+          className={`group pointer-events-auto relative overflow-hidden rounded-xl border bg-[#0c111c]/95 backdrop-blur-md shadow-[0_4px_24px_rgba(0,0,0,0.55)] animate-toast-in ${
             t.onBodyClick ? 'cursor-pointer hover:brightness-110' : ''
           }`}
           style={{
@@ -92,7 +99,7 @@ export default function ToastStack({ toasts, dismissToast }: ToastStackProps) {
           </div>
           <div className="absolute bottom-0 left-0 h-[2.5px] w-full bg-white/5">
             <div
-              className="h-full w-full origin-left"
+              className="h-full w-full origin-left group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
               style={{
                 animation: `toast-shrink ${t.duration}ms linear forwards`,
                 background:

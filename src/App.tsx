@@ -303,12 +303,43 @@ export default function App() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastSeq = useRef<number>(0);
   const toastTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
+  const toastDeadlines = useRef<Record<number, number>>({});
+  const toastRemaining = useRef<Record<number, number>>({});
 
   const dismissToast = useCallback((id: number) => {
     setToasts(prev => prev.filter(t => t.id !== id));
     const tm = toastTimers.current[id];
     if (tm) { clearTimeout(tm); delete toastTimers.current[id]; }
+    delete toastDeadlines.current[id];
+    delete toastRemaining.current[id];
   }, []);
+
+  // Hovering or focusing a toast pauses its countdown so action buttons stay
+  // reachable; leaving resumes with whatever time was left.
+  const pauseToast = useCallback((id: number) => {
+    const tm = toastTimers.current[id];
+    if (!tm) return;
+    clearTimeout(tm);
+    delete toastTimers.current[id];
+    const deadline = toastDeadlines.current[id];
+    if (deadline !== undefined) {
+      toastRemaining.current[id] = Math.max(0, deadline - Date.now());
+      delete toastDeadlines.current[id];
+    }
+  }, []);
+
+  const resumeToast = useCallback((id: number) => {
+    if (toastTimers.current[id]) return;
+    const remaining = toastRemaining.current[id];
+    if (remaining === undefined) return;
+    delete toastRemaining.current[id];
+    if (remaining <= 0) {
+      dismissToast(id);
+      return;
+    }
+    toastDeadlines.current[id] = Date.now() + remaining;
+    toastTimers.current[id] = setTimeout(() => dismissToast(id), remaining);
+  }, [dismissToast]);
 
   const pushToast = useCallback((
     type: ToastType,
@@ -338,6 +369,7 @@ export default function App() {
       secondaryActionLabel: opts?.secondaryActionLabel,
       onSecondaryAction: opts?.onSecondaryAction,
     }]);
+    toastDeadlines.current[id] = Date.now() + duration;
     toastTimers.current[id] = setTimeout(() => dismissToast(id), duration);
   }, [dismissToast]);
 
@@ -2058,7 +2090,7 @@ export default function App() {
       onDrop={handleDrop}
       onClick={handleBackgroundClick}
     >
-      <ToastStack toasts={toasts} dismissToast={dismissToast} />
+      <ToastStack toasts={toasts} dismissToast={dismissToast} pauseToast={pauseToast} resumeToast={resumeToast} />
 
       <AnimatePresence>{booting && <BootLoader />}</AnimatePresence>
 
