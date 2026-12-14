@@ -121,7 +121,7 @@ export default function TelemetryBar({
   };
 
   return (
-    <footer data-no-dead-zone className="h-12 shrink-0 border-t border-[var(--neon-glow-border)] flex items-center gap-4 px-5 bg-slate-950/80 z-10">
+    <footer data-no-dead-zone className="h-12 shrink-0 border-t border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-4 px-3 sm:px-5 bg-slate-950/80 z-10 overflow-x-hidden">
       <div
         className="flex items-center gap-2 min-w-0 flex-1"
         onDragOver={acceptDrop}
@@ -195,7 +195,7 @@ export default function TelemetryBar({
 
       {/* Tres bloques: contenido, sesión y sistema. Un solo tipo de etiqueta,
           una sola tipografía para las cifras y un separador entre bloques. */}
-      <div className="flex items-center gap-4 shrink-0 text-slate-400">
+      <div className="flex items-center gap-4 shrink-0 min-w-0 text-slate-400">
         <div className="flex items-center gap-3.5">
           <div className="flex items-center gap-2">
             <StatLabel>{translate('stat_total_categories')}</StatLabel>
@@ -205,16 +205,16 @@ export default function TelemetryBar({
             <StatLabel>{translate('stat_total_shortcuts')}</StatLabel>
             <StatValue tone="text-slate-100">{shortcutsCount}</StatValue>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             <StatLabel>{translate('stat_total_launches')}</StatLabel>
             <StatValue tone="text-slate-100">{totalLaunches}</StatValue>
           </div>
         </div>
 
-        <span className="w-px h-3.5 bg-white/[0.07]" />
+        <span className="hidden lg:block w-px h-3.5 bg-white/[0.07]" />
 
         <div
-          className="flex items-center gap-1.5 cursor-help"
+          className="hidden lg:flex items-center gap-1.5 cursor-help"
           onMouseEnter={(e) => showTooltip(e, translate('stat_uptime'), translate('tooltip_uptime'))}
           onMouseLeave={hideTooltip}
         >
@@ -227,10 +227,10 @@ export default function TelemetryBar({
           </span>
         </div>
 
-        <span className="w-px h-3.5 bg-white/[0.07]" />
+        <span className="hidden lg:block w-px h-3.5 bg-white/[0.07]" />
 
         <div
-          className="flex items-center gap-2 whitespace-nowrap cursor-help"
+          className="hidden xl:flex items-center gap-2 whitespace-nowrap cursor-help"
           onMouseEnter={(e) => showTooltip(e, translate('stat_cpu'), `${translate('stat_cpu_cores', { count: String(systemInfo.cpu.cores) })}\n\n${systemInfo.cpu.model}`)}
           onMouseLeave={hideTooltip}
         >
@@ -243,7 +243,7 @@ export default function TelemetryBar({
         </div>
 
         <div
-          className="flex items-center gap-2 cursor-help"
+          className="hidden md:flex items-center gap-2 cursor-help"
           onMouseEnter={(e) => showTooltip(e, translate('stat_ram'), `${translate('tooltip_ram')}\n\nTotal: ${systemInfo.memory.total.toFixed(1)} GB`)}
           onMouseLeave={hideTooltip}
         >
@@ -259,7 +259,7 @@ export default function TelemetryBar({
         </div>
 
         <div
-          className="flex items-center gap-2 cursor-help"
+          className="hidden lg:flex items-center gap-2 cursor-help"
           onMouseEnter={(e) => showTooltip(e, translate('stat_disks'), disks.length > 0
             ? `${translate('tooltip_disk')}\n\n${disks.map((d) => `${d.drive} (Total: ${Math.round(d.total)}GB, ${translate('stat_disk_free')}: ${Math.round(d.free)}GB)`).join('\n')}`
             : translate('stat_disks_unavailable'))}

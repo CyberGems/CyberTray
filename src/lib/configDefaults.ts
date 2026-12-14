@@ -60,6 +60,9 @@ export interface CyberTrayConfig {
   showTaskbarIcon: boolean;
   autoLaunch: boolean;
   hideOnDeadZoneClick: boolean;
+  /** Superficie de la interfaz (estándar de la suite): default, gray o light. */
+  surfaceTheme?: 'default' | 'gray' | 'light';
+  /** Tinte de acento, ortogonal a la superficie. */
   theme: string;
   blurLevel: number;
   opacity: number;
@@ -118,6 +121,7 @@ const KNOWN_CONFIG_KEYS = new Set<keyof CyberTrayConfig>([
   'showTaskbarIcon',
   'autoLaunch',
   'hideOnDeadZoneClick',
+  'surfaceTheme',
   'theme',
   'blurLevel',
   'opacity',
@@ -206,6 +210,7 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
   setIfPresent('iconSize', (v) => clampNumber(v, 24, 120, 60));
   setIfPresent('blurLevel', (v) => clampNumber(v, 0, 100, 20));
   setIfPresent('opacity', (v) => clampNumber(v, 10, 100, 85));
+  setIfPresent('surfaceTheme', (v) => (v === 'gray' || v === 'light' ? v : 'default'));
   setIfPresent('theme', (v) => keepString(v, 32, 'cyan'));
   setIfPresent('bgType', (v) => (v === 'solid' || v === 'gradient' || v === 'image' ? v : 'solid'));
   setIfPresent('bgSolidColor', (v) => keepString(v, 32, '#070b13'));
@@ -284,6 +289,7 @@ export function createDefaultConfig(): CyberTrayConfig {
     showTaskbarIcon: false,
     autoLaunch: false,
     hideOnDeadZoneClick: false,
+    surfaceTheme: 'default',
     theme: 'cyan',
     blurLevel: 20,
     opacity: 85,
