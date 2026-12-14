@@ -68,6 +68,8 @@ export function computeConfigChangeEffects(previous: CyberTrayConfig, next: Cybe
     hotkeysChanged: hotkeySignature(previous.shortcutsList) !== hotkeySignature(next.shortcutsList),
     menuChanged:
       previous.language !== next.language ||
+      previous.surfaceTheme !== next.surfaceTheme ||
+      previous.theme !== next.theme ||
       previous.shortcut !== next.shortcut ||
       previous.showTaskbarIcon !== next.showTaskbarIcon ||
       previous.alwaysOnTop !== next.alwaysOnTop,

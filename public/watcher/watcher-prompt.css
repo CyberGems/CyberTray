@@ -10,6 +10,82 @@
   --bg-card: linear-gradient(165deg, rgba(15, 23, 42, 0.98) 0%, rgba(10, 15, 26, 0.99) 60%, rgba(6, 10, 19, 1) 100%);
 }
 
+html[data-theme="purple"] {
+  --accent: #a855f7;
+  --accent-rgb: 168, 85, 247;
+  --border: rgba(168, 85, 247, 0.28);
+}
+
+html[data-theme="amber"] {
+  --accent: #f59e0b;
+  --accent-rgb: 245, 158, 11;
+  --border: rgba(245, 158, 11, 0.28);
+}
+
+html[data-theme="crimson"] {
+  --accent: #ef4444;
+  --accent-rgb: 239, 68, 68;
+  --border: rgba(239, 68, 68, 0.28);
+}
+
+html[data-theme="emerald"] {
+  --accent: #10b981;
+  --accent-rgb: 16, 185, 129;
+  --border: rgba(16, 185, 129, 0.28);
+}
+
+/* Surface themes (suite standard). Gray neutralizes the accent; Light
+   follows the CyberViewer light scheme with AA-darkened per-tint accents. */
+html[data-surface="gray"] {
+  --accent: #d4d4d8;
+  --accent-rgb: 212, 212, 216;
+  --border: rgba(212, 212, 216, 0.3);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --text-main: #fafafa;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+  --bg-card: linear-gradient(165deg, rgba(24, 24, 27, 0.98) 0%, rgba(12, 12, 14, 0.99) 60%, rgba(9, 9, 11, 1) 100%);
+}
+
+html[data-surface="light"] {
+  color-scheme: light;
+  --border-subtle: rgba(100, 116, 139, 0.18);
+  --text-main: #1f2733;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+  --bg-card: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 249, 252, 0.99) 60%, rgba(238, 241, 246, 1) 100%);
+}
+
+html[data-surface="light"][data-theme="cyan"] {
+  --accent: #0e7490;
+  --accent-rgb: 14, 116, 144;
+  --border: rgba(14, 116, 144, 0.42);
+}
+
+html[data-surface="light"][data-theme="purple"] {
+  --accent: #7e22ce;
+  --accent-rgb: 126, 34, 206;
+  --border: rgba(126, 34, 206, 0.42);
+}
+
+html[data-surface="light"][data-theme="amber"] {
+  --accent: #92400e;
+  --accent-rgb: 146, 64, 14;
+  --border: rgba(146, 64, 14, 0.42);
+}
+
+html[data-surface="light"][data-theme="crimson"] {
+  --accent: #c81e1e;
+  --accent-rgb: 200, 30, 30;
+  --border: rgba(200, 30, 30, 0.42);
+}
+
+html[data-surface="light"][data-theme="emerald"] {
+  --accent: #047857;
+  --accent-rgb: 4, 120, 87;
+  --border: rgba(4, 120, 87, 0.42);
+}
+
 * { box-sizing: border-box; }
 
 html, body {
@@ -380,3 +456,20 @@ html, body {
 .btn-accent:hover { background: rgba(var(--accent-rgb), 0.26); }
 
 .btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Light surface: literal white-alpha fills and the dark picker menu flip to
+   light-surface values (the vars alone would leave the menu dark). */
+html[data-surface="light"] .close:hover { background: rgba(31, 39, 51, 0.08); }
+html[data-surface="light"] .countdown { background: rgba(31, 39, 51, 0.06); }
+html[data-surface="light"] .meter { background: rgba(31, 39, 51, 0.08); }
+html[data-surface="light"] .items::-webkit-scrollbar-thumb,
+html[data-surface="light"] .picker-menu::-webkit-scrollbar-thumb { background: rgba(31, 39, 51, 0.25); }
+html[data-surface="light"] .item-icon { background: rgba(31, 39, 51, 0.05); }
+html[data-surface="light"] .picker-trigger:hover { border-color: rgba(100, 116, 139, 0.45); }
+html[data-surface="light"] .picker-menu {
+  background: #ffffff;
+  border-color: rgba(100, 116, 139, 0.25);
+  box-shadow: 0 14px 30px rgba(31, 39, 51, 0.18), 0 0 0 1px rgba(31, 39, 51, 0.06);
+}
+html[data-surface="light"] .picker-option:hover { background: rgba(31, 39, 51, 0.06); }
+html[data-surface="light"] .btn-ghost:hover { border-color: rgba(100, 116, 139, 0.45); }

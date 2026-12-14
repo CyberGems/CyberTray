@@ -302,7 +302,7 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                   </div>
                   <div className="relative">
                     <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-600" />
-                    <input value={query} onChange={event => setQuery(event.target.value)} placeholder={translate('import_search')} aria-label={translate('import_search')} className="w-full bg-slate-950/70 border border-slate-900 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500/50" />
+                    <input value={query} data-autofocus onChange={event => setQuery(event.target.value)} placeholder={translate('import_search')} aria-label={translate('import_search')} className="w-full bg-slate-950/70 border border-slate-900 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500/50" />
                   </div>
                 </div>
 

@@ -8,6 +8,8 @@
  * tests/tray-menu-state.test.ts.
  */
 
+import { normalizeSurfaceTheme } from '../src/lib/configDefaults';
+
 /** A tray candidate counts as "under the cursor" within this radius. */
 export const TRAY_ANCHOR_CURSOR_TOLERANCE = 80;
 
@@ -109,6 +111,10 @@ export interface TrayMenuStateInput<TItem> {
   flyoutSide: 'left' | 'right';
   verticalAlign: 'bottom' | 'top';
   resetView: boolean;
+  /** Surface theme id ('default' | 'gray' | 'light'), normalized on build. */
+  surfaceTheme: string;
+  /** Accent tint id (cyan, purple, amber, crimson, emerald). */
+  theme: string;
 }
 
 /** The `tray-menu-state` payload the menu window receives over IPC. */
@@ -122,6 +128,8 @@ export interface TrayMenuState {
   flyoutSide: 'left' | 'right';
   verticalAlign: 'bottom' | 'top';
   resetView: boolean;
+  surfaceTheme: string;
+  theme: string;
   /** Set when the window must reveal itself right after (re)loading. */
   prepareReveal?: boolean;
 }
@@ -148,5 +156,7 @@ export function buildTrayMenuStatePayload<TItem>(input: TrayMenuStateInput<TItem
     flyoutSide: input.flyoutSide,
     verticalAlign: input.verticalAlign,
     resetView: input.resetView,
+    surfaceTheme: normalizeSurfaceTheme(input.surfaceTheme),
+    theme: input.theme || 'cyan',
   };
 }

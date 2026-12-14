@@ -77,6 +77,8 @@ export default function ShelfOverlays({
   showToast,
 }: ShelfOverlaysProps) {
   const confirmDialogRef = useRef<HTMLDivElement>(null);
+  const newCatDialogRef = useRef<HTMLDivElement>(null);
+  const renameCatDialogRef = useRef<HTMLDivElement>(null);
   const [moveMenuOpen, setMoveMenuOpen] = useState(false);
   const [refreshingIconId, setRefreshingIconId] = useState<number | null>(null);
 
@@ -137,6 +139,9 @@ export default function ShelfOverlays({
     () => setConfirmModal({ ...confirmModal, open: false })
   );
 
+  useModalAccessibility(newCatDialogRef, newCatModal, () => setNewCatModal(false));
+  useModalAccessibility(renameCatDialogRef, renameCatModal.open, () => setRenameCatModal({ open: false }));
+
   // El menú contextual se cierra con Escape.
   useEffect(() => {
     if (!shortcutMenu) return;
@@ -164,20 +169,26 @@ export default function ShelfOverlays({
               onClick={() => setNewCatModal(false)}
               className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs"
             />
-            <motion.div 
+            <motion.div
+              ref={newCatDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="folder-create-title"
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 z-[60] bg-[#070b13]/95 border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[#070b13]/95 border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
             >
-              <h3 className="font-ui font-bold text-white text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
+              <h3 id="folder-create-title" className="font-ui font-bold text-white text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
                 {translate('modal_folder_create_title')}
               </h3>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-[9.5px] text-slate-500 mb-1.5 tracking-wider uppercase">{translate('modal_folder_create_label')}</label>
+                  <label htmlFor="new-folder-name" className="block text-[9.5px] text-slate-500 mb-1.5 tracking-wider uppercase">{translate('modal_folder_create_label')}</label>
                   <input
+                    id="new-folder-name"
+                    data-autofocus
                     type="text"
                     value={newCatName}
                     onChange={(e) => setNewCatName(e.target.value)}
@@ -188,14 +199,14 @@ export default function ShelfOverlays({
                 </div>
 
                 <div>
-                  <label className="block text-[9.5px] text-slate-500 mb-1.5 tracking-wider uppercase">{translate('modal_folder_color_label')}</label>
-                  <div className="flex gap-2.5">
+                  <span id="new-folder-color-label" className="block text-[9.5px] text-slate-500 mb-1.5 tracking-wider uppercase">{translate('modal_folder_color_label')}</span>
+                  <div className="flex gap-2.5" role="group" aria-labelledby="new-folder-color-label">
                     {['#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#10b981', '#ec4899'].map(color => (
                       <button
                         key={color}
                         type="button"
                         onClick={() => setNewCatColor(color)}
-                        aria-label={translate('modal_folder_color_label')}
+                        aria-label={`${translate('modal_folder_color_label')} ${color}`}
                         aria-pressed={newCatColor === color}
                         className={`w-6 h-6 rounded-full border transition-all cursor-pointer ${newCatColor === color ? 'border-white scale-110 shadow-lg' : 'border-transparent hover:scale-105'}`}
                         style={{ backgroundColor: color }}
@@ -281,20 +292,26 @@ export default function ShelfOverlays({
               onClick={() => setRenameCatModal({ open: false })}
               className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs"
             />
-            <motion.div 
+            <motion.div
+              ref={renameCatDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="folder-rename-title"
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 z-[60] bg-[#070b13]/95 border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[#070b13]/95 border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
             >
-              <h3 className="font-ui font-bold text-white text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
+              <h3 id="folder-rename-title" className="font-ui font-bold text-white text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
                 {translate('modal_folder_rename_title')}
               </h3>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-[9.5px] text-slate-500 mb-1.5 tracking-wider uppercase">{translate('modal_folder_rename_label')}</label>
+                  <label htmlFor="rename-folder-name" className="block text-[9.5px] text-slate-500 mb-1.5 tracking-wider uppercase">{translate('modal_folder_rename_label')}</label>
                   <input
+                    id="rename-folder-name"
+                    data-autofocus
                     type="text"
                     value={renameCatName}
                     onChange={(e) => setRenameCatName(e.target.value)}

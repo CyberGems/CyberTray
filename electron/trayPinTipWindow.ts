@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, screen } from 'electron';
-import type { CyberTrayConfig } from '../src/lib/configDefaults';
+import { normalizeSurfaceTheme, type CyberTrayConfig } from '../src/lib/configDefaults';
 import { resolveLanguage } from '../src/shared/languages';
 import {
   computeTrayPinTipBounds,
@@ -112,6 +112,7 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
       const state: TrayPinTipState = {
         lang: resolveLanguage(config.language),
         theme: config.theme || 'cyan',
+        surfaceTheme: normalizeSurfaceTheme(config.surfaceTheme),
         automatic: trayPinTipAutomatic,
       };
       trayPinTipWin.webContents.send('tray-pin-tip-state', state);
