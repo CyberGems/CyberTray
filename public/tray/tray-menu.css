@@ -286,6 +286,10 @@ html, body {
   background: rgba(255, 255, 255, 0.03);
 }
 
+.head:focus-visible {
+  background: rgba(255, 255, 255, 0.03);
+}
+
 .head-logo {
   width: 16px;
   height: 16px;
@@ -296,7 +300,8 @@ html, body {
   pointer-events: none;
 }
 
-.head:hover .head-logo {
+.head:hover .head-logo,
+.head:focus-visible .head-logo {
   filter: none;
   opacity: 1;
   transform: scale(1.08);
@@ -325,16 +330,19 @@ html, body {
   pointer-events: none;
 }
 
-.head:hover .head-title {
+.head:hover .head-title,
+.head:focus-visible .head-title {
   color: #ffffff;
 }
 
-.head:hover .head-title-accent {
+.head:hover .head-title-accent,
+.head:focus-visible .head-title-accent {
   color: #a5f3fc;
   text-shadow: none;
 }
 
-.head:hover .head-ver {
+.head:hover .head-ver,
+.head:focus-visible .head-ver {
   color: #94a3b8;
 }
 
@@ -505,6 +513,7 @@ html, body {
 }
 
 .item:hover,
+.item:focus-visible,
 .item.is-flyout-open {
   background: var(--bg-hover);
   border-color: rgba(var(--accent-rgb), 0.22);
@@ -513,6 +522,16 @@ html, body {
 
 .item:active {
   transform: scale(0.985);
+}
+
+/* Keyboard focus must stay visible: the flyout is fully keyboard driven
+   (arrows move between items, Escape returns to the shelf), and the card
+   clips overflow, so the ring is drawn inset in the accent color. */
+.head:focus-visible,
+.item:focus-visible,
+.back-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .item-danger {
@@ -572,6 +591,7 @@ html, body {
 }
 
 .item:hover .item-ico,
+.item:focus-visible .item-ico,
 .item.is-flyout-open .item-ico {
   color: var(--accent);
 }
@@ -623,6 +643,7 @@ html, body {
 }
 
 .item:hover .item-chevron,
+.item:focus-visible .item-chevron,
 .item.is-flyout-open .item-chevron {
   color: var(--accent);
   transform: translateX(2px);
@@ -668,7 +689,8 @@ html, body {
   text-overflow: ellipsis;
 }
 
-.item:hover .item-name {
+.item:hover .item-name,
+.item:focus-visible .item-name {
   color: #ffffff;
 }
 
@@ -681,7 +703,8 @@ html, body {
   margin-top: 1px;
 }
 
-.item:hover .item-desc {
+.item:hover .item-desc,
+.item:focus-visible .item-desc {
   color: var(--text-muted);
 }
 
