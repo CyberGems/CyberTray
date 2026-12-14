@@ -163,7 +163,7 @@ export default function SettingsAppearanceTab({
                             className={`py-2 px-3 border rounded-lg text-left text-xs font-cyber font-bold flex items-center justify-between cursor-pointer ${config.theme === preset.id ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' : 'border-slate-900 text-slate-500 hover:border-slate-800'}`}
                           >
                             <span>{preset.name}</span>
-                            <span className={`w-2.5 h-2.5 rounded-full ${preset.id === 'cyan' ? 'bg-cyan-400' : preset.id === 'purple' ? 'bg-purple-400' : preset.id === 'amber' ? 'bg-amber-500' : preset.id === 'crimson' ? 'bg-red-500' : 'bg-emerald-500'}`} />
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: preset.id === 'cyan' ? '#22d3ee' : preset.id === 'purple' ? '#a855f7' : preset.id === 'amber' ? '#f59e0b' : preset.id === 'crimson' ? '#ef4444' : '#10b981' }} />
                           </button>
                         ))}
                       </div>

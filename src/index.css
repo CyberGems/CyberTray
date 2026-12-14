@@ -494,3 +494,53 @@ textarea:focus-visible,
 [data-surface="gray"] .border-slate-900\/80 { border-color: rgb(255 255 255 / 0.07); }
 [data-surface="gray"] .border-slate-900\/60 { border-color: rgb(255 255 255 / 0.06); }
 [data-surface="gray"] .border-slate-700\/50 { border-color: rgb(255 255 255 / 0.12); }
+
+/* Gray surface: functional/decorative tints neutralize to zinc so the whole
+   chrome stays sober gray. Red (danger) and user data colors (folder and
+   category colors) intentionally keep their hue. */
+[data-surface="gray"] .text-cyan-200,
+[data-surface="gray"] .text-cyan-300,
+[data-surface="gray"] .text-cyan-400,
+[data-surface="gray"] .text-emerald-300,
+[data-surface="gray"] .text-emerald-400,
+[data-surface="gray"] .text-blue-400,
+[data-surface="gray"] .text-purple-300,
+[data-surface="gray"] .text-purple-400,
+[data-surface="gray"] .text-amber-300,
+[data-surface="gray"] .text-amber-400,
+[data-surface="gray"] .text-amber-500 { color: #d4d4d8; }
+[data-surface="gray"] .bg-cyan-500\/10,
+[data-surface="gray"] .bg-emerald-500\/10,
+[data-surface="gray"] .bg-blue-500\/10,
+[data-surface="gray"] .bg-purple-500\/10,
+[data-surface="gray"] .bg-amber-500\/10,
+[data-surface="gray"] .bg-cyan-500\/12,
+[data-surface="gray"] .bg-emerald-500\/15,
+[data-surface="gray"] .bg-cyan-500\/20 { background-color: rgb(212 212 216 / 0.08); }
+[data-surface="gray"] .bg-cyan-500,
+[data-surface="gray"] .bg-blue-500,
+[data-surface="gray"] .bg-amber-500,
+[data-surface="gray"] .bg-purple-500,
+[data-surface="gray"] .bg-emerald-500 { background-color: #71717a; }
+[data-surface="gray"] .border-cyan-500\/20,
+[data-surface="gray"] .border-cyan-500\/30,
+[data-surface="gray"] .border-cyan-400\/40,
+[data-surface="gray"] .border-emerald-500\/30,
+[data-surface="gray"] .border-blue-500\/20,
+[data-surface="gray"] .border-purple-500\/20,
+[data-surface="gray"] .border-amber-500\/30 { border-color: rgb(212 212 216 / 0.25); }
+[data-surface="gray"] .hover\:bg-cyan-500\/20:hover,
+[data-surface="gray"] .hover\:bg-emerald-500\/20:hover,
+[data-surface="gray"] .hover\:bg-emerald-500\/25:hover,
+[data-surface="gray"] .hover\:bg-cyan-500\/10:hover { background-color: rgb(212 212 216 / 0.14); }
+[data-surface="gray"] .hover\:border-cyan-400:hover,
+[data-surface="gray"] .hover\:border-cyan-500\/40:hover,
+[data-surface="gray"] .hover\:border-emerald-400:hover { border-color: rgb(212 212 216 / 0.45); }
+[data-surface="gray"] .accent-cyan-400 { accent-color: #d4d4d8; }
+
+/* Light surface: the About panel gradient flips to the light scheme. */
+[data-surface="light"] [class~="from-[#0d1520]"] {
+  --tw-gradient-from: #ffffff var(--tw-gradient-from-position);
+  --tw-gradient-to: #eef1f6 var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
