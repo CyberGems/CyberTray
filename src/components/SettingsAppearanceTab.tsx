@@ -3,7 +3,7 @@
  * background presets and the launch sound. Pure presentation: every
  * change flows through the config handlers the panel passes in.
  */
-import { ArrowUpDown, Droplets, Grid, Image as ImageIcon, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
+import { ArrowUpDown, Droplets, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
 import { translate } from '../locales';
 import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
 import type { CyberTrayConfig } from '../lib/configDefaults';
@@ -35,9 +35,47 @@ export default function SettingsAppearanceTab({
   handleApplyCustomBg,
   handleBrowseBgImage,
 }: SettingsAppearanceTabProps) {
+  const surfaceTheme = config.surfaceTheme === 'gray' || config.surfaceTheme === 'light' ? config.surfaceTheme : 'default';
+  // Relative luminance of a valid #rrggbb solid background. Above this range
+  // the light text of the Default/Gray surfaces loses readability.
+  const solidIsLight = (() => {
+    const hex = config.bgSolidColor || '';
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return false;
+    const channel = (start: number) => {
+      const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+      return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5) > 0.35;
+  })();
+
   return (
 
                   <div className="space-y-8 text-xs">
+
+                    <div className="bg-black/40 p-4 rounded-xl border border-white/5">
+                      <SectionHead icon={Layers} title={translate('app_surface_title')} desc={translate('app_surface_desc')} />
+                      <div className="grid grid-cols-3 gap-2" role="group" aria-label={translate('app_surface_title')}>
+                        {([
+                          ['default', 'app_surface_default', '#0a0f18', '#22d3ee'],
+                          ['gray', 'app_surface_gray', '#27272a', '#d4d4d8'],
+                          ['light', 'app_surface_light', '#f7f3ec', '#0e7490'],
+                        ] as const).map(([id, key, swatch, dot]) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => handleUpdateConfigSetting('surfaceTheme', id)}
+                            aria-pressed={surfaceTheme === id}
+                            className={`py-2 px-2.5 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer ${surfaceTheme === id ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' : 'border-slate-900 text-slate-500 hover:border-slate-800'}`}
+                          >
+                            <span className="block w-full h-8 rounded-md border border-white/10 mb-1.5 relative overflow-hidden" style={{ backgroundColor: swatch }} aria-hidden="true">
+                              <span className="absolute left-1.5 bottom-1.5 w-2 h-2 rounded-full" style={{ backgroundColor: dot }} />
+                              <span className="absolute left-1.5 top-1.5 right-3 h-1 rounded-full opacity-60" style={{ backgroundColor: id === 'light' ? '#292524' : '#e2e8f0' }} />
+                            </span>
+                            {translate(key)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
                       <SectionHead icon={LayoutGrid} title={translate('app_layout')} desc={translate('app_layout_desc')} />
@@ -195,6 +233,9 @@ export default function SettingsAppearanceTab({
                             {translate('app_bg_reset')} (#070B13)
                           </button>
                         </div>
+                        {surfaceTheme !== 'light' && solidIsLight && (
+                          <p className="text-[11px] leading-relaxed text-amber-300/90 border border-amber-500/30 bg-amber-500/10 rounded-lg px-3 py-2">{translate('app_bg_light_warning')}</p>
+                        )}
                       </div>
                     )}
 
