@@ -157,6 +157,7 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 ### 🎨 Appearance Customization
 - **Surface themes**: Default, Gray and Light, combined with 5 accent colors (Cyan, Purple, Amber, Crimson, Emerald)
 - **Background Types**: gradient presets, 4 built-in image presets, custom image
+- **Original artwork**: the built-in backgrounds are drawn procedurally and ship with the app in a dark and a Light variant; regenerate them with `npm run backgrounds`
 - **Blur Level**: Adjustable backdrop blur intensity
 - **Opacity**: Background transparency control
 - **Icon Size**: Adjustable grid icon sizing

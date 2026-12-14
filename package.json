@@ -23,6 +23,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "installer-graphics": "node scripts/generate-installer-graphics.mjs",
+    "backgrounds": "node scripts/generate-background-presets.mjs",
     "shots": "node scripts/capture-shots.mjs",
     "demo": "node scripts/record-demo.mjs",
     "lint:hooks": "eslint src --max-warnings 0",
