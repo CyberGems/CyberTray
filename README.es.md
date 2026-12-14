@@ -172,7 +172,6 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 - **Copia de seguridad y restauración**: exporta e importa la configuración como JSON (con iconos integrados)
 - **Actualizaciones en la app**: comprueba, descarga e instala desde Acerca de mediante GitHub Releases (`electron-updater`). La comprobación automática al arrancar te avisa; la instalación siempre se confirma.
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil)
-- El alemán, el francés, el italiano y el portugués (Brasil) no tienen revisor nativo registrado, así que considera su redacción sin verificar.
 - **Accesible por diseño**: foco visible, diálogos reales, avisos para lectores de pantalla y control total por teclado
 
 ---
