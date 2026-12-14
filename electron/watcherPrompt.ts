@@ -83,6 +83,8 @@ export interface WatcherPromptStateInput {
   items: WatcherPromptSourceItem[];
   folders: WatcherPromptFolderEntry[];
   defaultFolderId: string;
+  surfaceTheme: string;
+  theme: string;
 }
 
 /** The `watcher-prompt-state` payload; matches WatcherPromptState exactly. */
@@ -101,5 +103,7 @@ export function buildWatcherPromptStatePayload(input: WatcherPromptStateInput): 
     })),
     folders: input.folders,
     defaultFolderId: input.defaultFolderId,
+    surfaceTheme: input.surfaceTheme,
+    theme: input.theme,
   };
 }

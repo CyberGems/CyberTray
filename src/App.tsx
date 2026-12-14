@@ -49,7 +49,7 @@ import { canSaveShortcut, computeSaveMode, saveShortcut } from './lib/shortcutSa
 import { useAppSounds } from './lib/useAppSounds';
 import { lassoIntersects } from './lib/gridSelection';
 import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
-import { createDefaultConfig, type CyberTrayConfig } from './lib/configDefaults';
+import { createDefaultConfig, normalizeSurfaceTheme, type CyberTrayConfig } from './lib/configDefaults';
 import { normalizeLoadedConfig } from './lib/loadedConfig';
 import { localResourceUrl, shortcutIconSrc } from './lib/iconSrc';
 import ShortcutGlyph from './components/ShortcutGlyph';
@@ -2036,7 +2036,7 @@ export default function App() {
   // procesos) y los efectos que deben correr solo con el panel a la vista.
   return (
     <div 
-      data-surface={config.surfaceTheme === 'gray' || config.surfaceTheme === 'light' ? config.surfaceTheme : 'default'}
+      data-surface={normalizeSurfaceTheme(config.surfaceTheme)}
       className={`theme-${config.theme} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[#070b13] flex flex-col justify-between overflow-hidden shadow-2xl relative select-none`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}

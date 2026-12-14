@@ -255,6 +255,8 @@ const trayMenuWindow = createTrayMenuWindow({
   getRecents: () => trayRecents,
   isShelfOpen: isShelfCurrentlyOpen,
   getLanguage: () => config.language,
+  getSurfaceTheme: () => config.surfaceTheme,
+  getTheme: () => config.theme,
   getShortcut: () => config.shortcut,
   getAppVersion: () => app.getVersion(),
   loadRecentIcon,

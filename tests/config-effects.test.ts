@@ -82,6 +82,8 @@ describe('computeConfigChangeEffects', () => {
     expect(computeConfigChangeEffects(base, config({ onboardingDone: true, shortcut: 'Alt+G' })).menuChanged).toBe(true);
     expect(computeConfigChangeEffects(base, config({ onboardingDone: true, showTaskbarIcon: true })).menuChanged).toBe(true);
     expect(computeConfigChangeEffects(base, config({ onboardingDone: true, alwaysOnTop: true })).menuChanged).toBe(true);
+    expect(computeConfigChangeEffects(base, config({ onboardingDone: true, surfaceTheme: 'light' })).menuChanged).toBe(true);
+    expect(computeConfigChangeEffects(base, config({ onboardingDone: true, theme: 'purple' })).menuChanged).toBe(true);
 
     expect(computeConfigChangeEffects(base, config({ onboardingDone: true, hotspotDelay: 500 })).hotspotsChanged).toBe(true);
     expect(computeConfigChangeEffects(base, config({ onboardingDone: true, hotspotCorners: ['top-left'] })).hotspotsChanged).toBe(true);

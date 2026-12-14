@@ -302,9 +302,9 @@ textarea:focus-visible,
    tinted text keeps AA contrast.
    These rules remap the literal Tailwind slate/white/black utilities the
    components already use; new code should prefer the --ct-* tokens as the
-   migration proceeds surface by surface. Separate windows (tray menu,
-   watcher prompt) are not covered yet: they need the surface value passed
-   across IPC, which lands with their own migration. */
+   migration proceeds surface by surface. The separate windows (tray menu,
+   watcher prompt, pin tip) receive data-surface and data-theme over their
+   existing state IPC channels and define the same blocks in their own CSS. */
 [data-surface="default"] {
   --ct-text: #ffffff;
   --ct-text2: #e2e8f0;

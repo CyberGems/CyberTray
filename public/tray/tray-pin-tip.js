@@ -97,6 +97,7 @@ function applyState(state = {}) {
   } else {
     delete document.documentElement.dataset.theme;
   }
+  document.documentElement.dataset.surface = ['default', 'gray', 'light'].includes(state.surfaceTheme) ? state.surfaceTheme : 'default';
   document.documentElement.lang = currentLang;
 
   titleEl.textContent = t('title');

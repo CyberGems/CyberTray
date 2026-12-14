@@ -342,10 +342,14 @@ window.electronAPI.watcher.onPrompt((next) => {
     items: Array.isArray(next && next.items) ? next.items : [],
     folders: Array.isArray(next && next.folders) ? next.folders : [],
     defaultFolderId: (next && next.defaultFolderId) || '',
+    surfaceTheme: next && ['default', 'gray', 'light'].includes(next.surfaceTheme) ? next.surfaceTheme : 'default',
+    theme: next && ['cyan', 'purple', 'amber', 'crimson', 'emerald'].includes(next.theme) ? next.theme : 'cyan',
   };
   selectedFolderId = state.defaultFolderId;
   // Declare the active language so assistive tech and font selection follow it.
   document.documentElement.lang = state.htmlLang || state.lang;
+  document.documentElement.dataset.surface = state.surfaceTheme;
+  document.documentElement.dataset.theme = state.theme;
   render();
   startCountdown(state.seconds);
 });

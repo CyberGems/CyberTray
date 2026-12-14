@@ -61,7 +61,7 @@ export interface CyberTrayConfig {
   autoLaunch: boolean;
   hideOnDeadZoneClick: boolean;
   /** Superficie de la interfaz (estándar de la suite): default, gray o light. */
-  surfaceTheme?: 'default' | 'gray' | 'light';
+  surfaceTheme?: SurfaceTheme;
   /** Tinte de acento, ortogonal a la superficie. */
   theme: string;
   blurLevel: number;
@@ -101,6 +101,13 @@ export interface CyberTrayConfig {
   watcherPromptSeconds?: number;
   /** Recordatorio animado para mantener visible el icono en la bandeja. */
   hasSeenTrayPinTip?: boolean;
+}
+
+export type SurfaceTheme = 'default' | 'gray' | 'light';
+
+/** Normalizes any stored or received value to a known surface theme. */
+export function normalizeSurfaceTheme(value: unknown): SurfaceTheme {
+  return value === 'gray' || value === 'light' ? value : 'default';
 }
 
 /**
@@ -208,7 +215,7 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
   setIfPresent('iconSize', (v) => clampNumber(v, 24, 120, 60));
   setIfPresent('blurLevel', (v) => clampNumber(v, 0, 100, 20));
   setIfPresent('opacity', (v) => clampNumber(v, 10, 100, 85));
-  setIfPresent('surfaceTheme', (v) => (v === 'gray' || v === 'light' ? v : 'default'));
+  setIfPresent('surfaceTheme', (v) => normalizeSurfaceTheme(v));
   setIfPresent('theme', (v) => keepString(v, 32, 'cyan'));
   // The solid background type was removed with the surface themes: stored
   // configs that still say 'solid' migrate to the gradient background.

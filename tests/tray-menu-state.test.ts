@@ -123,6 +123,8 @@ describe('buildTrayMenuStatePayload', () => {
       flyoutSide: 'left',
       verticalAlign: 'bottom',
       resetView: true,
+      surfaceTheme: 'light',
+      theme: 'purple',
     });
 
     expect(state.version).toBe('1.10.0');
@@ -133,6 +135,8 @@ describe('buildTrayMenuStatePayload', () => {
     expect(state.flyoutSide).toBe('left');
     expect(state.verticalAlign).toBe('bottom');
     expect(state.resetView).toBe(true);
+    expect(state.surfaceTheme).toBe('light');
+    expect(state.theme).toBe('purple');
     expect(state.recents).toEqual([
       { index: 0, name: 'Alpha', path: 'C:\\Apps\\Alpha.exe', title: 'C:\\Apps\\Alpha.exe', icon: 'data:image/png;base64,aa' },
       { index: 1, name: 'Store app', path: 'com.ms.aumid', title: 'Microsoft Store app', icon: '' },
@@ -152,7 +156,11 @@ describe('buildTrayMenuStatePayload', () => {
       flyoutSide: 'right',
       verticalAlign: 'top',
       resetView: false,
+      surfaceTheme: 'bogus',
+      theme: '',
     });
+    expect(state.surfaceTheme).toBe('default');
+    expect(state.theme).toBe('cyan');
     expect(state.recents.map((entry) => entry.index)).toEqual([0, 1]);
     expect(state.recents[0].name).toBe('');
     expect(state.recents[0].icon).toBe('');

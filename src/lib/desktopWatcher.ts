@@ -35,6 +35,8 @@ export interface WatcherPromptState {
   items: WatcherPromptItem[];
   folders: WatcherPromptFolder[];
   defaultFolderId: string;
+  surfaceTheme: string;
+  theme: string;
 }
 
 /**

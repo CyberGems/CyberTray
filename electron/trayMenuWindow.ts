@@ -40,6 +40,8 @@ export interface TrayMenuWindowContext {
   getRecents(): TrayRecentItem[];
   isShelfOpen(): boolean;
   getLanguage(): string | undefined;
+  getSurfaceTheme(): string | undefined;
+  getTheme(): string | undefined;
   getShortcut(): string | undefined;
   getAppVersion(): string;
   loadRecentIcon(iconPath?: string): NativeImage | undefined;
@@ -204,6 +206,8 @@ export function createTrayMenuWindow(ctx: TrayMenuWindowContext) {
       flyoutSide: trayMenuFlyoutSide,
       verticalAlign: trayMenuVerticalAlign,
       resetView,
+      surfaceTheme: ctx.getSurfaceTheme() || 'default',
+      theme: ctx.getTheme() || 'cyan',
     });
   }
 
