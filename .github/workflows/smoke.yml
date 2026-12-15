@@ -33,3 +33,22 @@ jobs:
           node-version: 22
       - name: Test winget submission policy
         run: node --test .github/scripts/submit-winget.checks.mjs
+
+  # The desktop E2E launches the real Electron build and drives its window, so
+  # it needs a Windows desktop, which the other jobs do not.
+  desktop-e2e:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the app
+        run: npm run build
+      # No browser download: _electron.launch starts the app's own Electron
+      # binary, so Playwright's bundled Chromium is not used.
+      - name: Run the desktop end-to-end test
+        run: npm run test:e2e:desktop

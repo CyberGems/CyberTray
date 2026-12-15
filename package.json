@@ -22,6 +22,7 @@
     "ipc:check": "node scripts/check-ipc-channels.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e:desktop": "node scripts/e2e-desktop.mjs",
     "installer-graphics": "node scripts/generate-installer-graphics.mjs",
     "backgrounds": "node scripts/generate-background-presets.mjs",
     "shots": "node scripts/capture-shots.mjs",
