@@ -250,36 +250,10 @@ export default function SettingsPanel({
               className="fixed right-0 top-0 bottom-0 w-[700px] max-w-[100vw] z-50 bg-[#070b13]/95 backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-2xl flex flex-col select-none overflow-hidden font-sans"
             >
               {/* Cabecera: mismo patrón que CyberLauncher */}
-              <div className="px-6 py-4 border-b border-[var(--neon-glow-border)] flex items-center gap-3 shrink-0">
+              <div className="px-6 py-4 border-b border-[var(--neon-glow-border)] flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3 shrink-0">
                   <Settings className="w-5 h-5 text-[var(--neon-glow-color)]" />
                   <h2 className="text-sm font-cyber font-bold text-white tracking-widest text-left">{translate('settings_title')}</h2>
-                </div>
-                <div className="relative flex-1 min-w-0 max-w-[260px] ml-auto">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
-                  <input
-                    ref={searchInputRef}
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder={translate('settings_search_placeholder')}
-                    aria-label={translate('settings_search_placeholder')}
-                    aria-keyshortcuts="Control+F"
-                    data-autofocus
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="settings-search-input w-full rounded-lg border border-white/10 bg-black/30 py-1.5 pl-8 pr-8 text-xs text-slate-200 placeholder:text-slate-500 outline-none transition-colors focus:border-[var(--neon-glow-color)] focus:ring-1 focus:ring-[var(--neon-glow-color-raw)] [&::-webkit-search-cancel-button]:appearance-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => { setSearchQuery(''); searchInputRef.current?.focus(); }}
-                      aria-label={translate('clear_search')}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center w-5 h-5 rounded text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
                 </div>
                 <button
                   onClick={() => setShowSettings(false)}
@@ -293,6 +267,43 @@ export default function SettingsPanel({
               <div className="flex flex-1 min-h-0">
                 {/* Raíl de pestañas */}
                 <div className="w-14 sm:w-48 border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
+                  <div className="px-2 sm:px-3 pb-3 mb-2 shrink-0 border-b border-white/5">
+                    {/* Mismo resaltado que el buscador del panel principal:
+                        sin anillo, el borde se desvanece y el acento lo dibuja
+                        un subrayado que se abre desde el centro. */}
+                    <div className="group relative flex items-center w-full h-8 rounded-lg bg-white/[0.02] border border-white/[0.06] transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-white/[0.12] hover:bg-white/[0.04] focus-within:border-white/[0.09] focus-within:bg-white/[0.045] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+                      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]" aria-hidden="true" />
+                      <input
+                        ref={searchInputRef}
+                        type="search"
+                        value={searchQuery}
+                        onChange={(event) => setSearchQuery(event.target.value)}
+                        placeholder={translate('settings_search_placeholder')}
+                        aria-label={translate('settings_search_placeholder')}
+                        aria-keyshortcuts="Control+F"
+                        data-autofocus
+                        data-focus-ring="none"
+                        autoComplete="off"
+                        spellCheck={false}
+                        className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-[11px] font-sans tracking-wide text-white placeholder:text-slate-500 caret-[var(--neon-glow-color)] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+                      />
+                      {searchQuery && (
+                        <button
+                          type="button"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => { setSearchQuery(''); searchInputRef.current?.focus(); }}
+                          aria-label={translate('clear_search')}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-slate-500 hover:text-white transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-px left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,transparent,var(--neon-glow-color)_14%,var(--neon-glow-color)_86%,transparent)] opacity-0 scale-x-0 shadow-[0_2px_12px_-2px_var(--neon-glow-color)] transition-all duration-300 ease-out group-focus-within:opacity-100 group-focus-within:scale-x-100"
+                      />
+                    </div>
+                  </div>
                   <div role="tablist" aria-label={translate('settings_title')} className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar">
 
                     {([

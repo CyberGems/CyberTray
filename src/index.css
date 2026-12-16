@@ -567,10 +567,3 @@ textarea:focus-visible,
   box-shadow: 0 12px 40px rgba(31, 39, 51, 0.18);
 }
 
-/* Settings search: the gray/light utility remaps outrank the Tailwind
-   focus:border class, so the focused field keeps its accent on every surface. */
-[data-surface] .settings-search-input:focus {
-  border-color: var(--neon-glow-color);
-  box-shadow: 0 0 0 2px var(--neon-glow-color-raw);
-}
-
