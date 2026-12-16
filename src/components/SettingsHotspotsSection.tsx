@@ -10,6 +10,7 @@ import { translate } from '../locales';
 import { MousePointer2, Monitor } from 'lucide-react';
 import { isElectron } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
+import { useSettingsSearchHidden } from './SettingsSearchContext';
 
 interface SettingsHotspotsSectionProps {
 config: CyberTrayConfig;
@@ -21,13 +22,16 @@ export default function SettingsHotspotsSection({
   handleUpdateConfigSetting,
 }: SettingsHotspotsSectionProps) {
   const hotspotDelayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hidden = useSettingsSearchHidden('general.hotspots');
 
   useEffect(() => () => {
     if (hotspotDelayTimerRef.current) clearTimeout(hotspotDelayTimerRef.current);
   }, []);
 
+  if (hidden) return null;
+
   return (
-                    <div className="space-y-4">
+                    <div data-settings-search-unit="general.hotspots" className="space-y-4">
                       <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <MousePointer2 className="w-4 h-4 text-[var(--neon-glow-color)]" />
                         {translate('general_hotspots')}

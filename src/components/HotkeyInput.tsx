@@ -91,6 +91,7 @@ export default function HotkeyInput({ value, onChange, label, playBeep, classNam
           onFocus={startRecording}
           onBlur={() => setIsRecording(false)}
           onKeyDown={handleKeyDown}
+          data-hotkey-recording={isRecording ? 'true' : undefined}
           aria-label={label || translate('general_shortcut')}
           className={`bg-slate-950 border text-[var(--neon-glow-color)] font-cyber font-bold text-center tracking-widest rounded-lg px-4 py-1.5 focus:outline-none w-48 text-xs ${
             isRecording ? 'border-[var(--neon-glow-color)]' : 'border-slate-900'

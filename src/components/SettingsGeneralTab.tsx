@@ -4,7 +4,6 @@
  * the watcher, hotspots and sound sections. Pure presentation: every change
  * flows through the config handlers the panel passes in.
  */
-import React from 'react';
 import { Eye, Globe, Keyboard, Monitor, MousePointer2, Pin, Power, RefreshCw, Sparkles } from 'lucide-react';
 import { getLocale, translate } from '../locales';
 import { LANGUAGE_OPTIONS } from '../shared/languages';
@@ -13,6 +12,7 @@ import type { CyberTrayConfig } from '../lib/configDefaults';
 import type { MonitorInfo } from '../lib/systemInfo';
 import HotkeyInput from './HotkeyInput';
 import { ActionRow, SectionHead, ToggleCard } from './SettingsPrimitives';
+import { useSettingsSearchHidden } from './SettingsSearchContext';
 import SettingsWatcherSection from './SettingsWatcherSection';
 import SettingsHotspotsSection from './SettingsHotspotsSection';
 import SettingsSoundSection from './SettingsSoundSection';
@@ -29,6 +29,7 @@ interface SettingsGeneralTabProps {
   playFolderSound: () => void;
   playLaunchSound: () => void;
   playCyberBeep: () => void;
+  supportsUpdateNotifications?: boolean;
 }
 
 export default function SettingsGeneralTab({
@@ -43,22 +44,18 @@ export default function SettingsGeneralTab({
   playFolderSound,
   playLaunchSound,
   playCyberBeep,
+  supportsUpdateNotifications = false,
 }: SettingsGeneralTabProps) {
-  const [supportsUpdateNotifications, setSupportsUpdateNotifications] = React.useState(false);
-
-  React.useEffect(() => {
-    let active = true;
-    if (isElectron) void window.electronAPI?.getAppVersions?.().then(versions => {
-      if (active) setSupportsUpdateNotifications(!versions.portable);
-    }).catch(() => {});
-    return () => { active = false; };
-  }, []);
+  const languageHidden = useSettingsSearchHidden('general.language');
+  const monitorHidden = useSettingsSearchHidden('general.monitor');
+  const shortcutHidden = useSettingsSearchHidden('general.shortcut');
 
   return (
     <div className="space-y-8 text-xs">
 
       {/* Idioma */}
-      <div className="bg-black/40 p-4 rounded-xl border border-white/5">
+      {!languageHidden && (
+      <div data-settings-search-unit="general.language" className="bg-black/40 p-4 rounded-xl border border-white/5">
         <SectionHead icon={Globe} title={translate('general_language')} desc={translate('general_language_desc')} />
         <div className="flex flex-wrap gap-2">
           {LANGUAGE_OPTIONS.map((option) => {
@@ -76,9 +73,11 @@ export default function SettingsGeneralTab({
           })}
         </div>
       </div>
+      )}
 
       {/* Monitor de Despliegue */}
-      <div className="bg-black/40 p-4 rounded-xl border border-white/5">
+      {!monitorHidden && (
+      <div data-settings-search-unit="general.monitor" className="bg-black/40 p-4 rounded-xl border border-white/5">
         <SectionHead icon={Monitor} title={translate('general_monitor')} desc={translate('general_monitor_desc')} />
 
         <div className="space-y-1.5">
@@ -107,9 +106,11 @@ export default function SettingsGeneralTab({
           )}
         </div>
       </div>
+      )}
 
       {/* Atajo de Activación Global */}
-      <div className="bg-black/40 p-4 rounded-xl border border-white/5">
+      {!shortcutHidden && (
+      <div data-settings-search-unit="general.shortcut" className="bg-black/40 p-4 rounded-xl border border-white/5">
         <SectionHead icon={Keyboard} title={translate('general_shortcut')} desc={translate('general_shortcut_desc')} />
 
         <HotkeyInput
@@ -119,6 +120,7 @@ export default function SettingsGeneralTab({
           playBeep={playCyberBeep}
         />
       </div>
+      )}
 
       {/* Introducción de primer inicio */}
       <ActionRow
@@ -126,6 +128,7 @@ export default function SettingsGeneralTab({
         tone="slate"
         title={translate('onboarding_replay')}
         desc={translate('onboarding_replay_desc')}
+        searchId="general.onboarding"
       >
         <button
           onClick={onOpenOnboarding}
@@ -143,6 +146,7 @@ export default function SettingsGeneralTab({
           tone="cyan"
           title={translate('general_hide_on_blur')}
           desc={translate('general_hide_on_blur_desc')}
+          searchId="general.hideOnBlur"
           on={!!config.hideOnBlur}
           onClick={() => {
             const next = !config.hideOnBlur;
@@ -161,6 +165,7 @@ export default function SettingsGeneralTab({
           tone="purple"
           title={translate('general_always_on_top')}
           desc={translate('general_always_on_top_desc')}
+          searchId="general.alwaysOnTop"
           on={!!config.alwaysOnTop}
           onClick={() => {
             void handleTogglePin();
@@ -171,6 +176,7 @@ export default function SettingsGeneralTab({
           tone="amber"
           title={translate('general_hide_on_dead_zone')}
           desc={translate('general_hide_on_dead_zone_desc')}
+          searchId="general.hideOnDeadZone"
           on={!!config.hideOnDeadZoneClick}
           onClick={() => {
             handleUpdateConfigSetting('hideOnDeadZoneClick', !config.hideOnDeadZoneClick);
@@ -181,6 +187,7 @@ export default function SettingsGeneralTab({
           tone="slate"
           title={translate('general_show_taskbar')}
           desc={translate('general_show_taskbar_desc')}
+          searchId="general.showTaskbar"
           on={!!config.showTaskbarIcon}
           onClick={() => {
             const next = !config.showTaskbarIcon;
@@ -193,6 +200,7 @@ export default function SettingsGeneralTab({
           tone="blue"
           title={translate('sys_startup')}
           desc={translate('sys_startup_desc')}
+          searchId="general.autoLaunch"
           on={!!config.autoLaunch}
           onClick={() => {
             const next = !config.autoLaunch;
@@ -208,6 +216,7 @@ export default function SettingsGeneralTab({
           tone="cyan"
           title={translate('about_auto_updates')}
           desc={translate('about_auto_updates_desc')}
+          searchId="general.autoUpdates"
           on={config.autoUpdate !== false}
           onClick={() => onAutoUpdateChange(config.autoUpdate === false)}
         />

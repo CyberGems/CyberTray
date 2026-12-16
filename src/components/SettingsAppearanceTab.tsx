@@ -6,6 +6,7 @@
 import { ArrowUpDown, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
 import { translate } from '../locales';
 import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
+import { useSettingsSearchGroupHidden, useSettingsSearchHidden } from './SettingsSearchContext';
 import { normalizeSurfaceTheme, type CyberTrayConfig } from '../lib/configDefaults';
 
 interface SettingsAppearanceTabProps {
@@ -36,12 +37,25 @@ export default function SettingsAppearanceTab({
   handleBrowseBgImage,
 }: SettingsAppearanceTabProps) {
   const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
+  const surfaceHidden = useSettingsSearchHidden('appearance.surface');
+  const layoutHidden = useSettingsSearchGroupHidden(['appearance.iconSize', 'appearance.viewMode', 'appearance.sortOrder']);
+  const iconSizeHidden = useSettingsSearchHidden('appearance.iconSize');
+  const viewModeHidden = useSettingsSearchHidden('appearance.viewMode');
+  const sortOrderHidden = useSettingsSearchHidden('appearance.sortOrder');
+  const accentHidden = useSettingsSearchHidden('appearance.accent');
+  const bgTypeHidden = useSettingsSearchHidden('appearance.bgType');
+  const gradientsHidden = useSettingsSearchHidden('appearance.bgGradients');
+  const imagesHidden = useSettingsSearchHidden('appearance.bgImages');
+  const opacityHidden = useSettingsSearchHidden('appearance.opacity');
+  const blurHidden = useSettingsSearchHidden('appearance.blur');
+  const slidersHidden = useSettingsSearchGroupHidden(['appearance.opacity', 'appearance.blur']);
 
   return (
 
                   <div className="space-y-8 text-xs">
 
-                    <div className="bg-black/40 p-4 rounded-xl border border-white/5">
+                    {!surfaceHidden && (
+                    <div data-settings-search-unit="appearance.surface" className="bg-black/40 p-4 rounded-xl border border-white/5">
                       <SectionHead icon={Layers} title={translate('app_surface_title')} desc={translate('app_surface_desc')} />
                       <div className="grid grid-cols-3 gap-2" role="group" aria-label={translate('app_surface_title')}>
                         {([
@@ -65,11 +79,14 @@ export default function SettingsAppearanceTab({
                         ))}
                       </div>
                     </div>
+                    )}
 
+                    {!layoutHidden && (
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
                       <SectionHead icon={LayoutGrid} title={translate('app_layout')} desc={translate('app_layout_desc')} />
 
-                      <div>
+                      {!iconSizeHidden && (
+                      <div data-settings-search-unit="appearance.iconSize">
                         <div className="flex justify-between items-center mb-2">
                           <h5 className="font-cyber font-bold text-slate-300 text-xs tracking-wider">{translate('app_icon_size')}</h5>
                           <span className="text-xs font-mono text-[var(--neon-glow-color)]">{config.iconSize}px</span>
@@ -84,8 +101,10 @@ export default function SettingsAppearanceTab({
                           className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-full cursor-pointer"
                         />
                       </div>
+                      )}
 
-                      <div className="pt-2 border-t border-slate-900">
+                      {!viewModeHidden && (
+                      <div data-settings-search-unit="appearance.viewMode" className={iconSizeHidden ? '' : 'pt-2 border-t border-slate-900'}>
                         <h5 className="font-cyber font-bold text-slate-300 text-xs tracking-wider mb-2">{translate('app_view_mode')}</h5>
                         <div className="grid grid-cols-2 gap-2">
                           <button
@@ -116,8 +135,10 @@ export default function SettingsAppearanceTab({
                           </button>
                         </div>
                       </div>
+                      )}
 
-                      <div className="pt-2 border-t border-slate-900">
+                      {!sortOrderHidden && (
+                      <div data-settings-search-unit="appearance.sortOrder" className={iconSizeHidden && viewModeHidden ? '' : 'pt-2 border-t border-slate-900'}>
                         <h5 className="font-cyber font-bold text-slate-300 text-xs tracking-wider mb-2">{translate('app_sort_order')}</h5>
                         <div className="flex flex-col gap-1">
                           {([
@@ -142,10 +163,13 @@ export default function SettingsAppearanceTab({
                           ))}
                         </div>
                       </div>
+                      )}
                     </div>
+                    )}
                     
                     {/* Presets de Color */}
-                    <div className="bg-black/40 p-4 rounded-xl border border-white/5">
+                    {!accentHidden && (
+                    <div data-settings-search-unit="appearance.accent" className="bg-black/40 p-4 rounded-xl border border-white/5">
                       <SectionHead icon={Palette} title={translate('app_theme_presets')} desc={translate('app_theme_presets_desc')} />
                       
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -168,11 +192,13 @@ export default function SettingsAppearanceTab({
                         ))}
                       </div>
                     </div>
+                    )}
 
                     {/* Selector de Tipo de Fondo. Both types render under every
                         surface: gradients have Light variants and images get a
                         paler treatment in Light (see App background layer). */}
-                    <div className="bg-black/40 p-4 rounded-xl border border-white/5">
+                    {!bgTypeHidden && (
+                    <div data-settings-search-unit="appearance.bgType" className="bg-black/40 p-4 rounded-xl border border-white/5">
                       <SectionHead icon={ImageIcon} title={translate('app_bg_type')} />
                       <div className="grid grid-cols-2 gap-2">
                         {[
@@ -195,10 +221,11 @@ export default function SettingsAppearanceTab({
                         ))}
                       </div>
                     </div>
+                    )}
 
                     {/* Controles Dinámicos Según Tipo de Fondo */}
-                    {config.bgType === 'gradient' && (
-                      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
+                    {config.bgType === 'gradient' && !gradientsHidden && (
+                      <div data-settings-search-unit="appearance.bgGradients" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
                         <SectionHead icon={Palette} title={translate('app_bg_gradients')} desc={translate('app_bg_gradients_desc')} />
                         <div className="grid grid-cols-2 gap-3">
                           {[
@@ -224,8 +251,8 @@ export default function SettingsAppearanceTab({
                       </div>
                     )}
 
-                    {config.bgType === 'image' && (
-                      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
+                    {config.bgType === 'image' && !imagesHidden && (
+                      <div data-settings-search-unit="appearance.bgImages" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
                         <SectionHead icon={ImageIcon} title={translate('app_bg_preset_images')} desc={translate('app_bg_preset_images_desc')} />
                         
                         {/* Presets Grid */}
@@ -281,10 +308,11 @@ export default function SettingsAppearanceTab({
                     )}
 
                     {/* Sliders de Transparencia y/o Desenfoque */}
+                    {!slidersHidden && (
                       <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
                         
-                        {config.bgType === 'image' && (
-                          <div>
+                        {config.bgType === 'image' && !opacityHidden && (
+                          <div data-settings-search-unit="appearance.opacity">
                             <div className="flex justify-between items-center mb-1">
                               <h5 className="font-cyber font-bold text-white text-xs tracking-wider">{translate('app_opacity')}</h5>
                               <span className="text-[var(--neon-glow-color)] font-bold">{config.opacity}%</span>
@@ -302,7 +330,8 @@ export default function SettingsAppearanceTab({
                           </div>
                         )}
 
-                        <div className={config.bgType === 'image' ? "border-t border-slate-900 pt-3" : ""}>
+                        {!blurHidden && (
+                        <div data-settings-search-unit="appearance.blur" className={config.bgType === 'image' && !opacityHidden ? "border-t border-slate-900 pt-3" : ""}>
                           <div className="flex justify-between items-center mb-1">
                             <h5 className="font-cyber font-bold text-white text-xs tracking-wider">{translate('app_blur')}</h5>
                             <span className="text-[var(--neon-glow-color)] font-bold">{config.blurLevel}px</span>
@@ -318,8 +347,10 @@ export default function SettingsAppearanceTab({
                             className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-lg cursor-pointer"
                           />
                         </div>
+                        )}
 
                       </div>
+                    )}
 
                   </div>
                 

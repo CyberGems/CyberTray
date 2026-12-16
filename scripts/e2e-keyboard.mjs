@@ -298,6 +298,34 @@ async function exerciseKeyboardFlow(profile) {
       assert(inside, `Tab escaped the Settings dialog at step ${attempt}`);
     }
     console.log('[keyboard-e2e] Settings trapped Tab');
+
+    // --- Settings search: Ctrl+F focuses it, matching spans tabs and filters
+    // real controls, Escape clears the query before a second Escape closes. ---
+    await page.keyboard.press('Control+F');
+    const searchFocused = await page.evaluate(() =>
+      document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'search');
+    assert(searchFocused, 'Ctrl+F did not focus the Settings search field');
+    await page.keyboard.type('hotkey');
+    await page.waitForFunction(() =>
+      document.querySelector('[data-settings-search-unit="general.shortcut"]') !== null);
+    const searchState = await page.evaluate(() => ({
+      shortcut: document.querySelector('[data-settings-search-unit="general.shortcut"]') !== null,
+      language: document.querySelector('[data-settings-search-unit="general.language"]') !== null,
+      sections: [...document.querySelectorAll('[data-settings-search-tab]')]
+        .map(el => el.getAttribute('data-settings-search-tab')),
+    }));
+    assert(searchState.shortcut, 'Settings search did not keep the matching hotkey control');
+    assert(!searchState.language, 'Settings search did not hide the non-matching language control');
+    assert(searchState.sections.includes('general') && searchState.sections.includes('shortcuts'),
+      `Settings search did not group results across tabs: ${searchState.sections.join(', ')}`);
+    await page.keyboard.press('Escape');
+    const searchCleared = await page.evaluate(() => {
+      const input = document.querySelector('input[type="search"]');
+      return Boolean(document.querySelector('[role="dialog"][aria-modal="true"]')) && input?.value === '';
+    });
+    assert(searchCleared, 'Escape did not clear the Settings search query before closing');
+    console.log('[keyboard-e2e] Settings search focused, filtered across tabs and cleared with Escape');
+
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('[role="dialog"][aria-modal="true"]'));
     await page.waitForFunction(() => document.activeElement?.getAttribute('data-kb-opener') === '1');
