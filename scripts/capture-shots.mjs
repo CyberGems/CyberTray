@@ -14,7 +14,7 @@ const LANG_LABELS = {
   it: 'Italiano',
   pt: 'Português (Brasil)',
 };
-const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald'];
+const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald', 'silver'];
 
 /**
  * Website gallery composition (SUITE-CAPTURES + the _Website screenshots log):

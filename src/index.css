@@ -160,6 +160,12 @@
   --neon-glow-border: rgba(16, 185, 129, 0.45);
 }
 
+.theme-silver {
+  --neon-glow-color: rgba(212, 212, 216, 0.9);
+  --neon-glow-color-raw: rgba(212, 212, 216, 0.25);
+  --neon-glow-border: rgba(212, 212, 216, 0.4);
+}
+
 /* Grano de superficie
    Cuerpo de material sin dibujar un patrón: ruido fractal gris (canal alfa
    incluido) en un mosaico de 180 px, repetido a baja opacidad. Se monta dentro
@@ -297,11 +303,11 @@ textarea:focus-visible,
 
 /* ── Surface themes (suite standard) ──
    The app shell carries data-surface="default | gray | light". The accent
-   tint (.theme-*) stays orthogonal. Default keeps the current pixels. Gray
-   desaturates the slate palette and neutralizes the accent (branding, which
-   uses --logo-accent, keeps its color). Light follows the CyberViewer light
-   scheme (#eef1f6 app, #f7f9fc panel, #1f2733 text), with darkened accents so
-   tinted text keeps AA contrast.
+   tint (.theme-*) stays orthogonal across all three surfaces, including Gray
+   (select the Silver tint for pure monochrome Gray; branding stays locked to
+   --logo-accent). Light follows the CyberViewer light scheme (#eef1f6 app,
+   #f7f9fc panel, #1f2733 text), with darkened accents so tinted text keeps AA
+   contrast.
    These rules remap the literal Tailwind slate/white/black utilities the
    components already use; new code should prefer the --ct-* tokens as the
    migration proceeds surface by surface. The separate windows (tray menu,
@@ -318,13 +324,11 @@ textarea:focus-visible,
   --ct-text: #fafafa;
   --ct-text2: #d4d4d8;
   --ct-text3: #a1a1aa;
-  --neon-glow-color: rgb(212 212 216 / 0.9);
-  --neon-glow-color-raw: rgb(212 212 216 / 0.25);
-  --neon-glow-border: rgb(212 212 216 / 0.35);
   color-scheme: dark;
 }
 
 [data-surface="light"] {
+  --logo-accent: #0e7490;
   --ct-text: #1f2733;
   --ct-text2: #334155;
   --ct-text3: #475569;
@@ -355,6 +359,11 @@ textarea:focus-visible,
   --neon-glow-color: rgb(4 120 87 / 0.95);
   --neon-glow-color-raw: rgb(4 120 87 / 0.16);
   --neon-glow-border: rgb(4 120 87 / 0.45);
+}
+[data-surface="light"].theme-silver {
+  --neon-glow-color: rgb(82 82 91 / 0.95);
+  --neon-glow-color-raw: rgb(82 82 91 / 0.16);
+  --neon-glow-border: rgb(82 82 91 / 0.45);
 }
 
 /* Light surface: remap the literal palette to warm light values. */
@@ -387,6 +396,7 @@ textarea:focus-visible,
 [data-surface="light"] .bg-red-600.text-white,
 [data-surface="light"] .bg-emerald-500.text-white,
 [data-surface="light"] .bg-cyan-500.text-white { color: #ffffff; }
+[data-surface="light"] .hover\:text-slate-950:hover { color: #ffffff; }
 
 [data-surface="light"] .bg-black\/20 { background-color: #f7f9fc; }
 [data-surface="light"] .bg-black\/30 { background-color: #f1f4f9; }
@@ -497,54 +507,52 @@ textarea:focus-visible,
 [data-surface="gray"] .border-slate-900\/60 { border-color: rgb(255 255 255 / 0.06); }
 [data-surface="gray"] .border-slate-700\/50 { border-color: rgb(255 255 255 / 0.12); }
 
-/* Gray surface: functional/decorative tints neutralize to zinc so the whole
-   chrome stays sober gray. Red (danger) and user data colors (folder and
-   category colors) intentionally keep their hue. */
-[data-surface="gray"] .text-cyan-200,
-[data-surface="gray"] .text-cyan-300,
-[data-surface="gray"] .text-cyan-400,
-[data-surface="gray"] .text-emerald-300,
-[data-surface="gray"] .text-emerald-400,
-[data-surface="gray"] .text-blue-400,
-[data-surface="gray"] .text-purple-300,
-[data-surface="gray"] .text-purple-400,
-[data-surface="gray"] .text-amber-300,
-[data-surface="gray"] .text-amber-400,
-[data-surface="gray"] .text-amber-500 { color: #d4d4d8; }
-[data-surface="gray"] .bg-cyan-500\/10,
-[data-surface="gray"] .bg-emerald-500\/10,
-[data-surface="gray"] .bg-blue-500\/10,
-[data-surface="gray"] .bg-purple-500\/10,
-[data-surface="gray"] .bg-amber-500\/10,
-[data-surface="gray"] .bg-cyan-500\/12,
-[data-surface="gray"] .bg-emerald-500\/15,
-[data-surface="gray"] .bg-cyan-500\/20 { background-color: rgb(212 212 216 / 0.08); }
-[data-surface="gray"] .bg-cyan-500,
-[data-surface="gray"] .bg-blue-500,
-[data-surface="gray"] .bg-amber-500,
-[data-surface="gray"] .bg-purple-500,
-[data-surface="gray"] .bg-emerald-500 { background-color: #71717a; }
-[data-surface="gray"] .border-cyan-500\/20,
-[data-surface="gray"] .border-cyan-500\/30,
-[data-surface="gray"] .border-cyan-400\/40,
-[data-surface="gray"] .border-emerald-500\/30,
-[data-surface="gray"] .border-blue-500\/20,
-[data-surface="gray"] .border-purple-500\/20,
-[data-surface="gray"] .border-amber-500\/30 { border-color: rgb(212 212 216 / 0.25); }
-[data-surface="gray"] .hover\:bg-cyan-500\/20:hover,
-[data-surface="gray"] .hover\:bg-emerald-500\/20:hover,
-[data-surface="gray"] .hover\:bg-emerald-500\/25:hover,
-[data-surface="gray"] .hover\:bg-cyan-500\/10:hover { background-color: rgb(212 212 216 / 0.14); }
-[data-surface="gray"] .hover\:border-cyan-400:hover,
-[data-surface="gray"] .hover\:border-cyan-500\/40:hover,
-[data-surface="gray"] .hover\:border-emerald-400:hover { border-color: rgb(212 212 216 / 0.45); }
-[data-surface="gray"] .accent-cyan-400 { accent-color: #d4d4d8; }
+/* Gray + Silver: when both the neutral surface and the Silver tint are
+   active, functional/decorative tints neutralize to zinc for pure monochrome
+   chrome. Red (danger) and user data colors intentionally keep their hue. */
+[data-surface="gray"].theme-silver .text-cyan-200,
+[data-surface="gray"].theme-silver .text-cyan-300,
+[data-surface="gray"].theme-silver .text-cyan-400,
+[data-surface="gray"].theme-silver .text-emerald-300,
+[data-surface="gray"].theme-silver .text-emerald-400,
+[data-surface="gray"].theme-silver .text-blue-400,
+[data-surface="gray"].theme-silver .text-purple-300,
+[data-surface="gray"].theme-silver .text-purple-400,
+[data-surface="gray"].theme-silver .text-amber-300,
+[data-surface="gray"].theme-silver .text-amber-400,
+[data-surface="gray"].theme-silver .text-amber-500 { color: #d4d4d8; }
+[data-surface="gray"].theme-silver .bg-cyan-500\/10,
+[data-surface="gray"].theme-silver .bg-emerald-500\/10,
+[data-surface="gray"].theme-silver .bg-blue-500\/10,
+[data-surface="gray"].theme-silver .bg-purple-500\/10,
+[data-surface="gray"].theme-silver .bg-amber-500\/10,
+[data-surface="gray"].theme-silver .bg-cyan-500\/12,
+[data-surface="gray"].theme-silver .bg-emerald-500\/15,
+[data-surface="gray"].theme-silver .bg-cyan-500\/20 { background-color: rgb(212 212 216 / 0.08); }
+[data-surface="gray"].theme-silver .bg-cyan-500,
+[data-surface="gray"].theme-silver .bg-blue-500,
+[data-surface="gray"].theme-silver .bg-amber-500,
+[data-surface="gray"].theme-silver .bg-purple-500,
+[data-surface="gray"].theme-silver .bg-emerald-500 { background-color: #71717a; }
+[data-surface="gray"].theme-silver .border-cyan-500\/20,
+[data-surface="gray"].theme-silver .border-cyan-500\/30,
+[data-surface="gray"].theme-silver .border-cyan-400\/40,
+[data-surface="gray"].theme-silver .border-emerald-500\/30,
+[data-surface="gray"].theme-silver .border-blue-500\/20,
+[data-surface="gray"].theme-silver .border-purple-500\/20,
+[data-surface="gray"].theme-silver .border-amber-500\/30 { border-color: rgb(212 212 216 / 0.25); }
+[data-surface="gray"].theme-silver .hover\:bg-cyan-500\/20:hover,
+[data-surface="gray"].theme-silver .hover\:bg-emerald-500\/20:hover,
+[data-surface="gray"].theme-silver .hover\:bg-emerald-500\/25:hover,
+[data-surface="gray"].theme-silver .hover\:bg-cyan-500\/10:hover { background-color: rgb(212 212 216 / 0.14); }
+[data-surface="gray"].theme-silver .hover\:border-cyan-400:hover,
+[data-surface="gray"].theme-silver .hover\:border-cyan-500\/40:hover,
+[data-surface="gray"].theme-silver .hover\:border-emerald-400:hover { border-color: rgb(212 212 216 / 0.45); }
+[data-surface="gray"].theme-silver .accent-cyan-400 { accent-color: #d4d4d8; }
 
-/* Branding wordmark: the accent half keeps the logo cyan on dark surfaces;
-   on Light it takes the (darkened) accent variable, the same color the
-   sliders use, so it stays readable on the light background. */
+/* Branding wordmark: locked to the brand icon cyan on every surface and accent
+   tint (--logo-accent flips to darkened cyan #0e7490 on Light for contrast). */
 .ct-wordmark-tray { color: var(--logo-accent); }
-[data-surface="light"] .ct-wordmark-tray { color: var(--neon-glow-color); }
 
 /* About panel background per surface (solid gradients, not utility colors). */
 .about-panel {

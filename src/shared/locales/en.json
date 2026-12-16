@@ -196,6 +196,7 @@
   "preset_amber": "Amber",
   "preset_crimson": "Crimson",
   "preset_emerald": "Emerald",
+  "preset_silver": "Silver",
   "sys_startup": "START WITH WINDOWS",
   "sys_startup_desc": "Starts CyberTray in the tray when Windows boots. Opening the app yourself still shows the panel.",
   "watcher_title": "Watch for new items",

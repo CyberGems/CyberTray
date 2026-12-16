@@ -113,7 +113,7 @@ export interface TrayMenuStateInput<TItem> {
   resetView: boolean;
   /** Surface theme id ('default' | 'gray' | 'light'), normalized on build. */
   surfaceTheme: string;
-  /** Accent tint id (cyan, purple, amber, crimson, emerald). */
+  /** Accent tint id (cyan, purple, amber, crimson, emerald, silver). */
   theme: string;
 }
 

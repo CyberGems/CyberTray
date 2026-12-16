@@ -39,13 +39,16 @@ html[data-theme="emerald"] {
   --border: rgba(16, 185, 129, 0.28);
 }
 
-/* Surface themes (suite standard). Gray neutralizes the accent; Light
-   follows the CyberViewer light scheme with AA-darkened per-tint accents. */
-html[data-surface="gray"] {
+html[data-theme="silver"] {
   --accent: #d4d4d8;
   --accent-rgb: 212, 212, 216;
-  --accent-glow: rgba(212, 212, 216, 0.2);
+  --accent-glow: rgba(212, 212, 216, 0.22);
   --border: rgba(212, 212, 216, 0.3);
+}
+
+/* Surface themes (suite standard). Accent tints stay orthogonal on Gray
+   (select Silver for pure monochrome Gray); Light uses AA-darkened tints. */
+html[data-surface="gray"] {
   --border-subtle: rgba(255, 255, 255, 0.08);
   --text-main: #fafafa;
   --text-muted: #a1a1aa;
@@ -95,6 +98,13 @@ html[data-surface="light"][data-theme="emerald"] {
   --accent-rgb: 4, 120, 87;
   --accent-glow: rgba(4, 120, 87, 0.18);
   --border: rgba(4, 120, 87, 0.42);
+}
+
+html[data-surface="light"][data-theme="silver"] {
+  --accent: #52525b;
+  --accent-rgb: 82, 82, 91;
+  --accent-glow: rgba(82, 82, 91, 0.18);
+  --border: rgba(82, 82, 91, 0.42);
 }
 
 * { box-sizing: border-box; }

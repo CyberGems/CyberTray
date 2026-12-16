@@ -105,7 +105,7 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 | Launch from anywhere | Global hotkey (`Alt+Shift+T`) and hot corners |
 | Monitor your system | Real-time RAM, CPU, disk, and VRAM telemetry |
 | Manage running processes | Process viewer with kill functionality |
-| Make it yours | 5 neon themes, custom backgrounds, grid or list layout |
+| Make it yours | 6 neon themes, custom backgrounds, grid or list layout |
 
 ---
 
@@ -155,7 +155,7 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 - **Move to folder**, **pin to taskbar**, **add to favorites** and **run as administrator**
 
 ### 🎨 Appearance Customization
-- **Surface themes**: Default, Gray and Light, combined with 5 accent colors (Cyan, Purple, Amber, Crimson, Emerald)
+- **Surface themes**: Default, Gray and Light, combined with 6 accent colors (Cyan, Purple, Amber, Crimson, Emerald, Silver)
 - **Background Types**: gradient presets, 4 built-in image presets, custom image
 - **Original artwork**: the built-in backgrounds are drawn procedurally and ship with the app in a dark and a Light variant; regenerate them with `npm run backgrounds`
 - **Blur Level**: Adjustable backdrop blur intensity

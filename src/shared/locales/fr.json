@@ -201,6 +201,7 @@
   "preset_amber": "Ambre",
   "preset_crimson": "Cramoisi",
   "preset_emerald": "Émeraude",
+  "preset_silver": "Argent",
   "sys_startup": "DÉMARRER AVEC WINDOWS",
   "sys_startup_desc": "Démarre CyberTray dans la zone de notification au démarrage de Windows. Ouvrir l'application toi-même affiche quand même le panneau.",
   "watcher_title": "Surveiller les nouveaux éléments",
