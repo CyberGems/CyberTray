@@ -154,6 +154,13 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     extraKeys: ['app_surface_default', 'app_surface_gray', 'app_surface_light'],
   },
   {
+    id: 'appearance.accent',
+    tab: 'appearance',
+    labelKey: 'app_theme_presets',
+    descKey: 'app_theme_presets_desc',
+    extraKeys: ['preset_cyan', 'preset_purple', 'preset_amber', 'preset_crimson', 'preset_emerald', 'preset_silver'],
+  },
+  {
     id: 'appearance.iconSize',
     tab: 'appearance',
     labelKey: 'app_icon_size',
@@ -170,13 +177,6 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     tab: 'appearance',
     labelKey: 'app_sort_order',
     extraKeys: ['sort_alpha', 'sort_recent', 'sort_added', 'app_layout', 'app_layout_desc'],
-  },
-  {
-    id: 'appearance.accent',
-    tab: 'appearance',
-    labelKey: 'app_theme_presets',
-    descKey: 'app_theme_presets_desc',
-    extraKeys: ['preset_cyan', 'preset_purple', 'preset_amber', 'preset_crimson', 'preset_emerald'],
   },
   {
     id: 'appearance.bgType',

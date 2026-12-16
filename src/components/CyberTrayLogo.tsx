@@ -24,7 +24,7 @@ export default function CyberTrayLogo({
       <img
         src={logoSrc}
         alt={alt}
-        className="w-full h-full object-contain drop-shadow-[0_0_2px_var(--neon-glow-color)]"
+        className="w-full h-full object-contain drop-shadow-[0_0_2px_var(--logo-accent)]"
         draggable={false}
       />
     </div>

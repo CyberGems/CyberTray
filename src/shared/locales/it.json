@@ -201,6 +201,7 @@
   "preset_amber": "Ambra",
   "preset_crimson": "Cremisi",
   "preset_emerald": "Smeraldo",
+  "preset_silver": "Argento",
   "sys_startup": "AVVIA CON WINDOWS",
   "sys_startup_desc": "Avvia CyberTray nell'area di notifica all'accensione di Windows. Aprendo l'app manualmente il pannello viene comunque mostrato.",
   "watcher_title": "Controlla nuovi elementi",

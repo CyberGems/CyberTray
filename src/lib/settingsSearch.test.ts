@@ -62,6 +62,13 @@ describe('settingsSearch', () => {
     expect(result.matchedIds.has('shortcuts.importOpen')).toBe(true);
   });
 
+  it('encuentra el tinte plata en inglés y español bajo appearance.accent', () => {
+    setLocale('en');
+    expect(matchSettingsSearch('silver', translate, availability()).matchedIds.has('appearance.accent')).toBe(true);
+    setLocale('es');
+    expect(matchSettingsSearch('plata', translate, availability()).matchedIds.has('appearance.accent')).toBe(true);
+  });
+
   it('pliega acentos sobre los textos localizados', () => {
     setLocale('es');
     const result = matchSettingsSearch('tamano', translate, availability());

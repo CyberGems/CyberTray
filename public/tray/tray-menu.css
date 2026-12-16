@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  --brand-accent: #22d3ee;
   --accent: #22d3ee;
   --accent-rgb: 34, 211, 238;
   --accent-glow: rgba(34, 211, 238, 0.2);
@@ -44,23 +45,27 @@ html[data-theme="emerald"] {
   --bg-hover: rgba(16, 185, 129, 0.09);
 }
 
-/* Surface themes (suite standard). Gray neutralizes the accent; Light
-   follows the CyberViewer light scheme with AA-darkened per-tint accents. */
-html[data-surface="gray"] {
+html[data-theme="silver"] {
   --accent: #d4d4d8;
   --accent-rgb: 212, 212, 216;
-  --accent-glow: rgba(212, 212, 216, 0.2);
+  --accent-glow: rgba(212, 212, 216, 0.22);
   --border: rgba(212, 212, 216, 0.3);
+  --bg-hover: rgba(212, 212, 216, 0.09);
+}
+
+/* Surface themes (suite standard). Accent tints stay orthogonal on Gray
+   (select Silver for pure monochrome Gray); Light uses AA-darkened tints. */
+html[data-surface="gray"] {
   --border-subtle: rgba(255, 255, 255, 0.08);
   --text-main: #fafafa;
   --text-muted: #a1a1aa;
   --text-dim: #71717a;
-  --bg-hover: rgba(212, 212, 216, 0.09);
   --bg-card: linear-gradient(165deg, rgba(24, 24, 27, 0.97) 0%, rgba(12, 12, 14, 0.99) 60%, rgba(9, 9, 11, 1) 100%);
 }
 
 html[data-surface="light"] {
   color-scheme: light;
+  --brand-accent: #0e7490;
   --border-subtle: rgba(100, 116, 139, 0.18);
   --text-main: #1f2733;
   --text-muted: #475569;
@@ -106,6 +111,14 @@ html[data-surface="light"][data-theme="emerald"] {
   --accent-glow: rgba(4, 120, 87, 0.18);
   --border: rgba(4, 120, 87, 0.42);
   --bg-hover: rgba(4, 120, 87, 0.08);
+}
+
+html[data-surface="light"][data-theme="silver"] {
+  --accent: #52525b;
+  --accent-rgb: 82, 82, 91;
+  --accent-glow: rgba(82, 82, 91, 0.18);
+  --border: rgba(82, 82, 91, 0.42);
+  --bg-hover: rgba(82, 82, 91, 0.08);
 }
 
 * {
@@ -317,7 +330,7 @@ html, body {
 }
 
 .head-title-accent {
-  color: var(--accent);
+  color: var(--brand-accent);
   transition: color 0.18s ease;
 }
 
@@ -764,11 +777,11 @@ html[data-surface="light"] [data-tooltip]::after {
   color: #f7f9fc;
 }
 html[data-surface="light"] .head:hover .head-title { color: #1f2733; }
-html[data-surface="light"] .head:hover .head-title-accent { color: var(--accent); }
+html[data-surface="light"] .head:hover .head-title-accent { color: var(--brand-accent); }
 html[data-surface="light"] .head:hover .head-ver { color: #475569; }
 /* Keyboard focus mirrors the hover styling, so it needs the same ink. */
 html[data-surface="light"] .head:focus-visible .head-title { color: #1f2733; }
-html[data-surface="light"] .head:focus-visible .head-title-accent { color: var(--accent); }
+html[data-surface="light"] .head:focus-visible .head-title-accent { color: var(--brand-accent); }
 html[data-surface="light"] .head:focus-visible .head-ver { color: #475569; }
 /* Hover paints a pale accent wash on this surface, so the row keeps the dark
    ink instead of the white used on the dark cards. */

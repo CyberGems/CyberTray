@@ -201,6 +201,7 @@
   "preset_amber": "Âmbar",
   "preset_crimson": "Carmim",
   "preset_emerald": "Esmeralda",
+  "preset_silver": "Prata",
   "sys_startup": "INICIAR COM O WINDOWS",
   "sys_startup_desc": "Inicia o CyberTray na bandeja quando o Windows liga. Abrir o aplicativo manualmente ainda mostra o painel.",
   "watcher_title": "Monitorar novos itens",

@@ -105,7 +105,7 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 | Lanza desde cualquier lugar | Atajo global (`Alt+Shift+T`) y esquinas calientes |
 | Monitoriza tu sistema | Telemetría en tiempo real de RAM, CPU, disco y VRAM |
 | Gestiona procesos en ejecución | Visor de procesos con función de terminado |
-| Hazlo tuyo | 5 temas neón, fondos personalizados, diseño en cuadrícula o lista |
+| Hazlo tuyo | 6 temas neón, fondos personalizados, diseño en cuadrícula o lista |
 
 ---
 
@@ -154,7 +154,7 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 - **Mover a carpeta**, **fijar en la barra de tareas**, **añadir a favoritos** y **ejecutar como administrador**
 
 ### 🎨 Personalización de apariencia
-- **Temas de superficie**: Predeterminado, Gris y Claro, combinados con 5 colores de acento (Cian, Púrpura, Ámbar, Carmesí, Esmeralda)
+- **Temas de superficie**: Predeterminado, Gris y Claro, combinados con 6 colores de acento (Cian, Púrpura, Ámbar, Carmesí, Esmeralda, Plata)
 - **Tipos de fondo**: preajustes de degradado, 4 preajustes de imagen integrados e imagen personalizada
 - **Arte original**: los fondos integrados se dibujan por procedimiento y se distribuyen con la app en variante oscura y clara; regéneralos con `npm run backgrounds`
 - **Nivel de desenfoque**: intensidad del desenfoque del fondo ajustable

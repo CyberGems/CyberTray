@@ -81,6 +81,35 @@ export default function SettingsAppearanceTab({
                     </div>
                     )}
 
+                    {/* Presets de Color */}
+                    {!accentHidden && (
+                    <div data-settings-search-unit="appearance.accent" className="bg-black/40 p-4 rounded-xl border border-white/5">
+                      <SectionHead icon={Palette} title={translate('app_theme_presets')} desc={translate('app_theme_presets_desc')} />
+                      
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {[
+                          { id: 'cyan', name: translate('preset_cyan'), dot: '#22d3ee' },
+                          { id: 'purple', name: translate('preset_purple'), dot: '#a855f7' },
+                          { id: 'amber', name: translate('preset_amber'), dot: '#f59e0b' },
+                          { id: 'crimson', name: translate('preset_crimson'), dot: '#ef4444' },
+                          { id: 'emerald', name: translate('preset_emerald'), dot: '#10b981' },
+                          { id: 'silver', name: translate('preset_silver'), dot: '#a1a1aa' },
+                        ].map((preset) => (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => handleUpdateConfigSetting('theme', preset.id)}
+                            aria-pressed={config.theme === preset.id}
+                            className={`py-2 px-3 border rounded-lg text-left text-xs font-cyber font-bold flex items-center justify-between cursor-pointer ${config.theme === preset.id ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' : 'border-slate-900 text-slate-500 hover:border-slate-800'}`}
+                          >
+                            <span>{preset.name}</span>
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: preset.dot }} />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    )}
+
                     {!layoutHidden && (
                     <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
                       <SectionHead icon={LayoutGrid} title={translate('app_layout')} desc={translate('app_layout_desc')} />
@@ -166,34 +195,6 @@ export default function SettingsAppearanceTab({
                       )}
                     </div>
                     )}
-                    
-                    {/* Presets de Color */}
-                    {!accentHidden && (
-                    <div data-settings-search-unit="appearance.accent" className="bg-black/40 p-4 rounded-xl border border-white/5">
-                      <SectionHead icon={Palette} title={translate('app_theme_presets')} desc={translate('app_theme_presets_desc')} />
-                      
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        {[
-                          { id: 'cyan', name: translate('preset_cyan'), color: 'text-cyan-400 bg-cyan-950/15' },
-                          { id: 'purple', name: translate('preset_purple'), color: 'text-purple-400 bg-purple-950/15' },
-                          { id: 'amber', name: translate('preset_amber'), color: 'text-amber-500 bg-amber-950/15' },
-                          { id: 'crimson', name: translate('preset_crimson'), color: 'text-red-500 bg-red-950/15' },
-                          { id: 'emerald', name: translate('preset_emerald'), color: 'text-emerald-400 bg-emerald-950/15' },
-                        ].map((preset) => (
-                          <button
-                            key={preset.id}
-                            onClick={() => handleUpdateConfigSetting('theme', preset.id)}
-                            aria-pressed={config.theme === preset.id}
-                            className={`py-2 px-3 border rounded-lg text-left text-xs font-cyber font-bold flex items-center justify-between cursor-pointer ${config.theme === preset.id ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' : 'border-slate-900 text-slate-500 hover:border-slate-800'}`}
-                          >
-                            <span>{preset.name}</span>
-                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: preset.id === 'cyan' ? '#22d3ee' : preset.id === 'purple' ? '#a855f7' : preset.id === 'amber' ? '#f59e0b' : preset.id === 'crimson' ? '#ef4444' : '#10b981' }} />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    )}
-
                     {/* Selector de Tipo de Fondo. Both types render under every
                         surface: gradients have Light variants and images get a
                         paler treatment in Light (see App background layer). */}

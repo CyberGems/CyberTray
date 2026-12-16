@@ -196,6 +196,7 @@
   "preset_amber": "Bernstein",
   "preset_crimson": "Karmesin",
   "preset_emerald": "Smaragd",
+  "preset_silver": "Silber",
   "sys_startup": "MIT WINDOWS STARTEN",
   "sys_startup_desc": "Startet CyberTray beim Hochfahren von Windows im Infobereich. Wenn du die App selbst öffnest, wird das Panel trotzdem angezeigt.",
   "watcher_title": "Auf neue Elemente achten",
