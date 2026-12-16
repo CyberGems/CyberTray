@@ -524,6 +524,11 @@ function saveConfig(
     if (effects.menuChanged) {
       createTray();
     }
+    if (effects.languageChanged) {
+      // These windows are persistent and read their language only on show.
+      watcherPromptWindow.refresh();
+      trayPinTipWindow.refresh();
+    }
     if (effects.hotspotsChanged) {
       startHotspotPolling();
     }

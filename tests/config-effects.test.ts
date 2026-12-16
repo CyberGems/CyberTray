@@ -67,7 +67,8 @@ describe('computeConfigChangeEffects', () => {
     const base = config({ onboardingDone: true });
     const effects = computeConfigChangeEffects(base, config({ onboardingDone: true }));
     expect(effects).toEqual({
-      hotkeysChanged: false, menuChanged: false, hotspotsChanged: false, watcherChanged: false, schedulePinTip: false,
+      hotkeysChanged: false, menuChanged: false, hotspotsChanged: false, watcherChanged: false,
+      languageChanged: false, schedulePinTip: false,
     });
   });
 
@@ -78,7 +79,11 @@ describe('computeConfigChangeEffects', () => {
       onboardingDone: true, shortcutsList: [{ id: 1, hotkey: 'Ctrl+A', path: 'C:/a.exe' }],
     })).hotkeysChanged).toBe(true);
 
-    expect(computeConfigChangeEffects(base, config({ onboardingDone: true, language: 'es' })).menuChanged).toBe(true);
+    const languageChange = computeConfigChangeEffects(base, config({ onboardingDone: true, language: 'es' }));
+    expect(languageChange.menuChanged).toBe(true);
+    // Open watcher prompt and pin tip are refreshed from this flag.
+    expect(languageChange.languageChanged).toBe(true);
+    expect(languageChange.watcherChanged).toBe(false);
     expect(computeConfigChangeEffects(base, config({ onboardingDone: true, shortcut: 'Alt+G' })).menuChanged).toBe(true);
     expect(computeConfigChangeEffects(base, config({ onboardingDone: true, showTaskbarIcon: true })).menuChanged).toBe(true);
     expect(computeConfigChangeEffects(base, config({ onboardingDone: true, alwaysOnTop: true })).menuChanged).toBe(true);

@@ -126,6 +126,19 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
     }
   }
 
+  /** Re-sends the state of the visible pin tip after a language change. */
+  function refreshTrayPinTip(): void {
+    if (!trayPinTipWin || trayPinTipWin.isDestroyed() || !trayPinTipWin.isVisible()) return;
+    const config = ctx.getConfig();
+    const state: TrayPinTipState = {
+      lang: resolveLanguage(config.language),
+      theme: config.theme || 'cyan',
+      surfaceTheme: normalizeSurfaceTheme(config.surfaceTheme),
+      automatic: trayPinTipAutomatic,
+    };
+    trayPinTipWin.webContents.send('tray-pin-tip-state', state);
+  }
+
   function hideTrayPinTip(): void {
     if (trayPinTipWin && !trayPinTipWin.isDestroyed() && trayPinTipWin.isVisible()) {
       trayPinTipWin.hide();
@@ -150,6 +163,7 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
   return {
     show: showTrayPinTip,
     hide: hideTrayPinTip,
+    refresh: refreshTrayPinTip,
     schedule: scheduleTrayPinTip,
     getWin: () => trayPinTipWin,
     isAutomatic: () => trayPinTipAutomatic,
