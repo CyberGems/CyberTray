@@ -94,6 +94,12 @@ export function createWatcherPromptWindow(ctx: WatcherPromptWindowContext) {
     });
   }
 
+  /** Re-sends the state of the visible prompt after a language change. */
+  function refreshWatcherPrompt(): void {
+    if (!watcherPromptWin || watcherPromptWin.isDestroyed() || !watcherPromptWin.isVisible()) return;
+    watcherPromptWin.webContents.send('watcher-prompt-state', buildWatcherPromptState());
+  }
+
   function ensureWatcherPromptWindow(): BrowserWindow {
     if (watcherPromptWin && !watcherPromptWin.isDestroyed()) return watcherPromptWin;
 
@@ -215,6 +221,7 @@ export function createWatcherPromptWindow(ctx: WatcherPromptWindowContext) {
   return {
     show: showWatcherPrompt,
     hide: hideWatcherPrompt,
+    refresh: refreshWatcherPrompt,
     getWin: () => watcherPromptWin,
     getItems: () => watcherPromptItems,
     getEntryId: () => watcherPromptEntryId,

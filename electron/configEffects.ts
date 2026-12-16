@@ -55,6 +55,8 @@ export interface ConfigChangeEffects {
   hotspotsChanged: boolean;
   /** Cambió lo que afecta al vigilante: reconfigurarlo. */
   watcherChanged: boolean;
+  /** Cambió el idioma: refrescar los textos de las ventanas ya abiertas. */
+  languageChanged: boolean;
   /** Se completó el onboarding sin haber visto el pin tip: programarlo. */
   schedulePinTip: boolean;
 }
@@ -76,6 +78,7 @@ export function computeConfigChangeEffects(previous: CyberTrayConfig, next: Cybe
     hotspotsChanged:
       previous.hotspotDelay !== next.hotspotDelay ||
       JSON.stringify(previous.hotspotCorners) !== JSON.stringify(next.hotspotCorners),
+    languageChanged: previous.language !== next.language,
     watcherChanged:
       previous.watcherEnabled !== next.watcherEnabled ||
       previous.watcherWatchDesktop !== next.watcherWatchDesktop ||
