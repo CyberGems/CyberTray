@@ -12,6 +12,7 @@ import {
   type NotificationItem,
   type NotificationLevel,
   type NotificationState,
+  type NotificationTextPart,
 } from '../src/lib/notificationCenter';
 
 /**
@@ -89,7 +90,14 @@ export function pushNotificationItems(items: NotificationItem[], now = Date.now(
  * sincronización. `dedupeKey` evita que el mismo problema se acumule.
  */
 export function pushNotificationMessage(
-  message: { title: string; detail?: string; level?: NotificationLevel; dedupeKey?: string },
+  message: {
+    title?: string;
+    titleText?: NotificationTextPart;
+    detail?: string;
+    detailText?: NotificationTextPart[];
+    level?: NotificationLevel;
+    dedupeKey?: string;
+  },
   now = Date.now(),
 ): NotificationEntry | null {
   const entry: NotificationEntry = {
@@ -98,8 +106,10 @@ export function pushNotificationMessage(
     seen: false,
     kind: 'message',
     items: [],
-    title: message.title,
-    detail: message.detail || '',
+    ...(message.title ? { title: message.title } : {}),
+    ...(message.detail ? { detail: message.detail } : {}),
+    ...(message.titleText ? { titleText: message.titleText } : {}),
+    ...(message.detailText?.length ? { detailText: message.detailText } : {}),
     level: message.level || 'info',
     ...(message.dedupeKey ? { dedupeKey: message.dedupeKey } : {}),
   };

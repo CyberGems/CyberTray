@@ -5,7 +5,9 @@ import {
   countUnseenEntries,
   countUnseenItems,
   emptyNotificationState,
+  entryDetail,
   entrySources,
+  entryTitle,
   markNotificationsSeen,
   mergeNotificationEntry,
   normalizeNotificationState,
@@ -15,6 +17,7 @@ import {
   trimToLimits,
   type NotificationEntry,
   type NotificationItem,
+  type NotificationTextPart,
 } from './notificationCenter';
 
 function item(key: string, source: NotificationItem['source'] = 'desktop'): NotificationItem {
@@ -27,6 +30,35 @@ function entry(id: string, keys: string[], createdAt = 1_700_000_000_000): Notif
 
 function message(id: string, title: string, detail = '', dedupeKey = ''): NotificationEntry {
   return { id, createdAt: 1_700_000_000_000, seen: false, kind: 'message', items: [], title, detail, level: 'error', dedupeKey };
+}
+
+function textMessage(
+  id: string,
+  titleKey: string,
+  detailText: NotificationTextPart[] = [],
+  dedupeKey = '',
+): NotificationEntry {
+  return {
+    id, createdAt: 1_700_000_000_000, seen: false, kind: 'message', items: [],
+    titleText: { key: titleKey }, detailText, level: 'error', dedupeKey,
+  };
+}
+
+function translateFor(language: 'en' | 'es') {
+  const catalogs: Record<string, Record<string, string>> = {
+    en: {
+      notif_backup_failed_title: 'Automatic backup failed',
+      notif_reason_label: 'Reason',
+      notif_sync_added: '{count} added',
+    },
+    es: {
+      notif_backup_failed_title: 'Falló el respaldo automático',
+      notif_reason_label: 'Motivo',
+      notif_sync_added: '{count} añadidos',
+    },
+  };
+  return (key: string, values?: Record<string, string>) =>
+    (catalogs[language][key] ?? key).replace(/\{(\w+)\}/g, (match, name) => values?.[name] ?? match);
 }
 
 describe('normalizeNotificationState', () => {
@@ -201,5 +233,76 @@ describe('avisos sueltos', () => {
     const result = mergeNotificationEntry(emptyNotificationState(), message('m1', '   '));
     expect(result.entry).toBeNull();
     expect(result.state.entries).toHaveLength(0);
+  });
+
+  it('un mensaje solo con clave de catálogo entra igual', () => {
+    const result = mergeNotificationEntry(emptyNotificationState(), textMessage('m1', 'notif_backup_failed_title'));
+    expect(result.entry).not.toBeNull();
+    expect(result.state.entries[0].titleText).toEqual({ key: 'notif_backup_failed_title' });
+  });
+});
+
+describe('texto de catálogo en los avisos', () => {
+  it('se resuelve en el idioma activo y sigue un cambio de idioma', () => {
+    const entry = textMessage('m1', 'notif_backup_failed_title', [
+      { key: 'notif_reason_label', suffix: 'Disk full' },
+    ]);
+    expect(entryTitle(entry, translateFor('en'))).toBe('Automatic backup failed');
+    expect(entryDetail(entry, translateFor('en'))).toBe('Reason: Disk full');
+    expect(entryTitle(entry, translateFor('es'))).toBe('Falló el respaldo automático');
+    expect(entryDetail(entry, translateFor('es'))).toBe('Motivo: Disk full');
+  });
+
+  it('une las partes del catálogo con el separador de la suite', () => {
+    const entry = textMessage('m1', 'notif_backup_failed_title', [
+      { key: 'notif_sync_added', values: { count: '2' } },
+      { key: 'notif_reason_label', suffix: 'x' },
+    ]);
+    expect(entryDetail(entry, translateFor('es'))).toBe('2 añadidos · Motivo: x');
+  });
+
+  it('las entradas antiguas conservan su texto ya traducido', () => {
+    const legacy = message('m1', 'Falló el respaldo', 'Disco lleno');
+    expect(entryTitle(legacy, translateFor('en'))).toBe('Falló el respaldo');
+    expect(entryDetail(legacy, translateFor('en'))).toBe('Disco lleno');
+  });
+
+  it('normaliza las partes y descarta las rotas', () => {
+    const state = normalizeNotificationState({
+      entries: [{
+        id: 'a', createdAt: 1, kind: 'message', items: [],
+        titleText: { key: ' k ', values: { count: 2, bad: {} } },
+        detailText: [{ key: 'x' }, null, { key: '' }],
+      }],
+    });
+    expect(state.entries[0].titleText).toEqual({ key: 'k', values: { count: '2' } });
+    expect(state.entries[0].detailText).toEqual([{ key: 'x' }]);
+  });
+
+  it('un reintento con el mismo texto no vuelve a marcar sin ver', () => {
+    let state = mergeNotificationEntry(
+      emptyNotificationState(),
+      textMessage('m1', 'notif_backup_failed_title', [{ key: 'notif_reason_label', suffix: 'full' }], 'backup'),
+    ).state;
+    state = markNotificationsSeen(state, ['m1']);
+    state = mergeNotificationEntry(
+      state,
+      textMessage('m2', 'notif_backup_failed_title', [{ key: 'notif_reason_label', suffix: 'full' }], 'backup'),
+    ).state;
+    expect(state.entries[0].seen).toBe(true);
+  });
+
+  it('si cambia un valor del catálogo vuelve a quedar sin ver', () => {
+    let state = mergeNotificationEntry(
+      emptyNotificationState(),
+      textMessage('m1', 'notif_backup_failed_title', [{ key: 'notif_reason_label', suffix: 'full' }], 'backup'),
+    ).state;
+    state = markNotificationsSeen(state, ['m1']);
+    state = mergeNotificationEntry(
+      state,
+      textMessage('m2', 'notif_backup_failed_title', [{ key: 'notif_reason_label', suffix: 'denied' }], 'backup'),
+    ).state;
+    expect(state.entries[0].seen).toBe(false);
+    expect(state.entries[0].detailText).toEqual([{ key: 'notif_reason_label', suffix: 'denied' }]);
   });
 });

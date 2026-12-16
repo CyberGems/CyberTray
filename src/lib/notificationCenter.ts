@@ -38,6 +38,17 @@ export interface NotificationItem {
   cwd?: string;
 }
 
+/**
+ * Texto de catálogo que se resuelve al mostrar la entrada, no al crearla, para
+ * que un cambio de idioma alcance también a los avisos ya guardados.
+ */
+export interface NotificationTextPart {
+  key: string;
+  values?: Record<string, string>;
+  /** Texto en tiempo de ejecución que se añade tras ": " (un error, un número). */
+  suffix?: string;
+}
+
 export interface NotificationEntry {
   id: string;
   createdAt: number;
@@ -45,9 +56,12 @@ export interface NotificationEntry {
   seen: boolean;
   kind: NotificationEntryKind;
   items: NotificationItem[];
-  /** Solo en `kind: 'message'`. */
+  /** Solo en `kind: 'message'`. Texto ya traducido de entradas antiguas. */
   title?: string;
   detail?: string;
+  /** Texto de catálogo; cuando existe, gana sobre `title`/`detail`. */
+  titleText?: NotificationTextPart;
+  detailText?: NotificationTextPart[];
   level?: NotificationLevel;
   /**
    * Identifica avisos del mismo tipo para actualizar el existente en vez de
@@ -92,6 +106,25 @@ function readItems(value: unknown): NotificationItem[] {
   return items;
 }
 
+function readTextPart(value: unknown): NotificationTextPart | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const raw = value as Record<string, unknown>;
+  const key = typeof raw.key === 'string' ? raw.key.trim() : '';
+  if (!key) return undefined;
+  const values: Record<string, string> = {};
+  if (raw.values && typeof raw.values === 'object' && !Array.isArray(raw.values)) {
+    for (const [name, entry] of Object.entries(raw.values as Record<string, unknown>)) {
+      if (typeof entry === 'string' || typeof entry === 'number') values[name] = String(entry);
+    }
+  }
+  const suffix = typeof raw.suffix === 'string' && raw.suffix ? raw.suffix : '';
+  return {
+    key,
+    ...(Object.keys(values).length ? { values } : {}),
+    ...(suffix ? { suffix } : {}),
+  };
+}
+
 /**
  * Normaliza lo leído del disco. Un archivo corrupto o de una versión futura
  * debe dejar la app en marcha con lo que se pueda rescatar, no romperla.
@@ -118,7 +151,11 @@ export function normalizeNotificationState(raw: unknown): NotificationState {
     // puede quedar huérfano si el archivo se editó a mano.
     if (kind === 'items' && items.length === 0) continue;
     const title = typeof entry.title === 'string' ? entry.title.trim() : '';
-    if (kind === 'message' && !title) continue;
+    const titleText = readTextPart(entry.titleText);
+    if (kind === 'message' && !title && !titleText) continue;
+    const detailText = Array.isArray(entry.detailText)
+      ? entry.detailText.map(readTextPart).filter((part): part is NotificationTextPart => part !== undefined)
+      : [];
     const createdAt = Number(entry.createdAt);
     entries.push({
       id: typeof entry.id === 'string' && entry.id ? entry.id : `restored-${index}`,
@@ -128,6 +165,8 @@ export function normalizeNotificationState(raw: unknown): NotificationState {
       items,
       ...(title ? { title } : {}),
       ...(typeof entry.detail === 'string' ? { detail: entry.detail } : {}),
+      ...(titleText ? { titleText } : {}),
+      ...(detailText.length ? { detailText } : {}),
       ...(entry.level === 'warning' || entry.level === 'error' ? { level: entry.level } : {}),
       ...(typeof entry.dedupeKey === 'string' && entry.dedupeKey ? { dedupeKey: entry.dedupeKey } : {}),
     });
@@ -174,8 +213,8 @@ export function mergeNotificationEntry(
 ): { state: NotificationState; entry: NotificationEntry | null } {
   if (entry.kind === 'message') {
     const title = (entry.title || '').trim();
-    if (!title) return { state, entry: null };
-    const clean: NotificationEntry = { ...entry, title, items: [] };
+    if (!title && !entry.titleText) return { state, entry: null };
+    const clean: NotificationEntry = { ...entry, ...(title ? { title } : {}), items: [] };
 
     const key = entry.dedupeKey || '';
     const previous = key
@@ -183,11 +222,14 @@ export function mergeNotificationEntry(
       : undefined;
 
     if (previous) {
-      const changed = (previous.detail || '') !== (clean.detail || '');
+      const changed = textSignature(previous) !== textSignature(clean);
       const updated: NotificationEntry = {
         ...previous,
         createdAt: clean.createdAt,
+        title: clean.title,
         detail: clean.detail,
+        titleText: clean.titleText,
+        detailText: clean.detailText,
         level: clean.level || previous.level,
         seen: changed ? false : previous.seen,
       };
@@ -270,4 +312,33 @@ export function entrySources(entry: NotificationEntry): NotificationSource[] {
     if (!sources.includes(item.source)) sources.push(item.source);
   }
   return sources;
+}
+
+/** Identidad del texto de un aviso, para saber si un reintento cambió algo. */
+function textSignature(entry: NotificationEntry): string {
+  return JSON.stringify([
+    entry.title || '',
+    entry.titleText || null,
+    entry.detail || '',
+    entry.detailText || null,
+  ]);
+}
+
+export type NotificationTranslator = (key: string, values?: Record<string, string>) => string;
+
+/** Título del aviso en el idioma activo, con el texto antiguo como respaldo. */
+export function entryTitle(entry: NotificationEntry, translate: NotificationTranslator): string {
+  if (entry.titleText) return translate(entry.titleText.key, entry.titleText.values);
+  return entry.title || '';
+}
+
+/** Detalle del aviso: partes del catálogo unidas y sus sufijos en tiempo de ejecución. */
+export function entryDetail(entry: NotificationEntry, translate: NotificationTranslator): string {
+  if (!entry.detailText?.length) return entry.detail || '';
+  return entry.detailText
+    .map((part) => {
+      const text = translate(part.key, part.values);
+      return part.suffix ? `${text}: ${part.suffix}` : text;
+    })
+    .join(' · ');
 }
