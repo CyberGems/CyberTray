@@ -20,7 +20,6 @@ import { formatTrayTooltip } from './tray-tooltip';
 import {
   fetchVramInfoInBackground,
 } from './systemTelemetry';
-import { translateIn } from '../src/locales';
 import { UNCATEGORIZED_ID, type CyberFolder } from '../src/lib/appUtils';
 import { protocolScheme } from '../src/lib/shortcutPath';
 import { createBackupService } from './backups';
@@ -53,6 +52,7 @@ import {
   initNotificationStore,
   pushNotificationMessage,
 } from './notification-store';
+import type { NotificationTextPart } from '../src/lib/notificationCenter';
 
 // Versiones asíncronas: nunca usar execSync en el proceso main, bloquea el
 // tray, la ventana y todo el IPC mientras el hijo de PowerShell corre.
@@ -594,8 +594,8 @@ const backupService = createBackupService({
   onFailed: (payload) => {
     if (payload.reason === 'manual') return;
     pushNotificationMessage({
-      title: translateIn(config.language, 'notif_backup_failed_title'),
-      detail: `${translateIn(config.language, 'notif_reason_label')}: ${payload.error}`,
+      titleText: { key: 'notif_backup_failed_title' },
+      detailText: [{ key: 'notif_reason_label', suffix: payload.error }],
       level: 'error',
       dedupeKey: 'backup-failed',
     });
@@ -782,20 +782,17 @@ function notifyStartupSync(
 ): void {
   const changed = created + updated;
   if (changed === 0 && errors.length === 0) return;
-  const language = config.language;
 
-  const parts: string[] = [];
-  if (created > 0) parts.push(translateIn(language, 'notif_sync_added', { count: String(created) }));
-  if (updated > 0) parts.push(translateIn(language, 'notif_sync_updated', { count: String(updated) }));
+  const detailText: NotificationTextPart[] = [];
+  if (created > 0) detailText.push({ key: 'notif_sync_added', values: { count: String(created) } });
+  if (updated > 0) detailText.push({ key: 'notif_sync_updated', values: { count: String(updated) } });
+  if (errors.length > 0) detailText.push({ key: 'notif_sources_with_errors', suffix: String(errors.length) });
 
   pushNotificationMessage({
-    title: translateIn(
-      language,
-      errors.length ? 'notif_startup_sync_problems_title' : 'notif_startup_sync_title',
-    ),
-    detail: errors.length
-      ? [...parts, `${translateIn(language, 'notif_sources_with_errors')}: ${errors.length}`].join(' · ')
-      : parts.join(' · '),
+    titleText: {
+      key: errors.length ? 'notif_startup_sync_problems_title' : 'notif_startup_sync_title',
+    },
+    detailText,
     level: errors.length > 0 ? 'warning' : 'info',
     dedupeKey: 'startup-sync',
   });
@@ -870,8 +867,8 @@ async function upgradePackagedShortcuts(): Promise<void> {
   console.log(`[STORE] ${changed} desktop shortcuts now point at their Microsoft Store app id`);
 
   pushNotificationMessage({
-    title: translateIn(config.language, 'notif_store_apps_title'),
-    detail: translateIn(config.language, 'notif_store_apps_detail', { count: String(changed) }),
+    titleText: { key: 'notif_store_apps_title' },
+    detailText: [{ key: 'notif_store_apps_detail', values: { count: String(changed) } }],
     level: 'info',
     dedupeKey: 'store-lnk-upgrade',
   });

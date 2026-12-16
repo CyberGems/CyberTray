@@ -8,7 +8,9 @@ import ShortcutGlyph from './ShortcutGlyph';
 import { UNCATEGORIZED_ID, type CyberFolder } from '../lib/appUtils';
 import {
   countUnseenEntries,
+  entryDetail,
   entrySources,
+  entryTitle,
   type NotificationEntry,
   type NotificationItem,
   type NotificationSource,
@@ -277,6 +279,12 @@ function MessageCard({
       ? { icon: 'text-amber-400', border: 'border-amber-500/25', bg: 'bg-amber-500/[0.05]' }
       : { icon: 'text-cyan-400', border: 'border-cyan-500/20', bg: 'bg-cyan-500/[0.04]' };
   const Icon = level === 'info' ? Info : AlertTriangle;
+  // Stored entries carry catalog parts, so the text is resolved with the
+  // language active now instead of the one active when the entry was created.
+  const translateEntryText = (key: string, values?: Record<string, string>) =>
+    translate(key as Parameters<typeof translate>[0], values);
+  const title = entryTitle(entry, translateEntryText);
+  const detail = entryDetail(entry, translateEntryText);
 
   return (
     <div
@@ -289,10 +297,10 @@ function MessageCard({
         <Icon className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${entry.seen ? 'text-slate-500' : tone.icon}`} />
         <div className="min-w-0 flex-1">
           <p className={`text-[11px] font-semibold leading-tight ${entry.seen ? 'text-slate-400' : 'text-slate-200'}`}>
-            {entry.title}
+            {title}
           </p>
-          {entry.detail && (
-            <p className="mt-0.5 text-[10px] leading-relaxed text-slate-500 break-words">{entry.detail}</p>
+          {detail && (
+            <p className="mt-0.5 text-[10px] leading-relaxed text-slate-500 break-words">{detail}</p>
           )}
           <span className="text-[9px] text-slate-600 font-mono">{formatWhen(entry.createdAt)}</span>
         </div>
