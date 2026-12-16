@@ -131,19 +131,18 @@ export default function SettingsPanel({
   useEffect(() => {
     if (!showSettings) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey)) return;
-      if (event.altKey || event.shiftKey) return;
-      if (event.key.toLowerCase() !== 'f') return;
-      if (event.target instanceof Element && event.target.closest('[data-hotkey-recording="true"]')) return;
-      const active = document.activeElement;
-      if (active instanceof Element) {
-        const owningDialog = active.closest('[role="dialog"][aria-modal="true"]');
-        if (owningDialog && owningDialog !== settingsPanelRef.current) return;
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
+        if (event.target instanceof Element && event.target.closest('[data-hotkey-recording="true"]')) return;
+        const active = document.activeElement;
+        if (active instanceof Element) {
+          const owningDialog = active.closest('[role="dialog"][aria-modal="true"]');
+          if (owningDialog && owningDialog !== settingsPanelRef.current) return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
       }
-      event.preventDefault();
-      event.stopPropagation();
-      searchInputRef.current?.focus();
-      searchInputRef.current?.select();
     };
     document.addEventListener('keydown', onKeyDown, true);
     return () => document.removeEventListener('keydown', onKeyDown, true);
