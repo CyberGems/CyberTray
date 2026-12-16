@@ -14,6 +14,7 @@ import {
   type BackupStatus,
 } from '../lib/backup';
 import Toggle from './Toggle';
+import { useSettingsSearchActive, useSettingsSearchGroupHidden, useSettingsSearchHidden } from './SettingsSearchContext';
 
 interface BackupPanelProps {
   config: CyberTrayConfig;
@@ -180,6 +181,14 @@ export default function BackupPanel({
 
   const keepOptions = useMemo(() => AUTO_BACKUP_KEEP_OPTIONS, []);
   const frequencyOptions = useMemo(() => AUTO_BACKUP_FREQUENCIES_HOURS, []);
+  const searchActive = useSettingsSearchActive();
+  const backupSettingsHidden = useSettingsSearchGroupHidden(['backups.enable', 'backups.frequency', 'backups.keep']);
+  const enableHidden = useSettingsSearchHidden('backups.enable');
+  const frequencyHidden = useSettingsSearchHidden('backups.frequency');
+  const keepHidden = useSettingsSearchHidden('backups.keep');
+  const folderHidden = useSettingsSearchHidden('backups.folder');
+  const lastHidden = useSettingsSearchHidden('backups.last');
+  const listHidden = useSettingsSearchHidden('backups.list');
 
   if (!isElectron) {
     return (
@@ -192,11 +201,15 @@ export default function BackupPanel({
   return (
     <div className="space-y-8 text-xs">
       {/* Encabezado: mismo patrón llano que CyberLauncher */}
-      <p className="text-xs text-slate-500 leading-relaxed">{translate('backup_desc')}</p>
+      {!searchActive && (
+        <p className="text-xs text-slate-500 leading-relaxed">{translate('backup_desc')}</p>
+      )}
 
       {/* Interruptor + ajustes */}
+      {!backupSettingsHidden && (
       <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
-        <div className="flex items-start justify-between gap-4">
+        {!enableHidden && (
+        <div data-settings-search-unit="backups.enable" className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h4 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight mb-1">{translate('backup_enable')}</h4>
             <p className="text-xs text-slate-500 leading-relaxed">{translate('backup_enable_desc')}</p>
@@ -209,8 +222,10 @@ export default function BackupPanel({
             ariaLabel={translate('backup_enable')}
           />
         </div>
+        )}
 
-        <div className="flex items-center justify-between gap-4 pt-3 border-t border-white/5">
+        {!frequencyHidden && (
+        <div data-settings-search-unit="backups.frequency" className={`flex items-center justify-between gap-4 ${enableHidden ? '' : 'pt-3 border-t border-white/5'}`}>
           <div className="flex items-start gap-3 min-w-0">
             <Clock className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
             <div className="min-w-0">
@@ -230,8 +245,10 @@ export default function BackupPanel({
             ))}
           </select>
         </div>
+        )}
 
-        <div className="flex items-center justify-between gap-4 pt-3 border-t border-white/5">
+        {!keepHidden && (
+        <div data-settings-search-unit="backups.keep" className={`flex items-center justify-between gap-4 ${enableHidden && frequencyHidden ? '' : 'pt-3 border-t border-white/5'}`}>
           <div className="flex items-start gap-3 min-w-0">
             <Database className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
             <div className="min-w-0">
@@ -251,10 +268,13 @@ export default function BackupPanel({
             ))}
           </select>
         </div>
+        )}
       </div>
+      )}
 
       {/* Carpeta de destino */}
-      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
+      {!folderHidden && (
+      <div data-settings-search-unit="backups.folder" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3 min-w-0">
             <HardDriveDownload className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
@@ -313,9 +333,11 @@ export default function BackupPanel({
           )}
         </div>
       </div>
+      )}
 
       {/* Última copia + botón */}
-      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
+      {!lastHidden && (
+      <div data-settings-search-unit="backups.last" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h4 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight mb-1">{translate('backup_last')}</h4>
@@ -343,9 +365,11 @@ export default function BackupPanel({
           </p>
         )}
       </div>
+      )}
 
       {/* Lista */}
-      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2">
+      {!listHidden && (
+      <div data-settings-search-unit="backups.list" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2">
         <div className="flex items-center justify-between gap-3">
           <h4 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight">{translate('backup_list_title')}</h4>
           <span className="text-[10px] font-mono text-slate-500">
@@ -397,6 +421,7 @@ export default function BackupPanel({
 
         <p className="text-[11px] text-slate-400 leading-relaxed pt-1">{translate('backup_note')}</p>
       </div>
+      )}
     </div>
   );
 }

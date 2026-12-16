@@ -30,6 +30,7 @@ export default function SettingsSoundSection({
                       tone="emerald"
                       title={translate('settings_sound_launch_enable')}
                       desc={translate('settings_sound_launch_enable_desc')}
+                      searchId="general.sound"
                       on={config.soundEnabled !== false}
                       onClick={() => handleUpdateConfigSetting('soundEnabled', config.soundEnabled !== false ? false : true)}
                     >

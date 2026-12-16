@@ -113,12 +113,16 @@ const CHECKS = {
   "CyberTray": {
     "files": [
       "package.json",
-      "src"
+      "src",
+      "src/lib/settingsSearch.ts",
+      "src/components/SettingsSearchContext.tsx"
     ],
     "keywords": [
       "hotspot",
       "tray",
-      "shortcut"
+      "shortcut",
+      "settings search",
+      "settings_search_placeholder"
     ]
   },
   "CyberViewer": {

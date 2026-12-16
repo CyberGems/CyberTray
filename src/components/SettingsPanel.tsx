@@ -1,15 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Archive,
-  HardDrive, Keyboard, Palette, Settings, X,
+  HardDrive, Keyboard, Palette, Search, Settings, X,
 } from 'lucide-react';
-import { translate } from '../locales';
+import { translate, translatePlural } from '../locales';
 import { isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
 import type { MonitorInfo } from '../lib/systemInfo';
+import {
+  matchSettingsSearch,
+  SETTINGS_SEARCH_TAB_KEYS,
+  SETTINGS_SEARCH_TAB_ORDER,
+} from '../lib/settingsSearch';
 import SettingsAppearanceTab from './SettingsAppearanceTab';
 import SettingsGeneralTab from './SettingsGeneralTab';
+import { SettingsSearchProvider } from './SettingsSearchContext';
 import SettingsShortcutsTab from './SettingsShortcutsTab';
 
 import { useModalAccessibility } from '../lib/useModalAccessibility';
@@ -86,13 +92,137 @@ export default function SettingsPanel({
 }: SettingsPanelProps) {
   const settingsPanelRef = useRef<HTMLDivElement>(null);
   const settingsContentRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [supportsUpdateNotifications, setSupportsUpdateNotifications] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (isElectron) void window.electronAPI?.getAppVersions?.().then(versions => {
+      if (active) setSupportsUpdateNotifications(!versions.portable);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  const searchAvailability = {
+    isDesktop: isElectron,
+    supportsAutoUpdates: supportsUpdateNotifications,
+    watcherEnabled: !!config.watcherEnabled,
+    bgType: config.bgType,
+  };
+  const { tokens, matchedIds, matchedTabs } = matchSettingsSearch(
+    searchQuery,
+    translate,
+    searchAvailability,
+  );
+  const searchActive = tokens.length > 0;
+  const resultCount = matchedIds.size;
 
   // Each tab starts at the top instead of inheriting the previous scroll.
   useEffect(() => {
     if (showSettings) settingsContentRef.current?.scrollTo({ top: 0 });
-  }, [showSettings, settingsTab]);
+  }, [showSettings, settingsTab, searchActive]);
 
-  useModalAccessibility(settingsPanelRef, showSettings, () => setShowSettings(false));
+  // Closing resets the query so the next open starts from the normal tabs.
+  useEffect(() => {
+    if (!showSettings && searchQuery) setSearchQuery('');
+  }, [showSettings, searchQuery]);
+
+  // Ctrl+F focuses the settings search; nested dialogs and shortcut recorders
+  // keep the keyboard.
+  useEffect(() => {
+    if (!showSettings) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
+        if (event.target instanceof Element && event.target.closest('[data-hotkey-recording="true"]')) return;
+        const active = document.activeElement;
+        if (active instanceof Element) {
+          const owningDialog = active.closest('[role="dialog"][aria-modal="true"]');
+          if (owningDialog && owningDialog !== settingsPanelRef.current) return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [showSettings]);
+
+  // Escape clears an active query before closing the panel.
+  const handleEscapeBeforeClose = (event: KeyboardEvent): boolean => {
+    if (event.target instanceof Element && event.target.closest('[data-hotkey-recording="true"]')) return false;
+    if (!searchActive) return false;
+    setSearchQuery('');
+    searchInputRef.current?.focus();
+    return true;
+  };
+
+  useModalAccessibility(settingsPanelRef, showSettings, () => setShowSettings(false), undefined, handleEscapeBeforeClose);
+
+  const renderTab = (tab: SettingsTab) => {
+    switch (tab) {
+      case 'general':
+        return (
+          <SettingsGeneralTab
+            config={config}
+            monitors={monitors}
+            handleChangeLanguage={handleChangeLanguage}
+            handleUpdateConfigSetting={handleUpdateConfigSetting}
+            setMonitor={(monitorId) => { if (isElectron) window.electronAPI!.setMonitor(monitorId); }}
+            handleTogglePin={handleTogglePin}
+            onOpenOnboarding={onOpenOnboarding}
+            onAutoUpdateChange={onAutoUpdateChange}
+            playFolderSound={playFolderSound}
+            playLaunchSound={playLaunchSound}
+            playCyberBeep={playCyberBeep}
+            supportsUpdateNotifications={supportsUpdateNotifications}
+          />
+        );
+      case 'appearance':
+        return (
+          <SettingsAppearanceTab
+            config={config}
+            handleUpdateConfigSetting={handleUpdateConfigSetting}
+            playCyberBeep={playCyberBeep}
+            setViewMode={setViewMode}
+            setIconSortOrder={setIconSortOrder}
+            setTempBgPath={setTempBgPath}
+            viewMode={viewMode}
+            iconSortOrder={iconSortOrder}
+            tempBgPath={tempBgPath}
+            handleApplyCustomBg={handleApplyCustomBg}
+            handleBrowseBgImage={handleBrowseBgImage}
+          />
+        );
+      case 'shortcuts':
+        return (
+          <SettingsShortcutsTab
+            config={config}
+            handleUpdateConfigSetting={handleUpdateConfigSetting}
+            handleImportBackup={handleImportBackup}
+            handleExportBackup={handleExportBackup}
+            onOpenImportSync={onOpenImportSync}
+            onFactoryReset={onFactoryReset}
+            showAlert={showAlert}
+            showConfirm={showConfirm}
+            shortcuts={shortcuts}
+            saveDataToConfig={saveDataToConfig}
+          />
+        );
+      case 'backups':
+        return (
+          <BackupPanel
+            config={config}
+            handleUpdateConfigSetting={handleUpdateConfigSetting}
+            playCyberBeep={playCyberBeep}
+            showAlert={showAlert}
+            showConfirm={showConfirm}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
 
   return (
@@ -120,15 +250,41 @@ export default function SettingsPanel({
               className="fixed right-0 top-0 bottom-0 w-[700px] max-w-[100vw] z-50 bg-[#070b13]/95 backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-2xl flex flex-col select-none overflow-hidden font-sans"
             >
               {/* Cabecera: mismo patrón que CyberLauncher */}
-              <div className="px-6 py-4 border-b border-[var(--neon-glow-border)] flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-3">
+              <div className="px-6 py-4 border-b border-[var(--neon-glow-border)] flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-3 shrink-0">
                   <Settings className="w-5 h-5 text-[var(--neon-glow-color)]" />
                   <h2 className="text-sm font-cyber font-bold text-white tracking-widest text-left">{translate('settings_title')}</h2>
+                </div>
+                <div className="relative flex-1 min-w-0 max-w-[260px] ml-auto">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder={translate('settings_search_placeholder')}
+                    aria-label={translate('settings_search_placeholder')}
+                    aria-keyshortcuts="Control+F"
+                    data-autofocus
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="settings-search-input w-full rounded-lg border border-white/10 bg-black/30 py-1.5 pl-8 pr-8 text-xs text-slate-200 placeholder:text-slate-500 outline-none transition-colors focus:border-[var(--neon-glow-color)] focus:ring-1 focus:ring-[var(--neon-glow-color-raw)] [&::-webkit-search-cancel-button]:appearance-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => { setSearchQuery(''); searchInputRef.current?.focus(); }}
+                      aria-label={translate('clear_search')}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center w-5 h-5 rounded text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
                 </div>
                 <button
                   onClick={() => setShowSettings(false)}
                   aria-label={translate('close_btn')}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none shrink-0 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -147,7 +303,7 @@ export default function SettingsPanel({
                     ] as const).map(([id, label, IconComponent]) => (
                       <button
                         key={id}
-                        onClick={() => { setSettingsTab(id); playFolderSound(); }}
+                        onClick={() => { setSearchQuery(''); setSettingsTab(id); playFolderSound(); }}
                         role="tab"
                         aria-selected={settingsTab === id}
                         aria-label={label}
@@ -191,65 +347,31 @@ export default function SettingsPanel({
               </div>
 
               {/* Contenido de la pestaña */}
-              <div ref={settingsContentRef} role="tabpanel" className="p-4 sm:p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8">
-                
-                {/* 1. GENERAL SYSTEM SETTINGS */}
-                {settingsTab === 'general' && (
-                  <SettingsGeneralTab
-                    config={config}
-                    monitors={monitors}
-                    handleChangeLanguage={handleChangeLanguage}
-                    handleUpdateConfigSetting={handleUpdateConfigSetting}
-                    setMonitor={(monitorId) => { if (isElectron) window.electronAPI!.setMonitor(monitorId); }}
-                    handleTogglePin={handleTogglePin}
-                    onOpenOnboarding={onOpenOnboarding}
-                    onAutoUpdateChange={onAutoUpdateChange}
-                    playFolderSound={playFolderSound}
-                    playLaunchSound={playLaunchSound}
-                    playCyberBeep={playCyberBeep}
-                  />
-                )}
-                {/* 2. INTERFACE CORE (APPEARANCE) SETTINGS */}
-                {settingsTab === 'appearance' && (
-                  <SettingsAppearanceTab
-                    config={config}
-                    handleUpdateConfigSetting={handleUpdateConfigSetting}
-                    playCyberBeep={playCyberBeep}
-                    setViewMode={setViewMode}
-                    setIconSortOrder={setIconSortOrder}
-                    setTempBgPath={setTempBgPath}
-                    viewMode={viewMode}
-                    iconSortOrder={iconSortOrder}
-                    tempBgPath={tempBgPath}
-                    handleApplyCustomBg={handleApplyCustomBg}
-                    handleBrowseBgImage={handleBrowseBgImage}
-                  />
-                )}
-{settingsTab === 'shortcuts' && (
-                  <SettingsShortcutsTab
-                    config={config}
-                    handleUpdateConfigSetting={handleUpdateConfigSetting}
-                    handleImportBackup={handleImportBackup}
-                    handleExportBackup={handleExportBackup}
-                    onOpenImportSync={onOpenImportSync}
-                    onFactoryReset={onFactoryReset}
-                    showAlert={showAlert}
-                    showConfirm={showConfirm}
-                    shortcuts={shortcuts}
-                    saveDataToConfig={saveDataToConfig}
-                  />
-                )}
-{settingsTab === 'backups' && (
-                  <BackupPanel
-                    config={config}
-                    handleUpdateConfigSetting={handleUpdateConfigSetting}
-                    playCyberBeep={playCyberBeep}
-                    showAlert={showAlert}
-                    showConfirm={showConfirm}
-                  />
-                )}
+              <SettingsSearchProvider active={searchActive} matchedIds={matchedIds}>
+                <div ref={settingsContentRef} role={searchActive ? undefined : 'tabpanel'} className="p-4 sm:p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8">
+                  {searchActive && (
+                    <p role="status" aria-live="polite" aria-atomic="true" className="text-[11px] text-slate-400">
+                      {resultCount > 0
+                        ? translatePlural('settings_search_results', resultCount)
+                        : translate('settings_search_no_results')}
+                    </p>
+                  )}
 
+                  {searchActive ? (
+                    resultCount > 0 && SETTINGS_SEARCH_TAB_ORDER.filter((tab) => matchedTabs.has(tab)).map((tab) => (
+                      <section key={tab} data-settings-search-tab={tab} aria-label={translate(SETTINGS_SEARCH_TAB_KEYS[tab])} className="space-y-4">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-cyber font-bold tracking-widest text-[var(--neon-glow-color)]">{translate(SETTINGS_SEARCH_TAB_KEYS[tab])}</span>
+                          <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+                        </div>
+                        {renderTab(tab)}
+                      </section>
+                    ))
+                  ) : (
+                    renderTab(settingsTab)
+                  )}
                 </div>
+              </SettingsSearchProvider>
               </div>
             </motion.div>
           </>

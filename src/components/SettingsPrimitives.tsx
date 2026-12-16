@@ -7,6 +7,7 @@ import type { Attributes, ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useBundledAssetUrl } from '../lib/useBundledAsset';
 import Toggle from './Toggle';
+import { useSettingsSearchHidden } from './SettingsSearchContext';
 
 const ICON_TONES = {
   cyan: { wrap: 'bg-cyan-500/10 border-cyan-500/20', icon: 'text-cyan-400', toggle: 'bg-cyan-500', ring: 'focus-visible:ring-cyan-500/50' },
@@ -56,6 +57,7 @@ export function ToggleCard({
   desc,
   on,
   onClick,
+  searchId,
   children,
 }: {
   icon: LucideIcon;
@@ -64,11 +66,14 @@ export function ToggleCard({
   desc: string;
   on: boolean;
   onClick: () => void;
+  searchId?: string;
   children?: ReactNode;
 }) {
+  const hidden = useSettingsSearchHidden(searchId);
+  if (hidden) return null;
   const t = ICON_TONES[tone];
   return (
-    <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
+    <div data-settings-search-unit={searchId} className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
       <div className="flex items-start gap-3">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0 flex-1">
@@ -119,16 +124,20 @@ export function ActionRow({
   tone,
   title,
   desc,
+  searchId,
   children,
 }: {
   icon: LucideIcon;
   tone: IconTone;
   title: string;
   desc: string;
+  searchId?: string;
   children: ReactNode;
 }) {
+  const hidden = useSettingsSearchHidden(searchId);
+  if (hidden) return null;
   return (
-    <div className="flex items-center justify-between gap-4 bg-black/40 p-4 rounded-xl border border-white/5">
+    <div data-settings-search-unit={searchId} className="flex items-center justify-between gap-4 bg-black/40 p-4 rounded-xl border border-white/5">
       <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0">

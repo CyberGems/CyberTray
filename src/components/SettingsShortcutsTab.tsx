@@ -6,6 +6,7 @@
 import { AlertTriangle, Download, FileJson, FolderOpen, Power, RotateCcw, Terminal, Trash2, Upload } from 'lucide-react';
 import { translate } from '../locales';
 import { ActionRow, ToggleCard } from './SettingsPrimitives';
+import { useSettingsSearchActive, useSettingsSearchGroupHidden } from './SettingsSearchContext';
 import { getDefaultCategories, isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
 
@@ -34,12 +35,21 @@ export default function SettingsShortcutsTab({
   shortcuts,
   saveDataToConfig,
 }: SettingsShortcutsTabProps) {
+  const searchActive = useSettingsSearchActive();
+  const importHidden = useSettingsSearchGroupHidden(['shortcuts.importOpen', 'shortcuts.importAuto']);
+  const backupHidden = useSettingsSearchGroupHidden(['shortcuts.export', 'shortcuts.import']);
+  const storageHidden = useSettingsSearchGroupHidden(['shortcuts.dataFolder', 'shortcuts.diagnostics']);
+  const dangerHidden = useSettingsSearchGroupHidden(['shortcuts.purge', 'shortcuts.reset']);
+
   return (
 
                   <div className="space-y-8 text-xs">
                     {/* Cabecera llana: el título vive en la cabecera del drawer */}
-                    <p className="text-xs text-slate-500 leading-relaxed">{translate('sys_backup_desc')}</p>
+                    {!searchActive && (
+                      <p className="text-xs text-slate-500 leading-relaxed">{translate('sys_backup_desc')}</p>
+                    )}
 
+                    {!importHidden && (
                     <div className="space-y-3">
                       <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <Download className="w-4 h-4 text-cyan-400" />
@@ -50,6 +60,7 @@ export default function SettingsShortcutsTab({
                         tone="cyan"
                         title={translate('import_open_title')}
                         desc={translate('import_open_desc')}
+                        searchId="shortcuts.importOpen"
                       >
                         <button
                           onClick={onOpenImportSync}
@@ -64,11 +75,14 @@ export default function SettingsShortcutsTab({
                         tone="purple"
                         title={translate('import_auto_title')}
                         desc={translate('import_auto_desc')}
+                        searchId="shortcuts.importAuto"
                         on={!!config.autoSyncOnStartup}
                         onClick={() => handleUpdateConfigSetting('autoSyncOnStartup', !config.autoSyncOnStartup)}
                       />
                     </div>
+                    )}
 
+                    {!backupHidden && (
                     <div className="space-y-3">
                       <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <FileJson className="w-4 h-4 text-emerald-400" />
@@ -80,6 +94,7 @@ export default function SettingsShortcutsTab({
                           tone="emerald"
                           title={translate('sys_export_title')}
                           desc={translate('sys_export_desc')}
+                          searchId="shortcuts.export"
                         >
                           <button
                             onClick={handleExportBackup}
@@ -94,6 +109,7 @@ export default function SettingsShortcutsTab({
                           tone="purple"
                           title={translate('sys_import_title')}
                           desc={translate('sys_import_desc')}
+                          searchId="shortcuts.import"
                         >
                           <button
                             onClick={handleImportBackup}
@@ -105,7 +121,9 @@ export default function SettingsShortcutsTab({
                         </ActionRow>
                       </div>
                     </div>
+                    )}
 
+                    {!storageHidden && (
                     <div className="space-y-3 pt-2">
                       <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <FolderOpen className="w-4 h-4 text-cyan-400" />
@@ -117,6 +135,7 @@ export default function SettingsShortcutsTab({
                           tone="cyan"
                           title={translate('sys_data_dir_title')}
                           desc={translate('sys_data_dir_desc')}
+                          searchId="shortcuts.dataFolder"
                         >
                           <button
                             onClick={() => isElectron && window.electronAPI!.openDataFolder()}
@@ -131,6 +150,7 @@ export default function SettingsShortcutsTab({
                           tone="slate"
                           title={translate('sys_diag_title')}
                           desc={translate('sys_diag_desc')}
+                          searchId="shortcuts.diagnostics"
                         >
                           <button
                             onClick={() => isElectron && window.electronAPI!.openDevTools()}
@@ -142,7 +162,9 @@ export default function SettingsShortcutsTab({
                         </ActionRow>
                       </div>
                     </div>
+                    )}
 
+                    {!dangerHidden && (
                     <div className="space-y-3 pt-2">
                       <h4 className="text-xs font-cyber font-bold text-red-400/80 tracking-widest drop-shadow-sm flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4 text-red-400" />
@@ -153,6 +175,7 @@ export default function SettingsShortcutsTab({
                         tone="red"
                         title={translate('sys_purge_title')}
                         desc={translate('sys_danger_desc', { count: String(shortcuts?.length ?? 0) })}
+                        searchId="shortcuts.purge"
                       >
                         <button
                           onClick={() => {
@@ -182,6 +205,7 @@ export default function SettingsShortcutsTab({
                         tone="red"
                         title={translate('reset_title')}
                         desc={translate('reset_desc')}
+                        searchId="shortcuts.reset"
                       >
                         <button
                           onClick={onFactoryReset}
@@ -192,6 +216,7 @@ export default function SettingsShortcutsTab({
                         </button>
                       </ActionRow>
                     </div>
+                    )}
                   </div>
                 
   );

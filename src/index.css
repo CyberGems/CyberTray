@@ -414,7 +414,7 @@ textarea:focus-visible,
 [data-surface="light"] .bg-slate-950\/90 { background-color: rgb(255 255 255 / 0.97); }
 [data-surface="light"] [class~="bg-[#070b13]"],
 [data-surface="light"][class~="bg-[#070b13]"] { background-color: #eef1f6; }
-[data-surface="light"] [class~="bg-[#070b13]/95"] { background-color: #ffffff; }
+[data-surface="light"] [class~="bg-[#070b13]/95"] { background-color: #f7f9fc; }
 [data-surface="light"] [class~="bg-[#0c121e]"],
 [data-surface="light"] [class~="bg-[#0c121e]/95"],
 [data-surface="light"] [class~="bg-[#0c121e]/97"],
@@ -565,5 +565,12 @@ textarea:focus-visible,
 [data-surface="light"] .about-panel {
   background: linear-gradient(to bottom, #ffffff, #eef1f6);
   box-shadow: 0 12px 40px rgba(31, 39, 51, 0.18);
+}
+
+/* Settings search: the gray/light utility remaps outrank the Tailwind
+   focus:border class, so the focused field keeps its accent on every surface. */
+[data-surface] .settings-search-input:focus {
+  border-color: var(--neon-glow-color);
+  box-shadow: 0 0 0 2px var(--neon-glow-color-raw);
 }
 

@@ -18,6 +18,7 @@ import appSource from './App.tsx?raw';
 import shortcutGrid from './components/ShortcutGrid.tsx?raw';
 import shortcutCard from './components/ShortcutCard.tsx?raw';
 import shortcutFormModal from './components/ShortcutFormModal.tsx?raw';
+import settingsPanel from './components/SettingsPanel.tsx?raw';
 import modalAccessibility from './lib/useModalAccessibility.ts?raw';
 import mainProcess from '../electron/main.ts?raw';
 
@@ -32,6 +33,8 @@ const LOCAL_SHORTCUTS: Array<{ chord: string; scope: string; source: string; anc
   { chord: 'Enter (form fields)', scope: 'submit shortcut form', source: shortcutFormModal, anchors: ['onKeyDown={onEnterSubmit}', 'autoFocus={!isEdit}'] },
   { chord: 'Tab trap', scope: 'shared modal focus trap', source: modalAccessibility, anchors: ['const previouslyFocused = active instanceof HTMLElement', 'previouslyFocused?.focus?.()'] },
   { chord: 'Escape (modals)', scope: 'useModalAccessibility close', source: modalAccessibility, anchors: ["if (event.key === 'Escape' && onCloseRef.current)"] },
+  { chord: 'Ctrl+F (settings search)', scope: 'focus the settings search field', source: settingsPanel, anchors: ["event.key.toLowerCase() === 'f'", 'searchInputRef.current?.select();'] },
+  { chord: 'Escape (settings search)', scope: 'clear the query before closing', source: settingsPanel, anchors: ['const handleEscapeBeforeClose', "setSearchQuery('');"] },
 ];
 
 const scannedSources = import.meta.glob(

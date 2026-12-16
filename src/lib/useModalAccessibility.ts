@@ -13,7 +13,8 @@ export function useModalAccessibility(
   modalRef: RefObject<HTMLElement | null>,
   isOpen: boolean,
   onClose?: () => void,
-  foregroundRef?: RefObject<HTMLElement | null>
+  foregroundRef?: RefObject<HTMLElement | null>,
+  onEscapeIntercept?: (event: KeyboardEvent) => boolean
 ) {
   // Callers pass inline onClose arrows, recreated on every render. Keeping
   // the latest one in a ref and out of the effect deps stops the capture/
@@ -21,6 +22,8 @@ export function useModalAccessibility(
   // control) on each keystroke typed into the modal (CT-KB-001).
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const onEscapeInterceptRef = useRef(onEscapeIntercept);
+  onEscapeInterceptRef.current = onEscapeIntercept;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -52,6 +55,13 @@ export function useModalAccessibility(
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.target instanceof Node && foregroundRef?.current?.contains(event.target)) return;
       if (event.key === 'Escape' && onCloseRef.current) {
+        // A shortcut recorder owns Escape while it is capturing a chord.
+        if (event.target instanceof Element && event.target.closest('[data-hotkey-recording="true"]')) return;
+        if (onEscapeInterceptRef.current?.(event)) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
         event.stopPropagation();
         onCloseRef.current();
         return;
