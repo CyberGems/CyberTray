@@ -1,12 +1,12 @@
 # Privacy — CyberTray
 
-CyberTray runs on your PC and keeps your data on your PC. It has **no account, no network telemetry, no analytics SDK and no ads**. Its system metrics are read from your PC and stay on your screen. It never sends your shortcuts, notifications or vault files to its author or to anyone else.
+CyberTray runs on your PC and keeps your data on your PC. It has **no account, no network telemetry, no analytics SDK and no ads**. Its system metrics are read from your PC and stay on your screen. It never sends your shortcuts or notifications to its author or to anyone else.
 
-Everything it knows (shortcuts, notifications or vault files) stays in `%APPDATA%\CyberTray\` (configuration, backups, cached icons, notifications and `CyberTray_files\`). Portable builds use a `data` folder next to the executable. The installer does not remove app data; the data folder is kept.
+Everything it knows (shortcuts and notifications) stays in `%APPDATA%\CyberTray\` (configuration, backups, cached icons, notifications and `CyberTray_files\`). Portable builds use a `data` folder next to the executable. The installer does not remove app data; the data folder is kept.
 
 ## When CyberTray goes online
 
-These are all the connections CyberTray makes by itself. None of them sends your shortcuts, notifications or vault files. Like any request on the internet, the server sees your IP address.
+These are all the connections CyberTray makes by itself. None of them sends your shortcuts or notifications. Like any request on the internet, the server sees your IP address.
 
 | When | Where | What for | How to turn it off |
 |---|---|---|---|

@@ -261,7 +261,7 @@
   "sys_purge_done_title": "Accesos eliminados",
   "sys_purge_done_desc": "Se eliminaron todos los accesos.",
   "reset_title": "Restablecer a fábrica",
-  "reset_desc": "Reinicia toda la configuración: accesos, carpetas, tema, atajos y PIN de la bóveda. Se conservan el idioma y tu carpeta de archivos.",
+  "reset_desc": "Reinicia toda la configuración: accesos, carpetas, tema y atajos. Se conservan el idioma y tu carpeta de archivos.",
   "reset_btn": "Restablecer",
   "reset_confirm_title": "¿Restablecer a fábrica?",
   "reset_confirm_desc": "Todos los ajustes y accesos se reemplazarán por los valores por defecto. Antes se guarda una copia de seguridad de la configuración actual",

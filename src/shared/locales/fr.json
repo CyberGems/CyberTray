@@ -261,7 +261,7 @@
   "sys_purge_done_title": "Raccourcis supprimés",
   "sys_purge_done_desc": "Tous les raccourcis ont été supprimés.",
   "reset_title": "Rétablir les paramètres d'usine",
-  "reset_desc": "Réinitialise toute la configuration : raccourcis, dossiers, thème, raccourcis clavier et code PIN de Fichiers. Ta langue et ton dossier Fichiers sont conservés.",
+  "reset_desc": "Réinitialise toute la configuration : raccourcis, dossiers, thème et raccourcis clavier. Ta langue et ton dossier Fichiers sont conservés.",
   "reset_btn": "Rétablir",
   "reset_confirm_title": "Rétablir les paramètres d'usine ?",
   "reset_confirm_desc": "Chaque paramètre et chaque raccourci sera remplacé par les valeurs par défaut. Une copie de sauvegarde de la configuration actuelle est enregistrée d'abord",

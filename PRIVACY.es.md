@@ -1,12 +1,12 @@
 # Privacidad — CyberTray
 
-CyberTray funciona en tu PC y guarda tus datos en tu PC. **No tiene cuenta, telemetría de red, SDK de analítica ni anuncios.** Sus métricas del sistema se leen de tu PC y se quedan en pantalla. Nunca envía tus accesos directos, notificaciones o archivos de la bóveda a su autor ni a nadie más.
+CyberTray funciona en tu PC y guarda tus datos en tu PC. **No tiene cuenta, telemetría de red, SDK de analítica ni anuncios.** Sus métricas del sistema se leen de tu PC y se quedan en pantalla. Nunca envía tus accesos directos ni tus notificaciones a su autor ni a nadie más.
 
-Todo lo que sabe (accesos directos, notificaciones o archivos de la bóveda) se queda en `%APPDATA%\CyberTray\` (configuración, copias, iconos en caché, notificaciones y `CyberTray_files\`). Las versiones portables usan una carpeta `data` junto al ejecutable. El instalador no elimina los datos de la app; la carpeta se conserva.
+Todo lo que sabe (accesos directos y notificaciones) se queda en `%APPDATA%\CyberTray\` (configuración, copias, iconos en caché, notificaciones y `CyberTray_files\`). Las versiones portables usan una carpeta `data` junto al ejecutable. El instalador no elimina los datos de la app; la carpeta se conserva.
 
 ## Cuándo CyberTray se conecta a internet
 
-Estas son todas las conexiones que CyberTray hace por su cuenta. Ninguna envía tu accesos directos, notificaciones o archivos de la bóveda. Como en cualquier petición de internet, el servidor ve tu dirección IP.
+Estas son todas las conexiones que CyberTray hace por su cuenta. Ninguna envía tus accesos directos ni tus notificaciones. Como en cualquier petición de internet, el servidor ve tu dirección IP.
 
 | Cuándo | Dónde | Para qué | Cómo desactivarlo |
 |---|---|---|---|
