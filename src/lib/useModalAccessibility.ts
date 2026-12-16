@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 /**
  * Accesibilidad de los modales.
@@ -15,12 +15,20 @@ export function useModalAccessibility(
   onClose?: () => void,
   foregroundRef?: RefObject<HTMLElement | null>
 ) {
+  // Callers pass inline onClose arrows, recreated on every render. Keeping
+  // the latest one in a ref and out of the effect deps stops the capture/
+  // restore effect from re-running (and stealing focus back to the first
+  // control) on each keystroke typed into the modal (CT-KB-001).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!isOpen) return;
     const modal = modalRef.current;
     if (!modal) return;
 
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const active = document.activeElement;
+    const previouslyFocused = active instanceof HTMLElement && !modal.contains(active) ? active : null;
 
     const focusableSelector = [
       'a[href]',
@@ -43,9 +51,9 @@ export function useModalAccessibility(
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.target instanceof Node && foregroundRef?.current?.contains(event.target)) return;
-      if (event.key === 'Escape' && onClose) {
+      if (event.key === 'Escape' && onCloseRef.current) {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -76,5 +84,6 @@ export function useModalAccessibility(
       document.removeEventListener('keydown', handleKeyDown, true);
       previouslyFocused?.focus?.();
     };
-  }, [isOpen, modalRef, onClose, foregroundRef]);
+    // onClose is read through onCloseRef on purpose (see above).
+  }, [isOpen, modalRef, foregroundRef]);
 }

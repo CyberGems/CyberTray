@@ -217,3 +217,8 @@ if (problems.length) {
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
+
+// Static layer of the Keyboard Everywhere pilot: documented shortcut
+// inventory, two-modifier scope scan, modal trap anchors and the global
+// hotkey wiring. The runtime half is scripts/e2e-keyboard.mjs.
+execFileSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', 'src/keyboardInventory.test.ts'], { stdio: 'inherit' });
