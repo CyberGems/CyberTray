@@ -261,7 +261,7 @@
   "sys_purge_done_title": "Atalhos excluídos",
   "sys_purge_done_desc": "Todos os atalhos foram removidos.",
   "reset_title": "Restaurar configurações de fábrica",
-  "reset_desc": "Redefine toda a configuração: atalhos, pastas, tema, atalhos de teclado e PIN de Arquivos. Seu idioma e sua pasta Arquivos são mantidos.",
+  "reset_desc": "Redefine toda a configuração: atalhos, pastas, tema e atalhos de teclado. Seu idioma e sua pasta Arquivos são mantidos.",
   "reset_btn": "Restaurar",
   "reset_confirm_title": "Restaurar configurações de fábrica?",
   "reset_confirm_desc": "Cada configuração e atalho será substituído pelos padrões. Uma cópia de backup da configuração atual é salva primeiro",

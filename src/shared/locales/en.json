@@ -256,7 +256,7 @@
   "sys_purge_done_title": "Shortcuts deleted",
   "sys_purge_done_desc": "All shortcuts were removed.",
   "reset_title": "Restore factory settings",
-  "reset_desc": "Resets the whole configuration: shortcuts, folders, theme, hotkeys and vault PIN. Your language and your Files folder are kept.",
+  "reset_desc": "Resets the whole configuration: shortcuts, folders, theme and hotkeys. Your language and your Files folder are kept.",
   "reset_btn": "Restore",
   "reset_confirm_title": "Restore factory settings?",
   "reset_confirm_desc": "Every setting and shortcut will be replaced by the defaults. A backup copy of the current configuration is saved first",
