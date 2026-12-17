@@ -85,6 +85,8 @@
   "delete_selected_confirm_desc": "Tu es sur le point de supprimer {count} raccourci(s). Cette action est irréversible sur le disque, mais une option Annuler te sera proposée. Continuer ?",
   "tab_general": "GÉNÉRAL",
   "tab_appearance": "APPARENCE",
+  "tab_general_desc": "Langue, écran, comportement de la fenêtre, démarrage et mises à jour.",
+  "tab_appearance_desc": "Surface, accent, disposition, arrière-plan et transparence.",
   "tab_shortcuts": "SAUVEGARDE ET DONNÉES",
   "tab_backups": "SAUVEGARDES AUTOMATIQUES",
   "backup_desc": "CyberTray enregistre une copie de ta configuration selon un calendrier. Si quelque chose se passe mal, tu peux revenir à un état précédent en un clic.",

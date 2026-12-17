@@ -6,7 +6,7 @@
 import { AlertTriangle, Download, FileJson, FolderOpen, Power, RotateCcw, Terminal, Trash2, Upload } from 'lucide-react';
 import { translate } from '../locales';
 import { ActionRow, ToggleCard } from './SettingsPrimitives';
-import { useSettingsSearchActive, useSettingsSearchGroupHidden } from './SettingsSearchContext';
+import { useSettingsSearchGroupHidden } from './SettingsSearchContext';
 import { getDefaultCategories, isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
 
@@ -35,7 +35,6 @@ export default function SettingsShortcutsTab({
   shortcuts,
   saveDataToConfig,
 }: SettingsShortcutsTabProps) {
-  const searchActive = useSettingsSearchActive();
   const importHidden = useSettingsSearchGroupHidden(['shortcuts.importOpen', 'shortcuts.importAuto']);
   const backupHidden = useSettingsSearchGroupHidden(['shortcuts.export', 'shortcuts.import']);
   const storageHidden = useSettingsSearchGroupHidden(['shortcuts.dataFolder', 'shortcuts.diagnostics']);
@@ -44,11 +43,6 @@ export default function SettingsShortcutsTab({
   return (
 
                   <div className="space-y-8 text-xs">
-                    {/* Cabecera llana: el título vive en la cabecera del drawer */}
-                    {!searchActive && (
-                      <p className="text-xs text-slate-500 leading-relaxed">{translate('sys_backup_desc')}</p>
-                    )}
-
                     {!importHidden && (
                     <div className="space-y-3">
                       <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">

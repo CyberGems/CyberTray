@@ -81,6 +81,8 @@
   "delete_selected_confirm_desc": "Du bist dabei, {count} Verknüpfung(en) zu löschen. Das lässt sich nicht von der Festplatte rückgängig machen, du erhältst aber eine Rückgängig-Option. Fortfahren?",
   "tab_general": "ALLGEMEIN",
   "tab_appearance": "ERSCHEINUNGSBILD",
+  "tab_general_desc": "Sprache, Monitor, Fensterverhalten, Autostart und Updates.",
+  "tab_appearance_desc": "Oberfläche, Akzent, Layout, Hintergrund und Transparenz.",
   "tab_shortcuts": "SICHERUNG UND DATEN",
   "tab_backups": "AUTOMATISCHE SICHERUNGEN",
   "backup_desc": "CyberTray speichert planmäßig eine Kopie deiner Konfiguration. Falls etwas schiefgeht, kannst du mit einem Klick zu einem früheren Stand zurückkehren.",

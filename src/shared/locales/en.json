@@ -81,6 +81,8 @@
   "delete_selected_confirm_desc": "You are about to delete {count} shortcut(s). This cannot be undone from disk, but you'll get an Undo option. Continue?",
   "tab_general": "GENERAL",
   "tab_appearance": "APPEARANCE",
+  "tab_general_desc": "Language, monitor, window behavior, startup, and updates.",
+  "tab_appearance_desc": "Surface, accent, layout, background, and transparency.",
   "tab_shortcuts": "BACKUP AND DATA",
   "tab_backups": "AUTOMATIC BACKUPS",
   "backup_desc": "CyberTray saves a copy of your configuration on a schedule. If something goes wrong you can go back to a previous state in one click.",

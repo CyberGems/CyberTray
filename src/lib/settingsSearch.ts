@@ -36,6 +36,17 @@ export const SETTINGS_SEARCH_TAB_KEYS: Record<SettingsSearchTab, TranslationKey>
   backups: 'tab_backups',
 };
 
+/**
+ * One-line purpose shown under each tab heading. The shortcuts and backups
+ * tabs reuse the intro sentences their panels used to render themselves.
+ */
+export const SETTINGS_TAB_DESCRIPTION_KEYS: Record<SettingsSearchTab, TranslationKey> = {
+  general: 'tab_general_desc',
+  appearance: 'tab_appearance_desc',
+  shortcuts: 'sys_backup_desc',
+  backups: 'backup_desc',
+};
+
 export const SETTINGS_SEARCH_TAB_ORDER: readonly SettingsSearchTab[] = [
   'general',
   'appearance',
