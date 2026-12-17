@@ -14,7 +14,7 @@ import {
   type BackupStatus,
 } from '../lib/backup';
 import Toggle from './Toggle';
-import { useSettingsSearchActive, useSettingsSearchGroupHidden, useSettingsSearchHidden } from './SettingsSearchContext';
+import { useSettingsSearchGroupHidden, useSettingsSearchHidden } from './SettingsSearchContext';
 
 interface BackupPanelProps {
   config: CyberTrayConfig;
@@ -181,7 +181,6 @@ export default function BackupPanel({
 
   const keepOptions = useMemo(() => AUTO_BACKUP_KEEP_OPTIONS, []);
   const frequencyOptions = useMemo(() => AUTO_BACKUP_FREQUENCIES_HOURS, []);
-  const searchActive = useSettingsSearchActive();
   const backupSettingsHidden = useSettingsSearchGroupHidden(['backups.enable', 'backups.frequency', 'backups.keep']);
   const enableHidden = useSettingsSearchHidden('backups.enable');
   const frequencyHidden = useSettingsSearchHidden('backups.frequency');
@@ -200,11 +199,6 @@ export default function BackupPanel({
 
   return (
     <div className="space-y-8 text-xs">
-      {/* Encabezado: mismo patrón llano que CyberLauncher */}
-      {!searchActive && (
-        <p className="text-xs text-slate-500 leading-relaxed">{translate('backup_desc')}</p>
-      )}
-
       {/* Interruptor + ajustes */}
       {!backupSettingsHidden && (
       <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">

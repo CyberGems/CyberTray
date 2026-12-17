@@ -85,6 +85,8 @@
   "delete_selected_confirm_desc": "Vas a eliminar {count} acceso(s). Tendrás opción de Deshacer. ¿Continuar?",
   "tab_general": "GENERAL",
   "tab_appearance": "APARIENCIA",
+  "tab_general_desc": "Idioma, monitor, comportamiento de la ventana, inicio y actualizaciones.",
+  "tab_appearance_desc": "Superficie, acento, diseño, fondo y transparencia.",
   "tab_shortcuts": "RESPALDO Y DATOS",
   "tab_backups": "RESPALDOS AUTOMÁTICOS",
   "backup_desc": "CyberTray guarda una copia de tu configuración de forma programada. Si algo sale mal, puedes volver a un estado anterior en un clic.",

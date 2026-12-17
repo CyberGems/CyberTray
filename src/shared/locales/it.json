@@ -85,6 +85,8 @@
   "delete_selected_confirm_desc": "Stai per eliminare {count} scorciatoia/e. L'operazione non è reversibile dal disco, ma avrai un'opzione Annulla. Continuare?",
   "tab_general": "GENERALE",
   "tab_appearance": "ASPETTO",
+  "tab_general_desc": "Lingua, monitor, comportamento della finestra, avvio e aggiornamenti.",
+  "tab_appearance_desc": "Superficie, accento, layout, sfondo e trasparenza.",
   "tab_shortcuts": "BACKUP E DATI",
   "tab_backups": "BACKUP AUTOMATICI",
   "backup_desc": "CyberTray salva una copia della configurazione a intervalli regolari. Se qualcosa va storto puoi tornare a uno stato precedente con un clic.",

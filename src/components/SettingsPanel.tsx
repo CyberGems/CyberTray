@@ -12,6 +12,7 @@ import {
   matchSettingsSearch,
   SETTINGS_SEARCH_TAB_KEYS,
   SETTINGS_SEARCH_TAB_ORDER,
+  SETTINGS_TAB_DESCRIPTION_KEYS,
 } from '../lib/settingsSearch';
 import SettingsAppearanceTab from './SettingsAppearanceTab';
 import SettingsGeneralTab from './SettingsGeneralTab';
@@ -379,7 +380,17 @@ export default function SettingsPanel({
                       </section>
                     ))
                   ) : (
-                    renderTab(settingsTab)
+                    <div className="space-y-5">
+                      <div className="space-y-1.5">
+                        <h3 className="font-cyber text-[11px] font-bold uppercase tracking-widest text-[var(--neon-glow-color)]">
+                          {translate(SETTINGS_SEARCH_TAB_KEYS[settingsTab])}
+                        </h3>
+                        <p className="text-[11px] leading-relaxed text-slate-400">
+                          {translate(SETTINGS_TAB_DESCRIPTION_KEYS[settingsTab])}
+                        </p>
+                      </div>
+                      {renderTab(settingsTab)}
+                    </div>
                   )}
                 </div>
               </SettingsSearchProvider>

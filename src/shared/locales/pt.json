@@ -85,6 +85,8 @@
   "delete_selected_confirm_desc": "Você está prestes a excluir {count} atalho(s). Isso não pode ser desfeito no disco, mas você terá uma opção Desfazer. Continuar?",
   "tab_general": "GERAL",
   "tab_appearance": "APARÊNCIA",
+  "tab_general_desc": "Idioma, monitor, comportamento da janela, inicialização e atualizações.",
+  "tab_appearance_desc": "Superfície, destaque, layout, plano de fundo e transparência.",
   "tab_shortcuts": "BACKUP E DADOS",
   "tab_backups": "BACKUPS AUTOMÁTICOS",
   "backup_desc": "O CyberTray salva uma cópia da sua configuração periodicamente. Se algo der errado, você pode voltar a um estado anterior com um clique.",
