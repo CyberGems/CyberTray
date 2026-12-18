@@ -177,6 +177,7 @@
   "app_opacity": "OPACITÉ DE L'ARRIÈRE-PLAN",
   "app_opacity_desc": "Contrôle la transparence de l'arrière-plan.",
   "app_bg_type": "ARRIÈRE-PLAN",
+  "app_bg_type_desc": "Choisissez entre un dégradé de couleur ou une image prédéfinie.",
   "app_bg_type_gradient": "Dégradé",
   "app_bg_type_image": "Image",
   "app_bg_gradients": "DÉGRADÉS",

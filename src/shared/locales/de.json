@@ -172,6 +172,7 @@
   "app_opacity": "HINTERGRUNDDECKKRAFT",
   "app_opacity_desc": "Steuert, wie durchsichtig der Hintergrund ist.",
   "app_bg_type": "HINTERGRUND",
+  "app_bg_type_desc": "Wähle zwischen einem Farbverlauf oder einem vorgegebenen Bild.",
   "app_bg_type_gradient": "Verlauf",
   "app_bg_type_image": "Bild",
   "app_bg_gradients": "VERLÄUFE",
