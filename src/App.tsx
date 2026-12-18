@@ -14,6 +14,7 @@ import AboutModal from './components/AboutModal';
 import UpdateNotice from './components/UpdateNotice';
 import ShelfOverlays from './components/ShelfOverlays';
 import TextFieldContextMenu from './components/TextFieldContextMenu';
+import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
 
 import ImportSyncModal from './components/ImportSyncModal';
 import OnboardingModal from './components/OnboardingModal';
@@ -59,7 +60,7 @@ import {
   Pin, Play, ArrowDown, Shrink, MoreHorizontal, Power,
   Check, Activity,
   CheckSquare, Star, ChevronRight, Heart, BookOpen, HelpCircle, Tag, Globe, Sliders, History,
-  LayoutGrid, List, Download, Eye, EyeOff
+  LayoutGrid, List, Download, Eye, EyeOff, Keyboard
 } from 'lucide-react';
 
 const SKIPPED_UPDATE_KEY = 'cybertray_skipped_update_version';
@@ -125,6 +126,7 @@ export default function App() {
 
   // About & Updates States
   const [showAboutModal, setShowAboutModal] = useState<boolean>(false);
+  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState<boolean>(false);
   const [aboutAutoCheckSeq, setAboutAutoCheckSeq] = useState(0);
   const [updateStatus, setUpdateStatus] = useState<PendingUpdate | null>(null);
   // Installed version for the notice header (installed → available).
@@ -182,6 +184,7 @@ export default function App() {
   // in the same render instead of one effect later.
   const helpMenuVisible = isMoreMenuOpen && helpMenuOpen;
   const moreMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuButtonRef = useRef<HTMLButtonElement>(null);
   const [notifications, setNotifications] = useState<NotificationState>(emptyNotificationState);
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
 
@@ -227,6 +230,26 @@ export default function App() {
   
   // El estado y las decisiones del tooltip viven en useTooltipManager.
   const { tooltip: globalTooltip, tooltipNodeRef, showTooltip, hideTooltip } = useTooltipManager();
+
+  // The Help menu item unmounts with the More menu, so focus moves to the
+  // persistent More button before the sheet opens; the shared modal hook then
+  // captures that button as the restore target. The same fallback applies when
+  // the sheet is opened from the tray or the local shortcut while the menu is
+  // focused.
+  const openKeyboardShortcuts = useCallback((opener?: HTMLElement | null) => {
+    hideTooltip();
+    const active = document.activeElement;
+    const menuHasFocus = moreMenuRef.current !== null
+      && active instanceof Node
+      && moreMenuRef.current.contains(active);
+    const target = opener ?? (menuHasFocus ? moreMenuButtonRef.current : null);
+    if (target && target.isConnected) target.focus();
+    setIsMoreMenuOpen(false);
+    setHelpMenuOpen(false);
+    setIsNotificationCenterOpen(false);
+    setShowKeyboardShortcuts(true);
+  }, [hideTooltip]);
+  const closeKeyboardShortcuts = useCallback(() => setShowKeyboardShortcuts(false), []);
 
   const [confirmModal, setConfirmModal] = useState<{
     open: boolean;
@@ -895,6 +918,31 @@ export default function App() {
     });
     return () => unsub();
   }, []);
+
+  useEffect(() => {
+    if (!isElectron || !window.electronAPI?.onOpenKeyboardShortcuts) return;
+    const unsub = window.electronAPI.onOpenKeyboardShortcuts(() => {
+      openKeyboardShortcuts();
+    });
+    return () => unsub();
+  }, [openKeyboardShortcuts]);
+
+  // Local shortcut for the reference sheet: one modifier plus a key, ignored
+  // while typing and while another modal owns the keyboard.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.key !== '/') return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      event.preventDefault();
+      openKeyboardShortcuts();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openKeyboardShortcuts]);
 
   useEffect(() => {
     if (!isElectron || !window.electronAPI) return;
@@ -1826,7 +1874,7 @@ export default function App() {
     }
 
     // Check if any overlays/menus/settings are currently open
-    if (showSettings || shortcutModal.open || newCatModal || renameCatModal.open || categoryMenu?.visible || isMoreMenuOpen) {
+    if (showSettings || showKeyboardShortcuts || shortcutModal.open || newCatModal || renameCatModal.open || categoryMenu?.visible || isMoreMenuOpen) {
       return;
     }
 
@@ -2426,6 +2474,7 @@ export default function App() {
 
           <div className="relative" ref={moreMenuRef}>
             <button
+              ref={moreMenuButtonRef}
               type="button"
               onClick={() => { setHelpMenuOpen(false); setIsMoreMenuOpen(prev => !prev); playCyberBeep(); hideTooltip(); }}
               onMouseEnter={(e) => showTooltip(e, translate('tooltip_more'))}
@@ -2493,6 +2542,20 @@ export default function App() {
                   >
                     <BookOpen className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
                     <span>{translate('more_menu_docs')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    aria-keyshortcuts="Control+/"
+                    onClick={() => {
+                      openKeyboardShortcuts(moreMenuButtonRef.current);
+                      playCyberBeep();
+                    }}
+                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
+                  >
+                    <Keyboard className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                    <span>{translate('more_menu_shortcuts')}</span>
+                    <kbd className="ml-auto px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-white/10 text-cyan-300 rounded border border-white/15 shadow-sm">Ctrl+/</kbd>
                   </button>
                   <button
                     type="button"
@@ -2956,6 +3019,13 @@ export default function App() {
       />
 
       <TextFieldContextMenu />
+
+      <KeyboardShortcutsModal
+        open={showKeyboardShortcuts}
+        onClose={closeKeyboardShortcuts}
+        globalShortcut={config.shortcut || ''}
+        shortcuts={shortcuts}
+      />
 
       <AboutModal
         showAboutModal={showAboutModal}

@@ -115,14 +115,18 @@ const CHECKS = {
       "package.json",
       "src",
       "src/lib/settingsSearch.ts",
-      "src/components/SettingsSearchContext.tsx"
+      "src/components/SettingsSearchContext.tsx",
+      "src/lib/keyboardShortcutsSheet.ts",
+      "src/components/KeyboardShortcutsModal.tsx"
     ],
     "keywords": [
       "hotspot",
       "tray",
       "shortcut",
       "settings search",
-      "settings_search_placeholder"
+      "settings_search_placeholder",
+      "keyboard shortcuts",
+      "shortcuts_sheet_title"
     ]
   },
   "CyberViewer": {
