@@ -231,6 +231,19 @@ Consulta [¿Cómo se usa CyberTray?](https://github.com/CyberGems/CyberTray/wiki
 
 ## 🛠️ Stack tecnológico y arquitectura
 
+
+### Requisitos del sistema
+
+| Requisito | Mínimo |
+|---|---|
+| **Sistema operativo** | Windows 10 u 11 de 64 bits |
+| **Arquitectura** | x64 |
+| **Procesador** | Doble núcleo a 1 GHz o equivalente |
+| **Memoria** | 2 GB |
+| **Espacio en disco** | ~100 MB |
+| **Entorno de ejecución** | Ninguno (Electron incluye todas las dependencias) |
+| **Privilegios** | Usuario estándar |
+
 - **Plataforma:** Windows 10 / 11
 - **Framework:** Electron 42 + React 19 + TypeScript
 - **Bundler:** Vite 6
