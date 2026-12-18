@@ -200,7 +200,7 @@ export default function SettingsAppearanceTab({
                         paler treatment in Light (see App background layer). */}
                     {!bgTypeHidden && (
                     <div data-settings-search-unit="appearance.bgType" className="bg-black/40 p-4 rounded-xl border border-white/5">
-                      <SectionHead icon={ImageIcon} title={translate('app_bg_type')} />
+                      <SectionHead icon={ImageIcon} title={translate('app_bg_type')} desc={translate('app_bg_type_desc')} />
                       <div className="grid grid-cols-2 gap-2">
                         {[
                           { id: 'gradient', name: translate('app_bg_type_gradient'), icon: Palette },

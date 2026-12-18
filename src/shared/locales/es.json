@@ -177,6 +177,7 @@
   "app_opacity": "OPACIDAD DE FONDO",
   "app_opacity_desc": "Controla la transparencia del fondo.",
   "app_bg_type": "FONDO",
+  "app_bg_type_desc": "Elige entre un degradado de color o una imagen predefinida.",
   "app_bg_type_gradient": "Degradado",
   "app_bg_type_image": "Imagen",
   "app_bg_gradients": "DEGRADADOS",

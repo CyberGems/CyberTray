@@ -177,6 +177,7 @@
   "app_opacity": "OPACITÀ SFONDO",
   "app_opacity_desc": "Controlla la trasparenza dello sfondo.",
   "app_bg_type": "SFONDO",
+  "app_bg_type_desc": "Scegli tra un gradiente di colore o un’immagine predefinita.",
   "app_bg_type_gradient": "Sfumatura",
   "app_bg_type_image": "Immagine",
   "app_bg_gradients": "SFUMATURE",
