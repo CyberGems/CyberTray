@@ -60,6 +60,7 @@ declare global {
       onAlwaysOnTopBlurAttempt: (callback: () => void) => () => void;
       onOpenSettings: (callback: () => void) => () => void;
       onOpenAbout: (callback: (opts?: { checkUpdates?: boolean }) => void) => () => void;
+      onOpenKeyboardShortcuts: (callback: () => void) => () => void;
       onOpenAddShortcut: (callback: () => void) => () => void;
       onShortcutLaunched: (callback: (payload: { path: string; name: string }) => void) => () => void;
       onHotkeyConflict: (callback: (payload: { name: string; hotkey: string }) => void) => () => void;

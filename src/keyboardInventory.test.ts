@@ -15,18 +15,23 @@
 // convention fixes for that exact action (none exist locally today).
 import { describe, expect, it } from 'vitest';
 import appSource from './App.tsx?raw';
+import keyboardShortcutsModal from './components/KeyboardShortcutsModal.tsx?raw';
+import keyboardShortcutsSheet from './lib/keyboardShortcutsSheet.ts?raw';
 import shortcutGrid from './components/ShortcutGrid.tsx?raw';
 import shortcutCard from './components/ShortcutCard.tsx?raw';
 import shortcutFormModal from './components/ShortcutFormModal.tsx?raw';
 import settingsPanel from './components/SettingsPanel.tsx?raw';
 import modalAccessibility from './lib/useModalAccessibility.ts?raw';
 import mainProcess from '../electron/main.ts?raw';
+import trayIpc from '../electron/ipc/tray.ts?raw';
+import trayMenuScript from '../public/tray/tray-menu.js?raw';
 
 const LOCAL_SHORTCUTS: Array<{ chord: string; scope: string; source: string; anchors: string[] }> = [
   { chord: 'Escape', scope: 'more menu close', source: appSource, anchors: ["if (event.key === 'Escape') setIsMoreMenuOpen(false);"] },
   { chord: 'Escape (selection mode)', scope: 'exit selection mode', source: appSource, anchors: ['exitSelectionMode();'] },
   { chord: 'Ctrl+A (selection mode)', scope: 'select all filtered shortcuts', source: appSource, anchors: ['selectionActionsRef.current.handleSelectAll()'] },
   { chord: 'Delete/Backspace (selection mode)', scope: 'delete selected shortcuts', source: appSource, anchors: ['selectionActionsRef.current.handleDeleteSelected()'] },
+  { chord: 'Ctrl+/', scope: 'open keyboard shortcuts sheet', source: appSource, anchors: ["if (event.key !== '/') return;", 'openKeyboardShortcuts();'] },
   { chord: 'Arrows/Home/End', scope: 'shortcut grid navigation', source: shortcutGrid, anchors: ['onKeyDown={handleGridKeyDown}', "case 'ArrowRight':"] },
   { chord: 'Typeahead letters', scope: 'grid jump-to-letter', source: shortcutGrid, anchors: ['resolveTypeaheadMatch'] },
   { chord: 'Enter/Space (card)', scope: 'card activation via native button semantics', source: shortcutCard, anchors: ['tabIndex={tabbable ? 0 : -1}'] },
@@ -78,5 +83,29 @@ describe('keyboard inventory', () => {
     expect(mainProcess).toContain('globalShortcut.register(electronShortcut,');
     expect(mainProcess).toContain('register: (accelerator, callback) => globalShortcut.register(accelerator, callback)');
     expect(mainProcess).toContain('globalShortcut.unregisterAll()');
+  });
+
+  it('the keyboard shortcuts sheet uses the shared dialog contract and keeps its opener restore target', () => {
+    expect(keyboardShortcutsSheet).toContain("export const KEYBOARD_SHORTCUTS_OPEN = 'Ctrl+/';");
+    expect(keyboardShortcutsModal).toContain('useModalAccessibility(dialogRef, open, onClose');
+    expect(keyboardShortcutsModal).toContain('role="dialog"');
+    expect(keyboardShortcutsModal).toContain('aria-modal="true"');
+    expect(keyboardShortcutsModal).toContain('aria-labelledby={titleId}');
+    expect(keyboardShortcutsModal).toContain('data-autofocus');
+    expect(keyboardShortcutsModal).toContain('data-shortcuts-sheet-overlay');
+    // The Help menu item unmounts with the More menu: focus lands on the
+    // persistent trigger before the sheet opens, so restore never targets a
+    // detached menu item.
+    expect(appSource).toContain('ref={moreMenuButtonRef}');
+    expect(appSource).toContain('openKeyboardShortcuts(moreMenuButtonRef.current);');
+    expect(appSource).toContain('window.electronAPI.onOpenKeyboardShortcuts');
+  });
+
+  it('tray Help opens the sheet after restoring and focusing the shelf', () => {
+    expect(trayMenuScript).toContain("action: 'help-keyboard-shortcuts'");
+    expect(trayMenuScript).toContain("label: t('keyboardShortcuts')");
+    expect(trayIpc).toContain("case 'help-keyboard-shortcuts':");
+    expect(trayIpc).toContain('ctx.showShelf();');
+    expect(trayIpc).toContain("win.webContents.send('open-keyboard-shortcuts');");
   });
 });

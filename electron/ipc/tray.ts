@@ -52,6 +52,16 @@ export function registerTrayIpc(ctx: IpcContext) {
           }
         }, 300);
         break;
+      case 'help-keyboard-shortcuts':
+        // Restore and focus the shelf before asking the renderer to open the sheet.
+        ctx.showShelf();
+        setTimeout(() => {
+          const win = ctx.getShelfWindow();
+          if (win && !win.isDestroyed()) {
+            win.webContents.send('open-keyboard-shortcuts');
+          }
+        }, 300);
+        break;
       case 'recent': {
         const index = Number(payload);
         const item = Number.isInteger(index) ? ctx.getTrayRecents()[index] : undefined;

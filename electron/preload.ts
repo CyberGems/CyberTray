@@ -111,6 +111,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('open-about', handler);
     return () => { ipcRenderer.removeListener('open-about', handler); };
   },
+  onOpenKeyboardShortcuts: (callback: () => void) => {
+    const handler = () => callback();
+    ipcRenderer.on('open-keyboard-shortcuts', handler);
+    return () => { ipcRenderer.removeListener('open-keyboard-shortcuts', handler); };
+  },
   onOpenAddShortcut: (callback: () => void) => {
     const handler = () => callback();
     ipcRenderer.on('open-add-shortcut', handler);
