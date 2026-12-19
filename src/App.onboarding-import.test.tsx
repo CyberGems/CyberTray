@@ -158,6 +158,7 @@ describe('App · onboarding import', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
     const root = createRoot(container);
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await act(async () => {
       root.render(<App />);
@@ -192,6 +193,11 @@ describe('App · onboarding import', () => {
       root.unmount();
     });
     container.remove();
+    const keyWarnings = consoleError.mock.calls.filter(([message]) =>
+      String(message).includes('unique "key"'),
+    );
+    expect(keyWarnings).toEqual([]);
+    consoleError.mockRestore();
     // The flow itself no longer consumes wall time; the budget only covers
     // CPU-bound jsdom rendering of the whole App tree on slow CI runners.
   }, 45000);
