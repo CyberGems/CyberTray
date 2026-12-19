@@ -209,8 +209,8 @@ describe('KeyboardShortcutsModal', () => {
 
   it('closes with the close button and the backdrop and restores focus to the opener', async () => {
     const first = await openSheet();
-    const closeButton = dialog()!.querySelector('button[aria-label="Close sheet"], button[aria-label="CLOSE"]')
-      ?? document.querySelector('button[aria-label="CLOSE"]');
+    const closeButton = dialog()!.querySelector('button[aria-label="Close sheet"], button[aria-label="Close"]')
+      ?? document.querySelector('button[aria-label="Close"]');
     expect(closeButton).not.toBeNull();
     act(() => {
       (closeButton as HTMLButtonElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));

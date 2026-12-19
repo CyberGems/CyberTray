@@ -49,7 +49,7 @@ export default function SettingsSoundSection({
                             <button
                               type="button"
                               onClick={playLaunchSound}
-                              className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] rounded-lg text-[10px] font-bold transition-all cursor-pointer uppercase font-cyber flex items-center gap-1.5"
+                              className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] rounded-lg text-[10px] font-bold transition-all cursor-pointer font-cyber flex items-center gap-1.5"
                             >
                               <Volume2 className="w-3 h-3" />
                               {translate('settings_sound_launch_preview')}
@@ -65,7 +65,7 @@ export default function SettingsSoundSection({
                                   }
                                 }
                               }}
-                              className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-lg text-[10px] font-bold transition-all cursor-pointer uppercase font-cyber"
+                              className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-lg text-[10px] font-bold transition-all cursor-pointer font-cyber"
                             >
                               {translate('settings_sound_launch_browse')}
                             </button>
@@ -76,7 +76,7 @@ export default function SettingsSoundSection({
                                   handleUpdateConfigSetting('soundPath', '');
                                   playFolderSound();
                                 }}
-                                className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-red-950/20 hover:bg-red-950/40 border border-red-900/50 hover:border-red-800/80 text-red-400 hover:text-red-300 rounded-lg text-[10px] font-bold transition-all cursor-pointer uppercase font-cyber"
+                                className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-red-950/20 hover:bg-red-950/40 border border-red-900/50 hover:border-red-800/80 text-red-400 hover:text-red-300 rounded-lg text-[10px] font-bold transition-all cursor-pointer font-cyber"
                               >
                                 {translate('settings_sound_launch_reset')}
                               </button>
