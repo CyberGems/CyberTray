@@ -462,6 +462,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
             <>
               {folderTiles.map((folder, index) => (
               <ShortcutFolderTile
+                key={folder.id}
                 folder={folder}
                 index={index}
                 viewMode={viewMode}
@@ -496,6 +497,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
                 }
                 elements.push(
                   <ShortcutCard
+                    key={item.id}
                     item={item}
                     index={index}
                     viewMode={viewMode}
@@ -539,6 +541,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
                         carpetas el recorrido no puede reiniciarse en cada una. */}
                     {row.folders.map((folder) => (
                     <ShortcutFolderTile
+                      key={folder.id}
                       folder={folder}
                       index={folderTiles.indexOf(folder)}
                       viewMode={viewMode}
@@ -569,6 +572,7 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
                   <div className="grid gap-4" style={{ gridTemplateColumns }}>
                     {row.items.map(({ item, index }) => (
                       <ShortcutCard
+                        key={item.id}
                         item={item}
                         index={index}
                         viewMode={viewMode}
