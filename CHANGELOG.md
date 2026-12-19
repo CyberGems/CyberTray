@@ -2,6 +2,34 @@
 
 All notable changes to CyberTray are documented here.
 
+## [1.12.0] - 2026-12-19
+
+### 🇺🇸 English
+
+- Add Light and Gray surface themes with suite-aligned palettes, original procedural background artwork and Light variants of the image presets.
+- Add searchable settings with Ctrl+F and a focused highlight, titles and short descriptions for every tab, and a dedicated keyboard shortcuts sheet from Help or Ctrl+/.
+- Standardize accent tints, add the Silver preset and place the tint picker below the surface theme selector.
+- Improve keyboard access with arrow navigation and focus return in dropdowns and modals, and visible focus in tray windows.
+- Theme the tray menu, watcher prompt and pin tip by surface and accent, align flyouts with the row that opened them and keep hovered labels legible on Light.
+- Read notification text from language catalog parts and refresh open watcher prompts and pin tips when the language changes.
+- Hide the shelf on dead-zone clicks between cards, pause toasts on hover or focus, and polish the onboarding back action and target sizes.
+- Expose telemetry meters to assistive technology and improve accessibility labels, pressed states and secondary contrast.
+- Add a donation link to the release notes footer.
+- Keep the tray version fallback in sync with the shipped version.
+
+### 🇪🇸 Español
+
+- Añade temas de superficie Light y Gray con paletas alineadas a la suite, arte de fondo procedural original y variantes Light de los presets de imagen.
+- Añade búsqueda en ajustes con Ctrl+F y resaltado del foco, títulos y descripciones breves para cada pestaña, y una hoja de atajos de teclado desde Ayuda o con Ctrl+/.
+- Estandariza los tints de acento, añade el preset Silver y coloca el selector de tints debajo del tema de superficie.
+- Mejora el acceso por teclado con navegación con flechas y retorno del foco en menús desplegables y modales, y foco visible en las ventanas de la bandeja.
+- Aplica temática de superficie y acento al menú de bandeja, al aviso del watcher y al tip de fijación, alinea los flyouts con la fila que los abre y mantiene legibles las etiquetas al pasar el cursor en Light.
+- Lee el texto de las notificaciones desde las partes de los catálogos de idioma y actualiza los avisos abiertos del watcher y del tip de fijación al cambiar de idioma.
+- Oculta el estante al hacer clic en los huecos entre tarjetas, pausa los toasts al pasar el cursor o enfocarlos y mejora el botón de volver y los tamaños de destino de la bienvenida.
+- Expone los medidores de telemetría a las tecnologías de asistencia y mejora las etiquetas de accesibilidad, los estados presionados y el contraste secundario.
+- Añade un enlace de donación al pie de las notas de la versión.
+- Mantiene el valor de respaldo de la versión en la bandeja sincronizado con la versión publicada.
+
 ## [1.11.0] - 2026-12-10
 
 ### 🇺🇸 English

@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Removes the PIN-protected Cyber-Vault and its desktop sweep, replaces the native text-field menu with the app's own themed one, polishes update notices and tray tip icons, and gives corner hotspots a cold-start grace period.
+Adds surface themes with original artwork, settings search with Ctrl+F, a keyboard shortcuts sheet, standardized accent tints with Silver, localized notices, tray flyout and accessibility polish, and a donation link in release notes.
 <!-- changelog-summary:end -->
 
 > **New to CyberTray?** A system tray launchpad for Windows with a searchable shelf of apps, files and links, live system metrics, a process viewer.
@@ -18,20 +18,22 @@ Removes the PIN-protected Cyber-Vault and its desktop sweep, replaces the native
 
 ### ✨ Key Features & Highlights
 
-- 🗄️ **Cyber-Vault removed**: the PIN-protected file vault, its desktop sweep and the vault settings section are gone. The shelf, telemetry, process viewer and backups are unchanged.
-- 🔄 **Factory reset, honest copy**: the reset confirmation no longer promises that Files-folder contents are kept, a vault leftover.
-- 📋 **Themed text-field menu**: right-click in any text field opens the app's own menu — undo, redo, cut, copy, paste, select all and delete — instead of the Windows default, themed with the app's palette.
-- 🔔 **Clearer update notices**: the floating notice lists every release highlight, keeps its squared titlebar look and names the version.
-- 📌 **Tray pin tip icon**: the app icon no longer clips at the corners in the floating pinning tip.
-- 🎯 **Hotspot cold-start grace**: corner hotspots no longer misfire while the cursor helper is still starting up.
-- 🌍 **Localized native dialogs**: file and folder pickers read their titles and filters from the language catalogs.
+- 🎨 **Surface themes**: Light and Gray palettes match the suite, with original procedural artwork and Light variants of the image backgrounds.
+- 🔎 **Settings search**: Ctrl+F finds controls in the active tab, with a focus highlight, per-tab titles and short descriptions.
+- ⌨️ **Keyboard shortcuts sheet**: open it from Help or Ctrl+/, with arrow navigation and focus return in dropdowns and modals.
+- 🪙 **Standardized accent tints**: the Silver preset joins the set and the tint picker sits below the surface theme selector.
+- 🖱️ **Themed tray flyouts**: the menu, watcher prompt and pin tip follow the surface and accent, flyouts align with their row and hovered labels stay legible on Light.
+- 🌍 **Notices follow your language**: notification text comes from catalog parts and open prompts and pin tips refresh when the language changes.
+- 🧹 **Shelf and toast polish**: dead-zone clicks between cards hide the shelf, and toasts pause on hover or focus.
+- ♿ **Clearer accessibility**: telemetry meters are exposed to assistive technology, with better labels, pressed states and secondary contrast.
+- 💛 **Donation link**: release notes now end with a direct donation link.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Elimina la Ciber-Bóveda protegida con PIN y su barrido de escritorio, sustituye el menú nativo de campos de texto por el propio de la app, pule los avisos de actualización y el icono del tip de bandeja, y da gracia de arranque a las esquinas activas.
+Añade temas de superficie con arte original, búsqueda en ajustes con Ctrl+F, una hoja de atajos de teclado, tints de acento estandarizados con Silver, avisos localizados, mejoras en flyouts y accesibilidad de la bandeja, y un enlace de donación en las notas.
 
 > **¿Nuevo en CyberTray?** Un lanzador desde la bandeja del sistema para Windows, con una estantería con búsqueda de apps, archivos y enlaces, métricas del sistema en vivo, visor de procesos.
 
@@ -39,13 +41,15 @@ Elimina la Ciber-Bóveda protegida con PIN y su barrido de escritorio, sustituye
 
 ### ✨ Novedades destacadas
 
-- 🗄️ **Ciber-Bóveda eliminada**: la bóveda de archivos protegida con PIN, su barrido de escritorio y la sección de ajustes de la bóveda han desaparecido. La estantería, la telemetría, el visor de procesos y los respaldos no cambian.
-- 🔄 **Restablecimiento de fábrica, texto honesto**: la confirmación ya no promete conservar el contenido de la carpeta Files, un resto de la bóveda.
-- 📋 **Menú propio en campos de texto**: el clic derecho en cualquier campo abre el menú de la app — deshacer, rehacer, cortar, copiar, pegar, seleccionar todo y borrar — en vez del predeterminado de Windows, con la paleta de la app.
-- 🔔 **Avisos de actualización más claros**: el aviso flotante lista todos los highlights de la release, mantiene su aspecto cuadrado en la barra de título y nombra la versión.
-- 📌 **Icono del tip de bandeja**: el icono de la app ya no se recorta en las esquinas del aviso flotante de fijación.
-- 🎯 **Gracia de arranque en esquinas activas**: los hotspots ya no se disparan por error mientras el cursor auxiliar aún está arrancando.
-- 🌍 **Diálogos nativos localizados**: los selectores de archivo y carpeta leen sus títulos y filtros de los catálogos de idioma.
+- 🎨 **Temas de superficie**: las paletas Light y Gray se alinean con la suite, con arte procedural original y variantes Light de los fondos de imagen.
+- 🔎 **Búsqueda en ajustes**: Ctrl+F encuentra controles en la pestaña activa, con resaltado del foco, títulos y descripciones breves por pestaña.
+- ⌨️ **Hoja de atajos de teclado**: ábrela desde Ayuda o con Ctrl+/, con navegación con flechas y retorno del foco en menús y modales.
+- 🪙 **Tints de acento estandarizados**: el preset Silver se suma al conjunto y el selector de tints queda debajo del tema de superficie.
+- 🖱️ **Flyouts de bandeja con temática**: el menú, el aviso del watcher y el tip de fijación siguen la superficie y el acento, los flyouts se alinean con su fila y las etiquetas siguen legibles en Light.
+- 🌍 **Avisos en tu idioma**: el texto de las notificaciones sale de las partes de los catálogos y los avisos y tips abiertos se actualizan al cambiar de idioma.
+- 🧹 **Estante y toasts pulidos**: los clics en los huecos entre tarjetas ocultan el estante y los toasts se pausan al pasar el cursor o enfocarlos.
+- ♿ **Accesibilidad más clara**: los medidores de telemetría se exponen a tecnologías de asistencia, con mejores etiquetas, estados presionados y contraste secundario.
+- 💛 **Enlace de donación**: las notas de la versión terminan ahora con un enlace directo de donación.
 
 ### ℹ️ Antes de instalar
 
