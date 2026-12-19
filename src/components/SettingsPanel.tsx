@@ -326,7 +326,7 @@ export default function SettingsPanel({
                         }`}
                       >
                         <IconComponent className={`w-4 h-4 shrink-0 transition-colors ${settingsTab === id ? 'text-[var(--neon-glow-color)]' : 'text-slate-500 group-hover:text-slate-300'}`} />
-                        <span className="hidden sm:inline">{label.toUpperCase()}</span>
+                        <span className="hidden sm:inline">{label}</span>
                       </button>
                     ))}
                   </div>
@@ -352,7 +352,7 @@ export default function SettingsPanel({
                     onClick={() => { setShowSettings(false); playCyberBeep(); }}
                     className="w-full py-2.5 rounded-xl text-[11px] font-cyber font-bold tracking-widest text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span className="hidden sm:inline">{translate('close_btn').toUpperCase()}</span>
+                    <span className="hidden sm:inline">{translate('close_btn')}</span>
                     <kbd className="hidden sm:inline-block text-[9px] font-mono font-bold leading-none px-1.5 py-1 rounded border border-white/10 bg-white/5 text-slate-400">Esc</kbd>
                   </button>
                 </div>
@@ -382,7 +382,7 @@ export default function SettingsPanel({
                   ) : (
                     <div className="space-y-5">
                       <div className="space-y-1.5">
-                        <h3 className="font-cyber text-[11px] font-bold uppercase tracking-widest text-[var(--neon-glow-color)]">
+                        <h3 className="font-cyber text-[11px] font-bold tracking-widest text-[var(--neon-glow-color)]">
                           {translate(SETTINGS_SEARCH_TAB_KEYS[settingsTab])}
                         </h3>
                         <p className="text-[11px] leading-relaxed text-slate-400">

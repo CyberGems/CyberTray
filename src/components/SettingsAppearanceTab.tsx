@@ -277,7 +277,7 @@ export default function SettingsAppearanceTab({
 
                         {/* Custom Background Image selection */}
                         <div className="border-t border-slate-900 pt-3">
-                          <h5 className="font-cyber font-bold text-white text-[10px] tracking-wider uppercase mb-1">{translate('app_bg_custom')}</h5>
+                          <h5 className="font-cyber font-bold text-white text-[10px] tracking-wider mb-1">{translate('app_bg_custom')}</h5>
                           <p className="text-xs text-slate-500 mb-2">{translate('app_bg_custom_desc')}</p>
                           
                           <div className="flex gap-2">

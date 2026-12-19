@@ -65,7 +65,7 @@ export default function SettingsGeneralTab({
                 key={option.value}
                 onClick={() => handleChangeLanguage(option.value)}
                 aria-pressed={active}
-                className={`px-4 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold uppercase cursor-pointer ${active ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
+                className={`px-4 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold cursor-pointer ${active ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
               >
                 {option.label}
               </button>
