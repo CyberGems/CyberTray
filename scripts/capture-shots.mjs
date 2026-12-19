@@ -569,6 +569,25 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
     }
     await capture(page, outDir, `wiki-shelf-folders-${lang}.png`, { lang, view: 'wiki-folders' }, manifest);
 
+    // 1b. Keyboard shortcuts sheet, opened from its real Ctrl+/ shortcut.
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '/', ctrlKey: true, bubbles: true, cancelable: true }),
+      );
+    });
+    const shortcutsSheet = page.locator('[data-shortcuts-sheet-overlay]');
+    await shortcutsSheet.waitFor({ state: 'visible', timeout: 8000 });
+    const shortcutsTitle = lang === 'es' ? 'Atajos de teclado' : 'Keyboard shortcuts';
+    const sheetTitle = shortcutsSheet.locator('h2').first();
+    await assertContent(page, sheetTitle, shortcutsTitle);
+    const sheetGroups = await shortcutsSheet.locator('section').count();
+    if (sheetGroups < 5) {
+      throw new Error(`Capture assertion failed: the shortcuts sheet shows ${sheetGroups} groups.`);
+    }
+    await capture(page, outDir, `wiki-shortcuts-modal-${lang}.png`, { lang, view: 'wiki-shortcuts-modal' }, manifest);
+    await page.keyboard.press('Escape');
+    await shortcutsSheet.waitFor({ state: 'hidden', timeout: 5000 });
+
     // 2. Corner hotspots section inside Settings (General tab).
     const settingsBtn = page.locator('button[aria-expanded]:has(svg.lucide-settings)').first();
     if ((await settingsBtn.getAttribute('aria-expanded')) !== 'true') await settingsBtn.click();
