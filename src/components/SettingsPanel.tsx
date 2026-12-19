@@ -319,7 +319,7 @@ export default function SettingsPanel({
                         role="tab"
                         aria-selected={settingsTab === id}
                         aria-label={label}
-                        className={`flex items-center justify-center sm:justify-start gap-2.5 px-2 sm:px-4 py-3.5 text-[11px] font-cyber font-bold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
+                        className={`flex items-center justify-center sm:justify-start gap-2.5 px-2 sm:px-4 py-3.5 text-[12px] font-cyber font-semibold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
                           settingsTab === id
                             ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
                             : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.01]'
@@ -350,7 +350,7 @@ export default function SettingsPanel({
 
                   <button
                     onClick={() => { setShowSettings(false); playCyberBeep(); }}
-                    className="w-full py-2.5 rounded-xl text-[11px] font-cyber font-bold tracking-widest text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 rounded-xl text-[12px] font-cyber font-semibold tracking-wide text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span className="hidden sm:inline">{translate('close_btn')}</span>
                     <kbd className="hidden sm:inline-block text-[9px] font-mono font-bold leading-none px-1.5 py-1 rounded border border-white/10 bg-white/5 text-slate-400">Esc</kbd>
