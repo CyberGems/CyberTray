@@ -43,8 +43,8 @@ export function SectionHead({
     <div className="flex items-start gap-2 mb-3">
       <Icon className="w-4 h-4 text-slate-500 mt-px shrink-0" />
       <div className="min-w-0">
-        <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{title}</h4>
-        {desc && <p className="text-xs text-slate-400 mt-1">{desc}</p>}
+        <h4 className="text-xs font-cyber font-bold text-slate-400 uppercase tracking-widest">{title}</h4>
+        {desc && <p className="text-[11.5px] text-slate-400 mt-1">{desc}</p>}
       </div>
     </div>
   );
@@ -77,8 +77,8 @@ export function ToggleCard({
       <div className="flex items-start gap-3">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0 flex-1">
-          <h5 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight">{title}</h5>
-          <p className="text-xs text-slate-400 mt-1 leading-snug">{desc}</p>
+          <h5 className="text-[13px] font-cyber font-bold text-slate-300 tracking-wide leading-tight">{title}</h5>
+          <p className="text-[11.5px] text-slate-400 mt-1 leading-snug">{desc}</p>
         </div>
         <Toggle on={on} onClick={onClick} colorClass={t.toggle} ringClass={t.ring} ariaLabel={title} className="mt-0.5" />
       </div>
@@ -141,8 +141,8 @@ export function ActionRow({
       <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0">
-          <h4 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight">{title}</h4>
-          <p className="text-xs text-slate-400 mt-1 leading-relaxed">{desc}</p>
+          <h4 className="text-[13px] font-cyber font-bold text-slate-300 tracking-wide leading-tight">{title}</h4>
+          <p className="text-[11.5px] text-slate-400 mt-1 leading-relaxed">{desc}</p>
         </div>
       </div>
       {children}

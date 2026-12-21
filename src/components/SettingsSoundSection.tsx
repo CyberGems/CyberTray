@@ -36,7 +36,7 @@ export default function SettingsSoundSection({
                     >
                       {config.soundEnabled !== false && (
                         <div className="border-t border-white/5 pt-3 space-y-2">
-                          <h5 className="font-cyber font-bold text-white text-xs tracking-wider">{translate('settings_sound_launch_path')}</h5>
+                          <h5 className="font-cyber font-bold text-white text-[13px] tracking-wider">{translate('settings_sound_launch_path')}</h5>
                           <p className="text-xs text-slate-400">{translate('settings_sound_launch_path_desc')}</p>
                           <div className="flex flex-nowrap items-center gap-2 min-w-0">
                             <input
