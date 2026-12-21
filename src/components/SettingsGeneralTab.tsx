@@ -57,7 +57,7 @@ export default function SettingsGeneralTab({
       {!languageHidden && (
       <div data-settings-search-unit="general.language" className="bg-black/40 p-4 rounded-xl border border-white/5">
         <SectionHead icon={Globe} title={translate('general_language')} desc={translate('general_language_desc')} />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {LANGUAGE_OPTIONS.map((option) => {
             const active = getLocale() === option.value;
             return (
@@ -65,7 +65,7 @@ export default function SettingsGeneralTab({
                 key={option.value}
                 onClick={() => handleChangeLanguage(option.value)}
                 aria-pressed={active}
-                className={`px-4 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold cursor-pointer ${active ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
+                className={`px-2.5 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold cursor-pointer ${active ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
               >
                 {option.label}
               </button>

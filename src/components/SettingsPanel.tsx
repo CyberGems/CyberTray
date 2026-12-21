@@ -286,7 +286,7 @@ export default function SettingsPanel({
                         data-focus-ring="none"
                         autoComplete="off"
                         spellCheck={false}
-                        className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-[11px] font-sans tracking-wide text-white placeholder:text-slate-500 caret-[var(--neon-glow-color)] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+                        className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-xs font-sans tracking-wide text-white placeholder:text-slate-500 caret-[var(--neon-glow-color)] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
                       />
                       {searchQuery && (
                         <button
@@ -362,7 +362,7 @@ export default function SettingsPanel({
               <SettingsSearchProvider active={searchActive} matchedIds={matchedIds}>
                 <div ref={settingsContentRef} role={searchActive ? undefined : 'tabpanel'} className="p-4 sm:p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8">
                   {searchActive && (
-                    <p role="status" aria-live="polite" aria-atomic="true" className="text-[11px] text-slate-400">
+                    <p role="status" aria-live="polite" aria-atomic="true" className="text-[11.5px] text-slate-400">
                       {resultCount > 0
                         ? translatePlural('settings_search_results', resultCount)
                         : translate('settings_search_no_results')}
