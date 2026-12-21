@@ -79,7 +79,7 @@ export default function SettingsWatcherSection({
                                 <Timer className="w-4 h-4 text-slate-400 shrink-0" />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm text-slate-200">{translate('watcher_prompt_seconds')}</p>
-                                  <p className="text-[11px] text-slate-500">{translate('watcher_prompt_seconds_desc')}</p>
+                                  <p className="text-[11.5px] text-slate-500">{translate('watcher_prompt_seconds_desc')}</p>
                                 </div>
                                 <input
                                   type="range"
@@ -95,7 +95,7 @@ export default function SettingsWatcherSection({
                                   {config.watcherPromptSeconds ?? DEFAULT_WATCHER_PROMPT_SECONDS}s
                                 </span>
                               </div>
-                              <p className="px-1 text-[11px] text-slate-500 leading-relaxed">
+                              <p className="px-1 text-[11.5px] text-slate-500 leading-relaxed">
                                 {translate('watcher_restart_note')}
                               </p>
                             </>
