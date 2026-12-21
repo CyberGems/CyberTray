@@ -245,7 +245,7 @@ export default function SettingsAppearanceTab({
                                   : 'hover:scale-[1.01]'
                               }`}
                             >
-                              <span className={`text-[9px] font-cyber font-extrabold tracking-widest group-hover:text-[var(--neon-glow-color)] transition-colors ${surfaceTheme === 'light' ? 'text-slate-700' : 'text-white'}`}>{gradient.name}</span>
+                              <span className={`text-[10px] font-cyber font-extrabold tracking-widest group-hover:text-[var(--neon-glow-color)] transition-colors ${surfaceTheme === 'light' ? 'text-slate-700' : 'text-white'}`}>{gradient.name}</span>
                             </button>
                           ))}
                         </div>
@@ -299,7 +299,7 @@ export default function SettingsAppearanceTab({
                             </button>
                             <button
                               onClick={handleApplyCustomBg}
-                              className="px-4.5 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-slate-950 font-cyber font-bold tracking-widest text-[9.5px] rounded-lg border border-[var(--neon-glow-border)] transition-all cursor-pointer"
+                              className="px-4.5 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-slate-950 font-cyber font-bold tracking-widest text-[10px] rounded-lg border border-[var(--neon-glow-border)] transition-all cursor-pointer"
                             >
                               {translate('app_bg_apply')}
                             </button>

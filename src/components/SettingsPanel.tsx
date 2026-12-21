@@ -248,7 +248,7 @@ export default function SettingsPanel({
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: '100%', opacity: 0.9 }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed right-0 top-0 bottom-0 w-[700px] max-w-[100vw] z-50 bg-[#070b13]/95 backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-2xl flex flex-col select-none overflow-hidden font-sans"
+              className="fixed right-0 top-0 bottom-0 w-[840px] max-w-[100vw] z-50 bg-[#070b13]/95 backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-2xl flex flex-col select-none overflow-hidden font-sans"
             >
               {/* Cabecera: mismo patrón que CyberLauncher */}
               <div className="px-6 py-4 border-b border-[var(--neon-glow-border)] flex items-center justify-between shrink-0">
@@ -319,7 +319,7 @@ export default function SettingsPanel({
                         role="tab"
                         aria-selected={settingsTab === id}
                         aria-label={label}
-                        className={`flex items-center justify-center sm:justify-start gap-2.5 px-2 sm:px-4 py-3.5 text-[13px] font-cyber font-semibold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
+                        className={`flex items-center justify-center sm:justify-start gap-2.5 px-2 sm:px-4 py-3.5 text-[14px] font-cyber font-semibold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
                           settingsTab === id
                             ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
                             : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.01]'
@@ -353,7 +353,7 @@ export default function SettingsPanel({
                     className="w-full py-2.5 rounded-xl text-[13px] font-cyber font-semibold tracking-wide text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span className="hidden sm:inline">{translate('close_btn')}</span>
-                    <kbd className="hidden sm:inline-block text-[9px] font-mono font-bold leading-none px-1.5 py-1 rounded border border-white/10 bg-white/5 text-slate-400">Esc</kbd>
+                    <kbd className="hidden sm:inline-block text-[10px] font-mono font-bold leading-none px-1.5 py-1 rounded border border-white/10 bg-white/5 text-slate-400">Esc</kbd>
                   </button>
                 </div>
               </div>
