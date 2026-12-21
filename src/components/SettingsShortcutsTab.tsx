@@ -45,7 +45,7 @@ export default function SettingsShortcutsTab({
                   <div className="space-y-8 text-xs">
                     {!importHidden && (
                     <div className="space-y-3">
-                      <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
+                      <h4 className="text-[13px] font-cyber font-bold text-slate-400 uppercase tracking-widest drop-shadow-sm flex items-center gap-2">
                         <Download className="w-4 h-4 text-cyan-400" />
                         {translate('import_section')}
                       </h4>
@@ -78,7 +78,7 @@ export default function SettingsShortcutsTab({
 
                     {!backupHidden && (
                     <div className="space-y-3">
-                      <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
+                      <h4 className="text-[13px] font-cyber font-bold text-slate-400 uppercase tracking-widest drop-shadow-sm flex items-center gap-2">
                         <FileJson className="w-4 h-4 text-emerald-400" />
                         {translate('backup_section_backup')}
                       </h4>
@@ -119,7 +119,7 @@ export default function SettingsShortcutsTab({
 
                     {!storageHidden && (
                     <div className="space-y-3 pt-2">
-                      <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
+                      <h4 className="text-[13px] font-cyber font-bold text-slate-400 uppercase tracking-widest drop-shadow-sm flex items-center gap-2">
                         <FolderOpen className="w-4 h-4 text-cyan-400" />
                         {translate('backup_section_storage')}
                       </h4>

@@ -117,7 +117,7 @@ export default function SettingsAppearanceTab({
                       {!iconSizeHidden && (
                       <div data-settings-search-unit="appearance.iconSize">
                         <div className="flex justify-between items-center mb-2">
-                          <h5 className="font-cyber font-bold text-slate-300 text-xs tracking-wider">{translate('app_icon_size')}</h5>
+                          <h5 className="font-cyber font-bold text-slate-300 text-[13px] tracking-wider">{translate('app_icon_size')}</h5>
                           <span className="text-xs font-mono text-[var(--neon-glow-color)]">{config.iconSize}px</span>
                         </div>
                         <input
@@ -134,7 +134,7 @@ export default function SettingsAppearanceTab({
 
                       {!viewModeHidden && (
                       <div data-settings-search-unit="appearance.viewMode" className={iconSizeHidden ? '' : 'pt-2 border-t border-slate-900'}>
-                        <h5 className="font-cyber font-bold text-slate-300 text-xs tracking-wider mb-2">{translate('app_view_mode')}</h5>
+                        <h5 className="font-cyber font-bold text-slate-300 text-[13px] tracking-wider mb-2">{translate('app_view_mode')}</h5>
                         <div className="grid grid-cols-2 gap-2">
                           <button
                             type="button"
@@ -168,7 +168,7 @@ export default function SettingsAppearanceTab({
 
                       {!sortOrderHidden && (
                       <div data-settings-search-unit="appearance.sortOrder" className={iconSizeHidden && viewModeHidden ? '' : 'pt-2 border-t border-slate-900'}>
-                        <h5 className="font-cyber font-bold text-slate-300 text-xs tracking-wider mb-2">{translate('app_sort_order')}</h5>
+                        <h5 className="font-cyber font-bold text-slate-300 text-[13px] tracking-wider mb-2">{translate('app_sort_order')}</h5>
                         <div className="flex flex-col gap-1">
                           {([
                             ['alpha', 'sort_alpha'],
@@ -315,7 +315,7 @@ export default function SettingsAppearanceTab({
                         {config.bgType === 'image' && !opacityHidden && (
                           <div data-settings-search-unit="appearance.opacity">
                             <div className="flex justify-between items-center mb-1">
-                              <h5 className="font-cyber font-bold text-white text-xs tracking-wider">{translate('app_opacity')}</h5>
+                              <h5 className="font-cyber font-bold text-white text-[13px] tracking-wider">{translate('app_opacity')}</h5>
                               <span className="text-[var(--neon-glow-color)] font-bold">{config.opacity}%</span>
                             </div>
                             <p className="text-xs text-slate-500 mb-2">{translate('app_opacity_desc')}</p>
@@ -334,7 +334,7 @@ export default function SettingsAppearanceTab({
                         {!blurHidden && (
                         <div data-settings-search-unit="appearance.blur" className={config.bgType === 'image' && !opacityHidden ? "border-t border-slate-900 pt-3" : ""}>
                           <div className="flex justify-between items-center mb-1">
-                            <h5 className="font-cyber font-bold text-white text-xs tracking-wider">{translate('app_blur')}</h5>
+                            <h5 className="font-cyber font-bold text-white text-[13px] tracking-wider">{translate('app_blur')}</h5>
                             <span className="text-[var(--neon-glow-color)] font-bold">{config.blurLevel}px</span>
                           </div>
                           <p className="text-xs text-slate-500 mb-2">{translate('app_blur_desc')}</p>

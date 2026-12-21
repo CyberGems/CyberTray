@@ -32,7 +32,7 @@ export default function SettingsHotspotsSection({
 
   return (
                     <div data-settings-search-unit="general.hotspots" className="space-y-4">
-                      <h4 className="text-xs font-cyber font-bold text-slate-400 tracking-widest drop-shadow-sm flex items-center gap-2">
+                      <h4 className="text-[13px] font-cyber font-bold text-slate-400 uppercase tracking-widest drop-shadow-sm flex items-center gap-2">
                         <MousePointer2 className="w-4 h-4 text-[var(--neon-glow-color)]" />
                         {translate('general_hotspots')}
                       </h4>
