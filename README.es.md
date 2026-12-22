@@ -84,13 +84,17 @@ La barra de tareas se queda sin sitio, el menú Inicio tarda tres clics y los ar
 
 *Estante de accesos con carpetas por color, tiles de muestra CyberGems, búsqueda en vivo y barra inferior de telemetría.*
 
+![Ajustes de Apariencia de CyberTray con la tarjeta unificada de Tema de la interfaz, tres vistas previas de tema y diez muestras de acento](docs/screenshots/appearance-es.png)
+
+*Tarjeta de Apariencia unificada con vistas previas de tema y diez muestras de acento solo de color en la superficie Predeterminada.*
+
 ![Menú en la bandeja del sistema de CyberTray con interruptor rápido del estante, submenú de accesos recientes, ajustes y ayuda](docs/screenshots/tray-menu-es.png)
 
 *Menú de bandeja personalizado con indicador de visibilidad, insignia de atajo y panel flotante de accesos recientes.*
 
 Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cybertray#capturas).
 
-Los assets de la galería se regeneran desde la build en ejecución con `npm run shots`: el modo por defecto captura el onboarding, Ajustes → Apariencia y el estante por idioma y tema (el estante se siembra con datos de muestra CyberGems justo después de la captura del onboarding), y `--seed --webp <dir>` produce las parejas del sitio en WebP sin pérdida a 1920x1043 para la ventana principal y 954x773 para el menú de bandeja.
+Los assets de la galería se regeneran desde la build en ejecución con `npm run shots`: el modo por defecto captura el onboarding, Ajustes → Apariencia y el estante por idioma y tema (el estante se siembra con datos de muestra CyberGems justo después de la captura del onboarding), y `--seed --webp <dir>` produce las parejas del sitio en WebP sin pérdida a 1920x1043 para la ventana principal y el panel de Apariencia y 954x773 para el menú de bandeja.
 
 ---
 

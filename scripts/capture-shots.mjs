@@ -24,7 +24,8 @@ const THEMES = ['cyan', 'blue', 'violet', 'pink', 'rose', 'red', 'coral', 'amber
  * throwaway profile with CyberGems-branded sample data (a nested folder tree,
  * a full grid of shortcuts and original vector icons) over the maintainer's own
  * visual settings, then expands the folders sidebar and captures the dark,
- * Light and Gray main shots plus the tray menus in all three surfaces per language; `--webp <dir>` also
+ * Light and Gray main shots, the Appearance panel and the tray menus in all
+ * three surfaces per language; `--webp <dir>` also
  * writes the published WebP set into that directory. The default gallery mode seeds the
  * same profile after the onboarding capture, so theme shots show a rich shelf
  * instead of an empty placeholder state. `--wiki` captures the wiki context set
@@ -37,6 +38,7 @@ const WEBSITE_MAIN_SIZE = { width: 1536, height: 835 };
  * (763x618 DIP), published at 1.25x on a 125% capture machine. */
 export const WEBSITE_PUBLISH = {
   'main': { width: 1920, height: 1043 },
+  'appearance': { width: 1920, height: 1043 },
   'tray-menu': { width: 954, height: 773 },
 };
 
@@ -301,6 +303,7 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
     [`main-${lang}.png`, `main-${lang}.webp`, 'main'],
     [`main-light-${lang}.png`, `main-light-${lang}.webp`, 'main'],
     [`main-gray-${lang}.png`, `main-gray-${lang}.webp`, 'main'],
+    [`appearance-${lang}.png`, `appearance-${lang}.webp`, 'appearance'],
     [`tray-menu-${lang}.png`, `tray-menu-${lang}.webp`, 'tray-menu'],
     [`tray-menu-light-${lang}.png`, `tray-menu-light-${lang}.webp`, 'tray-menu'],
     [`tray-menu-gray-${lang}.png`, `tray-menu-gray-${lang}.webp`, 'tray-menu'],
@@ -493,6 +496,28 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     await capture(page, outDir, `main-gray-${lang}.png`, { lang, view: 'website-main-gray' }, manifest);
     await applyLiveSurface(page, 'default');
 
+    // Appearance picker: the shared card with the mini-window theme previews
+    // and all ten colour-only accent swatches.
+    await openSettingsAppearance(page);
+    const appearanceCard = page.locator('[data-appearance-card]');
+    const swatchCount = await page.locator('[data-tint-id]').count();
+    const themeCardCount = await page.locator('[data-theme-card]').count();
+    if (swatchCount !== 10 || themeCardCount !== 3) {
+      throw new Error(`Capture assertion failed: the appearance card shows ${themeCardCount} theme cards and ${swatchCount} accent swatches.`);
+    }
+    if (!(await appearanceCard.isVisible())) {
+      throw new Error('Capture assertion failed: the unified appearance card is not visible.');
+    }
+    const expectedTitle = lang === 'es' ? 'Tema de la interfaz' : 'Interface Theme';
+    if (!(await page.getByText(expectedTitle, { exact: true }).first().isVisible())) {
+      throw new Error('Capture assertion failed: the unified appearance card title is missing.');
+    }
+    await page.waitForTimeout(350);
+    await capture(page, outDir, `appearance-${lang}.png`, { lang, view: 'website-appearance' }, manifest);
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(300);
+
     const darkTrayPage = await captureTrayMenuScene(app, page, seed, lang, outDir, manifest, `tray-menu-${lang}.png`, 'website-tray-menu');
 
     // The tray menu follows the surface too, so the gallery carries its Light
@@ -591,7 +616,7 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
     // 2. Corner hotspots section inside Settings (General tab).
     const settingsBtn = page.locator('button[aria-expanded]:has(svg.lucide-settings)').first();
     if ((await settingsBtn.getAttribute('aria-expanded')) !== 'true') await settingsBtn.click();
-    const hotspotsTitle = lang === 'es' ? 'HOTSPOTS DE ESQUINA' : 'CORNER HOTSPOTS';
+    const hotspotsTitle = lang === 'es' ? 'Hotspots de esquina' : 'Corner hotspots';
     const hotspotsHeading = page.getByText(hotspotsTitle, { exact: true }).first();
     await assertContent(page, hotspotsHeading, hotspotsTitle);
     await hotspotsHeading.scrollIntoViewIfNeeded();
@@ -601,10 +626,10 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
     // 3. Appearance in Light: the surface switch plus the four Light variants of
     //    the built-in artwork, which no other scene shows. The surface goes back
     //    to the default afterwards so the tray scene keeps its dark canvas.
-    await page.getByRole('tab', { name: lang === 'es' ? 'APARIENCIA' : 'APPEARANCE' }).first().click();
+    await page.getByRole('tab', { name: lang === 'es' ? 'Apariencia' : 'Appearance' }).first().click();
     await page.waitForTimeout(300);
     const surfaceGroup = page
-      .getByRole('radiogroup', { name: lang === 'es' ? 'TEMA DE LA INTERFAZ' : 'INTERFACE THEME' })
+      .getByRole('radiogroup', { name: lang === 'es' ? 'Tema de la interfaz' : 'Interface Theme' })
       .first();
     const setSurface = async (label, expected) => {
       await surfaceGroup.getByRole('radio', { name: label, exact: true }).click();
@@ -629,9 +654,18 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
       throw new Error('Capture assertion failed: the preset grid is not showing the Light artwork.');
     }
     await page
-      .getByText(lang === 'es' ? 'IMÁGENES DE FONDO' : 'BACKGROUND IMAGES', { exact: true })
+      .getByText(lang === 'es' ? 'Imágenes de fondo' : 'Background images', { exact: true })
       .first()
       .scrollIntoViewIfNeeded();
+    // The wiki illustration documents the unified appearance card, so return
+    // the settings panel to the top and assert all ten swatches are present.
+    await page.locator('[role="dialog"] [role="tabpanel"]').evaluate((el) => { el.scrollTop = 0; });
+    await page.locator('[data-appearance-card]').scrollIntoViewIfNeeded();
+    const wikiSwatches = await page.locator('[data-tint-id]').count();
+    const wikiThemeCards = await page.locator('[data-theme-card]').count();
+    if (wikiSwatches !== 10 || wikiThemeCards !== 3) {
+      throw new Error(`Capture assertion failed: the appearance panel shows ${wikiThemeCards} theme cards and ${wikiSwatches} accent swatches.`);
+    }
     await page.waitForTimeout(350);
     await capture(page, outDir, `wiki-appearance-light-${lang}.png`, { lang, view: 'wiki-appearance' }, manifest);
     await setSurface('CyberTray', 'default');
@@ -741,9 +775,9 @@ async function openSettingsAppearance(page) {
   if ((await settingsBtn.getAttribute('aria-expanded')) !== 'true') {
     await settingsBtn.click();
   }
-  const activeTab = page.locator('button[aria-selected="true"]');
-  await activeTab.waitFor({ state: 'visible' });
-  await activeTab.locator('..').locator('button').nth(1).click();
+  await page.getByRole('tab').first().waitFor({ state: 'visible' });
+  await page.getByRole('tab').nth(1).click();
+  await page.locator('[data-appearance-card]').waitFor({ state: 'visible' });
   await page.locator('[data-tint-id]').first().waitFor({ state: 'visible' });
 }
 
