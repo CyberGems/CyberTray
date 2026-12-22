@@ -13,6 +13,7 @@ import { normalizeSurfaceTheme, type CyberTrayConfig } from '../src/lib/configDe
 import { resolveLanguage } from '../src/shared/languages';
 import {
   computeTrayPinTipBounds,
+  isPinTipOnboardingCompleted,
   pickTrayPinTipAnchor,
   shouldShowAutomaticPinTip,
   TRAY_PIN_TIP_HEIGHT,
@@ -110,11 +111,7 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
   }
 
   function isOnboardingCompleted(): boolean {
-    const config = ctx.getConfig();
-    return Boolean(
-      config.onboardingDone ||
-      (Array.isArray(config.shortcutsList) && config.shortcutsList.length > 0),
-    );
+    return isPinTipOnboardingCompleted(ctx.getConfig());
   }
 
   function showTrayPinTip(options: { automatic?: boolean } = {}): void {

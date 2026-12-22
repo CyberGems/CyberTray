@@ -7,6 +7,7 @@
  */
 import { normalizeBackupFolder, parseBackupHours, parseBackupKeep } from '../src/lib/backup';
 import type { CyberTrayConfig } from '../src/lib/configDefaults';
+import { isPinTipOnboardingCompleted } from './trayPinTip';
 
 export interface NormalizedBackupSettings {
   autoBackupEnabled: boolean;
@@ -84,6 +85,9 @@ export function computeConfigChangeEffects(previous: CyberTrayConfig, next: Cybe
       previous.watcherWatchDesktop !== next.watcherWatchDesktop ||
       previous.watcherWatchStartMenu !== next.watcherWatchStartMenu ||
       previous.watcherWatchStore !== next.watcherWatchStore,
-    schedulePinTip: !previous.onboardingDone && next.onboardingDone === true && !next.hasSeenTrayPinTip,
+    schedulePinTip:
+      !isPinTipOnboardingCompleted(previous) &&
+      isPinTipOnboardingCompleted(next) &&
+      !next.hasSeenTrayPinTip,
   };
 }
