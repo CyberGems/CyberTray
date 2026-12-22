@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, screen } from 'electron';
 import { UNCATEGORIZED_ID, type CyberFolder } from '../src/lib/appUtils';
+import { normalizeAccentTint } from '../src/lib/accentTints';
 import { normalizeSurfaceTheme, type CyberTrayConfig } from '../src/lib/configDefaults';
 import { limitWatcherItems, readWatcherSettings, watcherSourceFromId, type WatcherPromptState } from '../src/lib/desktopWatcher';
 import type { ScannedShortcut } from '../src/lib/shortcutImport';
@@ -90,7 +91,7 @@ export function createWatcherPromptWindow(ctx: WatcherPromptWindowContext) {
       folders: watcherPromptFolders(),
       defaultFolderId: UNCATEGORIZED_ID,
       surfaceTheme: normalizeSurfaceTheme(config.surfaceTheme),
-      theme: config.theme || 'cyan',
+      theme: normalizeAccentTint(config.theme),
     });
   }
 

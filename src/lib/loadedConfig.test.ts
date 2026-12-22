@@ -15,6 +15,12 @@ describe('normalizeLoadedConfig', () => {
     expect(applied.effectiveConfig.folderSchemaVersion).toBe(FOLDER_SCHEMA_VERSION);
   });
 
+  it('migra un identificador heredado de acento al canónico', () => {
+    expect(normalizeLoadedConfig({ theme: 'purple' })!.effectiveConfig.theme).toBe('violet');
+    expect(normalizeLoadedConfig({ theme: 'crimson' })!.effectiveConfig.theme).toBe('rose');
+    expect(normalizeLoadedConfig({ theme: 'emerald' })!.effectiveConfig.theme).toBe('green');
+  });
+
   it('no devuelve nada sin config', () => {
     expect(normalizeLoadedConfig(undefined)).toBeNull();
   });

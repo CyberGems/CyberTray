@@ -224,6 +224,33 @@ if (problems.length) {
 }
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
+// Appearance picker: one shared card with mini-window theme previews, ten
+// canonical colour-only tint swatches with shared tooltip and accessible name.
+const accentTintsSource = fs.readFileSync(path.resolve('src/lib/accentTints.ts'), 'utf8');
+const appearanceTabSource = fs.readFileSync(path.resolve('src/components/SettingsAppearanceTab.tsx'), 'utf8');
+const themePreviewSource = fs.readFileSync(path.resolve('src/components/ThemePreviewCard.tsx'), 'utf8');
+const mainCss = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
+const canonicalTints = ['cyan', 'blue', 'violet', 'pink', 'rose', 'red', 'coral', 'amber', 'green', 'silver'];
+if (!canonicalTints.every(id => accentTintsSource.includes(`'${id}'`)) ||
+    !accentTintsSource.includes("purple: 'violet'") ||
+    !accentTintsSource.includes("crimson: 'rose'") ||
+    !accentTintsSource.includes("emerald: 'green'") ||
+    !appearanceTabSource.includes('data-appearance-card') ||
+    !appearanceTabSource.includes('data-settings-search-unit="appearance.surface"') ||
+    !appearanceTabSource.includes('data-settings-search-unit="appearance.accent"') ||
+    !appearanceTabSource.includes('ThemePreviewCard') ||
+    !appearanceTabSource.includes('role="radiogroup"') ||
+    !appearanceTabSource.includes('role="radio"') ||
+    !appearanceTabSource.includes('data-tint-id={tint.id}') ||
+    !appearanceTabSource.includes('aria-label={label}') ||
+    !themePreviewSource.includes('data-preview-accent={accent}') ||
+    !themePreviewSource.includes('aria-checked={selected}') ||
+    !canonicalTints.every(id => mainCss.includes(`.theme-${id} `))) {
+  console.error('SMOKE FAIL CyberTray unified appearance picker missing');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberTray unified appearance picker');
+
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 
 // Static layer of the Keyboard Everywhere pilot: documented shortcut

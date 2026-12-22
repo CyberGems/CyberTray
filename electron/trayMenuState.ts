@@ -8,6 +8,7 @@
  * tests/tray-menu-state.test.ts.
  */
 
+import { normalizeAccentTint } from '../src/lib/accentTints';
 import { normalizeSurfaceTheme } from '../src/lib/configDefaults';
 
 /** A tray candidate counts as "under the cursor" within this radius. */
@@ -113,7 +114,7 @@ export interface TrayMenuStateInput<TItem> {
   resetView: boolean;
   /** Surface theme id ('default' | 'gray' | 'light'), normalized on build. */
   surfaceTheme: string;
-  /** Accent tint id (cyan, purple, amber, crimson, emerald, silver). */
+  /** Accent tint id (canonical suite order; legacy aliases normalize on build). */
   theme: string;
 }
 
@@ -157,6 +158,6 @@ export function buildTrayMenuStatePayload<TItem>(input: TrayMenuStateInput<TItem
     verticalAlign: input.verticalAlign,
     resetView: input.resetView,
     surfaceTheme: normalizeSurfaceTheme(input.surfaceTheme),
-    theme: input.theme || 'cyan',
+    theme: normalizeAccentTint(input.theme),
   };
 }

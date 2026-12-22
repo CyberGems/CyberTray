@@ -14,7 +14,7 @@ const LANG_LABELS = {
   it: 'Italiano',
   pt: 'Português (Brasil)',
 };
-const THEMES = ['cyan', 'purple', 'amber', 'crimson', 'emerald', 'silver'];
+const THEMES = ['cyan', 'blue', 'violet', 'pink', 'rose', 'red', 'coral', 'amber', 'green', 'silver'];
 
 /**
  * Website gallery composition (SUITE-CAPTURES + the _Website screenshots log):
@@ -604,10 +604,10 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
     await page.getByRole('tab', { name: lang === 'es' ? 'APARIENCIA' : 'APPEARANCE' }).first().click();
     await page.waitForTimeout(300);
     const surfaceGroup = page
-      .getByRole('group', { name: lang === 'es' ? 'TEMA DE SUPERFICIE' : 'SURFACE THEME' })
+      .getByRole('radiogroup', { name: lang === 'es' ? 'TEMA DE LA INTERFAZ' : 'INTERFACE THEME' })
       .first();
     const setSurface = async (label, expected) => {
-      await surfaceGroup.getByRole('button', { name: label, exact: true }).click();
+      await surfaceGroup.getByRole('radio', { name: label, exact: true }).click();
       await page.waitForTimeout(250);
       const applied = await page.evaluate(
         (value) => document.querySelector('[data-surface]')?.getAttribute('data-surface') === value,
@@ -634,7 +634,7 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
       .scrollIntoViewIfNeeded();
     await page.waitForTimeout(350);
     await capture(page, outDir, `wiki-appearance-light-${lang}.png`, { lang, view: 'wiki-appearance' }, manifest);
-    await setSurface(lang === 'es' ? 'Predeterminado' : 'Default', 'default');
+    await setSurface('CyberTray', 'default');
 
     await page.keyboard.press('Escape');
     await page.locator('button[aria-selected="true"]').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
@@ -652,7 +652,7 @@ function parseArgs(argv) {
   const opts = {
     out: 'test-results/shots',
     langs: ['en', 'es'],
-    themes: ['cyan', 'purple', 'emerald'],
+    themes: ['cyan', 'violet', 'green'],
     seed: false,
     wiki: false,
     webp: null,
@@ -744,7 +744,7 @@ async function openSettingsAppearance(page) {
   const activeTab = page.locator('button[aria-selected="true"]');
   await activeTab.waitFor({ state: 'visible' });
   await activeTab.locator('..').locator('button').nth(1).click();
-  await page.locator('.grid.grid-cols-2.sm\\:grid-cols-3 button').first().waitFor({ state: 'visible' });
+  await page.locator('[data-tint-id]').first().waitFor({ state: 'visible' });
 }
 
 async function captureLang(lang, opts, outDir, manifest) {
@@ -797,7 +797,7 @@ async function captureLang(lang, opts, outDir, manifest) {
     for (const theme of opts.themes) {
       const themeIndex = THEMES.indexOf(theme);
       await openSettingsAppearance(page);
-      await page.locator('.grid.grid-cols-2.sm\\:grid-cols-3 button').nth(themeIndex).click();
+      await page.locator('[data-tint-id]').nth(themeIndex).click();
       await page.waitForTimeout(250);
 
       if (theme === opts.themes[0]) {
