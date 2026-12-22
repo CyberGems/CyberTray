@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clampPinTipHeight,
   computeTrayPinTipBounds,
+  pickTrayPinTipAnchor,
   resolvePinTipHeight,
   shouldRememberDismissal,
   shouldShowAutomaticPinTip,
@@ -70,5 +71,18 @@ describe('computeTrayPinTipBounds', () => {
     const bounds = computeTrayPinTipBounds(work, 5000);
     expect(bounds.height).toBe(1040 - 24);
     expect(bounds.y).toBe(1040 - bounds.height - 12);
+  });
+});
+describe('pickTrayPinTipAnchor', () => {
+  it('uses the center of a real tray icon rect', () => {
+    expect(pickTrayPinTipAnchor({ x: 1800, y: 1040, width: 24, height: 40 }, { x: 10, y: 10 }))
+      .toEqual({ x: 1812, y: 1060 });
+  });
+
+  it('falls back to the cursor when the tray rect is empty or missing', () => {
+    expect(pickTrayPinTipAnchor({ x: 0, y: 0, width: 0, height: 0 }, { x: 500, y: 600 }))
+      .toEqual({ x: 500, y: 600 });
+    expect(pickTrayPinTipAnchor(null, { x: 500, y: 600 })).toEqual({ x: 500, y: 600 });
+    expect(pickTrayPinTipAnchor(undefined, undefined)).toBeNull();
   });
 });
