@@ -340,9 +340,16 @@ export default function SettingsPanel({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.2 }}
-                        className="flex items-center justify-center gap-1.5 py-1.5 text-[10px] font-cyber font-bold tracking-widest text-emerald-400"
+                        className="flex items-center justify-center gap-1.5 py-1.5 text-[10px] font-cyber font-bold tracking-widest"
+                        style={{ color: 'var(--neon-glow-color)' }}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{
+                            backgroundColor: 'var(--neon-glow-color)',
+                            boxShadow: '0 0 6px var(--neon-glow-color)',
+                          }}
+                        />
                         <span className="hidden sm:inline">{translate('settings_saved')}</span>
                       </motion.div>
                     )}
