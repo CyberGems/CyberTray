@@ -13,7 +13,7 @@ import { WEBSITE_PUBLISH as P } from './capture-shots.mjs'
  */
 
 const SLUG = 'cybertray'
-const DIMS = { main: P['main'], 'tray-menu': P['tray-menu'] }
+const DIMS = { main: P['main'], appearance: P['appearance'], 'tray-menu': P['tray-menu'] }
 const LOG_URL = 'https://raw.githubusercontent.com/CyberGems/CyberGems.github.io/main/docs/screenshots-log.md'
 
 function parseArgs(argv) {
