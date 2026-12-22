@@ -13,9 +13,11 @@ import { normalizeSurfaceTheme, type CyberTrayConfig } from '../src/lib/configDe
 import { resolveLanguage } from '../src/shared/languages';
 import {
   computeTrayPinTipBounds,
+  pickTrayPinTipAnchor,
   shouldShowAutomaticPinTip,
   TRAY_PIN_TIP_HEIGHT,
   TRAY_PIN_TIP_WIDTH,
+  type Rect,
   type TrayPinTipState,
 } from './trayPinTip';
 import { lockNavigation } from './windowSecurity';
@@ -25,6 +27,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export interface TrayPinTipWindowContext {
   getConfig(): CyberTrayConfig;
+  getTrayBounds?: () => Rect | null;
 }
 
 export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
@@ -46,10 +49,25 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
     return candidates[0];
   }
 
-  // La geometría del aviso vive en trayPinTip (pura y testeable); aquí solo se
-  // resuelve el área de trabajo del display primario.
+  // Geometry lives in trayPinTip (pure and testable); here we resolve the work
+  // area of the display that owns the tray icon, falling back to the cursor
+  // and finally to the primary display.
+  function trayPinTipWorkArea() {
+    let trayBounds: Rect | null = null;
+    try { trayBounds = ctx.getTrayBounds?.() ?? null; } catch { trayBounds = null; }
+    let cursor: { x: number; y: number } | null = null;
+    try { cursor = screen.getCursorScreenPoint(); } catch { cursor = null; }
+    const anchor = pickTrayPinTipAnchor(trayBounds, cursor);
+    try {
+      const display = anchor ? screen.getDisplayNearestPoint(anchor) : screen.getPrimaryDisplay();
+      return display.workArea;
+    } catch {
+      return screen.getPrimaryDisplay().workArea;
+    }
+  }
+
   function trayPinTipBounds(height = TRAY_PIN_TIP_HEIGHT) {
-    return computeTrayPinTipBounds(screen.getPrimaryDisplay().workArea, height);
+    return computeTrayPinTipBounds(trayPinTipWorkArea(), height);
   }
 
   function ensureTrayPinTipWindow(): BrowserWindow {

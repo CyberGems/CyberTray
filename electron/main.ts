@@ -279,7 +279,10 @@ if (process.env.CYBERTRAY_SHOTS_HOOK === '1') {
 // El aviso del vigilante y el pin tip de la bandeja viven en sus propios
 // módulos de ventana; solo comparten la config viva de main.ts.
 const watcherPromptWindow = createWatcherPromptWindow({ getConfig: () => config });
-const trayPinTipWindow = createTrayPinTipWindow({ getConfig: () => config });
+const trayPinTipWindow = createTrayPinTipWindow({
+  getConfig: () => config,
+  getTrayBounds: () => (tray && !tray.isDestroyed() ? tray.getBounds() : null),
+});
 
 const showWatcherPrompt = watcherPromptWindow.show;
 const hideWatcherPrompt = watcherPromptWindow.hide;

@@ -49,6 +49,20 @@ export function clampPinTipHeight(height: number, workAreaHeight: number): numbe
   return Math.min(Math.max(rounded, TRAY_PIN_TIP_MIN_HEIGHT), max);
 }
 
+/** Center of the tray icon, or the cursor when the tray rect is unavailable. */
+export function pickTrayPinTipAnchor(
+  trayBounds: Rect | null | undefined,
+  cursor: { x: number; y: number } | null | undefined,
+): { x: number; y: number } | null {
+  if (trayBounds && (trayBounds.width > 0 || trayBounds.height > 0)) {
+    return { x: trayBounds.x + trayBounds.width / 2, y: trayBounds.y + trayBounds.height / 2 };
+  }
+  if (cursor && Number.isFinite(cursor.x) && Number.isFinite(cursor.y)) {
+    return { x: cursor.x, y: cursor.y };
+  }
+  return null;
+}
+
 /** Bottom-right of the work area, above the tray corner the tip points at. */
 export function computeTrayPinTipBounds(workArea: Rect, height = TRAY_PIN_TIP_HEIGHT): Rect {
   const clampedH = clampPinTipHeight(height, workArea.height);
