@@ -28,6 +28,15 @@ export function shouldShowAutomaticPinTip(
   return !hasSeenTrayPinTip && onboardingCompleted;
 }
 
+/**
+ * Onboarding is completed only when the explicit flag says so. A populated
+ * shortcut list does not prove it: an import during onboarding or a legacy
+ * profile can carry shortcuts while the flag is still false.
+ */
+export function isPinTipOnboardingCompleted(config: { onboardingDone?: boolean }): boolean {
+  return config.onboardingDone === true;
+}
+
 /** "Do not show again" only applies to automatic tips, and only once. */
 export function shouldRememberDismissal(
   automatic: boolean,

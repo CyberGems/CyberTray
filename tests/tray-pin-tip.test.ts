@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clampPinTipHeight,
   computeTrayPinTipBounds,
+  isPinTipOnboardingCompleted,
   pickTrayPinTipAnchor,
   resolvePinTipHeight,
   shouldRememberDismissal,
@@ -19,8 +20,19 @@ describe('shouldShowAutomaticPinTip', () => {
   });
 });
 
-describe('shouldRememberDismissal', () => {
-  it('applies to automatic tips only, once', () => {
+describe('isPinTipOnboardingCompleted', () => {
+  it('requires the explicit onboarding flag, not a populated shortcut list', () => {
+    expect(isPinTipOnboardingCompleted({ onboardingDone: true })).toBe(true);
+    expect(isPinTipOnboardingCompleted({ onboardingDone: false })).toBe(false);
+    expect(isPinTipOnboardingCompleted({})).toBe(false);
+    expect(isPinTipOnboardingCompleted({
+      onboardingDone: false,
+      shortcutsList: [{ id: 1, hotkey: 'Ctrl+A', path: 'C:/a.exe' }],
+    } as { onboardingDone?: boolean })).toBe(false);
+  });
+});
+
+describe('shouldRememberDismissal', () => {  it('applies to automatic tips only, once', () => {
     expect(shouldRememberDismissal(true, true, false)).toBe(true);
     expect(shouldRememberDismissal(false, true, false)).toBe(false);
     expect(shouldRememberDismissal(true, 'true', false)).toBe(false);
