@@ -1,5 +1,10 @@
 :root {
   color-scheme: dark;
+  --brand-base: #11161f;
+  --brand-mid: #249bb3;
+  --brand-bright: #5fd4e8;
+  --brand-tab: #7bc6d4;
+  --brand-line: #e6e8ec;
   --accent: #22d3ee;
   --accent-rgb: 34, 211, 238;
   --accent-glow: rgba(34, 211, 238, 0.2);
@@ -84,6 +89,8 @@ html[data-theme="silver"] {
 /* Surface themes (suite standard). Accent tints stay orthogonal on Gray
    (select Silver for pure monochrome Gray); Light uses AA-darkened tints. */
 html[data-surface="gray"] {
+  --brand-base: #1c1c20;
+  --brand-line: #e2e2e6;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --text-main: #fafafa;
   --text-muted: #a1a1aa;
@@ -93,6 +100,11 @@ html[data-surface="gray"] {
 
 html[data-surface="light"] {
   color-scheme: light;
+  --brand-base: #1a2430;
+  --brand-mid: #1f8499;
+  --brand-bright: #1993ad;
+  --brand-tab: #5cb3c4;
+  --brand-line: #f0f3f7;
   --border-subtle: rgba(100, 116, 139, 0.18);
   --text-main: #1f2733;
   --text-muted: #475569;
@@ -221,13 +233,9 @@ html, body {
 }
 
 .title-icon {
+  display: block;
   width: 22px;
   height: 22px;
-  /* No border-radius here: icon.png is a rounded square whose own corners
-     (≈15% of the side) are the silhouette. Any CSS radius larger than the
-     artwork clips into those corners and the icon looks cut off. The same
-     applies to the animated tiles and the drag chip below. */
-  object-fit: contain;
   flex: 0 0 auto;
 }
 

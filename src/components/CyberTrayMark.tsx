@@ -15,10 +15,10 @@ import type { ReactNode } from 'react';
  * existe para poder animar las piezas.
  */
 
-const RING_COLOR = '#70CCDD';
-const FACE_COLOR = '#0E1726';
-const TILE_COLOR = '#249BB3';
-const PLUS_COLOR = '#53EAFD';
+const RING_COLOR = 'var(--brand-tab, #7bc6d4)';
+const FACE_COLOR = 'var(--brand-base, #11161f)';
+const TILE_COLOR = 'var(--brand-mid, #249bb3)';
+const PLUS_COLOR = 'var(--brand-bright, #5fd4e8)';
 
 const TILE_RADIUS = 61.5;
 const TILE_SIZE = 264;

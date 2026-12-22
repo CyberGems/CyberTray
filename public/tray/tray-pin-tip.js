@@ -89,6 +89,17 @@ function measureAndResize() {
   });
 }
 
+function applyBrandPalette(palette) {
+  if (!palette || typeof palette !== 'object') return;
+  const rootStyle = document.documentElement.style;
+  for (const key of ['base', 'mid', 'bright', 'tab', 'line']) {
+    const value = palette[key];
+    if (typeof value === 'string' && value.trim()) {
+      rootStyle.setProperty(`--brand-${key}`, value);
+    }
+  }
+}
+
 function applyState(state = {}) {
   currentLang = I18N[state.lang] ? state.lang : 'en';
   isAutomatic = state.automatic !== false;
@@ -96,6 +107,7 @@ function applyState(state = {}) {
   document.documentElement.dataset.theme = accentThemes.includes(state.theme) ? state.theme : 'cyan';
   document.documentElement.dataset.surface = ['default', 'gray', 'light'].includes(state.surfaceTheme) ? state.surfaceTheme : 'default';
   document.documentElement.lang = currentLang;
+  applyBrandPalette(state.brandPalette);
 
   titleEl.textContent = t('title');
   bodyPrefixEl.textContent = t('bodyPrefix');

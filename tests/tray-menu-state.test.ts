@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { brandPaletteForSurface } from '../src/lib/accentTints';
 import {
   boundsClose,
   buildTrayMenuStatePayload,
@@ -137,6 +138,7 @@ describe('buildTrayMenuStatePayload', () => {
     expect(state.resetView).toBe(true);
     expect(state.surfaceTheme).toBe('light');
     expect(state.theme).toBe('violet');
+    expect(state.brandPalette).toEqual(brandPaletteForSurface('violet', 'light'));
     expect(state.recents).toEqual([
       { index: 0, name: 'Alpha', path: 'C:\\Apps\\Alpha.exe', title: 'C:\\Apps\\Alpha.exe', icon: 'data:image/png;base64,aa' },
       { index: 1, name: 'Store app', path: 'com.ms.aumid', title: 'Microsoft Store app', icon: '' },
@@ -161,6 +163,7 @@ describe('buildTrayMenuStatePayload', () => {
     });
     expect(state.surfaceTheme).toBe('default');
     expect(state.theme).toBe('cyan');
+    expect(state.brandPalette).toEqual(brandPaletteForSurface('cyan', 'default'));
     expect(state.recents.map((entry) => entry.index)).toEqual([0, 1]);
     expect(state.recents[0].name).toBe('');
     expect(state.recents[0].icon).toBe('');

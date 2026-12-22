@@ -1,6 +1,12 @@
 :root {
   color-scheme: dark;
-  --brand-accent: #22d3ee;
+  --brand-base: #11161f;
+  --brand-mid: #249bb3;
+  --brand-bright: #5fd4e8;
+  --brand-tab: #7bc6d4;
+  --brand-line: #e6e8ec;
+  --brand-wordmark-base: #ffffff;
+  --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--brand-wordmark-base));
   --accent: #22d3ee;
   --accent-rgb: 34, 211, 238;
   --accent-glow: rgba(34, 211, 238, 0.2);
@@ -96,6 +102,8 @@ html[data-theme="silver"] {
 /* Surface themes (suite standard). Accent tints stay orthogonal on Gray
    (select Silver for pure monochrome Gray); Light uses AA-darkened tints. */
 html[data-surface="gray"] {
+  --brand-base: #1c1c20;
+  --brand-line: #e2e2e6;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --text-main: #fafafa;
   --text-muted: #a1a1aa;
@@ -105,7 +113,13 @@ html[data-surface="gray"] {
 
 html[data-surface="light"] {
   color-scheme: light;
-  --brand-accent: #0e7490;
+  --brand-base: #1a2430;
+  --brand-mid: #1f8499;
+  --brand-bright: #1993ad;
+  --brand-tab: #5cb3c4;
+  --brand-line: #f0f3f7;
+  --brand-wordmark-base: #1f2733;
+  --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--brand-wordmark-base));
   --border-subtle: rgba(100, 116, 139, 0.18);
   --text-main: #1f2733;
   --text-muted: #475569;
@@ -376,34 +390,44 @@ html, body {
 }
 
 .head-logo {
+  display: block;
   width: 16px;
   height: 16px;
-  object-fit: contain;
   flex-shrink: 0;
-  filter: grayscale(0.5) opacity(0.75);
-  transition: filter 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+  opacity: 0.92;
+  transition: opacity 0.2s ease, transform 0.2s ease;
   pointer-events: none;
 }
 
 .head:hover .head-logo,
 .head:focus-visible .head-logo {
-  filter: none;
   opacity: 1;
   transform: scale(1.08);
 }
 
 .head-title {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.025em;
-  color: #94a3b8;
-  transition: color 0.18s ease;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
   pointer-events: none;
 }
 
-.head-title-accent {
-  color: var(--brand-accent);
-  transition: color 0.18s ease;
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+  color: var(--brand-wordmark-base, #ffffff);
+}
+
+.brand-wordmark__prefix {
+  font-weight: 550;
+  opacity: 0.8;
+}
+
+.brand-wordmark__suffix {
+  font-weight: 600;
+  color: var(--brand-wordmark-suffix);
 }
 
 .head-ver {
@@ -413,17 +437,6 @@ html, body {
   margin-left: 2px;
   transition: color 0.18s ease;
   pointer-events: none;
-}
-
-.head:hover .head-title,
-.head:focus-visible .head-title {
-  color: #ffffff;
-}
-
-.head:hover .head-title-accent,
-.head:focus-visible .head-title-accent {
-  color: #a5f3fc;
-  text-shadow: none;
 }
 
 .head:hover .head-ver,
@@ -848,12 +861,8 @@ html[data-surface="light"] [data-tooltip]::after {
   background: #1f2733;
   color: #f7f9fc;
 }
-html[data-surface="light"] .head:hover .head-title { color: #1f2733; }
-html[data-surface="light"] .head:hover .head-title-accent { color: var(--brand-accent); }
 html[data-surface="light"] .head:hover .head-ver { color: #475569; }
 /* Keyboard focus mirrors the hover styling, so it needs the same ink. */
-html[data-surface="light"] .head:focus-visible .head-title { color: #1f2733; }
-html[data-surface="light"] .head:focus-visible .head-title-accent { color: var(--brand-accent); }
 html[data-surface="light"] .head:focus-visible .head-ver { color: #475569; }
 /* Hover paints a pale accent wash on this surface, so the row keeps the dark
    ink instead of the white used on the dark cards. */

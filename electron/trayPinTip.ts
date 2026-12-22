@@ -4,6 +4,7 @@
  * work area. The BrowserWindow lifecycle stays in main.ts; everything here is
  * pure and unit-tested in tests/tray-pin-tip.test.ts.
  */
+import type { BrandIconPalette } from '../src/lib/accentTints';
 
 export const TRAY_PIN_TIP_HEIGHT = 360;
 export const TRAY_PIN_TIP_WIDTH = 380;
@@ -88,5 +89,6 @@ export interface TrayPinTipState {
   lang: string;
   theme: string;
   surfaceTheme: string;
+  brandPalette: BrandIconPalette;
   automatic: boolean;
 }
