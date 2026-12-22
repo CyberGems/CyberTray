@@ -648,7 +648,7 @@ function applyState(state) {
   document.documentElement.lang = (currentState && currentState.htmlLang) || active;
   const surfaces = ['default', 'gray', 'light'];
   document.documentElement.dataset.surface = currentState && surfaces.includes(currentState.surfaceTheme) ? currentState.surfaceTheme : 'default';
-  const accentThemes = ['cyan', 'purple', 'amber', 'crimson', 'emerald', 'silver'];
+  const accentThemes = ['cyan', 'blue', 'violet', 'pink', 'rose', 'red', 'coral', 'amber', 'green', 'silver'];
   document.documentElement.dataset.theme = currentState && accentThemes.includes(currentState.theme) ? currentState.theme : 'cyan';
   if (state && state.resetView) {
     cancelFlyoutTimers();

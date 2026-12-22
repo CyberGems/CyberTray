@@ -92,7 +92,7 @@ function measureAndResize() {
 function applyState(state = {}) {
   currentLang = I18N[state.lang] ? state.lang : 'en';
   isAutomatic = state.automatic !== false;
-  const accentThemes = ['cyan', 'purple', 'amber', 'crimson', 'emerald', 'silver'];
+  const accentThemes = ['cyan', 'blue', 'violet', 'pink', 'rose', 'red', 'coral', 'amber', 'green', 'silver'];
   document.documentElement.dataset.theme = accentThemes.includes(state.theme) ? state.theme : 'cyan';
   document.documentElement.dataset.surface = ['default', 'gray', 'light'].includes(state.surfaceTheme) ? state.surfaceTheme : 'default';
   document.documentElement.lang = currentLang;

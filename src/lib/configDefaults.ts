@@ -1,5 +1,6 @@
 import type { ImportSourceConfig } from './shortcutImport';
 import { DEFAULT_AUTO_BACKUP_HOURS, DEFAULT_AUTO_BACKUP_KEEP } from './backup';
+import { normalizeAccentTint } from './accentTints';
 import { DEFAULT_LANGUAGE, isSupportedLanguage, normalizeLanguage } from '../shared/languages';
 
 /**
@@ -216,7 +217,7 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
   setIfPresent('blurLevel', (v) => clampNumber(v, 0, 100, 20));
   setIfPresent('opacity', (v) => clampNumber(v, 10, 100, 85));
   setIfPresent('surfaceTheme', (v) => normalizeSurfaceTheme(v));
-  setIfPresent('theme', (v) => keepString(v, 32, 'cyan'));
+  setIfPresent('theme', (v) => normalizeAccentTint(v));
   // The solid background type was removed with the surface themes: stored
   // configs that still say 'solid' migrate to the gradient background.
   setIfPresent('bgType', (v) => (v === 'image' ? 'image' : 'gradient'));

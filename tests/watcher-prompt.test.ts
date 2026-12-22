@@ -89,7 +89,7 @@ describe('buildWatcherPromptStatePayload', () => {
       folders: [{ id: 'f1', name: 'Tools', color: '#fff' }],
       defaultFolderId: 'uncategorized',
       surfaceTheme: 'gray',
-      theme: 'emerald',
+      theme: 'green',
     });
   });
 });

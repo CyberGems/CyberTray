@@ -136,7 +136,7 @@ describe('buildTrayMenuStatePayload', () => {
     expect(state.verticalAlign).toBe('bottom');
     expect(state.resetView).toBe(true);
     expect(state.surfaceTheme).toBe('light');
-    expect(state.theme).toBe('purple');
+    expect(state.theme).toBe('violet');
     expect(state.recents).toEqual([
       { index: 0, name: 'Alpha', path: 'C:\\Apps\\Alpha.exe', title: 'C:\\Apps\\Alpha.exe', icon: 'data:image/png;base64,aa' },
       { index: 1, name: 'Store app', path: 'com.ms.aumid', title: 'Microsoft Store app', icon: '' },

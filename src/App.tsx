@@ -51,6 +51,7 @@ import { useAppSounds } from './lib/useAppSounds';
 import { lassoIntersects } from './lib/gridSelection';
 import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
 import { createDefaultConfig, normalizeSurfaceTheme, type CyberTrayConfig } from './lib/configDefaults';
+import { normalizeAccentTint } from './lib/accentTints';
 import { normalizeLoadedConfig } from './lib/loadedConfig';
 import { localResourceUrl, shortcutIconSrc } from './lib/iconSrc';
 import ShortcutGlyph from './components/ShortcutGlyph';
@@ -2133,7 +2134,7 @@ export default function App() {
   return (
     <div 
       data-surface={surfaceTheme}
-      className={`theme-${config.theme} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[#070b13] flex flex-col justify-between overflow-hidden shadow-2xl relative select-none`}
+      className={`theme-${normalizeAccentTint(config.theme)} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[#070b13] flex flex-col justify-between overflow-hidden shadow-2xl relative select-none`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onClick={handleBackgroundClick}
@@ -2909,6 +2910,8 @@ export default function App() {
           setShowSettings(false);
           setShowOnboarding(true);
         }}
+        showTooltip={showTooltip}
+        hideTooltip={hideTooltip}
       />
 
       <ImportSyncModal

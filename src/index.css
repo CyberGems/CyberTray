@@ -125,45 +125,69 @@
 :root {
   /* Solid cyan from the app icon, independent of the UI theme. */
   --logo-accent: #22d3ee;
-  --neon-glow-color: rgba(34, 211, 238, 0.8);
+  --neon-glow-color: #22d3ee;
   --neon-glow-color-raw: rgba(34, 211, 238, 0.3);
   --neon-glow-border: rgba(34, 211, 238, 0.4);
 }
 
 .theme-cyan {
-  --neon-glow-color: rgba(34, 211, 238, 0.8);
+  --neon-glow-color: #22d3ee;
   --neon-glow-color-raw: rgba(34, 211, 238, 0.3);
   --neon-glow-border: rgba(34, 211, 238, 0.45);
 }
 
-.theme-purple {
-  --neon-glow-color: rgba(168, 85, 247, 0.8);
-  --neon-glow-color-raw: rgba(168, 85, 247, 0.3);
-  --neon-glow-border: rgba(168, 85, 247, 0.45);
+.theme-blue {
+  --neon-glow-color: #5ea0f5;
+  --neon-glow-color-raw: rgba(94, 160, 245, 0.3);
+  --neon-glow-border: rgba(94, 160, 245, 0.45);
+}
+
+.theme-violet {
+  --neon-glow-color: #b172f8;
+  --neon-glow-color-raw: rgba(177, 114, 248, 0.3);
+  --neon-glow-border: rgba(177, 114, 248, 0.45);
+}
+
+.theme-pink {
+  --neon-glow-color: #f472b6;
+  --neon-glow-color-raw: rgba(244, 114, 182, 0.3);
+  --neon-glow-border: rgba(244, 114, 182, 0.45);
+}
+
+.theme-rose {
+  --neon-glow-color: #ff6987;
+  --neon-glow-color-raw: rgba(255, 105, 135, 0.3);
+  --neon-glow-border: rgba(255, 105, 135, 0.45);
+}
+
+.theme-red {
+  --neon-glow-color: #e08080;
+  --neon-glow-color-raw: rgba(224, 128, 128, 0.3);
+  --neon-glow-border: rgba(224, 128, 128, 0.45);
+}
+
+.theme-coral {
+  --neon-glow-color: #f07e5a;
+  --neon-glow-color-raw: rgba(240, 126, 90, 0.3);
+  --neon-glow-border: rgba(240, 126, 90, 0.45);
 }
 
 .theme-amber {
-  --neon-glow-color: rgba(245, 158, 11, 0.8);
+  --neon-glow-color: #f59e0b;
   --neon-glow-color-raw: rgba(245, 158, 11, 0.3);
   --neon-glow-border: rgba(245, 158, 11, 0.45);
 }
 
-.theme-crimson {
-  --neon-glow-color: rgba(239, 68, 68, 0.8);
-  --neon-glow-color-raw: rgba(239, 68, 68, 0.3);
-  --neon-glow-border: rgba(239, 68, 68, 0.45);
-}
-
-.theme-emerald {
-  --neon-glow-color: rgba(16, 185, 129, 0.8);
+.theme-green {
+  --neon-glow-color: #10b981;
   --neon-glow-color-raw: rgba(16, 185, 129, 0.3);
   --neon-glow-border: rgba(16, 185, 129, 0.45);
 }
 
 .theme-silver {
-  --neon-glow-color: rgba(212, 212, 216, 0.9);
-  --neon-glow-color-raw: rgba(212, 212, 216, 0.25);
-  --neon-glow-border: rgba(212, 212, 216, 0.4);
+  --neon-glow-color: #d4d4d8;
+  --neon-glow-color-raw: rgba(212, 212, 216, 0.3);
+  --neon-glow-border: rgba(212, 212, 216, 0.45);
 }
 
 /* Grano de superficie
@@ -336,32 +360,61 @@ textarea:focus-visible,
 }
 
 [data-surface="light"].theme-cyan {
-  --neon-glow-color: rgb(14 116 144 / 0.95);
+  --neon-glow-color: #0e7490;
   --neon-glow-color-raw: rgb(14 116 144 / 0.16);
   --neon-glow-border: rgb(14 116 144 / 0.45);
 }
-[data-surface="light"].theme-purple {
-  --neon-glow-color: rgb(126 34 206 / 0.95);
+
+[data-surface="light"].theme-blue {
+  --neon-glow-color: #225eb3;
+  --neon-glow-color-raw: rgb(34 94 179 / 0.16);
+  --neon-glow-border: rgb(34 94 179 / 0.45);
+}
+
+[data-surface="light"].theme-violet {
+  --neon-glow-color: #7e22ce;
   --neon-glow-color-raw: rgb(126 34 206 / 0.16);
   --neon-glow-border: rgb(126 34 206 / 0.45);
 }
+
+[data-surface="light"].theme-pink {
+  --neon-glow-color: #be185d;
+  --neon-glow-color-raw: rgb(190 24 93 / 0.16);
+  --neon-glow-border: rgb(190 24 93 / 0.45);
+}
+
+[data-surface="light"].theme-rose {
+  --neon-glow-color: #c71035;
+  --neon-glow-color-raw: rgb(199 16 53 / 0.16);
+  --neon-glow-border: rgb(199 16 53 / 0.45);
+}
+
+[data-surface="light"].theme-red {
+  --neon-glow-color: #7f1d1d;
+  --neon-glow-color-raw: rgb(127 29 29 / 0.16);
+  --neon-glow-border: rgb(127 29 29 / 0.45);
+}
+
+[data-surface="light"].theme-coral {
+  --neon-glow-color: #b84220;
+  --neon-glow-color-raw: rgb(184 66 32 / 0.16);
+  --neon-glow-border: rgb(184 66 32 / 0.45);
+}
+
 [data-surface="light"].theme-amber {
-  --neon-glow-color: rgb(146 64 14 / 0.95);
-  --neon-glow-color-raw: rgb(146 64 14 / 0.16);
-  --neon-glow-border: rgb(146 64 14 / 0.45);
+  --neon-glow-color: #8d5c07;
+  --neon-glow-color-raw: rgb(141 92 7 / 0.16);
+  --neon-glow-border: rgb(141 92 7 / 0.45);
 }
-[data-surface="light"].theme-crimson {
-  --neon-glow-color: rgb(200 30 30 / 0.95);
-  --neon-glow-color-raw: rgb(200 30 30 / 0.16);
-  --neon-glow-border: rgb(200 30 30 / 0.45);
-}
-[data-surface="light"].theme-emerald {
-  --neon-glow-color: rgb(4 120 87 / 0.95);
+
+[data-surface="light"].theme-green {
+  --neon-glow-color: #047857;
   --neon-glow-color-raw: rgb(4 120 87 / 0.16);
   --neon-glow-border: rgb(4 120 87 / 0.45);
 }
+
 [data-surface="light"].theme-silver {
-  --neon-glow-color: rgb(82 82 91 / 0.95);
+  --neon-glow-color: #52525b;
   --neon-glow-color-raw: rgb(82 82 91 / 0.16);
   --neon-glow-border: rgb(82 82 91 / 0.45);
 }
@@ -396,6 +449,7 @@ textarea:focus-visible,
 [data-surface="light"] .bg-red-600.text-white,
 [data-surface="light"] .bg-emerald-500.text-white,
 [data-surface="light"] .bg-cyan-500.text-white { color: #ffffff; }
+[data-surface="light"] .text-slate-950 { color: #ffffff; }
 [data-surface="light"] .hover\:text-slate-950:hover { color: #ffffff; }
 
 [data-surface="light"] .bg-black\/20 { background-color: #f7f9fc; }

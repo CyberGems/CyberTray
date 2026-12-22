@@ -8,6 +8,7 @@
  * tests/watcher-prompt.test.ts.
  */
 
+import { normalizeAccentTint } from '../src/lib/accentTints';
 import type { WatcherPromptState } from '../src/lib/desktopWatcher';
 
 export const WATCHER_PROMPT_WIDTH = 392;
@@ -104,6 +105,6 @@ export function buildWatcherPromptStatePayload(input: WatcherPromptStateInput): 
     folders: input.folders,
     defaultFolderId: input.defaultFolderId,
     surfaceTheme: input.surfaceTheme,
-    theme: input.theme,
+    theme: normalizeAccentTint(input.theme),
   };
 }

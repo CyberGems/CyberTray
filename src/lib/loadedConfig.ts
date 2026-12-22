@@ -1,3 +1,4 @@
+import { normalizeAccentTint } from './accentTints';
 import { applyLegacyDefaults, createDefaultConfig, FOLDER_SCHEMA_VERSION } from './configDefaults';
 import { getDefaultCategories, normalizeCategoriesList, normalizeShortcutsList } from './appUtils';
 
@@ -38,7 +39,7 @@ export function normalizeLoadedConfig(loadedConfig: any, appliedRevision = 0): A
   // el config guardado conserva los viejos y hay que migrarlos.
   const legacy = applyLegacyDefaults(configWithFolderSchema);
 
-  const effectiveConfig: any = { ...legacy.config };
+  const effectiveConfig: any = { ...legacy.config, theme: normalizeAccentTint(legacy.config.theme) };
   delete effectiveConfig.vaultPin;
   delete effectiveConfig.__rev;
 

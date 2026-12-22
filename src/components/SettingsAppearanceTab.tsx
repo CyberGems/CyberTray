@@ -3,11 +3,15 @@
  * background presets and the launch sound. Pure presentation: every
  * change flows through the config handlers the panel passes in.
  */
-import { ArrowUpDown, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
+import { ArrowUpDown, Check, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { translate } from '../locales';
 import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
 import { useSettingsSearchGroupHidden, useSettingsSearchHidden } from './SettingsSearchContext';
 import { normalizeSurfaceTheme, type CyberTrayConfig } from '../lib/configDefaults';
+import { ACCENT_TINTS, accentTintColor, normalizeAccentTint } from '../lib/accentTints';
+import ThemePreviewCard from './ThemePreviewCard';
+import type { TooltipAnchorEvent } from '../lib/useTooltipManager';
 
 interface SettingsAppearanceTabProps {
   config: CyberTrayConfig;
@@ -21,6 +25,39 @@ interface SettingsAppearanceTabProps {
   tempBgPath: string;
   handleApplyCustomBg: () => void;
   handleBrowseBgImage: () => void;
+  showTooltip?: (event: TooltipAnchorEvent, text: string, subText?: string, borderColor?: string) => void;
+  hideTooltip?: () => void;
+}
+
+
+const SURFACE_THEMES = [
+  ['default', 'app_surface_default'],
+  ['gray', 'app_surface_gray'],
+  ['light', 'app_surface_light'],
+] as const;
+
+const TINT_IDS = ACCENT_TINTS.map((tint) => tint.id);
+
+function moveInRadiogroup(
+  event: ReactKeyboardEvent<HTMLDivElement>,
+  ids: readonly string[],
+  currentId: string,
+  attr: string,
+) {
+  const index = Math.max(0, ids.indexOf(currentId));
+  let next = -1;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % ids.length;
+  else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + ids.length) % ids.length;
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = ids.length - 1;
+  if (next < 0) return;
+  event.preventDefault();
+  const nextId = ids[next];
+  const target = event.currentTarget.querySelector<HTMLElement>(`[data-${attr}="${nextId}"]`);
+  if (target) {
+    target.focus();
+    target.click();
+  }
 }
 
 export default function SettingsAppearanceTab({
@@ -35,8 +72,11 @@ export default function SettingsAppearanceTab({
   tempBgPath,
   handleApplyCustomBg,
   handleBrowseBgImage,
+  showTooltip,
+  hideTooltip,
 }: SettingsAppearanceTabProps) {
   const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
+  const activeTint = normalizeAccentTint(config.theme);
   const surfaceHidden = useSettingsSearchHidden('appearance.surface');
   const layoutHidden = useSettingsSearchGroupHidden(['appearance.iconSize', 'appearance.viewMode', 'appearance.sortOrder']);
   const iconSizeHidden = useSettingsSearchHidden('appearance.iconSize');
@@ -54,59 +94,77 @@ export default function SettingsAppearanceTab({
 
                   <div className="space-y-8 text-xs">
 
-                    {!surfaceHidden && (
-                    <div data-settings-search-unit="appearance.surface" className="bg-black/40 p-4 rounded-xl border border-white/5">
-                      <SectionHead icon={Layers} title={translate('app_surface_title')} desc={translate('app_surface_desc')} />
-                      <div className="grid grid-cols-3 gap-2" role="group" aria-label={translate('app_surface_title')}>
-                        {([
-                          ['default', 'app_surface_default', '#0a0f18', '#22d3ee'],
-                          ['gray', 'app_surface_gray', '#27272a', '#d4d4d8'],
-                          ['light', 'app_surface_light', '#eef1f6', '#0e7490'],
-                        ] as const).map(([id, key, swatch, dot]) => (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() => handleUpdateConfigSetting('surfaceTheme', id)}
-                            aria-pressed={surfaceTheme === id}
-                            className={`py-2 px-2.5 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer ${surfaceTheme === id ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' : 'border-slate-900 text-slate-500 hover:border-slate-800'}`}
-                          >
-                            <span className="block w-full h-8 rounded-md border border-white/10 mb-1.5 relative overflow-hidden" style={{ backgroundColor: swatch }} aria-hidden="true">
-                              <span className="absolute left-1.5 bottom-1.5 w-2 h-2 rounded-full" style={{ backgroundColor: dot }} />
-                              <span className="absolute left-1.5 top-1.5 right-3 h-1 rounded-full opacity-60" style={{ backgroundColor: id === 'light' ? '#1f2733' : '#e2e8f0' }} />
-                            </span>
-                            {translate(key)}
-                          </button>
-                        ))}
+                    {!(surfaceHidden && accentHidden) && (
+                    <div data-appearance-card className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
+                      {!surfaceHidden && (
+                      <div data-settings-search-unit="appearance.surface">
+                        <SectionHead icon={Layers} title={translate('app_surface_title')} desc={translate('app_surface_desc')} />
+                        <div
+                          className="grid grid-cols-3 gap-3"
+                          role="radiogroup"
+                          aria-label={translate('app_surface_title')}
+                          onKeyDown={(e) => moveInRadiogroup(e, SURFACE_THEMES.map(([id]) => id), surfaceTheme, 'theme-card')}
+                        >
+                          {SURFACE_THEMES.map(([id, key]) => (
+                            <ThemePreviewCard
+                              key={id}
+                              id={id}
+                              caption={translate(key)}
+                              activeTint={activeTint}
+                              selected={surfaceTheme === id}
+                              onSelect={() => handleUpdateConfigSetting('surfaceTheme', id)}
+                            />
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                    )}
+                      )}
 
-                    {/* Presets de Color */}
-                    {!accentHidden && (
-                    <div data-settings-search-unit="appearance.accent" className="bg-black/40 p-4 rounded-xl border border-white/5">
-                      <SectionHead icon={Palette} title={translate('app_theme_presets')} desc={translate('app_theme_presets_desc')} />
-                      
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        {[
-                          { id: 'cyan', name: translate('preset_cyan'), dot: '#22d3ee' },
-                          { id: 'purple', name: translate('preset_purple'), dot: '#a855f7' },
-                          { id: 'amber', name: translate('preset_amber'), dot: '#f59e0b' },
-                          { id: 'crimson', name: translate('preset_crimson'), dot: '#ef4444' },
-                          { id: 'emerald', name: translate('preset_emerald'), dot: '#10b981' },
-                          { id: 'silver', name: translate('preset_silver'), dot: '#a1a1aa' },
-                        ].map((preset) => (
-                          <button
-                            key={preset.id}
-                            type="button"
-                            onClick={() => handleUpdateConfigSetting('theme', preset.id)}
-                            aria-pressed={config.theme === preset.id}
-                            className={`py-2 px-3 border rounded-lg text-left text-xs font-cyber font-bold flex items-center justify-between cursor-pointer ${config.theme === preset.id ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' : 'border-slate-900 text-slate-500 hover:border-slate-800'}`}
-                          >
-                            <span>{preset.name}</span>
-                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: preset.dot }} />
-                          </button>
-                        ))}
+                      {!surfaceHidden && !accentHidden && <div className="h-px bg-slate-900" aria-hidden="true" />}
+
+                      {!accentHidden && (
+                      <div data-settings-search-unit="appearance.accent">
+                        <SectionHead icon={Palette} title={translate('app_theme_presets')} desc={translate('app_theme_presets_desc')} />
+                        <div
+                          className="flex flex-wrap items-center justify-center gap-3"
+                          role="radiogroup"
+                          aria-label={translate('app_theme_presets')}
+                          onKeyDown={(e) => moveInRadiogroup(e, TINT_IDS, activeTint, 'tint-id')}
+                        >
+                          {ACCENT_TINTS.map((tint) => {
+                            const label = translate(tint.labelKey);
+                            const selected = activeTint === tint.id;
+                            return (
+                              <button
+                                key={tint.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                aria-label={label}
+                                data-tint-id={tint.id}
+                                onClick={() => { handleUpdateConfigSetting('theme', tint.id); hideTooltip?.(); }}
+                                onMouseEnter={(e) => showTooltip?.(e, label)}
+                                onMouseLeave={() => hideTooltip?.()}
+                                onFocus={(e) => showTooltip?.(e, label)}
+                                onBlur={() => hideTooltip?.()}
+                                className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition-all cursor-pointer ${
+                                  selected
+                                    ? 'border-[var(--neon-glow-color)] ring-2 ring-[var(--neon-glow-color)] shadow-[0_0_10px_var(--neon-glow-color-raw)]'
+                                    : 'border-transparent hover:border-slate-600'
+                                }`}
+                              >
+                                <span
+                                  className="flex h-6 w-6 items-center justify-center rounded-full border border-black/20"
+                                  style={{ backgroundColor: accentTintColor(tint.id, surfaceTheme) }}
+                                  aria-hidden="true"
+                                >
+                                  {selected && <Check className="h-3.5 w-3.5 text-slate-950" strokeWidth={3} />}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
+                      )}
                     </div>
                     )}
 

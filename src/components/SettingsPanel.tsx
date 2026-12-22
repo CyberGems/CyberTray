@@ -15,6 +15,7 @@ import {
   SETTINGS_TAB_DESCRIPTION_KEYS,
 } from '../lib/settingsSearch';
 import SettingsAppearanceTab from './SettingsAppearanceTab';
+import type { TooltipAnchorEvent } from '../lib/useTooltipManager';
 import SettingsGeneralTab from './SettingsGeneralTab';
 import { SettingsSearchProvider } from './SettingsSearchContext';
 import SettingsShortcutsTab from './SettingsShortcutsTab';
@@ -56,6 +57,8 @@ export interface SettingsPanelProps {
   setIconSortOrder: (v: 'alpha' | 'recent' | 'added') => void;
   handleTogglePin: () => void | Promise<void>;
   onAutoUpdateChange: (enabled: boolean) => void;
+  showTooltip?: (event: TooltipAnchorEvent, text: string, subText?: string, borderColor?: string) => void;
+  hideTooltip?: () => void;
 }
 
 export default function SettingsPanel({
@@ -90,6 +93,8 @@ export default function SettingsPanel({
   setIconSortOrder,
   handleTogglePin,
   onAutoUpdateChange,
+  showTooltip,
+  hideTooltip,
 }: SettingsPanelProps) {
   const settingsPanelRef = useRef<HTMLDivElement>(null);
   const settingsContentRef = useRef<HTMLDivElement>(null);
@@ -193,6 +198,8 @@ export default function SettingsPanel({
             tempBgPath={tempBgPath}
             handleApplyCustomBg={handleApplyCustomBg}
             handleBrowseBgImage={handleBrowseBgImage}
+            showTooltip={showTooltip}
+            hideTooltip={hideTooltip}
           />
         );
       case 'shortcuts':

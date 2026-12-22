@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, screen } from 'electron';
+import { normalizeAccentTint } from '../src/lib/accentTints';
 import { normalizeSurfaceTheme, type CyberTrayConfig } from '../src/lib/configDefaults';
 import { resolveLanguage } from '../src/shared/languages';
 import {
@@ -111,7 +112,7 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
       if (!trayPinTipWin || trayPinTipWin.isDestroyed()) return;
       const state: TrayPinTipState = {
         lang: resolveLanguage(config.language),
-        theme: config.theme || 'cyan',
+        theme: normalizeAccentTint(config.theme),
         surfaceTheme: normalizeSurfaceTheme(config.surfaceTheme),
         automatic: trayPinTipAutomatic,
       };
@@ -132,7 +133,7 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
     const config = ctx.getConfig();
     const state: TrayPinTipState = {
       lang: resolveLanguage(config.language),
-      theme: config.theme || 'cyan',
+      theme: normalizeAccentTint(config.theme),
       surfaceTheme: normalizeSurfaceTheme(config.surfaceTheme),
       automatic: trayPinTipAutomatic,
     };

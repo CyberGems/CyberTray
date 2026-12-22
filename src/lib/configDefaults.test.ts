@@ -110,6 +110,14 @@ describe('sanitizeConfig', () => {
   it('conserva el estado del onboarding', () => {
     expect(sanitizeConfig({ onboardingDone: true })).toEqual({ onboardingDone: true });
   });
+
+  it('migra los identificadores heredados de acento a los canónicos', () => {
+    expect(sanitizeConfig({ theme: 'purple' }).theme).toBe('violet');
+    expect(sanitizeConfig({ theme: 'crimson' }).theme).toBe('rose');
+    expect(sanitizeConfig({ theme: 'emerald' }).theme).toBe('green');
+    expect(sanitizeConfig({ theme: 'pink' }).theme).toBe('pink');
+    expect(sanitizeConfig({ theme: 'unknown' }).theme).toBe('cyan');
+  });
 });
 
 describe('applyLegacyDefaults', () => {

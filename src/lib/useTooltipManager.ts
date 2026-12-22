@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { MouseEvent as ReactMouseEvent } from 'react';
+
+/** Minimal anchor shape shared by mouse and keyboard events. */
+export interface TooltipAnchor {
+  getBoundingClientRect(): { left: number; top: number; bottom: number; width: number };
+}
+
+export interface TooltipAnchorEvent {
+  currentTarget: TooltipAnchor;
+}
 
 /**
  * The global tooltip: hover delay, placement flip near the viewport edge and
@@ -62,7 +70,7 @@ export function useTooltipManager() {
   const nodeRef = useRef<HTMLDivElement | null>(null);
 
   const showTooltip = useCallback((
-    e: ReactMouseEvent,
+    e: TooltipAnchorEvent,
     text: string,
     subText?: string,
     borderColor?: string,
