@@ -530,6 +530,8 @@ function saveConfig(
     if (effects.languageChanged) {
       // These windows are persistent and read their language only on show.
       watcherPromptWindow.refresh();
+    }
+    if (effects.languageChanged || effects.menuChanged) {
       trayPinTipWindow.refresh();
     }
     if (effects.hotspotsChanged) {

@@ -3,8 +3,11 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ACCENT_TINTS,
+  BRAND_ICON_PALETTES,
   CANONICAL_TINT_IDS,
   accentTintColor,
+  brandCssVars,
+  brandPaletteForSurface,
   normalizeAccentTint,
 } from '../src/lib/accentTints';
 
@@ -181,19 +184,60 @@ describe('accent tints standardization', () => {
     }
   });
 
-  it('protects brand wordmarks and logo halo from user accent tints', () => {
+  it('uses suite adaptive branding across in-app surfaces while keeping TrayPinAnimation cyan', () => {
+    const hexColor = /^#[0-9a-f]{6}$/;
+    for (const surface of ['default', 'gray', 'light'] as const) {
+      for (const tintId of CANONICAL_TINT_IDS) {
+        const palette = brandPaletteForSurface(tintId, surface);
+        expect(palette).toEqual(BRAND_ICON_PALETTES[surface][tintId]);
+        const vars = brandCssVars(tintId, surface);
+        for (const key of ['--brand-base', '--brand-mid', '--brand-bright', '--brand-tab', '--brand-line']) {
+          expect(vars[key], `${surface}/${tintId} ${key}`).toMatch(hexColor);
+        }
+        expect(vars['--brand-wordmark-suffix']).toBe(
+          `color-mix(in srgb, ${palette.bright} 55%, var(--brand-wordmark-base, #ffffff))`,
+        );
+      }
+    }
+    expect(brandPaletteForSurface('silver', 'gray')).toEqual({
+      base: '#1c1c1c',
+      mid: '#8e8e8e',
+      bright: '#c2c2c2',
+      tab: '#d6d6d6',
+      line: '#e2e2e2',
+    });
+
     const logoTsx = read('src/components/CyberTrayLogo.tsx');
-    expect(logoTsx).toContain('--logo-accent');
-    expect(logoTsx).not.toContain('--neon-glow-color');
+    const markTsx = read('src/components/CyberTrayMark.tsx');
+    for (const token of ['--brand-base', '--brand-tab', '--brand-mid', '--brand-bright']) {
+      expect(logoTsx, `CyberTrayLogo.tsx missing ${token}`).toContain(token);
+      expect(markTsx, `CyberTrayMark.tsx missing ${token}`).toContain(token);
+    }
+    expect(logoTsx).not.toContain('icon.png');
+    expect(markTsx).not.toContain('#70CCDD');
+    expect(markTsx).not.toContain('#53EAFD');
 
     const mainCss = read('src/index.css');
-    expect(mainCss).toContain('.ct-wordmark-tray { color: var(--logo-accent); }');
-    expect(mainCss).not.toMatch(/\[data-surface="light"\]\s*\.ct-wordmark-tray/);
+    expect(mainCss).toContain('.brand-wordmark');
+    expect(mainCss).toContain('.brand-wordmark__prefix');
+    expect(mainCss).toContain('.brand-wordmark__suffix');
+    expect(mainCss).toContain('55%');
 
+    const trayJs = read('public/tray/tray-menu.js');
     const trayCss = read('public/tray/tray-menu.css');
-    expect(trayCss).toContain('--brand-accent: #22d3ee;');
-    expect(trayCss).toContain('--brand-accent: #0e7490;');
-    expect(extractBlock(trayCss, '.head-title-accent')).toContain('color: var(--brand-accent);');
+    expect(trayJs).toContain('applyBrandPalette');
+    expect(trayJs).toContain('brand-wordmark__suffix');
+    expect(trayJs).toContain("document.createElementNS(ns, tag)");
+    expect(trayJs).not.toContain('../icon.png');
+    expect(extractBlock(trayCss, '.head-logo')).not.toContain('grayscale(0.5)');
+
+    const pinHtml = read('public/tray/tray-pin-tip.html');
+    const pinJs = read('public/tray/tray-pin-tip.js');
+    expect(pinHtml).toContain('<svg class="title-icon"');
+    expect(pinJs).toContain('applyBrandPalette');
+    const animStage = pinHtml.slice(pinHtml.indexOf('class="tray-pin-anim-stage"'));
+    const animIconMatches = animStage.match(/src="\.\.\/icon\.png"/g) ?? [];
+    expect(animIconMatches).toHaveLength(3);
   });
 
   it('accepts every canonical tint across all auxiliary window state handlers', () => {

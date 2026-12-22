@@ -51,7 +51,7 @@ import { useAppSounds } from './lib/useAppSounds';
 import { lassoIntersects } from './lib/gridSelection';
 import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
 import { createDefaultConfig, normalizeSurfaceTheme, type CyberTrayConfig } from './lib/configDefaults';
-import { normalizeAccentTint } from './lib/accentTints';
+import { brandCssVars, normalizeAccentTint } from './lib/accentTints';
 import { normalizeLoadedConfig } from './lib/loadedConfig';
 import { localResourceUrl, shortcutIconSrc } from './lib/iconSrc';
 import ShortcutGlyph from './components/ShortcutGlyph';
@@ -2084,6 +2084,13 @@ export default function App() {
   // Variables defensivas contra configuraciones anteriores (fallback defaults)
   const bgType = config.bgType === 'image' ? 'image' : 'gradient';
   const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
+  const brandVars = useMemo(() => brandCssVars(config.theme, surfaceTheme), [config.theme, surfaceTheme]);
+  useEffect(() => {
+    const rootStyle = document.documentElement.style;
+    for (const [key, value] of Object.entries(brandVars)) {
+      rootStyle.setProperty(key, value);
+    }
+  }, [brandVars]);
   // Gradient and image presets have Light variants. Custom images get the
   // paler filter treatment under Light instead of being ignored.
   const gradientClasses: Record<string, string> = surfaceTheme === 'light'
@@ -2134,6 +2141,7 @@ export default function App() {
   return (
     <div 
       data-surface={surfaceTheme}
+      style={brandVars as React.CSSProperties}
       className={`theme-${normalizeAccentTint(config.theme)} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[#070b13] flex flex-col justify-between overflow-hidden shadow-2xl relative select-none`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
@@ -2196,7 +2204,7 @@ export default function App() {
         >
           <CyberTrayLogo className="w-6 h-6 shrink-0" animated={activeTasksCount > 0} alt="" />
           <span className="hidden sm:inline-flex">
-            <CyberTrayWordmark className="text-[13px]" />
+            <CyberTrayWordmark />
           </span>
         </button>
 

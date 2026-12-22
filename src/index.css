@@ -125,6 +125,13 @@
 :root {
   /* Solid cyan from the app icon, independent of the UI theme. */
   --logo-accent: #22d3ee;
+  --brand-base: #11161f;
+  --brand-mid: #249bb3;
+  --brand-bright: #5fd4e8;
+  --brand-tab: #7bc6d4;
+  --brand-line: #e6e8ec;
+  --brand-wordmark-base: #ffffff;
+  --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--brand-wordmark-base));
   --neon-glow-color: #22d3ee;
   --neon-glow-color-raw: rgba(34, 211, 238, 0.3);
   --neon-glow-border: rgba(34, 211, 238, 0.4);
@@ -338,6 +345,13 @@ textarea:focus-visible,
    watcher prompt, pin tip) receive data-surface and data-theme over their
    existing state IPC channels and define the same blocks in their own CSS. */
 [data-surface="default"] {
+  --brand-base: #11161f;
+  --brand-mid: #249bb3;
+  --brand-bright: #5fd4e8;
+  --brand-tab: #7bc6d4;
+  --brand-line: #e6e8ec;
+  --brand-wordmark-base: #ffffff;
+  --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--brand-wordmark-base));
   --ct-text: #ffffff;
   --ct-text2: #e2e8f0;
   --ct-text3: #94a3b8;
@@ -345,6 +359,13 @@ textarea:focus-visible,
 }
 
 [data-surface="gray"] {
+  --brand-base: #1c1c20;
+  --brand-mid: #249bb3;
+  --brand-bright: #5fd4e8;
+  --brand-tab: #7bc6d4;
+  --brand-line: #e2e2e6;
+  --brand-wordmark-base: #ffffff;
+  --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--brand-wordmark-base));
   --ct-text: #fafafa;
   --ct-text2: #d4d4d8;
   --ct-text3: #a1a1aa;
@@ -353,6 +374,13 @@ textarea:focus-visible,
 
 [data-surface="light"] {
   --logo-accent: #0e7490;
+  --brand-base: #1a2430;
+  --brand-mid: #1f8499;
+  --brand-bright: #1993ad;
+  --brand-tab: #5cb3c4;
+  --brand-line: #f0f3f7;
+  --brand-wordmark-base: #1f2733;
+  --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--brand-wordmark-base));
   --ct-text: #1f2733;
   --ct-text2: #334155;
   --ct-text3: #475569;
@@ -604,9 +632,30 @@ textarea:focus-visible,
 [data-surface="gray"].theme-silver .hover\:border-emerald-400:hover { border-color: rgb(212 212 216 / 0.45); }
 [data-surface="gray"].theme-silver .accent-cyan-400 { accent-color: #d4d4d8; }
 
-/* Branding wordmark: locked to the brand icon cyan on every surface and accent
-   tint (--logo-accent flips to darkened cyan #0e7490 on Light for contrast). */
-.ct-wordmark-tray { color: var(--logo-accent); }
+/* Branding wordmark: suite adaptive standard driven by --brand-* tokens
+   from palette.json (suffix blends 55% --brand-bright with base text). */
+@layer components {
+  .brand-wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font-size: 13.5px;
+    letter-spacing: 0.2px;
+    color: var(--brand-wordmark-base, #ffffff);
+  }
+
+  .brand-wordmark__prefix {
+    font-weight: 550;
+    opacity: 0.8;
+  }
+
+  .brand-wordmark__suffix {
+    font-weight: 600;
+    color: var(
+      --brand-wordmark-suffix,
+      color-mix(in srgb, var(--brand-bright, #5fd4e8) 55%, var(--brand-wordmark-base, #ffffff))
+    );
+  }
+}
 
 /* About panel background per surface (solid gradients, not utility colors). */
 .about-panel {

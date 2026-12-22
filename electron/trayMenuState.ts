@@ -8,7 +8,7 @@
  * tests/tray-menu-state.test.ts.
  */
 
-import { normalizeAccentTint } from '../src/lib/accentTints';
+import { brandPaletteForSurface, normalizeAccentTint, type BrandIconPalette } from '../src/lib/accentTints';
 import { normalizeSurfaceTheme } from '../src/lib/configDefaults';
 
 /** A tray candidate counts as "under the cursor" within this radius. */
@@ -131,6 +131,7 @@ export interface TrayMenuState {
   resetView: boolean;
   surfaceTheme: string;
   theme: string;
+  brandPalette: BrandIconPalette;
   /** Set when the window must reveal itself right after (re)loading. */
   prepareReveal?: boolean;
 }
@@ -147,6 +148,8 @@ export function buildTrayMenuStatePayload<TItem>(input: TrayMenuStateInput<TItem
     title: input.titleFor(item),
     icon: input.iconFor(item) ?? '',
   }));
+  const surfaceTheme = normalizeSurfaceTheme(input.surfaceTheme);
+  const theme = normalizeAccentTint(input.theme);
   return {
     version: input.version,
     lang: input.lang,
@@ -157,7 +160,8 @@ export function buildTrayMenuStatePayload<TItem>(input: TrayMenuStateInput<TItem
     flyoutSide: input.flyoutSide,
     verticalAlign: input.verticalAlign,
     resetView: input.resetView,
-    surfaceTheme: normalizeSurfaceTheme(input.surfaceTheme),
-    theme: normalizeAccentTint(input.theme),
+    surfaceTheme,
+    theme,
+    brandPalette: brandPaletteForSurface(theme, surfaceTheme),
   };
 }

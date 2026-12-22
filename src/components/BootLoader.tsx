@@ -35,7 +35,10 @@ export default function BootLoader() {
       <div
         className="pointer-events-none absolute inset-0"
         aria-hidden="true"
-        style={{ background: 'radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.13), transparent 62%)' }}
+        style={{
+          background:
+            'radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--brand-mid, #249bb3) 13%, transparent), transparent 62%)',
+        }}
       />
 
       <motion.div className="relative flex flex-col items-center">
@@ -56,13 +59,20 @@ export default function BootLoader() {
             aria-hidden="true"
             style={{
               background:
-                'radial-gradient(circle, rgba(83, 234, 253, 0.16), rgba(34, 211, 238, 0.05) 46%, transparent 68%)',
+                'radial-gradient(circle, color-mix(in srgb, var(--brand-bright, #5fd4e8) 16%, transparent), color-mix(in srgb, var(--brand-mid, #249bb3) 5%, transparent) 46%, transparent 68%)',
             }}
           />
-          <CyberTrayMark
-            animated={!reduceMotion}
-            className="relative h-[clamp(140px,20vmin,260px)] w-[clamp(140px,20vmin,260px)] drop-shadow-[0_0_26px_rgba(112,204,221,0.22)]"
-          />
+          <div
+            className="relative"
+            style={{
+              filter: 'drop-shadow(0 0 26px color-mix(in srgb, var(--brand-tab, #7bc6d4) 22%, transparent))',
+            }}
+          >
+            <CyberTrayMark
+              animated={!reduceMotion}
+              className="relative h-[clamp(140px,20vmin,260px)] w-[clamp(140px,20vmin,260px)]"
+            />
+          </div>
         </motion.div>
 
         <motion.div
