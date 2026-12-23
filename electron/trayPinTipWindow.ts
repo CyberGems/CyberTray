@@ -93,6 +93,7 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
         preload: path.join(__dirname, 'preload.mjs'),
         contextIsolation: true,
         nodeIntegration: false,
+        sandbox: true,
         backgroundThrottling: false,
       },
     });

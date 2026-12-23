@@ -8,7 +8,14 @@ import { TRAY_MENU_EST_HEIGHT, TRAY_MENU_WINDOW_WIDTH } from '../trayMenuGeometr
 import type { IpcContext } from './context';
 
 export function registerTrayIpc(ctx: IpcContext) {
-  ipcMain.handle('launch-app', async (_, appPath, isAdmin, args, cwd) => {
+  ipcMain.handle('launch-app', async (event, appPath, isAdmin, args, cwd) => {
+    // Solo la ventana del estante puede pedir lanzamientos. Cualquier otro
+    // webview (menú de bandeja, pin tip, aviso del vigilante) no tiene por
+    // qué disparar un proceso, así que se rechaza antes de mirar el destino.
+    const shelf = ctx.getShelfWindow();
+    if (!shelf || shelf.isDestroyed() || event.sender !== shelf.webContents) {
+      return { success: false, error: 'Launch requests only come from the shelf window.' };
+    }
     // El renderer manda el destino crudo, así que solo se lanza lo que está
     // en la librería o en los recientes: un renderer comprometido no puede
     // pedir un ejecutable o un esquema que no esté ya en la configuración.

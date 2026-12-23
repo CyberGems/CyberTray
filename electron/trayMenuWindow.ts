@@ -131,6 +131,7 @@ export function createTrayMenuWindow(ctx: TrayMenuWindowContext) {
         preload: path.join(__dirname, 'preload.mjs'),
         contextIsolation: true,
         nodeIntegration: false,
+        sandbox: true,
         backgroundThrottling: false,
       },
     });
