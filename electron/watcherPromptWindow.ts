@@ -123,6 +123,7 @@ export function createWatcherPromptWindow(ctx: WatcherPromptWindowContext) {
         preload: path.join(__dirname, 'preload.mjs'),
         contextIsolation: true,
         nodeIntegration: false,
+        sandbox: true,
         backgroundThrottling: false,
       },
     });

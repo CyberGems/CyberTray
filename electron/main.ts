@@ -66,8 +66,8 @@ protocol.registerSchemesAsPrivileged([
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Ocultar advertencias de seguridad para desarrollo
-process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true';
+// Security warnings stay enabled in every build: hiding them would mask
+// renderer misconfiguration (CSP, navigation, sandbox) in production too.
 
 // Forzar nombre único para userData
 app.setName('CyberTray');
