@@ -260,6 +260,7 @@ const trayMenuWindow = createTrayMenuWindow({
   getShortcut: () => config.shortcut,
   getAppVersion: () => app.getVersion(),
   loadRecentIcon,
+  getShowSuiteRecommendations: () => config.showSuiteRecommendations !== false,
 });
 
 // Capture-only hook (SUITE-CAPTURES): the custom tray menu opens on a tray

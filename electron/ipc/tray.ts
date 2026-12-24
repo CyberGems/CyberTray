@@ -93,6 +93,24 @@ export function registerTrayIpc(ctx: IpcContext) {
       case 'help-donate':
         void shell.openExternal('https://github.com/CyberGems/CyberTray#%EF%B8%8F-donate');
         break;
+      case 'suite-app': {
+        const site = (payload as { site?: unknown } | undefined)?.site;
+        if (typeof site === 'string') {
+          try {
+            const url = new URL(site);
+            if (url.protocol === 'http:' || url.protocol === 'https:') {
+              void shell.openExternal(url.toString());
+            }
+          } catch { /* non-URL payloads are discarded */ }
+        }
+        break;
+      }
+      case 'suite-home':
+        void shell.openExternal('https://cybergems.org');
+        break;
+      case 'suite-view-all':
+        void shell.openExternal('https://cybergems.org/#apps');
+        break;
       case 'about':
         ctx.triggerOpenAbout(false);
         break;

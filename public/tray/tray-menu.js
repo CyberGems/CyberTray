@@ -20,6 +20,7 @@ const ICONS = {
   pin: '<svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
   chevron: '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>',
   chevronLeft: '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>',
+  arrowRight: '<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
   appDefault: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
 };
 
@@ -36,6 +37,7 @@ const exitDividerEl = document.getElementById('exitDivider');
 const exitGroupEl = document.getElementById('exitGroup');
 const flyoutRecentsEl = document.getElementById('flyoutRecents');
 const flyoutHelpEl = document.getElementById('flyoutHelp');
+const flyoutSuiteEl = document.getElementById('flyoutSuite');
 
 let currentState = {
   version: '1.12.0',
@@ -43,6 +45,8 @@ let currentState = {
   isVisible: false,
   shortcut: 'Alt+Shift+T',
   recents: [],
+  suiteApps: [],
+  showSuiteRecommendations: true,
   flyoutSide: 'left',
   verticalAlign: 'bottom',
 };
@@ -64,6 +68,7 @@ function cancelFlyoutTimers() {
 function getFlyoutElement(target) {
   if (target === 'recents') return flyoutRecentsEl;
   if (target === 'help') return flyoutHelpEl;
+  if (target === 'suite') return flyoutSuiteEl;
   return null;
 }
 
@@ -84,6 +89,7 @@ function setActiveFlyout(target) {
   const flyouts = [
     ['recents', flyoutRecentsEl],
     ['help', flyoutHelpEl],
+    ['suite', flyoutSuiteEl],
   ];
   const triggers = cardEl ? cardEl.querySelectorAll('[data-flyout-trigger]') : [];
   for (const [id, el] of flyouts) {
@@ -167,6 +173,8 @@ const I18N = {
     donate: 'Spenden',
     about: 'Über CyberTray...',
     updates: 'Nach Updates suchen...',
+    suite: 'Mehr von CyberGems',
+    viewAllSuite: 'Mehr Details online...',
   },
   fr: {
     back: 'Retour',
@@ -191,6 +199,8 @@ const I18N = {
     donate: 'Faire un don',
     about: 'À propos de CyberTray...',
     updates: 'Rechercher des mises à jour...',
+    suite: 'Plus de CyberGems',
+    viewAllSuite: 'Plus de détails en ligne...',
   },
   it: {
     back: 'Indietro',
@@ -215,6 +225,8 @@ const I18N = {
     donate: 'Dona',
     about: 'Informazioni su CyberTray...',
     updates: 'Cerca aggiornamenti...',
+    suite: 'Altro da CyberGems',
+    viewAllSuite: 'Altri dettagli online...',
   },
   pt: {
     back: 'Voltar',
@@ -239,6 +251,8 @@ const I18N = {
     donate: 'Doar',
     about: 'Sobre o CyberTray...',
     updates: 'Verificar atualizações...',
+    suite: 'Mais da CyberGems',
+    viewAllSuite: 'Mais detalhes online...',
   },
   es: {
     back: 'Volver',
@@ -263,6 +277,8 @@ const I18N = {
     donate: 'Donar',
     about: 'Acerca de CyberTray...',
     updates: 'Buscar actualizaciones...',
+    suite: 'Más de CyberGems',
+    viewAllSuite: 'Más detalles online...',
   },
   en: {
     back: 'Back',
@@ -287,6 +303,8 @@ const I18N = {
     donate: 'Donate',
     about: 'About CyberTray...',
     updates: 'Check for updates...',
+    suite: 'More from CyberGems',
+    viewAllSuite: 'More details online...',
   },
 };
 
@@ -306,17 +324,30 @@ function makeSeparator() {
   return sep;
 }
 
+function makeSuiteBrandHead(brandNode) {
+  const head = document.createElement('div');
+  head.className = 'flyout-head';
+  head.appendChild(brandNode);
+  return head;
+}
+
+function makeFlyoutDivider() {
+  const div = document.createElement('div');
+  div.className = 'divider';
+  return div;
+}
+
 function makeItem(def) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.setAttribute('role', 'menuitem');
-  btn.className = 'item' + (def.danger ? ' item-danger' : '') + (def.donate ? ' item-donate' : '');
+  btn.className = 'item' + (def.danger ? ' item-danger' : '') + (def.donate ? ' item-donate' : '') + (def.stacked ? ' item-stacked' : '');
   // App-style bubble via [data-tooltip]; a native title would use the OS style.
   if (def.title) btn.dataset.tooltip = def.title;
 
   if (def.img) {
     const img = document.createElement('img');
-    img.className = 'item-img';
+    img.className = def.stacked ? 'item-suite-img' : 'item-img';
     img.src = def.img;
     img.alt = '';
     img.draggable = false;
@@ -324,7 +355,7 @@ function makeItem(def) {
       img.style.display = 'none';
       const fallbackIco = document.createElement('span');
       fallbackIco.className = 'item-ico';
-      fallbackIco.innerHTML = ICONS.clock;
+      fallbackIco.innerHTML = def.stacked ? ICONS.diamond : ICONS.clock;
       btn.prepend(fallbackIco);
     }, { once: true });
     btn.appendChild(img);
@@ -335,10 +366,26 @@ function makeItem(def) {
     btn.appendChild(ico);
   }
 
-  const lbl = document.createElement('span');
-  lbl.className = 'item-label';
-  lbl.textContent = def.label;
-  btn.appendChild(lbl);
+  if (def.stacked) {
+    const copy = document.createElement('div');
+    copy.className = 'item-copy';
+    const name = document.createElement('div');
+    name.className = 'item-name';
+    name.textContent = def.label;
+    copy.appendChild(name);
+    if (def.desc) {
+      const desc = document.createElement('div');
+      desc.className = 'item-desc';
+      desc.textContent = def.desc;
+      copy.appendChild(desc);
+    }
+    btn.appendChild(copy);
+  } else {
+    const lbl = document.createElement('span');
+    lbl.className = 'item-label';
+    lbl.textContent = def.label;
+    btn.appendChild(lbl);
+  }
 
   if (def.shortcut) {
     const sc = document.createElement('span');
@@ -595,6 +642,17 @@ function renderMainView() {
     })
   );
 
+  if (currentState ? currentState.showSuiteRecommendations !== false : true) {
+    items.push(
+      makeItem({
+        localAction: 'suite',
+        icon: 'diamond',
+        label: t('suite'),
+        trailingIcon: 'chevron',
+      })
+    );
+  }
+
   groupEl.replaceChildren(...items);
 
   exitDividerEl.style.display = 'block';
@@ -633,6 +691,52 @@ function renderHelpFlyout() {
   flyoutHelpEl.replaceChildren(group);
 }
 
+function renderSuiteFlyout() {
+  if (!flyoutSuiteEl) return;
+  const apps = (currentState && Array.isArray(currentState.suiteApps)) ? currentState.suiteApps : [];
+  const sisterApps = apps.filter((a) => a && a.slug !== 'cybertray');
+
+  const brandBtn = document.createElement('button');
+  brandBtn.type = 'button';
+  brandBtn.className = 'suite-brand-mark';
+  brandBtn.innerHTML = `<img class="suite-brand-logo" src="../cybergems-logo.svg" alt="" onerror="this.onerror=null;this.src='../cybergems-logo.png'"><span class="suite-brand-name">CyberGems</span>`;
+  brandBtn.onclick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const api = getApi();
+    if (api && api.action) api.action('suite-home');
+  };
+
+  const items = sisterApps.map((app) => makeItem({
+    action: 'suite-app',
+    payload: { site: app.site, slug: app.slug },
+    img: `../suite/${app.slug}.png`,
+    icon: 'diamond',
+    label: app.name,
+    desc: app.desc,
+    stacked: true,
+  }));
+
+  items.push(makeSeparator());
+  items.push(
+    makeItem({
+      action: 'suite-view-all',
+      icon: 'arrowRight',
+      label: t('viewAllSuite'),
+    })
+  );
+
+  const group = document.createElement('div');
+  group.className = 'group group-bottom';
+  group.replaceChildren(...items);
+
+  flyoutSuiteEl.replaceChildren(
+    makeSuiteBrandHead(brandBtn),
+    makeFlyoutDivider(),
+    group
+  );
+}
+
 function renderRecentsFlyout() {
   if (!flyoutRecentsEl) return;
   const recents = ((currentState && Array.isArray(currentState.recents)) ? currentState.recents : []).slice(0, 10);
@@ -667,9 +771,13 @@ function renderView(prepared = false) {
   renderMainView();
   renderRecentsFlyout();
   renderHelpFlyout();
+  renderSuiteFlyout();
 
   const recents = (currentState && Array.isArray(currentState.recents)) ? currentState.recents : [];
   if (activeFlyout === 'recents' && recents.length <= 4) {
+    activeFlyout = null;
+  }
+  if (activeFlyout === 'suite' && !(currentState ? currentState.showSuiteRecommendations !== false : true)) {
     activeFlyout = null;
   }
   setActiveFlyout(activeFlyout);
@@ -693,10 +801,12 @@ function sendMeasuredSize(prepared) {
   if (stageEl) void stageEl.offsetWidth;
   const pad = 24;
   const recents = (currentState && Array.isArray(currentState.recents)) ? currentState.recents : [];
+  const showSuite = currentState ? currentState.showSuiteRecommendations !== false : true;
   const cardH = Math.max(
     measureCardHeight(cardEl),
     measureCardHeight(flyoutHelpEl),
-    recents.length > 4 ? measureCardHeight(flyoutRecentsEl) : 0
+    recents.length > 4 ? measureCardHeight(flyoutRecentsEl) : 0,
+    showSuite ? measureCardHeight(flyoutSuiteEl) : 0
   );
   const h = Math.ceil(cardH + 2 * pad);
   const w = Math.ceil(cardEl.offsetWidth + 2 * pad);
@@ -733,7 +843,7 @@ if (cardEl) {
   });
 }
 
-for (const flyoutEl of [flyoutRecentsEl, flyoutHelpEl]) {
+for (const flyoutEl of [flyoutRecentsEl, flyoutHelpEl, flyoutSuiteEl]) {
   if (!flyoutEl) continue;
   flyoutEl.addEventListener('mouseenter', () => {
     cancelFlyoutTimers();
