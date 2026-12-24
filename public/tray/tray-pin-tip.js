@@ -100,6 +100,41 @@ function applyBrandPalette(palette) {
   }
 }
 
+function parseColorChannels(color) {
+  const value = String(color || '').trim();
+  const fullHex = value.match(/^#([0-9a-f]{6})$/i);
+  if (fullHex) {
+    return [0, 2, 4].map((index) => parseInt(fullHex[1].slice(index, index + 2), 16));
+  }
+  const shortHex = value.match(/^#([0-9a-f]{3})$/i);
+  if (shortHex) {
+    return [0, 1, 2].map((index) => parseInt(shortHex[1][index] + shortHex[1][index], 16));
+  }
+  const rgbMatch = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (rgbMatch) {
+    return rgbMatch.slice(1, 4).map((channel) => Math.max(0, Math.min(255, Number(channel))));
+  }
+  return null;
+}
+
+/** Keep the accent hue, darkening only as far as white foreground labels require. */
+function withReadableWhiteText(color) {
+  const channels = parseColorChannels(color);
+  if (!channels) return '#0e7490';
+  for (let step = 100; step >= 0; step--) {
+    const rgb = channels.map((channel) => Math.round((channel * step) / 100));
+    const linear = rgb.map((channel) => {
+      const value = channel / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+    if (1.05 / (luminance + 0.05) >= 4.5) {
+      return '#' + rgb.map((channel) => channel.toString(16).padStart(2, '0')).join('');
+    }
+  }
+  return '#000000';
+}
+
 function applyState(state = {}) {
   currentLang = I18N[state.lang] ? state.lang : 'en';
   isAutomatic = state.automatic !== false;
@@ -108,6 +143,8 @@ function applyState(state = {}) {
   document.documentElement.dataset.surface = ['default', 'gray', 'light'].includes(state.surfaceTheme) ? state.surfaceTheme : 'default';
   document.documentElement.lang = currentLang;
   applyBrandPalette(state.brandPalette);
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  document.documentElement.style.setProperty('--pin-primary-fill', withReadableWhiteText(accent));
 
   titleEl.textContent = t('title');
   bodyPrefixEl.textContent = t('bodyPrefix');
