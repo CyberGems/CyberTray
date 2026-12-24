@@ -329,7 +329,7 @@ html, body {
   background: rgba(255, 255, 255, 0.04);
   display: grid;
   place-items: center;
-  color: #04131c;
+  color: #ffffff;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -342,8 +342,8 @@ html, body {
 }
 
 .check-input:checked + .check-box {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--pin-primary-fill, #0e7490);
+  border-color: var(--pin-primary-fill, #0e7490);
 }
 
 .check-input:checked + .check-box svg {
@@ -395,9 +395,9 @@ html, body {
 }
 
 .btn-accent {
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  color: #06131c;
+  background: var(--pin-primary-fill, #0e7490);
+  border: 1px solid var(--pin-primary-fill, #0e7490);
+  color: #ffffff;
   font-weight: 700;
 }
 
