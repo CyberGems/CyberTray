@@ -4,7 +4,7 @@
  * the watcher, hotspots and sound sections. Pure presentation: every change
  * flows through the config handlers the panel passes in.
  */
-import { Eye, Globe, Keyboard, Monitor, MousePointer2, Pin, Power, RefreshCw, Sparkles } from 'lucide-react';
+import { Eye, Gem, Globe, Keyboard, Monitor, MousePointer2, Pin, Power, RefreshCw, Sparkles } from 'lucide-react';
 import { getLocale, translate } from '../locales';
 import { LANGUAGE_OPTIONS } from '../shared/languages';
 import { isElectron } from '../lib/appUtils';
@@ -206,6 +206,17 @@ export default function SettingsGeneralTab({
             const next = !config.autoLaunch;
             handleUpdateConfigSetting('autoLaunch', next);
             if (isElectron) window.electronAPI!.setAutoLaunch(next);
+          }}
+        />
+        <ToggleCard
+          icon={Gem}
+          tone="cyan"
+          title={translate('general_suite_recommendations')}
+          desc={translate('general_suite_recommendations_desc')}
+          searchId="general.suiteRecommendations"
+          on={config.showSuiteRecommendations !== false}
+          onClick={() => {
+            handleUpdateConfigSetting('showSuiteRecommendations', config.showSuiteRecommendations === false);
           }}
         />
       </div>

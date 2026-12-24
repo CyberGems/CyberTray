@@ -173,6 +173,8 @@
   "general_hide_on_dead_zone_desc": "Masque CyberTray lorsque tu cliques sur une zone vide de l'arrière-plan.",
   "general_show_taskbar": "Afficher dans la barre des tâches",
   "general_show_taskbar_desc": "Affiche CyberTray dans la barre des tâches Windows.",
+  "general_suite_recommendations": "Afficher les apps CyberGems",
+  "general_suite_recommendations_desc": "Affiche les applications sœurs de CyberGems dans le menu de la barre des tâches.",
   "app_blur": "Flou de l'arrière-plan",
   "app_blur_desc": "Règle l'intensité du flou de l'arrière-plan.",
   "app_opacity": "Opacité de l'arrière-plan",

@@ -168,6 +168,8 @@
   "general_hide_on_dead_zone_desc": "Hides CyberTray when you click an empty background area.",
   "general_show_taskbar": "Show in taskbar",
   "general_show_taskbar_desc": "Show CyberTray on the Windows taskbar.",
+  "general_suite_recommendations": "Show CyberGems apps",
+  "general_suite_recommendations_desc": "Show the CyberGems sister apps in the tray menu.",
   "app_blur": "Background blur",
   "app_blur_desc": "Adjust how much the background is blurred.",
   "app_opacity": "Background opacity",

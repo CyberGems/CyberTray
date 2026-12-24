@@ -34,6 +34,56 @@ import { lockNavigation } from './windowSecurity';
 // Mismo patrón que main.ts: el bundle es ESM y no trae __dirname global.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+/** Sister app shown in the suite flyout, desc localized via about_suite_<slug>. */
+export interface SuiteAppEntry {
+  slug: string;
+  name: string;
+  desc: string;
+  site: string;
+}
+
+const SUITE_FALLBACK: { slug: string; name: string; site: string }[] = [
+  { slug: 'cyberclock', name: 'CyberClock', site: 'https://cybergems.org/apps/cyberclock/' },
+  { slug: 'cyberfeeds', name: 'CyberFeeds', site: 'https://cybergems.org/apps/cyberfeeds/' },
+  { slug: 'cyberlauncher', name: 'CyberLauncher', site: 'https://cybergems.org/apps/cyberlauncher/' },
+  { slug: 'cybermanager', name: 'CyberManager', site: 'https://cybergems.org/apps/cybermanager/' },
+  { slug: 'cybernotes', name: 'CyberNotes', site: 'https://cybergems.org/apps/cybernotes/' },
+  { slug: 'cyberpaste', name: 'CyberPaste', site: 'https://cybergems.org/apps/cyberpaste/' },
+  { slug: 'cybersnap', name: 'CyberSnap', site: 'https://cybergems.org/apps/cybersnap/' },
+  { slug: 'cyberviewer', name: 'CyberViewer', site: 'https://cybergems.org/apps/cyberviewer/' },
+  { slug: 'cyberwall', name: 'CyberWall', site: 'https://cybergems.org/apps/cyberwall/' },
+];
+
+export function getSuiteAppsList(lang: string | undefined): SuiteAppEntry[] {
+  try {
+    const candidates = [
+      path.join(__dirname, '../public/suite/suite.json'),
+      path.join(__dirname, '../dist/suite/suite.json'),
+      path.join(app.getAppPath(), 'public/suite/suite.json'),
+      path.join(app.getAppPath(), 'dist/suite/suite.json'),
+    ];
+    const found = candidates.find((p) => fs.existsSync(p));
+    if (found) {
+      const data = JSON.parse(fs.readFileSync(found, 'utf-8'));
+      if (data && Array.isArray(data.apps)) {
+        return data.apps
+          .filter((a: { slug?: unknown; name?: unknown; site?: unknown }) =>
+            typeof a.slug === 'string' && typeof a.name === 'string' && a.slug !== 'cybertray')
+          .map((a: { slug: string; name: string; site?: string }) => ({
+            slug: a.slug,
+            name: a.name,
+            desc: translateIn(lang, `about_suite_${a.slug}` as never) || a.name,
+            site: typeof a.site === 'string' && a.site ? a.site : `https://cybergems.org/apps/${a.slug}/`,
+          }));
+      }
+    }
+  } catch { /* fall through to the hardcoded list */ }
+  return SUITE_FALLBACK.map((a) => ({
+    ...a,
+    desc: translateIn(lang, `about_suite_${a.slug}` as never) || a.name,
+  }));
+}
+
 export interface TrayMenuWindowContext {
   getTray(): Tray | null;
   isQuitting(): boolean;
@@ -45,6 +95,7 @@ export interface TrayMenuWindowContext {
   getShortcut(): string | undefined;
   getAppVersion(): string;
   loadRecentIcon(iconPath?: string): NativeImage | undefined;
+  getShowSuiteRecommendations(): boolean;
 }
 
 export function createTrayMenuWindow(ctx: TrayMenuWindowContext) {
@@ -209,6 +260,8 @@ export function createTrayMenuWindow(ctx: TrayMenuWindowContext) {
       resetView,
       surfaceTheme: ctx.getSurfaceTheme() || 'default',
       theme: ctx.getTheme() || 'cyan',
+      suiteApps: getSuiteAppsList(ctx.getLanguage()),
+      showSuiteRecommendations: ctx.getShowSuiteRecommendations(),
     });
   }
 

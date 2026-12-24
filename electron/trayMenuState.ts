@@ -116,6 +116,8 @@ export interface TrayMenuStateInput<TItem> {
   surfaceTheme: string;
   /** Accent tint id (canonical suite order; legacy aliases normalize on build). */
   theme: string;
+  suiteApps?: { slug: string; name: string; desc: string; site: string }[];
+  showSuiteRecommendations?: boolean;
 }
 
 /** The `tray-menu-state` payload the menu window receives over IPC. */
@@ -132,6 +134,8 @@ export interface TrayMenuState {
   surfaceTheme: string;
   theme: string;
   brandPalette: BrandIconPalette;
+  suiteApps: { slug: string; name: string; desc: string; site: string }[];
+  showSuiteRecommendations: boolean;
   /** Set when the window must reveal itself right after (re)loading. */
   prepareReveal?: boolean;
 }
@@ -163,5 +167,7 @@ export function buildTrayMenuStatePayload<TItem>(input: TrayMenuStateInput<TItem
     surfaceTheme,
     theme,
     brandPalette: brandPaletteForSurface(theme, surfaceTheme),
+    suiteApps: input.suiteApps ?? [],
+    showSuiteRecommendations: input.showSuiteRecommendations !== false,
   };
 }
