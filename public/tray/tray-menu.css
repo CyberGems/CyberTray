@@ -318,7 +318,7 @@ html, body {
 .flyout-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   padding: 10px 12px 7px;
   min-height: 36px;
@@ -502,7 +502,7 @@ html, body {
 }
 
 .suite-brand-mark:hover .suite-brand-name {
-  color: #ffffff;
+  color: var(--text-main);
 }
 
 .suite-brand-logo {
@@ -519,7 +519,7 @@ html, body {
 .suite-brand-name {
   font-size: 12px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--text-muted);
   letter-spacing: 0.02em;
   transition: color 0.18s ease;
 }
