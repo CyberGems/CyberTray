@@ -117,7 +117,7 @@ Casi todos los lanzadores te obligan a dejar lo que estás haciendo: abrir una v
 
 ### 🚀 Lanzador de atajos
 - **Gestión de atajos**: registra, edita y lanza aplicaciones, archivos y URLs
-- **Asistente de primer inicio**: elige idioma, importa accesos y define el atajo global en tres pasos. Solo aparece en instalaciones nuevas y se puede reabrir desde Ajustes.
+- **Configuración rápida**: elige idioma, importa accesos y define el atajo global en tres pasos. Solo aparece en instalaciones nuevas y se puede reabrir desde Ajustes.
 - **Importación y sincronización de Windows**: revisa Escritorio, Menú Inicio, carpetas personalizadas y apps de Microsoft Store antes de importar. Las sincronizaciones posteriores añaden accesos nuevos y actualizan destinos cambiados sin sobrescribir tus carpetas, nombres, iconos, atajos, favoritos ni estadísticas. Los elementos ausentes nunca se eliminan automáticamente y la última importación se puede deshacer.
 - **Iconos reales y resolución de Steam**: los accesos importados muestran el logo real de la aplicación hasta 256 px (incluidas las apps de la Store), los accesos de Steam resuelven al ejecutable real del juego, así la tarjeta muestra una ruta con sentido y se puede abrir la carpeta del juego, y un acceso de escritorio que apunta a una app de Microsoft Store resuelve a su identificador, así sigue funcionando cuando el archivo de escritorio ya no está.
 - **Filtro por tipo**: cada acceso se clasifica por su destino (programas, apps de Microsoft Store, juegos de Steam, enlaces, scripts, archivos y carpetas) y el encabezado del contenido filtra la cuadrícula por tipo, con la cuenta real de cada tipo dentro de la carpeta y la búsqueda actuales.
@@ -227,7 +227,7 @@ CyberTray vive en la bandeja del sistema; el estante se abre desde el icono de l
 2. Desde entonces, escribe para filtrar y haz un solo clic para abrir.
 3. Marca las apps de diario como favoritas para que se queden arriba del estante.
 
-El asistente de primer inicio importa los accesos directos existentes y configura el atajo global (`Alt+Shift+T` por defecto, personalizable). En la edición portable, los ajustes y las copias viven en una carpeta `data` junto al ejecutable.
+La configuración rápida importa los accesos directos existentes y configura el atajo global (`Alt+Shift+T` por defecto, personalizable). En la edición portable, los ajustes y las copias viven en una carpeta `data` junto al ejecutable.
 
 Consulta [¿Cómo se usa CyberTray?](https://github.com/CyberGems/CyberTray/wiki/How-Do-You-Use-es) para ver ejemplos cotidianos y las guías completas de la wiki.
 
