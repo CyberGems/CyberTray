@@ -117,7 +117,7 @@ Most launchers make you leave what you are doing: open a window, find a menu, cl
 
 ### 🚀 Shortcut Launcher
 - **Shortcut Management**: Register, edit, and launch applications, files, and URLs
-- **First-Run Assistant**: Pick language, import shortcuts and set the global hotkey in three steps. It only appears on new installations and can be reopened from Settings.
+- **Quick Setup**: Pick language, import shortcuts and set the global hotkey in three steps. It only appears on new installations and can be reopened from Settings.
 - **Drag & Drop Import**: Drag files or executables directly into the shelf
 - **Windows Import & Sync**: Review Desktop, Start Menu, custom folders and Microsoft Store apps before importing. Later synchronizations add new shortcuts and update changed targets without overwriting your folders, names, icons, hotkeys, favorites or usage stats. Missing items are never deleted automatically, and the last import can be undone.
 - **Real Icons & Steam Resolution**: Imported shortcuts render the real application logo at up to 256 px (Store apps included), Steam shortcuts resolve to the actual game executable so the tile shows a meaningful path and the game folder can be opened, and a desktop shortcut pointing at a Microsoft Store app resolves to its app id, so it keeps working after the desktop file is gone.
@@ -228,7 +228,7 @@ CyberTray lives in the system tray; the shelf opens from the tray icon or with `
 2. From then on, type to filter and single-click to launch.
 3. Mark daily apps as favourites so they stay at the top of the shelf.
 
-The first-run assistant imports existing shortcuts and sets the global hotkey (`Alt+Shift+T` by default, customizable). In the portable edition, settings and backups live in a `data` folder beside the executable.
+The quick setup imports existing shortcuts and sets the global hotkey (`Alt+Shift+T` by default, customizable). In the portable edition, settings and backups live in a `data` folder beside the executable.
 
 See [How Do You Use CyberTray?](https://github.com/CyberGems/CyberTray/wiki/How-Do-You-Use) for everyday examples and the full guides.
 
