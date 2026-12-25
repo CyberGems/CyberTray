@@ -1,5 +1,6 @@
 import { githubStarLabel } from './useGitHubStar';
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { translate, translatePlural, setLocale } from './locales';
 import { resolveLanguage } from './shared/languages';
 import { motion, AnimatePresence } from 'motion/react';
@@ -24,6 +25,7 @@ import NotificationCenter from './components/NotificationCenter';
 import TypeFilterMenu from './components/TypeFilterMenu';
 import { classifyShortcut, countShortcutKinds, isStoreAppId, type ShortcutKindFilter } from './lib/shortcutKind';
 import { isDeadZoneClick } from './lib/deadZoneClick';
+import { resolveHelpFlyoutKey } from './lib/helpFlyoutKeyboard';
 import { emptyNotificationState, type NotificationState } from './lib/notificationCenter';
 import type { PendingUpdate } from './lib/update';
 import {
@@ -185,7 +187,12 @@ export default function App() {
   // in the same render instead of one effect later.
   const helpMenuVisible = isMoreMenuOpen && helpMenuOpen;
   const moreMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuPanelRef = useRef<HTMLDivElement>(null);
   const moreMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const helpTriggerRef = useRef<HTMLButtonElement>(null);
+  const helpFlyoutRef = useRef<HTMLDivElement>(null);
+  const helpFlyoutTimersRef = useRef<{ open: number | null; close: number | null }>({ open: null, close: null });
+  const focusHelpItemOnOpenRef = useRef(false);
   const [notifications, setNotifications] = useState<NotificationState>(emptyNotificationState);
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
 
@@ -478,8 +485,10 @@ export default function App() {
   useEffect(() => {
     if (!isMoreMenuOpen) return;
     const onPointerDown = (event: MouseEvent) => {
+      if (helpFlyoutRef.current?.contains(event.target as Node)) return;
       if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
         setIsMoreMenuOpen(false);
+        setHelpMenuOpen(false);
       }
     };
     const onKey = (event: KeyboardEvent) => {
@@ -492,6 +501,141 @@ export default function App() {
       document.removeEventListener('keydown', onKey);
     };
   }, [isMoreMenuOpen]);
+
+  // The More Help flyout portals to document.body so the titlebar's stacking
+  // context and the dropdown's transform never trap or push its rows.
+  const clearHelpFlyoutTimers = useCallback(() => {
+    if (helpFlyoutTimersRef.current.open !== null) window.clearTimeout(helpFlyoutTimersRef.current.open);
+    if (helpFlyoutTimersRef.current.close !== null) window.clearTimeout(helpFlyoutTimersRef.current.close);
+    helpFlyoutTimersRef.current = { open: null, close: null };
+  }, []);
+
+  useEffect(() => () => clearHelpFlyoutTimers(), [clearHelpFlyoutTimers]);
+
+  const positionHelpFlyout = useCallback(() => {
+    const flyout = helpFlyoutRef.current;
+    const menuEl = moreMenuPanelRef.current;
+    const trigger = helpTriggerRef.current;
+    if (!flyout || !menuEl || !trigger) return;
+    const margin = 8;
+    const gap = 6;
+    const menuRect = menuEl.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
+    flyout.style.removeProperty('max-height');
+    const width = flyout.offsetWidth;
+    const naturalHeight = flyout.offsetHeight;
+    const bottomLimit = window.innerHeight - margin;
+    const spaceLeft = menuRect.left - gap - margin;
+    const spaceRight = window.innerWidth - menuRect.right - gap - margin;
+    let left: number;
+    if (spaceLeft >= width) left = menuRect.left - gap - width;
+    else if (spaceRight >= width) left = menuRect.right + gap;
+    else left = spaceLeft >= spaceRight ? margin : Math.max(margin, window.innerWidth - margin - width);
+    const maxTop = Math.max(margin, bottomLimit - naturalHeight);
+    const top = Math.min(Math.max(margin, triggerRect.top - 6), maxTop);
+    flyout.style.left = `${left}px`;
+    flyout.style.top = `${top}px`;
+    flyout.style.maxHeight = `${Math.max(margin, bottomLimit - top)}px`;
+    flyout.style.overflowY = 'auto';
+    flyout.dataset.side = left + width <= menuRect.left + 1 ? 'left' : 'right';
+  }, []);
+
+  useLayoutEffect(() => {
+    if (helpMenuVisible) positionHelpFlyout();
+  });
+
+  useEffect(() => {
+    if (!helpMenuVisible) return;
+    const raf = window.requestAnimationFrame(() => positionHelpFlyout());
+    const settleTimer = window.setTimeout(() => positionHelpFlyout(), 160);
+    window.addEventListener('resize', positionHelpFlyout);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener('resize', positionHelpFlyout);
+    };
+  }, [helpMenuVisible, positionHelpFlyout]);
+
+  const openHelpFlyout = useCallback((focusFirst: boolean) => {
+    clearHelpFlyoutTimers();
+    focusHelpItemOnOpenRef.current = focusFirst;
+    setHelpMenuOpen(true);
+  }, [clearHelpFlyoutTimers]);
+
+  const closeHelpFlyout = useCallback((refocus: boolean) => {
+    clearHelpFlyoutTimers();
+    setHelpMenuOpen(false);
+    if (refocus) helpTriggerRef.current?.focus();
+  }, [clearHelpFlyoutTimers]);
+
+  const scheduleHelpFlyoutOpen = useCallback(() => {
+    clearHelpFlyoutTimers();
+    if (helpMenuVisible) return;
+    helpFlyoutTimersRef.current.open = window.setTimeout(() => {
+      helpFlyoutTimersRef.current.open = null;
+      focusHelpItemOnOpenRef.current = false;
+      setHelpMenuOpen(true);
+    }, 120);
+  }, [clearHelpFlyoutTimers, helpMenuVisible]);
+
+  const scheduleHelpFlyoutClose = useCallback(() => {
+    clearHelpFlyoutTimers();
+    helpFlyoutTimersRef.current.close = window.setTimeout(() => {
+      helpFlyoutTimersRef.current.close = null;
+      setHelpMenuOpen(false);
+    }, 220);
+  }, [clearHelpFlyoutTimers]);
+
+  const setHelpFlyoutNode = useCallback((node: HTMLDivElement | null) => {
+    helpFlyoutRef.current = node;
+    if (!node) return;
+    positionHelpFlyout();
+    if (focusHelpItemOnOpenRef.current) {
+      focusHelpItemOnOpenRef.current = false;
+      node.querySelector<HTMLButtonElement>('button')?.focus();
+    }
+  }, [positionHelpFlyout]);
+
+  const focusHelpFlyoutItem = (direction: number | 'first' | 'last') => {
+    const flyout = helpFlyoutRef.current;
+    if (!flyout) return;
+    const items = Array.from(flyout.querySelectorAll<HTMLButtonElement>('button'));
+    if (!items.length) return;
+    if (direction === 'first') { items[0].focus(); return; }
+    if (direction === 'last') { items[items.length - 1].focus(); return; }
+    const index = items.indexOf(document.activeElement as HTMLButtonElement);
+    const next = index < 0 ? 0 : (index + direction + items.length) % items.length;
+    items[next].focus();
+  };
+
+  const handleHelpFlyoutKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const action = resolveHelpFlyoutKey(event.key);
+    if (action?.type === 'focus') {
+      event.preventDefault();
+      event.stopPropagation();
+      focusHelpFlyoutItem(action.direction);
+      return;
+    }
+    if (event.key === 'ArrowLeft' || event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeHelpFlyout(true);
+    }
+  };
+
+  const handleHelpTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (resolveHelpFlyoutKey(event.key)?.type === 'open') {
+      event.preventDefault();
+      event.stopPropagation();
+      openHelpFlyout(true);
+      return;
+    }
+    if (event.key === 'Escape' && helpMenuOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeHelpFlyout(true);
+    }
+  };
 
   // Centro de notificaciones: estado inicial y cambios empujados desde el main.
   useEffect(() => {
@@ -2504,6 +2648,7 @@ export default function App() {
             <AnimatePresence>
               {isMoreMenuOpen && (
                 <motion.div
+                  ref={moreMenuPanelRef}
                   initial={{ opacity: 0, scale: 0.95, y: -4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: -4 }}
@@ -2527,109 +2672,22 @@ export default function App() {
 
                   <div className="h-px bg-white/10 my-1 mx-1.5" />
 
-                  <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                    aria-haspopup="menu" aria-expanded={helpMenuVisible} onClick={() => setHelpMenuOpen(!helpMenuOpen)}>
+                  <button
+                    ref={helpTriggerRef}
+                    type="button"
+                    role="menuitem"
+                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
+                    aria-haspopup="menu"
+                    aria-expanded={helpMenuVisible}
+                    onClick={() => { if (helpMenuVisible) closeHelpFlyout(false); else openHelpFlyout(false); }}
+                    onMouseEnter={scheduleHelpFlyoutOpen}
+                    onMouseLeave={scheduleHelpFlyoutClose}
+                    onKeyDown={handleHelpTriggerKeyDown}
+                  >
                     <HelpCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{translate('menu_help')}</span>
                     <ChevronRight className="w-3.5 h-3.5 ml-auto" />
                   </button>
-                  {helpMenuVisible && <div role="menu" aria-label={translate('menu_help')}
-                    onKeyDown={(event) => { if (event.key === 'ArrowLeft') { setHelpMenuOpen(false); (event.currentTarget.previousElementSibling as HTMLButtonElement)?.focus(); } }}>
-                    <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                      onClick={() => { setIsMoreMenuOpen(false); void window.electronAPI!.starRepository().catch(console.error); }}>
-                      <Star className="w-3.5 h-3.5 shrink-0" />
-                      <span>{githubStarLabel('idle')}</span>
-                    </button>
-                    <div className="h-px bg-white/10 my-1 mx-1.5" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      window.electronAPI?.openExternal?.('https://github.com/CyberGems/CyberTray/wiki');
-                    }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                  >
-                    <BookOpen className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span>{translate('more_menu_docs')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    aria-keyshortcuts="Control+/"
-                    onClick={() => {
-                      openKeyboardShortcuts(moreMenuButtonRef.current);
-                      playCyberBeep();
-                    }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                  >
-                    <Keyboard className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span>{translate('more_menu_shortcuts')}</span>
-                    <kbd className="ml-auto px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-white/10 text-cyan-300 rounded border border-white/15 shadow-sm">Ctrl+/</kbd>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      window.electronAPI?.openExternal?.('https://github.com/CyberGems/CyberTray/issues');
-                    }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                  >
-                    <HelpCircle className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span>{translate('more_menu_faq')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      window.electronAPI?.openExternal?.('https://github.com/CyberGems/CyberTray/releases');
-                    }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                  >
-                    <Tag className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span>{translate('more_menu_changelog')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      window.electronAPI?.openExternal?.('https://cybergems.org');
-                    }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                  >
-                    <Globe className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span>{translate('more_menu_website')}</span>
-                  </button>
-
-                  <div className="h-px bg-white/10 my-1 mx-1.5" />
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      setShowAboutModal(true);
-                      playCyberBeep();
-                    }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                  >
-                    <Info className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span className="flex-1">{translate('more_menu_about')}</span>
-                  </button>
-                  {updateNoticeStatus && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsMoreMenuOpen(false);
-                        openUpdateNotice();
-                        playCyberBeep();
-                      }}
-                      className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5 text-[var(--neon-glow-color)] shrink-0" aria-hidden="true" />
-                      {translate('update_open_notice')}
-                    </button>
-                  )}
-
-                  </div>}
                   <div className="h-px bg-white/10 my-1 mx-1.5" />
 
                   <button
@@ -2647,6 +2705,127 @@ export default function App() {
                 </motion.div>
               )}
             </AnimatePresence>
+            {helpMenuVisible && createPortal(
+              <div
+                ref={setHelpFlyoutNode}
+                role="menu"
+                aria-label={translate('menu_help')}
+                data-surface={surfaceTheme}
+                data-side="left"
+                className="cybertray-help-flyout w-max min-w-[224px] p-1.5 rounded-xl bg-[#0c121e]/95 backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                style={{ position: 'fixed', left: 0, top: 0, zIndex: 1000 }}
+                onMouseEnter={clearHelpFlyoutTimers}
+                onMouseLeave={scheduleHelpFlyoutClose}
+                onKeyDown={handleHelpFlyoutKeyDown}
+              >
+                <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
+                  onClick={() => { setHelpMenuOpen(false); setIsMoreMenuOpen(false); void window.electronAPI!.starRepository().catch(console.error); }}>
+                  <Star className="w-3.5 h-3.5 shrink-0" />
+                  <span>{githubStarLabel('idle')}</span>
+                </button>
+                <div className="h-px bg-white/10 my-1 mx-1.5" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    window.electronAPI?.openExternal?.('https://github.com/CyberGems/CyberTray/wiki');
+                  }}
+                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <span>{translate('more_menu_docs')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-keyshortcuts="Control+/"
+                  onClick={() => {
+                    openKeyboardShortcuts(moreMenuButtonRef.current);
+                    playCyberBeep();
+                  }}
+                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
+                >
+                  <Keyboard className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <span>{translate('more_menu_shortcuts')}</span>
+                  <kbd className="ml-auto px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-white/10 text-cyan-300 rounded border border-white/15 shadow-sm">Ctrl+/</kbd>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    window.electronAPI?.openExternal?.('https://github.com/CyberGems/CyberTray/issues');
+                  }}
+                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
+                >
+                  <HelpCircle className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <span>{translate('more_menu_faq')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    window.electronAPI?.openExternal?.('https://github.com/CyberGems/CyberTray/releases');
+                  }}
+                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
+                >
+                  <Tag className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <span>{translate('more_menu_changelog')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    window.electronAPI?.openExternal?.('https://cybergems.org');
+                  }}
+                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
+                >
+                  <Globe className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <span>{translate('more_menu_website')}</span>
+                </button>
+
+                <div className="h-px bg-white/10 my-1 mx-1.5" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    setShowAboutModal(true);
+                    playCyberBeep();
+                  }}
+                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
+                >
+                  <Info className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <span className="flex-1">{translate('more_menu_about')}</span>
+                </button>
+                {updateNoticeStatus && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setHelpMenuOpen(false);
+                      setIsMoreMenuOpen(false);
+                      openUpdateNotice();
+                      playCyberBeep();
+                    }}
+                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5 text-[var(--neon-glow-color)] shrink-0" aria-hidden="true" />
+                    {translate('update_open_notice')}
+                  </button>
+                )}
+              </div>,
+              document.body
+            )}
           </div>
 
           <div className="w-px h-3.5 bg-white/10 mx-0.5" />
