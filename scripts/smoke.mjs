@@ -257,7 +257,26 @@ console.log('SMOKE PASS CyberTray unified appearance picker');
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 
+// More -> Help opens as a side flyout portaled to document.body, never as an
+// inline accordion that pushes the rest of the More menu rows down.
+const appSourceFlyout = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
+const helpFlyoutMarkers = [
+  'createPortal(',
+  'cybertray-help-flyout',
+  'ref={moreMenuPanelRef}',
+  'ref={helpTriggerRef}',
+  'const positionHelpFlyout = useCallback(',
+  'helpFlyoutRef.current?.contains(event.target as Node)',
+  'data-surface={surfaceTheme}',
+];
+const missingHelpFlyout = helpFlyoutMarkers.filter(marker => !appSourceFlyout.includes(marker));
+if (missingHelpFlyout.length) {
+  console.error(`SMOKE FAIL CyberTray More Help flyout wiring: ${missingHelpFlyout.join(', ')}`);
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberTray More Help flyout wiring');
+
 // Static layer of the Keyboard Everywhere pilot: documented shortcut
 // inventory, two-modifier scope scan, modal trap anchors and the global
 // hotkey wiring. The runtime half is scripts/e2e-keyboard.mjs.
-execFileSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', 'src/keyboardInventory.test.ts'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', 'src/keyboardInventory.test.ts', 'src/App.help-flyout.test.tsx'], { stdio: 'inherit' });
