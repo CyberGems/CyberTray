@@ -606,7 +606,7 @@
   "backup_import_error_title": "Errore di importazione",
   "backup_import_error_desc": "Impossibile leggere il file di backup.",
   "menu_help": "Aiuto",
-  "github_star_idle": "Metti una stella su GitHub",
+  "github_star_idle": "Aggiungi una stella su GitHub",
   "github_star_busy": "Aggiunta in corso…",
   "github_star_starred": "Stella aggiunta, grazie",
   "github_star_opened": "Completa la stella su GitHub",
