@@ -3,27 +3,17 @@ import React, { useCallback, useEffect, useRef, useState, type ReactNode, type R
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X, Github, RefreshCw,
-  Tag, ClipboardCopy, Check, Globe, BookOpen, Bug, Star, Heart
+  Tag, ClipboardCopy, Check, Gem, BookOpen, Bug, Star, Heart
 } from 'lucide-react';
 import { translate, TranslationKey, getLocale } from '../locales';
 import { isElectron } from '../lib/appUtils';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
 import CyberTrayLogo, { CyberTrayWordmark } from './CyberTrayLogo';
 import { pickSuiteApps } from '../lib/suiteApps';
+import { formatDiagnosticInfo, type DiagnosticVersions } from '../lib/diagnostics';
+import { WIKI_URL, ISSUES_URL, WEBSITE_URL, DONATE_URL, REPOSITORY_URL } from '../lib/helpLinks';
 
-const REPO_URL = 'https://github.com/CyberGems/CyberTray';
-
-export type AppVersions = {
-  app: string;
-  electron: string;
-  chrome: string;
-  node: string;
-  platform: string;
-  arch: string;
-  osRelease: string;
-  osType: string;
-  portable?: boolean;
-};
+export type AppVersions = DiagnosticVersions & { osType?: string };
 
 type CheckStatus = 'idle' | 'checking' | 'available' | 'latest' | 'error';
 
@@ -36,13 +26,6 @@ interface AboutModalProps {
   autoCheckSeq?: number;
   showTooltip: (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
   hideTooltip: () => void;
-}
-
-function platformLabel(platform: string): string {
-  if (platform === 'win32') return 'Windows';
-  if (platform === 'darwin') return 'macOS';
-  if (platform === 'linux') return 'Linux';
-  return platform;
 }
 
 const t = (key: TranslationKey, variables?: Record<string, string>) => translate(key, variables);
@@ -122,21 +105,13 @@ export default function AboutModal({
 
   const handleCopyDiagnostics = useCallback(async () => {
     if (!versions) return;
-    const lines = [
-      `CyberTray ${versions.app}`,
-      `Electron: ${versions.electron}`,
-      `Chrome: ${versions.chrome}`,
-      `Node: ${versions.node}`,
-      `OS: ${platformLabel(versions.platform)} ${versions.osRelease} (${versions.arch})`,
-      `Portable: ${versions.portable ? 'Yes' : 'No'}`,
-      `Locale: ${getLocale()}`,
-    ];
+    let configPath: string | undefined;
     try {
-      const configPath = await window.electronAPI?.getConfigPath?.();
-      if (configPath) lines.push(`Config: ${configPath}`);
+      configPath = await window.electronAPI?.getConfigPath?.();
     } catch { /* ignore */ }
+    const text = formatDiagnosticInfo(versions, { locale: getLocale(), configPath });
     try {
-      await navigator.clipboard.writeText(lines.join('\n'));
+      await navigator.clipboard.writeText(text);
       setDiagCopied(true);
       playCyberBeep();
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
@@ -287,7 +262,7 @@ export default function AboutModal({
             <div className="flex items-center justify-between px-6 py-3 border-t border-white/5 bg-black/30 shrink-0">
               <button
                 type="button"
-                onClick={() => openUrl('https://cybergems.org')}
+                onClick={() => openUrl(WEBSITE_URL)}
                 className="text-[11px] font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer select-none"
                 onMouseEnter={(e) => showTooltip(e, t('about_website_tooltip'))}
                 onMouseLeave={hideTooltip}
@@ -295,27 +270,27 @@ export default function AboutModal({
                 {t('about_footer')}
               </button>
               <div className="flex items-center gap-1">
-                <FooterIconButton label={t('about_website_tooltip')} onClick={() => openUrl('https://cybergems.org')} showTooltip={showTooltip} hideTooltip={hideTooltip}>
-                  <Globe className="w-4 h-4" />
+                <FooterIconButton label={t('about_website_tooltip')} onClick={() => openUrl(WEBSITE_URL)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
+                  <Gem className="w-4 h-4" />
                 </FooterIconButton>
-                <FooterIconButton label={t('about_docs_tooltip')} onClick={() => openUrl(`${REPO_URL}/wiki`)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
+                <FooterIconButton label={t('about_docs_tooltip')} onClick={() => openUrl(WIKI_URL)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
                   <BookOpen className="w-4 h-4" />
                 </FooterIconButton>
                 <FooterIconButton label={starLabel} disabled={starState === 'busy' || starState === 'starred'} onClick={() => void giveStar()} showTooltip={showTooltip} hideTooltip={hideTooltip}>
                   <Star className="w-4 h-4" fill={starState === 'starred' ? 'currentColor' : 'none'} />
                 </FooterIconButton>
-                <FooterIconButton label={t('about_github_tooltip')} onClick={() => openUrl(REPO_URL)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
+                <FooterIconButton label={t('about_github_tooltip')} onClick={() => openUrl(REPOSITORY_URL)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
                   <Github className="w-4 h-4" />
                 </FooterIconButton>
-                <FooterIconButton label={t('about_issues_tooltip')} onClick={() => openUrl(`${REPO_URL}/issues`)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
+                <FooterIconButton label={t('about_issues_tooltip')} onClick={() => openUrl(ISSUES_URL)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
                   <Bug className="w-4 h-4" />
                 </FooterIconButton>
-                <FooterIconButton label={t('about_releases_tooltip')} onClick={() => openUrl(`${REPO_URL}/releases`)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
+                <FooterIconButton label={t('about_releases_tooltip')} onClick={() => openUrl(`${REPOSITORY_URL}/releases`)} showTooltip={showTooltip} hideTooltip={hideTooltip}>
                   <Tag className="w-4 h-4" />
                 </FooterIconButton>
                 <button
                   type="button"
-                  onClick={() => openUrl(`${REPO_URL}#%EF%B8%8F-donate`)}
+                  onClick={() => openUrl(DONATE_URL)}
                   onMouseEnter={(e) => showTooltip(e, t('about_donate_tooltip'))}
                   onMouseLeave={hideTooltip}
                   className="group flex items-center justify-center w-[30px] h-[30px] rounded-md hover:bg-white/10 transition-colors cursor-pointer"

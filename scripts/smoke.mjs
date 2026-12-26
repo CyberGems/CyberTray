@@ -276,6 +276,10 @@ if (missingHelpFlyout.length) {
 }
 console.log('SMOKE PASS CyberTray More Help flyout wiring');
 
+// Fixed tray + More Help order, labels, icons, links, diagnostics and six
+// localized dictionaries.
+execFileSync(process.execPath, ['scripts/check-help.mjs'], { stdio: 'inherit' });
+
 // Static layer of the Keyboard Everywhere pilot: documented shortcut
 // inventory, two-modifier scope scan, modal trap anchors and the global
 // hotkey wiring. The runtime half is scripts/e2e-keyboard.mjs.
