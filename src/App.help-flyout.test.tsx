@@ -288,5 +288,8 @@ describe('App · More Help side flyout', () => {
     });
     await waitFor(() => bridge.checkForUpdates.mock.calls.length > 0, 'the update check call');
     expect(document.querySelector('[role="dialog"][aria-label="CyberTray"]')).toBeTruthy();
-  });
+    // Mounting the full App in jsdom and walking every Help action is the
+    // heaviest render test in the suite. Under parallel load it has exceeded
+    // the global 15s budget on slower machines, so it gets its own headroom.
+  }, 45000);
 });
