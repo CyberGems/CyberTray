@@ -18,15 +18,20 @@ Adds surface themes with original artwork, settings search with Ctrl+F, a keyboa
 
 ### ✨ Key Features & Highlights
 
+**New features**
+
 - 🎨 **Surface themes**: Light and Gray palettes match the suite, with original procedural artwork and Light variants of the image backgrounds.
 - 🔎 **Settings search**: Ctrl+F finds controls in the active tab, with a focus highlight, per-tab titles and short descriptions.
 - ⌨️ **Keyboard shortcuts sheet**: open it from Help or Ctrl+/, with arrow navigation and focus return in dropdowns and modals.
+- 💛 **Donation link**: release notes now end with a direct donation link.
+
+**Improvements**
+
 - 🪙 **Standardized accent tints**: the Silver preset joins the set and the tint picker sits below the surface theme selector.
 - 🖱️ **Themed tray flyouts**: the menu, watcher prompt and pin tip follow the surface and accent, flyouts align with their row and hovered labels stay legible on Light.
 - 🌍 **Notices follow your language**: notification text comes from catalog parts and open prompts and pin tips refresh when the language changes.
 - 🧹 **Shelf and toast polish**: dead-zone clicks between cards hide the shelf, and toasts pause on hover or focus.
 - ♿ **Clearer accessibility**: telemetry meters are exposed to assistive technology, with better labels, pressed states and secondary contrast.
-- 💛 **Donation link**: release notes now end with a direct donation link.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
@@ -41,15 +46,20 @@ Añade temas de superficie con arte original, búsqueda en ajustes con Ctrl+F, u
 
 ### ✨ Novedades destacadas
 
+**Funciones nuevas**
+
 - 🎨 **Temas de superficie**: las paletas Light y Gray se alinean con la suite, con arte procedural original y variantes Light de los fondos de imagen.
 - 🔎 **Búsqueda en ajustes**: Ctrl+F encuentra controles en la pestaña activa, con resaltado del foco, títulos y descripciones breves por pestaña.
 - ⌨️ **Hoja de atajos de teclado**: ábrela desde Ayuda o con Ctrl+/, con navegación con flechas y retorno del foco en menús y modales.
+- 💛 **Enlace de donación**: las notas de la versión terminan ahora con un enlace directo de donación.
+
+**Mejoras**
+
 - 🪙 **Tints de acento estandarizados**: el preset Silver se suma al conjunto y el selector de tints queda debajo del tema de superficie.
 - 🖱️ **Flyouts de bandeja con temática**: el menú, el aviso del watcher y el tip de fijación siguen la superficie y el acento, los flyouts se alinean con su fila y las etiquetas siguen legibles en Light.
 - 🌍 **Avisos en tu idioma**: el texto de las notificaciones sale de las partes de los catálogos y los avisos y tips abiertos se actualizan al cambiar de idioma.
 - 🧹 **Estante y toasts pulidos**: los clics en los huecos entre tarjetas ocultan el estante y los toasts se pausan al pasar el cursor o enfocarlos.
 - ♿ **Accesibilidad más clara**: los medidores de telemetría se exponen a tecnologías de asistencia, con mejores etiquetas, estados presionados y contraste secundario.
-- 💛 **Enlace de donación**: las notas de la versión terminan ahora con un enlace directo de donación.
 
 ### ℹ️ Antes de instalar
 
