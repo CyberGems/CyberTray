@@ -29,7 +29,21 @@ function setupBridge() {
     getRunningProcesses: vi.fn(async () => []),
     getBundledAssetUrl: vi.fn(async () => ''),
     getUpdateStatus: vi.fn(async () => null),
-    getAppVersions: vi.fn(async () => ({ app: '1.0.0' })),
+    getAppVersions: vi.fn(async () => ({
+      app: '1.12.0',
+      electron: '42.0.0',
+      chrome: '136.0.0',
+      node: '22.0.0',
+      platform: 'win32',
+      arch: 'x64',
+      osRelease: '10.0.19045',
+      osType: 'Windows_NT',
+      portable: false,
+    })),
+    getConfigPath: vi.fn(async () => 'C:\\profile\\cyber-tray-config.json'),
+    copyToClipboard: vi.fn(async (_text: string) => ({ success: true })),
+    showTrayPinTip: vi.fn(),
+    checkForUpdates: vi.fn(async () => ({ ok: true, available: false })),
     openExternal: vi.fn(),
     starRepository: vi.fn(async () => 'starred'),
     notifications: {
@@ -153,6 +167,30 @@ describe('App · More Help side flyout', () => {
     expect(dropdownBefore.querySelectorAll(':scope > button').length).toBe(directRowsBefore);
     expect(flyout.contains(helpTrigger)).toBe(false);
 
+    // Fixed suite order, canonical labels and the gem website glyph.
+    expect([...flyout.querySelectorAll('[data-help-action]')].map((b) => b.getAttribute('data-help-action')))
+      .toEqual([
+        'shortcuts', 'docs', 'faq', 'changelog', 'report-issue', 'copy-diagnostics',
+        'star', 'website', 'pin-tray', 'check-updates', 'about',
+      ]);
+    const rowLabels = [...flyout.querySelectorAll('[data-help-action]')]
+      .map((b) => (b.querySelector('span')?.textContent || '').trim());
+    expect(rowLabels).toEqual([
+      'Keyboard shortcuts',
+      'Online documentation',
+      'FAQ',
+      'Changelog',
+      'Report an issue',
+      'Copy diagnostic info',
+      'Star on GitHub',
+      'Official website',
+      'Keep visible in tray...',
+      'Check for updates...',
+      'About CyberTray...',
+    ]);
+    expect(flyout.querySelector('[data-help-action="website"] svg.lucide-gem')).toBeTruthy();
+    expect(flyout.textContent).not.toContain('Donate');
+
     // A pointer press inside the portaled flyout is not an outside click.
     await act(async () => {
       flyout.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
@@ -203,5 +241,52 @@ describe('App · More Help side flyout', () => {
     expect(bridge.openExternal).toHaveBeenCalledWith('https://cybergems.org');
     await waitFor(() => moreDropdown() === null, 'the More dropdown to exit');
     expect(helpFlyout()).toBeNull();
+
+    const openHelpAgain = async () => {
+      await act(async () => {
+        moreButton.click();
+        await settle();
+      });
+      await waitFor(() => Boolean(moreDropdown()), 'the More dropdown reopened');
+      const trigger = [...moreDropdown()!.querySelectorAll(':scope > button')].find(
+        (b) => (b.textContent || '').trim() === 'Help') as HTMLButtonElement;
+      await act(async () => {
+        trigger.click();
+        await settle();
+      });
+      await waitFor(() => Boolean(helpFlyout()), 'Help flyout reopened');
+      return helpFlyout()!;
+    };
+
+    // Copy diagnostic info writes the shared block to the clipboard.
+    const reopened = await openHelpAgain();
+    await act(async () => {
+      (reopened.querySelector('[data-help-action="copy-diagnostics"]') as HTMLButtonElement).click();
+      await settle();
+    });
+    await waitFor(() => bridge.copyToClipboard.mock.calls.length > 0, 'the diagnostic copy call');
+    const copiedText = bridge.copyToClipboard.mock.calls[0][0] as string;
+    expect(copiedText).toContain('CyberTray 1.12.0');
+    expect(copiedText).toContain('Electron: 42.0.0');
+    expect(copiedText).toContain('Locale: en');
+    expect(copiedText).toContain('Config: C:\\profile\\cyber-tray-config.json');
+
+    // Keep visible in tray opens the tray pin tip without a browser URL.
+    const forPin = await openHelpAgain();
+    await act(async () => {
+      (forPin.querySelector('[data-help-action="pin-tray"]') as HTMLButtonElement).click();
+      await settle();
+    });
+    expect(bridge.showTrayPinTip).toHaveBeenCalledTimes(1);
+    await waitFor(() => moreDropdown() === null, 'the More dropdown to exit after pin');
+
+    // Check for updates opens About and starts the check.
+    const forUpdates = await openHelpAgain();
+    await act(async () => {
+      (forUpdates.querySelector('[data-help-action="check-updates"]') as HTMLButtonElement).click();
+      await settle();
+    });
+    await waitFor(() => bridge.checkForUpdates.mock.calls.length > 0, 'the update check call');
+    expect(document.querySelector('[role="dialog"][aria-label="CyberTray"]')).toBeTruthy();
   });
 });

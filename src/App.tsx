@@ -1,7 +1,7 @@
 import { githubStarLabel } from './useGitHubStar';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { translate, translatePlural, setLocale } from './locales';
+import { translate, translatePlural, setLocale, getLocale } from './locales';
 import { resolveLanguage } from './shared/languages';
 import { motion, AnimatePresence } from 'motion/react';
 import ProcessMatrixModal from './components/ProcessMatrixModal';
@@ -26,6 +26,8 @@ import TypeFilterMenu from './components/TypeFilterMenu';
 import { classifyShortcut, countShortcutKinds, isStoreAppId, type ShortcutKindFilter } from './lib/shortcutKind';
 import { isDeadZoneClick } from './lib/deadZoneClick';
 import { resolveHelpFlyoutKey } from './lib/helpFlyoutKeyboard';
+import { formatDiagnosticInfo } from './lib/diagnostics';
+import { WIKI_URL, FAQ_URL, CHANGELOG_URL, ISSUES_URL, WEBSITE_URL, DONATE_URL } from './lib/helpLinks';
 import { emptyNotificationState, type NotificationState } from './lib/notificationCenter';
 import type { PendingUpdate } from './lib/update';
 import {
@@ -62,11 +64,29 @@ import {
   Search, Plus, Settings, X, Trash2, Info,
   Pin, Play, ArrowDown, Shrink, MoreHorizontal, Power,
   Check, Activity,
-  CheckSquare, Star, ChevronRight, Heart, BookOpen, HelpCircle, Tag, Globe, Sliders, History,
-  LayoutGrid, List, Download, Eye, EyeOff, Keyboard
+  CheckSquare, Star, ChevronRight, Heart, BookOpen, HelpCircle, Tag, Gem, Sliders, History,
+  LayoutGrid, List, Download, Eye, EyeOff, Keyboard, Bug, ClipboardCopy, RefreshCw
 } from 'lucide-react';
 
 const SKIPPED_UPDATE_KEY = 'cybertray_skipped_update_version';
+const HELP_ITEM_CLASS = 'group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap';
+const HELP_ICON_CLASS = 'w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0';
+
+async function copyDiagnosticInfoToClipboard(): Promise<void> {
+  try {
+    const api = window.electronAPI;
+    const versions = await api?.getAppVersions?.();
+    if (!api || !versions) return;
+    let configPath: string | undefined;
+    try {
+      configPath = await api.getConfigPath?.();
+    } catch { /* ignore */ }
+    const text = formatDiagnosticInfo(versions, { locale: getLocale(), configPath });
+    await api.copyToClipboard?.(text);
+  } catch (error) {
+    console.error('[Help] Could not copy diagnostic info:', error);
+  }
+}
 
 /**
  * Punto de corte después de cada separador de ruta o URL.
@@ -2661,7 +2681,7 @@ export default function App() {
                     onClick={() => {
                       setIsMoreMenuOpen(false);
                       if (window.electronAPI?.openExternal) {
-                        window.electronAPI.openExternal('https://github.com/CyberGems/CyberTray#%EF%B8%8F-donate');
+                        window.electronAPI.openExternal(DONATE_URL);
                       }
                     }}
                     className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-cyan-500/10 transition-colors text-left cursor-pointer"
@@ -2718,111 +2738,167 @@ export default function App() {
                 onMouseLeave={scheduleHelpFlyoutClose}
                 onKeyDown={handleHelpFlyoutKeyDown}
               >
-                <button type="button" role="menuitem" className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
-                  onClick={() => { setHelpMenuOpen(false); setIsMoreMenuOpen(false); void window.electronAPI!.starRepository().catch(console.error); }}>
-                  <Star className="w-3.5 h-3.5 shrink-0" />
-                  <span>{githubStarLabel('idle')}</span>
-                </button>
-                <div className="h-px bg-white/10 my-1 mx-1.5" />
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => {
-                    setHelpMenuOpen(false);
-                    setIsMoreMenuOpen(false);
-                    window.electronAPI?.openExternal?.('https://github.com/CyberGems/CyberTray/wiki');
-                  }}
-                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
-                >
-                  <BookOpen className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                  <span>{translate('more_menu_docs')}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
+                  data-help-action="shortcuts"
                   aria-keyshortcuts="Control+/"
+                  className={HELP_ITEM_CLASS}
                   onClick={() => {
                     openKeyboardShortcuts(moreMenuButtonRef.current);
                     playCyberBeep();
                   }}
-                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
                 >
-                  <Keyboard className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <Keyboard className={HELP_ICON_CLASS} />
                   <span>{translate('more_menu_shortcuts')}</span>
                   <kbd className="ml-auto px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-white/10 text-cyan-300 rounded border border-white/15 shadow-sm">Ctrl+/</kbd>
                 </button>
                 <button
                   type="button"
                   role="menuitem"
+                  data-help-action="docs"
+                  className={HELP_ITEM_CLASS}
                   onClick={() => {
                     setHelpMenuOpen(false);
                     setIsMoreMenuOpen(false);
-                    window.electronAPI?.openExternal?.('https://github.com/CyberGems/CyberTray/issues');
+                    window.electronAPI?.openExternal?.(WIKI_URL);
                   }}
-                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
                 >
-                  <HelpCircle className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <BookOpen className={HELP_ICON_CLASS} />
+                  <span>{translate('more_menu_docs')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="faq"
+                  className={HELP_ITEM_CLASS}
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    window.electronAPI?.openExternal?.(FAQ_URL);
+                  }}
+                >
+                  <HelpCircle className={HELP_ICON_CLASS} />
                   <span>{translate('more_menu_faq')}</span>
                 </button>
                 <button
                   type="button"
                   role="menuitem"
+                  data-help-action="changelog"
+                  className={HELP_ITEM_CLASS}
                   onClick={() => {
                     setHelpMenuOpen(false);
                     setIsMoreMenuOpen(false);
-                    window.electronAPI?.openExternal?.('https://github.com/CyberGems/CyberTray/releases');
+                    window.electronAPI?.openExternal?.(CHANGELOG_URL);
                   }}
-                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
                 >
-                  <Tag className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <Tag className={HELP_ICON_CLASS} />
                   <span>{translate('more_menu_changelog')}</span>
                 </button>
                 <button
                   type="button"
                   role="menuitem"
+                  data-help-action="report-issue"
+                  className={HELP_ITEM_CLASS}
                   onClick={() => {
                     setHelpMenuOpen(false);
                     setIsMoreMenuOpen(false);
-                    window.electronAPI?.openExternal?.('https://cybergems.org');
+                    window.electronAPI?.openExternal?.(ISSUES_URL);
                   }}
-                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
                 >
-                  <Globe className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                  <span>{translate('more_menu_website')}</span>
+                  <Bug className={HELP_ICON_CLASS} />
+                  <span>{translate('more_menu_report_issue')}</span>
                 </button>
-
-                <div className="h-px bg-white/10 my-1 mx-1.5" />
-
                 <button
                   type="button"
                   role="menuitem"
+                  data-help-action="copy-diagnostics"
+                  className={HELP_ITEM_CLASS}
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    void copyDiagnosticInfoToClipboard();
+                  }}
+                >
+                  <ClipboardCopy className={HELP_ICON_CLASS} />
+                  <span>{translate('about_copy_diagnostics')}</span>
+                </button>
+                <div role="separator" className="h-px bg-white/10 my-1 mx-1.5" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="star"
+                  className={HELP_ITEM_CLASS}
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    void window.electronAPI?.starRepository?.().catch(console.error);
+                  }}
+                >
+                  <Star className={HELP_ICON_CLASS} />
+                  <span>{githubStarLabel('idle')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="website"
+                  className={HELP_ITEM_CLASS}
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    window.electronAPI?.openExternal?.(WEBSITE_URL);
+                  }}
+                >
+                  <Gem className={HELP_ICON_CLASS} />
+                  <span>{translate('more_menu_website')}</span>
+                </button>
+                <div role="separator" className="h-px bg-white/10 my-1 mx-1.5" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="pin-tray"
+                  className={HELP_ITEM_CLASS}
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    window.electronAPI?.showTrayPinTip?.();
+                  }}
+                >
+                  <Pin className={HELP_ICON_CLASS} />
+                  <span>{translate('more_menu_pin_tray')}</span>
+                </button>
+                <div role="separator" className="h-px bg-white/10 my-1 mx-1.5" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="check-updates"
+                  className={HELP_ITEM_CLASS}
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setIsMoreMenuOpen(false);
+                    setShowAboutModal(true);
+                    setAboutAutoCheckSeq((n) => n + 1);
+                    playCyberBeep();
+                  }}
+                >
+                  <RefreshCw className={HELP_ICON_CLASS} />
+                  <span>{translate('more_menu_check_updates')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="about"
+                  className={HELP_ITEM_CLASS}
                   onClick={() => {
                     setHelpMenuOpen(false);
                     setIsMoreMenuOpen(false);
                     setShowAboutModal(true);
                     playCyberBeep();
                   }}
-                  className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
                 >
-                  <Info className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+                  <Info className={HELP_ICON_CLASS} />
                   <span className="flex-1">{translate('more_menu_about')}</span>
                 </button>
-                {updateNoticeStatus && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setHelpMenuOpen(false);
-                      setIsMoreMenuOpen(false);
-                      openUpdateNotice();
-                      playCyberBeep();
-                    }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap"
-                  >
-                    <ArrowDown className="w-3.5 h-3.5 text-[var(--neon-glow-color)] shrink-0" aria-hidden="true" />
-                    {translate('update_open_notice')}
-                  </button>
-                )}
               </div>,
               document.body
             )}

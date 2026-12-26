@@ -3,8 +3,11 @@
  * list and the custom tray menu window messages. The mutable tray-menu
  * geometry state lives in main.ts behind the context accessors.
  */
-import { ipcMain, app, shell } from 'electron';
+import { ipcMain, app, shell, clipboard } from 'electron';
 import { TRAY_MENU_EST_HEIGHT, TRAY_MENU_WINDOW_WIDTH } from '../trayMenuGeometry';
+import { trayDiagnosticInfo } from '../diagnostics';
+import { resolveLanguage } from '../../src/shared/languages';
+import { WIKI_URL, FAQ_URL, CHANGELOG_URL, ISSUES_URL, WEBSITE_URL, DONATE_URL } from '../../src/lib/helpLinks';
 import type { IpcContext } from './context';
 
 export function registerTrayIpc(ctx: IpcContext) {
@@ -79,19 +82,32 @@ export function registerTrayIpc(ctx: IpcContext) {
         void ctx.starRepository().catch(console.error);
         break;
       case 'help-docs':
-        void shell.openExternal('https://github.com/CyberGems/CyberTray/wiki');
+        void shell.openExternal(WIKI_URL);
         break;
       case 'help-faq':
-        void shell.openExternal('https://github.com/CyberGems/CyberTray/wiki/FAQ');
+        void shell.openExternal(FAQ_URL);
         break;
       case 'help-changelog':
-        void shell.openExternal('https://github.com/CyberGems/CyberTray/releases');
+        void shell.openExternal(CHANGELOG_URL);
+        break;
+      case 'help-issues':
+        void shell.openExternal(ISSUES_URL);
+        break;
+      case 'copy-diagnostics':
+        try {
+          clipboard.writeText(trayDiagnosticInfo({
+            locale: resolveLanguage(ctx.getConfig().language),
+            configPath: ctx.getConfigFilePath(),
+          }));
+        } catch (error) {
+          console.error('[Help] Could not copy diagnostic info:', error);
+        }
         break;
       case 'help-website':
-        void shell.openExternal('https://cybergems.org/apps/cybertray/');
+        void shell.openExternal(WEBSITE_URL);
         break;
       case 'help-donate':
-        void shell.openExternal('https://github.com/CyberGems/CyberTray#%EF%B8%8F-donate');
+        void shell.openExternal(DONATE_URL);
         break;
       case 'suite-app': {
         const site = (payload as { site?: unknown } | undefined)?.site;
@@ -106,7 +122,7 @@ export function registerTrayIpc(ctx: IpcContext) {
         break;
       }
       case 'suite-home':
-        void shell.openExternal('https://cybergems.org');
+        void shell.openExternal(WEBSITE_URL);
         break;
       case 'suite-view-all':
         void shell.openExternal('https://cybergems.org/#apps');

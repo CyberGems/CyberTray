@@ -33,6 +33,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // --- Window Controls ---
   windowHideToTray: () => ipcRenderer.invoke('window-hide-to-tray'),
   quitApp: () => ipcRenderer.send('tray-menu-action', 'quit'),
+  showTrayPinTip: () => ipcRenderer.send('tray-menu-action', 'show-tray-pin-tip'),
 
   // --- Settings Binders ---
   setAutoLaunch: (enabled: boolean) => ipcRenderer.invoke('set-auto-launch', enabled),

@@ -25,6 +25,7 @@ declare global {
       registerShortcut: (shortcut: string) => Promise<{ success: boolean; shortcut: string; error?: 'shortcut_conflict' }>;
       windowHideToTray: () => Promise<void>;
       quitApp: () => void;
+      showTrayPinTip: () => void;
       setAutoLaunch: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean }>;
       setHideOnBlur: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean }>;
       setShowTaskbarIcon: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean }>;

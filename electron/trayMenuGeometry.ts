@@ -8,7 +8,9 @@
  */
 
 export const TRAY_MENU_CARD_WIDTH = 292;
-export const TRAY_MENU_FLYOUT_WIDTH = 292;
+// Wide enough for the longest localized Help label without truncation; the
+// tray-menu.css .flyout-slot and .flyout widths must match.
+export const TRAY_MENU_FLYOUT_WIDTH = 360;
 export const TRAY_MENU_FLYOUT_GAP = 4;
 export const TRAY_MENU_FLYOUT_SPAN = TRAY_MENU_FLYOUT_GAP + TRAY_MENU_FLYOUT_WIDTH;
 export const TRAY_MENU_SHADOW_PAD = 24;
