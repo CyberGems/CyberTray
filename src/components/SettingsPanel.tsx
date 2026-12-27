@@ -7,6 +7,7 @@ import {
 import { translate, translatePlural } from '../locales';
 import { isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
+import { rovingTargetId } from '../lib/rovingKeyboard';
 import type { MonitorInfo } from '../lib/systemInfo';
 import {
   matchSettingsSearch,
@@ -171,20 +172,9 @@ export default function SettingsPanel({
   // Vertical tablist: arrows move focus and activate the target tab, matching
   // the click behaviour (which also clears an active search query).
   const handleTabListKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const currentIndex = Math.max(0, SETTINGS_TAB_IDS.indexOf(settingsTab));
-    let nextIndex = -1;
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-      nextIndex = (currentIndex + 1) % SETTINGS_TAB_IDS.length;
-    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-      nextIndex = (currentIndex - 1 + SETTINGS_TAB_IDS.length) % SETTINGS_TAB_IDS.length;
-    } else if (event.key === 'Home') {
-      nextIndex = 0;
-    } else if (event.key === 'End') {
-      nextIndex = SETTINGS_TAB_IDS.length - 1;
-    }
-    if (nextIndex < 0) return;
+    const nextTab = rovingTargetId(event.key, SETTINGS_TAB_IDS, settingsTab) as SettingsTab | null;
+    if (!nextTab) return;
     event.preventDefault();
-    const nextTab = SETTINGS_TAB_IDS[nextIndex];
     setSearchQuery('');
     setSettingsTab(nextTab);
     playFolderSound();

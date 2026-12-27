@@ -10,6 +10,7 @@ import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
 import { useSettingsSearchGroupHidden, useSettingsSearchHidden } from './SettingsSearchContext';
 import { normalizeSurfaceTheme, type CyberTrayConfig } from '../lib/configDefaults';
 import { ACCENT_TINTS, accentTintColor, normalizeAccentTint } from '../lib/accentTints';
+import { rovingTargetId } from '../lib/rovingKeyboard';
 import ThemePreviewCard from './ThemePreviewCard';
 import type { TooltipAnchorEvent } from '../lib/useTooltipManager';
 
@@ -44,15 +45,9 @@ function moveInRadiogroup(
   currentId: string,
   attr: string,
 ) {
-  const index = Math.max(0, ids.indexOf(currentId));
-  let next = -1;
-  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % ids.length;
-  else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + ids.length) % ids.length;
-  else if (event.key === 'Home') next = 0;
-  else if (event.key === 'End') next = ids.length - 1;
-  if (next < 0) return;
+  const nextId = rovingTargetId(event.key, ids, currentId);
+  if (!nextId) return;
   event.preventDefault();
-  const nextId = ids[next];
   const target = event.currentTarget.querySelector<HTMLElement>(`[data-${attr}="${nextId}"]`);
   if (target) {
     target.focus();
