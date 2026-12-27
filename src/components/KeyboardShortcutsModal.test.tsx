@@ -144,6 +144,17 @@ describe('KeyboardShortcutsModal', () => {
     expect(panel!.textContent).toContain('Global hotkeys');
   });
 
+  it('draws the search highlight itself instead of the global focus ring', async () => {
+    setLocale('en');
+    await openSheet();
+    const input = searchInput();
+    expect(input).not.toBeNull();
+    expect(input!.getAttribute('data-focus-ring')).toBe('none');
+    const field = input!.closest('.group');
+    expect(field).not.toBeNull();
+    expect(field!.querySelector('.search-underline')).not.toBeNull();
+  });
+
   it('uses real translations in every shipped language', () => {
     const renderIn = (code: string) => {
       setLocale(code);

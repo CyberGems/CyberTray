@@ -194,9 +194,12 @@ export default function KeyboardShortcutsModal({
         </div>
 
         <div role="search" className="shrink-0 px-5 pb-2 pt-3">
-          <div className="relative flex items-center">
+          {/* Mismo resaltado que la búsqueda principal y la de ajustes: el borde
+              se desvanece, la superficie sube un punto y el acento lo dibuja un
+              subrayado que se abre desde el centro. */}
+          <div className="group relative flex items-center h-8 rounded-lg bg-white/[0.02] border border-white/[0.06] transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-white/[0.12] hover:bg-white/[0.04] focus-within:border-white/[0.09] focus-within:bg-white/[0.045] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]"
               aria-hidden="true"
             />
             <input
@@ -205,11 +208,12 @@ export default function KeyboardShortcutsModal({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               data-autofocus
+              data-focus-ring="none"
               placeholder={translate('shortcuts_sheet_search')}
               aria-label={translate('shortcuts_sheet_search')}
               autoComplete="off"
               spellCheck={false}
-              className="h-9 w-full rounded-lg border border-white/10 bg-black/30 pl-8 pr-8 text-xs text-white caret-[var(--neon-glow-color)] placeholder:text-slate-500 focus:border-[var(--neon-glow-border)] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+              className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-xs font-sans tracking-wide text-white placeholder:text-slate-400 caret-[var(--neon-glow-color)] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query && (
               <button
@@ -220,11 +224,15 @@ export default function KeyboardShortcutsModal({
                 }}
                 onMouseDown={(event) => event.preventDefault()}
                 aria-label={translate('clear_search')}
-                className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-slate-500 transition-colors hover:text-white cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
+            <span
+              aria-hidden="true"
+              className="search-underline pointer-events-none absolute -bottom-px left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,transparent,var(--neon-glow-color)_14%,var(--neon-glow-color)_86%,transparent)] opacity-0 scale-x-0 shadow-[0_2px_12px_-2px_var(--neon-glow-color)] transition-all duration-300 ease-out group-focus-within:opacity-100 group-focus-within:scale-x-100"
+            />
           </div>
         </div>
 
