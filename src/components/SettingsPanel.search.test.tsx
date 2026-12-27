@@ -221,6 +221,22 @@ describe('SettingsPanel · búsqueda de ajustes', () => {
     expect(document.querySelectorAll('[role="menuitem"]').length).toBe(7);
   });
 
+  it('el buscador usa el patrón de resaltado: sin anillo global y con subrayado de acento', () => {
+    const { container } = mount();
+    const input = searchInput(container);
+    expect(input.getAttribute('data-focus-ring')).toBe('none');
+
+    const wrapper = input.parentElement as HTMLElement;
+    expect(wrapper.className).toContain('group');
+    expect(wrapper.className).toContain('focus-within:border-white/[0.09]');
+
+    const underline = wrapper.querySelector(':scope > span.search-underline');
+    expect(underline).not.toBeNull();
+    expect(underline!.getAttribute('aria-hidden')).toBe('true');
+    expect(underline!.className).toContain('group-focus-within:opacity-100');
+    expect(underline!.className).toContain('scale-x-0');
+  });
+
   it('no índice subajustes del vigilante cuando está apagado', () => {
     const off = mount();
     setQuery(off.container, 'desktop');
