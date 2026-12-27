@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Archive,
@@ -7,6 +7,7 @@ import {
 import { translate, translatePlural } from '../locales';
 import { isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
+import { rovingTargetId } from '../lib/rovingKeyboard';
 import type { MonitorInfo } from '../lib/systemInfo';
 import {
   matchSettingsSearch,
@@ -24,6 +25,8 @@ import { useModalAccessibility } from '../lib/useModalAccessibility';
 import BackupPanel from './BackupPanel';
 
 export type SettingsTab = 'general' | 'appearance' | 'shortcuts' | 'backups';
+
+const SETTINGS_TAB_IDS: readonly SettingsTab[] = ['general', 'appearance', 'shortcuts', 'backups'];
 
 export interface SettingsPanelProps {
   showSettings: boolean;
@@ -122,10 +125,11 @@ export default function SettingsPanel({
   const searchActive = tokens.length > 0;
   const resultCount = matchedIds.size;
 
-  // Each tab starts at the top instead of inheriting the previous scroll.
+  // Each tab and every query change starts at the top instead of inheriting
+  // the previous scroll, so narrowing the results cannot leave a blank view.
   useEffect(() => {
     if (showSettings) settingsContentRef.current?.scrollTo({ top: 0 });
-  }, [showSettings, settingsTab, searchActive]);
+  }, [showSettings, settingsTab, searchActive, searchQuery]);
 
   // Closing resets the query so the next open starts from the normal tabs.
   useEffect(() => {
@@ -164,6 +168,18 @@ export default function SettingsPanel({
   };
 
   useModalAccessibility(settingsPanelRef, showSettings, () => setShowSettings(false), undefined, handleEscapeBeforeClose);
+
+  // Vertical tablist: arrows move focus and activate the target tab, matching
+  // the click behaviour (which also clears an active search query).
+  const handleTabListKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const nextTab = rovingTargetId(event.key, SETTINGS_TAB_IDS, settingsTab) as SettingsTab | null;
+    if (!nextTab) return;
+    event.preventDefault();
+    setSearchQuery('');
+    setSettingsTab(nextTab);
+    playFolderSound();
+    event.currentTarget.querySelector<HTMLButtonElement>(`#settings-tab-${nextTab}`)?.focus();
+  };
 
   const renderTab = (tab: SettingsTab) => {
     switch (tab) {
@@ -235,7 +251,7 @@ export default function SettingsPanel({
 
   return (
     <>
-{/* ── MODAL: PANEL DE CONFIGURACIÓN NEURAL ── */}
+{/* ── MODAL: SETTINGS PANEL ── */}
       <AnimatePresence>
         {showSettings && (
           <>
@@ -266,7 +282,7 @@ export default function SettingsPanel({
                 <button
                   onClick={() => setShowSettings(false)}
                   aria-label={translate('close_btn')}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none shrink-0 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-colors focus:outline-none shrink-0 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -274,13 +290,13 @@ export default function SettingsPanel({
 
               <div className="flex flex-1 min-h-0">
                 {/* Raíl de pestañas */}
-                <div className="w-14 sm:w-48 border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
-                  <div className="px-2 sm:px-3 pb-3 mb-2 shrink-0 border-b border-white/5">
+                <div className="w-56 border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
+                  <div className="px-3 pb-3 mb-2 shrink-0 border-b border-white/5">
                     {/* Mismo resaltado que el buscador del panel principal:
                         sin anillo, el borde se desvanece y el acento lo dibuja
                         un subrayado que se abre desde el centro. */}
                     <div className="group relative flex items-center w-full h-8 rounded-lg bg-white/[0.02] border border-white/[0.06] transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-white/[0.12] hover:bg-white/[0.04] focus-within:border-white/[0.09] focus-within:bg-white/[0.045] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
-                      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]" aria-hidden="true" />
+                      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]" aria-hidden="true" />
                       <input
                         ref={searchInputRef}
                         type="search"
@@ -293,7 +309,7 @@ export default function SettingsPanel({
                         data-focus-ring="none"
                         autoComplete="off"
                         spellCheck={false}
-                        className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-xs font-sans tracking-wide text-white placeholder:text-slate-500 caret-[var(--neon-glow-color)] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+                        className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-xs font-sans tracking-wide text-white placeholder:text-slate-400 caret-[var(--neon-glow-color)] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
                       />
                       {searchQuery && (
                         <button
@@ -301,7 +317,7 @@ export default function SettingsPanel({
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => { setSearchQuery(''); searchInputRef.current?.focus(); }}
                           aria-label={translate('clear_search')}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-slate-500 hover:text-white transition-colors cursor-pointer"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -312,8 +328,12 @@ export default function SettingsPanel({
                       />
                     </div>
                   </div>
-                  <div role="tablist" aria-label={translate('settings_title')} className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-
+                  <div
+                    role="tablist"
+                    aria-label={translate('settings_title')}
+                    onKeyDown={handleTabListKeyDown}
+                    className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar"
+                  >
                     {([
                       ['general', translate('tab_general'), Keyboard],
                       ['appearance', translate('tab_appearance'), Palette],
@@ -322,18 +342,21 @@ export default function SettingsPanel({
                     ] as const).map(([id, label, IconComponent]) => (
                       <button
                         key={id}
+                        id={`settings-tab-${id}`}
                         onClick={() => { setSearchQuery(''); setSettingsTab(id); playFolderSound(); }}
                         role="tab"
                         aria-selected={settingsTab === id}
+                        aria-controls={searchActive ? undefined : 'settings-tabpanel'}
                         aria-label={label}
-                        className={`flex items-center justify-center sm:justify-start gap-2.5 px-2 sm:px-4 py-3.5 text-[14px] font-cyber font-semibold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
+                        tabIndex={settingsTab === id ? 0 : -1}
+                        className={`flex items-center gap-2.5 min-w-0 px-4 py-3.5 text-[13px] font-cyber font-semibold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
                           settingsTab === id
                             ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
                             : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.01]'
                         }`}
                       >
-                        <IconComponent className={`w-4 h-4 shrink-0 transition-colors ${settingsTab === id ? 'text-[var(--neon-glow-color)]' : 'text-slate-500 group-hover:text-slate-300'}`} />
-                        <span className="hidden sm:inline">{label}</span>
+                        <IconComponent className={`w-4 h-4 shrink-0 transition-colors ${settingsTab === id ? 'text-[var(--neon-glow-color)]' : 'text-slate-400 group-hover:text-slate-200'}`} aria-hidden="true" />
+                        <span className="truncate">{label}</span>
                       </button>
                     ))}
                   </div>
@@ -357,7 +380,7 @@ export default function SettingsPanel({
                             boxShadow: '0 0 6px var(--neon-glow-color)',
                           }}
                         />
-                        <span className="hidden sm:inline">{translate('settings_saved')}</span>
+                        <span>{translate('settings_saved')}</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -366,15 +389,21 @@ export default function SettingsPanel({
                     onClick={() => { setShowSettings(false); playCyberBeep(); }}
                     className="w-full py-2.5 rounded-xl text-[13px] font-cyber font-semibold tracking-wide text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span className="hidden sm:inline">{translate('close_btn')}</span>
-                    <kbd className="hidden sm:inline-block text-[10px] font-mono font-bold leading-none px-1.5 py-1 rounded border border-white/10 bg-white/5 text-slate-400">Esc</kbd>
+                    <span>{translate('close_btn')}</span>
+                    <kbd className="inline-block text-[10px] font-mono font-bold leading-none px-1.5 py-1 rounded border border-white/10 bg-white/5 text-slate-400">Esc</kbd>
                   </button>
                 </div>
               </div>
 
               {/* Contenido de la pestaña */}
               <SettingsSearchProvider active={searchActive} matchedIds={matchedIds}>
-                <div ref={settingsContentRef} role={searchActive ? undefined : 'tabpanel'} className="p-4 sm:p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8">
+                <div
+                  ref={settingsContentRef}
+                  id="settings-tabpanel"
+                  role={searchActive ? undefined : 'tabpanel'}
+                  aria-labelledby={searchActive ? undefined : `settings-tab-${settingsTab}`}
+                  className="p-4 sm:p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8"
+                >
                   {searchActive && (
                     <p role="status" aria-live="polite" aria-atomic="true" className="text-[11.5px] text-slate-400">
                       {resultCount > 0

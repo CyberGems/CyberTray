@@ -3,7 +3,7 @@
  * toggle cards, background presets and action rows. They live apart from
  * SettingsPanel so each tab component imports them without a cycle.
  */
-import type { Attributes, ReactNode } from 'react';
+import { useId, type Attributes, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useBundledAssetUrl } from '../lib/useBundledAsset';
 import Toggle from './Toggle';
@@ -25,7 +25,7 @@ export function BadgeIcon({ icon: Icon, tone }: { icon: LucideIcon; tone: IconTo
   const t = ICON_TONES[tone];
   return (
     <div className={`p-2 rounded-lg border shrink-0 ${t.wrap}`}>
-      <Icon className={`w-4 h-4 ${t.icon}`} />
+      <Icon className={`w-4 h-4 ${t.icon}`} aria-hidden="true" />
     </div>
   );
 }
@@ -34,17 +34,24 @@ export function SectionHead({
   icon: Icon,
   title,
   desc,
+  danger = false,
 }: {
   icon: LucideIcon;
   title: string;
   desc?: string;
+  danger?: boolean;
 }) {
   return (
-    <div className="flex items-start gap-2 mb-3">
-      <Icon className="w-4 h-4 text-slate-500 mt-px shrink-0" />
+    <div className="flex items-start gap-2.5 mb-3">
+      <Icon
+        className={`w-4 h-4 mt-0.5 shrink-0 ${danger ? 'text-red-400' : 'text-[var(--neon-glow-color)]'}`}
+        aria-hidden="true"
+      />
       <div className="min-w-0">
-        <h4 className="text-xs font-cyber font-bold text-slate-400 uppercase tracking-widest">{title}</h4>
-        {desc && <p className="text-[11.5px] text-slate-400 mt-1">{desc}</p>}
+        <h4 className={`text-[13px] font-cyber font-bold uppercase tracking-widest ${danger ? 'text-red-400' : 'text-slate-200'}`}>
+          {title}
+        </h4>
+        {desc && <p className="text-[11.5px] text-slate-400 mt-1 leading-relaxed">{desc}</p>}
       </div>
     </div>
   );
@@ -70,6 +77,7 @@ export function ToggleCard({
   children?: ReactNode;
 }) {
   const hidden = useSettingsSearchHidden(searchId);
+  const descId = useId();
   if (hidden) return null;
   const t = ICON_TONES[tone];
   return (
@@ -77,10 +85,18 @@ export function ToggleCard({
       <div className="flex items-start gap-3">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0 flex-1">
-          <h5 className="text-[13px] font-cyber font-bold text-slate-300 tracking-wide leading-tight">{title}</h5>
-          <p className="text-[11.5px] text-slate-400 mt-1 leading-snug">{desc}</p>
+          <h5 className="text-[13px] font-cyber font-bold text-slate-200 tracking-wide leading-tight">{title}</h5>
+          <p id={descId} className="text-[11.5px] text-slate-400 mt-1 leading-snug">{desc}</p>
         </div>
-        <Toggle on={on} onClick={onClick} colorClass={t.toggle} ringClass={t.ring} ariaLabel={title} className="mt-0.5" />
+        <Toggle
+          on={on}
+          onClick={onClick}
+          colorClass={t.toggle}
+          ringClass={t.ring}
+          ariaLabel={title}
+          ariaDescribedBy={descId}
+          className="mt-0.5"
+        />
       </div>
       {children}
     </div>
@@ -112,8 +128,8 @@ export function BackgroundPreset({
           : 'border-slate-950 hover:border-slate-900'
       }`}
     >
-      <img src={src} alt={name} className="absolute inset-0 w-full h-full object-cover z-0 group-hover:scale-105 transition-transform duration-300" />
-      <div className="preset-overlay absolute inset-0 z-1" />
+      <img src={src} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover z-0 group-hover:scale-105 transition-transform duration-300" />
+      <div className="preset-overlay absolute inset-0 z-1" aria-hidden="true" />
       <span className="text-[10px] font-cyber font-extrabold text-white tracking-widest relative z-2">{name}</span>
     </button>
   );
@@ -141,7 +157,7 @@ export function ActionRow({
       <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0">
-          <h4 className="text-[13px] font-cyber font-bold text-slate-300 tracking-wide leading-tight">{title}</h4>
+          <h4 className="text-[13px] font-cyber font-bold text-slate-200 tracking-wide leading-tight">{title}</h4>
           <p className="text-[11.5px] text-slate-400 mt-1 leading-relaxed">{desc}</p>
         </div>
       </div>

@@ -11,6 +11,8 @@
  *  - Plural categories reachable through Intl.PluralRules.
  *  - Coverage: how many keys the source actually reads, so a guard that scanned
  *    nothing cannot pass.
+ *  - Literal user-facing JSX attributes (aria-label, placeholder, alt, title),
+ *    which bypass the catalog even when every locale file is complete.
  *  - The installer language list against the registry.
  *  - The tray menu and watcher prompt dictionaries, which ship inside browser
  *    scripts instead of the JSON catalog: languages, key parity, empty values
@@ -610,6 +612,7 @@ function main() {
   if (checkShellDictionaries(codes, referenceCode)) process.exitCode = 1
   checkUsedKeys(reference)
   if (checkInlineLanguageMaps(codes)) process.exitCode = 1
+  if (checkLiteralUiAttributes()) process.exitCode = 1
   checkInstallerLanguages(registry)
   printFailureSummary()
   if (filesOk && !failed && failures.size === 0) {
@@ -707,6 +710,38 @@ function checkInlineLanguageMaps(codes) {
   for (const problem of problems) console.error(`  - ${problem}`)
   console.error('  Add the missing languages, or move the text into every shipped catalog.')
   recordFailure('Inline language maps', problems.length)
+  return true
+}
+
+/**
+ * Literal user-facing attributes bypass the catalog: they render in a single
+ * language even when every locale file is complete. Empty `alt=""` marks
+ * decorative images, and the product name is a proper noun identical in every
+ * locale (it names the logo in CyberTrayLogo).
+ */
+const LITERAL_UI_ATTR_RE = /\b(aria-label|placeholder|alt|title)\s*=\s*(["'])(.*?)\2/g
+const ALLOWED_LITERAL_ATTR_VALUES = new Set(['CyberTray'])
+
+function checkLiteralUiAttributes() {
+  const files = [...sourceFiles(path.join(root, 'src'), ['.ts', '.tsx'])].filter(
+    (file) => !/\.test\.tsx?$/.test(file)
+  )
+  const problems = []
+  for (const file of files) {
+    const relative = path.relative(root, file).split(path.sep).join('/')
+    const source = fs.readFileSync(file, 'utf8')
+    for (const match of source.matchAll(LITERAL_UI_ATTR_RE)) {
+      const [, attribute, , value] = match
+      if (value.trim() === '' || ALLOWED_LITERAL_ATTR_VALUES.has(value)) continue
+      const line = source.slice(0, match.index).split('\n').length
+      problems.push(`${relative}:${line}  ${attribute}="${value}"`)
+    }
+  }
+  if (problems.length === 0) return false
+  console.error(`i18n:check: ${problems.length} literal user-facing attribute(s) bypass the catalog:`)
+  for (const problem of problems) console.error(`  - ${problem}`)
+  console.error('  Add a key to every shipped catalog and read it through translate().')
+  recordFailure('Literal UI attributes', problems.length)
   return true
 }
 
