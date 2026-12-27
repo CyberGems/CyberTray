@@ -10,7 +10,15 @@ import { translate } from '../locales';
 import { MousePointer2, Monitor } from 'lucide-react';
 import { isElectron } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
+import { SectionHead } from './SettingsPrimitives';
 import { useSettingsSearchHidden } from './SettingsSearchContext';
+
+const HOTSPOT_CORNERS = [
+  { id: 'top-left', labelKey: 'hotspot_corner_top_left' },
+  { id: 'top-right', labelKey: 'hotspot_corner_top_right' },
+  { id: 'bottom-left', labelKey: 'hotspot_corner_bottom_left' },
+  { id: 'bottom-right', labelKey: 'hotspot_corner_bottom_right' },
+] as const;
 
 interface SettingsHotspotsSectionProps {
 config: CyberTrayConfig;
@@ -32,46 +40,43 @@ export default function SettingsHotspotsSection({
 
   return (
                     <div data-settings-search-unit="general.hotspots" className="space-y-4">
-                      <h4 className="text-[13px] font-cyber font-bold text-slate-400 uppercase tracking-widest drop-shadow-sm flex items-center gap-2">
-                        <MousePointer2 className="w-4 h-4 text-[var(--neon-glow-color)]" />
-                        {translate('general_hotspots')}
-                      </h4>
+                      <SectionHead icon={MousePointer2} title={translate('general_hotspots')} />
 
                       <div className="flex flex-col gap-4 bg-black/40 p-4 rounded-xl border border-white/5">
                         <div className="flex flex-col md:flex-row gap-6 items-center">
                           <div className="relative w-48 h-32 bg-black/40 border-2 border-white/10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
-                            <Monitor className="absolute text-slate-700 w-16 h-16 opacity-50" />
-                            {(['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const).map((corner) => {
-                              const isActive = config.hotspotCorners?.includes(corner) || false;
+                            <Monitor className="absolute text-slate-600 w-16 h-16 opacity-50" aria-hidden="true" />
+                            {HOTSPOT_CORNERS.map((corner) => {
+                              const isActive = config.hotspotCorners?.includes(corner.id) || false;
                               return (
                                 <button
-                                  key={corner}
+                                  key={corner.id}
                                   type="button"
                                   onClick={() => {
                                     const current = config.hotspotCorners || [];
                                     const next = isActive
-                                      ? current.filter((c: string) => c !== corner)
-                                      : [...current, corner];
+                                      ? current.filter((c: string) => c !== corner.id)
+                                      : [...current, corner.id];
                                     handleUpdateConfigSetting('hotspotCorners', next);
                                     if (isElectron) window.electronAPI!.setHotspots(next, config.hotspotDelay || 300);
                                   }}
                                   className={`absolute w-10 h-10 flex items-center justify-center transition-all focus:outline-none cursor-pointer ${
                                     isActive
-                                      ? 'bg-[var(--neon-glow-color-raw)]/30 border-[var(--neon-glow-color)] shadow-[0_0_15px_rgba(34,211,238,0.5)] z-10'
+                                      ? 'bg-[var(--neon-glow-color-raw)]/30 border-[var(--neon-glow-color)] shadow-[0_0_15px_var(--neon-glow-color-raw)] z-10'
                                       : 'bg-white/5 border-white/20 hover:bg-white/10'
                                   } ${
-                                    corner === 'top-left' ? 'top-0 left-0 rounded-br-2xl border-b border-r' :
-                                    corner === 'top-right' ? 'top-0 right-0 rounded-bl-2xl border-b border-l' :
-                                    corner === 'bottom-left' ? 'bottom-0 left-0 rounded-tr-2xl border-t border-r' :
+                                    corner.id === 'top-left' ? 'top-0 left-0 rounded-br-2xl border-b border-r' :
+                                    corner.id === 'top-right' ? 'top-0 right-0 rounded-bl-2xl border-b border-l' :
+                                    corner.id === 'bottom-left' ? 'bottom-0 left-0 rounded-tr-2xl border-t border-r' :
                                     'bottom-0 right-0 rounded-tl-2xl border-t border-l'
                                   }`}
                                   aria-pressed={isActive}
-                                  aria-label={corner}
+                                  aria-label={translate(corner.labelKey)}
                                 >
                                   <div className={`w-2.5 h-2.5 rounded-full ${
                                     isActive
                                       ? 'bg-[var(--neon-glow-color)] shadow-[0_0_8px_var(--neon-glow-color)]'
-                                      : 'bg-slate-500'
+                                      : 'bg-slate-400'
                                   }`} />
                                 </button>
                               );
@@ -86,7 +91,7 @@ export default function SettingsHotspotsSection({
 
                             <div className="space-y-2 pt-2 border-t border-white/5">
                               <div className="flex justify-between items-center">
-                                <span className="text-sm font-medium text-slate-300">{translate('general_hotspots_delay')}</span>
+                                <span className="text-sm font-medium text-slate-200">{translate('general_hotspots_delay')}</span>
                                 <span className="text-xs font-mono text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10 px-2 py-0.5 rounded border border-[var(--neon-glow-border)]">
                                   {config.hotspotDelay ?? 300}ms
                                 </span>
@@ -101,8 +106,8 @@ export default function SettingsHotspotsSection({
                                 onChange={(e) => {
                                   const val = parseInt(e.target.value, 10);
                                   handleUpdateConfigSetting('hotspotDelay', val);
-                                  // El IPC reinicia el polling: se difiere para no
-                                  // hacerlo en cada tick del deslizador.
+                                  // The IPC restarts the polling loop: defer it so
+                                  // dragging the slider does not fire on every tick.
                                   if (hotspotDelayTimerRef.current) clearTimeout(hotspotDelayTimerRef.current);
                                   hotspotDelayTimerRef.current = setTimeout(() => {
                                     hotspotDelayTimerRef.current = null;
@@ -111,7 +116,7 @@ export default function SettingsHotspotsSection({
                                     }
                                   }, 300);
                                 }}
-                                className="w-full accent-[var(--neon-glow-color)] h-1 bg-white/10 rounded-full appearance-none outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[var(--neon-glow-color)] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-[0_0_10px_rgba(34,211,238,0.5)] cursor-pointer mt-3"
+                                className="w-full accent-[var(--neon-glow-color)] h-1 bg-white/10 rounded-full appearance-none outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[var(--neon-glow-color)] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-[0_0_10px_var(--neon-glow-color-raw)] cursor-pointer mt-3"
                               />
                               <p className="text-[10px] text-slate-400 text-right mt-1">{translate('general_hotspots_delay_desc')}</p>
                             </div>

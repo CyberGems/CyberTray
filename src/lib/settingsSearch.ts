@@ -79,6 +79,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
       'general_shortcut_rec',
       'general_shortcut_cleared_hint',
       'general_shortcut_invalid',
+      'general_shortcut_conflict',
     ],
   },
   {
@@ -139,6 +140,10 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
       'general_hotspots_corners_desc',
       'general_hotspots_delay',
       'general_hotspots_delay_desc',
+      'hotspot_corner_top_left',
+      'hotspot_corner_top_right',
+      'hotspot_corner_bottom_left',
+      'hotspot_corner_bottom_right',
     ],
   },
   {
@@ -222,6 +227,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     extraKeys: [
       'app_bg_custom',
       'app_bg_custom_desc',
+      'app_bg_custom_placeholder',
       'app_bg_browse',
       'app_bg_apply',
       'preset_cyan',

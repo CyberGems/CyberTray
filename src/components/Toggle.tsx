@@ -5,6 +5,7 @@ export default function Toggle({
   ringClass,
   className = '',
   ariaLabel,
+  ariaDescribedBy,
 }: {
   on: boolean;
   onClick: () => void;
@@ -12,12 +13,14 @@ export default function Toggle({
   ringClass: string;
   className?: string;
   ariaLabel?: string;
+  ariaDescribedBy?: string;
 }) {
   return (
     <button
       type="button"
       aria-pressed={on}
       aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       onClick={onClick}
       className={`relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 ${ringClass} ${on ? colorClass : 'bg-slate-700'} ${className}`}
     >

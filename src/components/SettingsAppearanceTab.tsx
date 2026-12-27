@@ -3,7 +3,7 @@
  * background presets and the launch sound. Pure presentation: every
  * change flows through the config handlers the panel passes in.
  */
-import { ArrowUpDown, Check, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
+import { Check, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { translate } from '../locales';
 import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
@@ -175,7 +175,7 @@ export default function SettingsAppearanceTab({
                       {!iconSizeHidden && (
                       <div data-settings-search-unit="appearance.iconSize">
                         <div className="flex justify-between items-center mb-2">
-                          <h5 className="font-cyber font-bold text-slate-300 text-[13px] tracking-wider">{translate('app_icon_size')}</h5>
+                          <h5 className="font-cyber font-bold text-slate-200 text-[13px] tracking-wider">{translate('app_icon_size')}</h5>
                           <span className="text-xs font-mono text-[var(--neon-glow-color)]">{config.iconSize}px</span>
                         </div>
                         <input
@@ -192,7 +192,7 @@ export default function SettingsAppearanceTab({
 
                       {!viewModeHidden && (
                       <div data-settings-search-unit="appearance.viewMode" className={iconSizeHidden ? '' : 'pt-2 border-t border-slate-900'}>
-                        <h5 className="font-cyber font-bold text-slate-300 text-[13px] tracking-wider mb-2">{translate('app_view_mode')}</h5>
+                        <h5 className="font-cyber font-bold text-slate-200 text-[13px] tracking-wider mb-2">{translate('app_view_mode')}</h5>
                         <div className="grid grid-cols-2 gap-2">
                           <button
                             type="button"
@@ -201,10 +201,10 @@ export default function SettingsAppearanceTab({
                             className={`py-2 px-3 border rounded-lg text-xs font-cyber font-bold flex items-center justify-center gap-2 cursor-pointer ${
                               viewMode === 'grid'
                                 ? 'border-[var(--neon-glow-color)] text-white bg-slate-900'
-                                : 'border-slate-900 text-slate-500 hover:border-slate-800'
+                                : 'border-slate-900 text-slate-400 hover:border-slate-800'
                             }`}
                           >
-                            <Grid className="w-3.5 h-3.5" />
+                            <Grid className="w-3.5 h-3.5" aria-hidden="true" />
                             {translate('view_mode_grid')}
                           </button>
                           <button
@@ -214,10 +214,10 @@ export default function SettingsAppearanceTab({
                             className={`py-2 px-3 border rounded-lg text-xs font-cyber font-bold flex items-center justify-center gap-2 cursor-pointer ${
                               viewMode === 'list'
                                 ? 'border-[var(--neon-glow-color)] text-white bg-slate-900'
-                                : 'border-slate-900 text-slate-500 hover:border-slate-800'
+                                : 'border-slate-900 text-slate-400 hover:border-slate-800'
                             }`}
                           >
-                            <ListIcon className="w-3.5 h-3.5" />
+                            <ListIcon className="w-3.5 h-3.5" aria-hidden="true" />
                             {translate('view_mode_list')}
                           </button>
                         </div>
@@ -226,8 +226,8 @@ export default function SettingsAppearanceTab({
 
                       {!sortOrderHidden && (
                       <div data-settings-search-unit="appearance.sortOrder" className={iconSizeHidden && viewModeHidden ? '' : 'pt-2 border-t border-slate-900'}>
-                        <h5 className="font-cyber font-bold text-slate-300 text-[13px] tracking-wider mb-2">{translate('app_sort_order')}</h5>
-                        <div className="flex flex-col gap-1">
+                        <h5 className="font-cyber font-bold text-slate-200 text-[13px] tracking-wider mb-2">{translate('app_sort_order')}</h5>
+                        <div className="grid grid-cols-3 gap-1.5">
                           {([
                             ['alpha', 'sort_alpha'],
                             ['recent', 'sort_recent'],
@@ -238,13 +238,18 @@ export default function SettingsAppearanceTab({
                               type="button"
                               onClick={() => { setIconSortOrder(id); playCyberBeep(); }}
                               aria-pressed={iconSortOrder === id}
-                              className={`py-1.5 px-3 border rounded-lg text-left text-xs font-cyber font-bold flex items-center gap-2 cursor-pointer ${
+                              onMouseEnter={(e) => {
+                                if (e.currentTarget.scrollWidth > e.currentTarget.clientWidth) {
+                                  showTooltip?.(e, translate(key));
+                                }
+                              }}
+                              onMouseLeave={() => hideTooltip?.()}
+                              className={`py-2 px-2 border rounded-lg text-center text-[11.5px] font-cyber font-bold truncate cursor-pointer ${
                                 iconSortOrder === id
                                   ? 'border-[var(--neon-glow-color)] text-white bg-slate-900'
-                                  : 'border-slate-900 text-slate-500 hover:border-slate-800'
+                                  : 'border-slate-900 text-slate-400 hover:border-slate-800'
                               }`}
                             >
-                              <ArrowUpDown className="w-3 h-3" />
                               {translate(key)}
                             </button>
                           ))}
@@ -271,7 +276,7 @@ export default function SettingsAppearanceTab({
                             className={`py-2 px-3 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
                               config.bgType === type.id 
                                 ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' 
-                                : 'border-slate-900 text-slate-500 hover:border-slate-800'
+                                : 'border-slate-900 text-slate-400 hover:border-slate-800'
                             }`}
                           >
                             <type.icon className="w-3.5 h-3.5" />
@@ -336,7 +341,7 @@ export default function SettingsAppearanceTab({
                         {/* Custom Background Image selection */}
                         <div className="border-t border-slate-900 pt-3">
                           <h5 className="font-cyber font-bold text-white text-[10px] tracking-wider mb-1">{translate('app_bg_custom')}</h5>
-                          <p className="text-xs text-slate-500 mb-2">{translate('app_bg_custom_desc')}</p>
+                          <p className="text-xs text-slate-400 mb-2">{translate('app_bg_custom_desc')}</p>
                           
                           <div className="flex gap-2">
                             <input
@@ -345,7 +350,7 @@ export default function SettingsAppearanceTab({
                               value={tempBgPath}
                               onChange={(e) => setTempBgPath(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') handleApplyCustomBg(); }}
-                              placeholder="C:\Users\...\background.png o https://..."
+                              placeholder={translate('app_bg_custom_placeholder')}
                               className="flex-1 bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs font-mono"
                             />
                             <button
@@ -376,7 +381,7 @@ export default function SettingsAppearanceTab({
                               <h5 className="font-cyber font-bold text-white text-[13px] tracking-wider">{translate('app_opacity')}</h5>
                               <span className="text-[var(--neon-glow-color)] font-bold">{config.opacity}%</span>
                             </div>
-                            <p className="text-xs text-slate-500 mb-2">{translate('app_opacity_desc')}</p>
+                            <p className="text-xs text-slate-400 mb-2">{translate('app_opacity_desc')}</p>
                             <input
                               type="range"
                               min="10"
@@ -395,7 +400,7 @@ export default function SettingsAppearanceTab({
                             <h5 className="font-cyber font-bold text-white text-[13px] tracking-wider">{translate('app_blur')}</h5>
                             <span className="text-[var(--neon-glow-color)] font-bold">{config.blurLevel}px</span>
                           </div>
-                          <p className="text-xs text-slate-500 mb-2">{translate('app_blur_desc')}</p>
+                          <p className="text-xs text-slate-400 mb-2">{translate('app_blur_desc')}</p>
                           <input
                             type="range"
                             min="0"

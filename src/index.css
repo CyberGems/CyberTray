@@ -456,10 +456,12 @@ textarea:focus-visible,
 [data-surface="light"] .text-slate-500,
 [data-surface="light"] .text-slate-600,
 [data-surface="light"] .text-slate-700 { color: var(--ct-text3); }
+[data-surface="light"] .placeholder\:text-slate-400::placeholder,
 [data-surface="light"] .placeholder\:text-slate-500::placeholder,
 [data-surface="light"] .placeholder\:text-slate-600::placeholder { color: var(--ct-text3); }
+[data-surface="light"] .text-cyan-200,
 [data-surface="light"] .text-cyan-300,
-[data-surface="light"] .text-cyan-400 { color: #0e7490; }
+[data-surface="light"] .text-cyan-400 { color: #0b5f77; }
 [data-surface="light"] .text-emerald-300,
 [data-surface="light"] .text-emerald-400 { color: #047857; }
 [data-surface="light"] .text-blue-400 { color: #4338ca; }
@@ -525,6 +527,47 @@ textarea:focus-visible,
 [data-surface="light"] .hover\:bg-white\/20:hover { background-color: rgb(100 116 139 / 0.12); }
 [data-surface="light"] .hover\:bg-slate-900\/80:hover { background-color: rgb(238 241 246 / 0.9); }
 
+/* Settings surfaces that would otherwise keep dark blocks or white text on
+   the light palette: hover states, tinted action buttons and opacity variants
+   that Tailwind emits as separate classes. */
+[data-surface="light"] .hover\:text-white:hover { color: var(--ct-text); }
+[data-surface="light"] .text-amber-400\/80,
+[data-surface="light"] .text-amber-400\/90 { color: #92400e; }
+[data-surface="light"] .text-red-400\/80 { color: #c81e1e; }
+[data-surface="light"] .hover\:text-red-300:hover { color: #9f1239; }
+[data-surface="light"] .bg-amber-500 { background-color: #92400e; }
+[data-surface="light"] .bg-cyan-900\/40 { background-color: rgb(14 116 144 / 0.12); }
+[data-surface="light"] .hover\:bg-cyan-800\/60:hover { background-color: rgb(14 116 144 / 0.18); }
+[data-surface="light"] .bg-cyan-500\/15 { background-color: rgb(14 116 144 / 0.12); }
+[data-surface="light"] .hover\:bg-cyan-500\/25:hover { background-color: rgb(14 116 144 / 0.18); }
+[data-surface="light"] .bg-red-950\/20 { background-color: rgb(199 16 53 / 0.08); }
+[data-surface="light"] .hover\:bg-red-950\/40:hover { background-color: rgb(199 16 53 / 0.14); }
+[data-surface="light"] .hover\:bg-red-950:hover { background-color: rgb(199 16 53 / 0.12); }
+[data-surface="light"] .border-cyan-500\/40 { border-color: rgb(14 116 144 / 0.35); }
+[data-surface="light"] .border-cyan-700\/50 { border-color: rgb(14 116 144 / 0.35); }
+[data-surface="light"] .border-red-900\/50 { border-color: rgb(199 16 53 / 0.3); }
+[data-surface="light"] .hover\:border-red-800\/80:hover { border-color: rgb(199 16 53 / 0.45); }
+[data-surface="light"] .hover\:border-slate-900:hover { border-color: rgb(100 116 139 / 0.28); }
+[data-surface="light"] .hover\:border-slate-600:hover { border-color: rgb(100 116 139 / 0.4); }
+[data-surface="light"] .hover\:text-slate-200:hover { color: var(--ct-text); }
+[data-surface="light"] .hover\:text-red-400:hover { color: #c81e1e; }
+[data-surface="light"] .hover\:bg-slate-700:hover { background-color: #ccd4e0; }
+[data-surface="light"] .hover\:bg-slate-800:hover { background-color: #e3e9f1; }
+[data-surface="light"] .hover\:bg-cyan-500\/20:hover { background-color: rgb(14 116 144 / 0.18); }
+[data-surface="light"] .hover\:bg-emerald-500\/20:hover { background-color: rgb(4 120 87 / 0.16); }
+[data-surface="light"] .hover\:bg-purple-500\/20:hover { background-color: rgb(126 34 206 / 0.14); }
+[data-surface="light"] .hover\:bg-red-500\/20:hover { background-color: rgb(199 16 53 / 0.14); }
+[data-surface="light"] .hover\:border-cyan-500\/40:hover { border-color: rgb(14 116 144 / 0.35); }
+[data-surface="light"] .hover\:border-red-500\/40:hover { border-color: rgb(199 16 53 / 0.4); }
+[data-surface="light"] .border-amber-700\/40,
+[data-surface="light"] .border-cyan-700\/40,
+[data-surface="light"] .border-purple-700\/40,
+[data-surface="light"] .border-red-700\/40,
+[data-surface="light"] .border-amber-800,
+[data-surface="light"] .border-cyan-800,
+[data-surface="light"] .border-purple-800,
+[data-surface="light"] .border-red-950 { border-color: rgb(100 116 139 / 0.22); }
+
 [data-surface="light"] .border-white\/5 { border-color: rgb(100 116 139 / 0.1); }
 [data-surface="light"] .border-white\/10 { border-color: rgb(100 116 139 / 0.16); }
 [data-surface="light"] .border-white\/15 { border-color: rgb(100 116 139 / 0.2); }
@@ -552,6 +595,7 @@ textarea:focus-visible,
 [data-surface="gray"] .text-slate-500,
 [data-surface="gray"] .text-slate-600,
 [data-surface="gray"] .text-slate-700 { color: var(--ct-text3); }
+[data-surface="gray"] .placeholder\:text-slate-400::placeholder,
 [data-surface="gray"] .placeholder\:text-slate-500::placeholder,
 [data-surface="gray"] .placeholder\:text-slate-600::placeholder { color: var(--ct-text3); }
 [data-surface="gray"] .bg-slate-950 { background-color: #0c0c0e; }
@@ -608,6 +652,7 @@ textarea:focus-visible,
 [data-surface="gray"].theme-silver .bg-blue-500\/10,
 [data-surface="gray"].theme-silver .bg-purple-500\/10,
 [data-surface="gray"].theme-silver .bg-amber-500\/10,
+[data-surface="gray"].theme-silver .bg-slate-500\/10,
 [data-surface="gray"].theme-silver .bg-cyan-500\/12,
 [data-surface="gray"].theme-silver .bg-emerald-500\/15,
 [data-surface="gray"].theme-silver .bg-cyan-500\/20 { background-color: rgb(212 212 216 / 0.08); }
@@ -622,6 +667,7 @@ textarea:focus-visible,
 [data-surface="gray"].theme-silver .border-emerald-500\/30,
 [data-surface="gray"].theme-silver .border-blue-500\/20,
 [data-surface="gray"].theme-silver .border-purple-500\/20,
+[data-surface="gray"].theme-silver .border-slate-500\/20,
 [data-surface="gray"].theme-silver .border-amber-500\/30 { border-color: rgb(212 212 216 / 0.25); }
 [data-surface="gray"].theme-silver .hover\:bg-cyan-500\/20:hover,
 [data-surface="gray"].theme-silver .hover\:bg-emerald-500\/20:hover,

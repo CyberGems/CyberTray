@@ -90,7 +90,7 @@ export default function SettingsGeneralTab({
             <span className="text-[10px] font-cyber bg-cyan-500/10 text-cyan-400 px-1 py-0.2 rounded">{translate('general_monitor_follow_tag')}</span>
           </button>
           {monitors.length === 0 ? (
-            <span className="text-slate-600 text-xs italic">{translate('general_monitor_loading')}</span>
+            <span className="text-slate-400 text-xs italic">{translate('general_monitor_loading')}</span>
           ) : (
             monitors.map((mon) => (
               <button

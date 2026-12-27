@@ -5,7 +5,7 @@
  */
 import { AlertTriangle, Download, FileJson, FolderOpen, Power, RotateCcw, Terminal, Trash2, Upload } from 'lucide-react';
 import { translate } from '../locales';
-import { ActionRow, ToggleCard } from './SettingsPrimitives';
+import { ActionRow, SectionHead, ToggleCard } from './SettingsPrimitives';
 import { useSettingsSearchGroupHidden } from './SettingsSearchContext';
 import { getDefaultCategories, isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import type { CyberTrayConfig } from '../lib/configDefaults';
@@ -45,10 +45,7 @@ export default function SettingsShortcutsTab({
                   <div className="space-y-8 text-xs">
                     {!importHidden && (
                     <div className="space-y-3">
-                      <h4 className="text-[13px] font-cyber font-bold text-slate-400 uppercase tracking-widest drop-shadow-sm flex items-center gap-2">
-                        <Download className="w-4 h-4 text-cyan-400" />
-                        {translate('import_section')}
-                      </h4>
+                      <SectionHead icon={Download} title={translate('import_section')} />
                       <ActionRow
                         icon={Download}
                         tone="cyan"
@@ -78,10 +75,7 @@ export default function SettingsShortcutsTab({
 
                     {!backupHidden && (
                     <div className="space-y-3">
-                      <h4 className="text-[13px] font-cyber font-bold text-slate-400 uppercase tracking-widest drop-shadow-sm flex items-center gap-2">
-                        <FileJson className="w-4 h-4 text-emerald-400" />
-                        {translate('backup_section_backup')}
-                      </h4>
+                      <SectionHead icon={FileJson} title={translate('backup_section_backup')} />
                       <div className="flex flex-col gap-2">
                         <ActionRow
                           icon={FileJson}
@@ -119,10 +113,7 @@ export default function SettingsShortcutsTab({
 
                     {!storageHidden && (
                     <div className="space-y-3 pt-2">
-                      <h4 className="text-[13px] font-cyber font-bold text-slate-400 uppercase tracking-widest drop-shadow-sm flex items-center gap-2">
-                        <FolderOpen className="w-4 h-4 text-cyan-400" />
-                        {translate('backup_section_storage')}
-                      </h4>
+                      <SectionHead icon={FolderOpen} title={translate('backup_section_storage')} />
                       <div className="flex flex-col gap-2">
                         <ActionRow
                           icon={FolderOpen}
@@ -160,10 +151,7 @@ export default function SettingsShortcutsTab({
 
                     {!dangerHidden && (
                     <div className="space-y-3 pt-2">
-                      <h4 className="text-xs font-cyber font-bold text-red-400/80 tracking-widest drop-shadow-sm flex items-center gap-2">
-                        <AlertTriangle className="w-4 h-4 text-red-400" />
-                        {translate('sys_danger_title')}
-                      </h4>
+                      <SectionHead icon={AlertTriangle} title={translate('sys_danger_title')} danger />
                       <ActionRow
                         icon={Trash2}
                         tone="red"

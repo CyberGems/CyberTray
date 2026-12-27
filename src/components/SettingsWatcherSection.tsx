@@ -76,10 +76,10 @@ export default function SettingsWatcherSection({
                           {!promptHidden && (
                             <>
                               <div data-settings-search-unit="general.watcherPrompt" className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900/40">
-                                <Timer className="w-4 h-4 text-slate-400 shrink-0" />
+                                <Timer className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm text-slate-200">{translate('watcher_prompt_seconds')}</p>
-                                  <p className="text-[11.5px] text-slate-500">{translate('watcher_prompt_seconds_desc')}</p>
+                                  <p className="text-[11.5px] text-slate-400">{translate('watcher_prompt_seconds_desc')}</p>
                                 </div>
                                 <input
                                   type="range"
@@ -88,14 +88,14 @@ export default function SettingsWatcherSection({
                                   step={1}
                                   value={config.watcherPromptSeconds ?? DEFAULT_WATCHER_PROMPT_SECONDS}
                                   onChange={(e) => handleUpdateConfigSetting('watcherPromptSeconds', parseInt(e.target.value, 10))}
-                                  className="w-24 accent-cyan-400 h-1 bg-slate-800 rounded-full cursor-pointer shrink-0"
+                                  className="w-24 accent-[var(--neon-glow-color)] h-1 bg-slate-800 rounded-full cursor-pointer shrink-0"
                                   aria-label={translate('watcher_prompt_seconds')}
                                 />
-                                <span className="w-8 text-right text-xs font-mono text-cyan-300 shrink-0">
+                                <span className="w-8 text-right text-xs font-mono text-[var(--neon-glow-color)] shrink-0">
                                   {config.watcherPromptSeconds ?? DEFAULT_WATCHER_PROMPT_SECONDS}s
                                 </span>
                               </div>
-                              <p className="px-1 text-[11.5px] text-slate-500 leading-relaxed">
+                              <p className="px-1 text-[11.5px] text-slate-400 leading-relaxed">
                                 {translate('watcher_restart_note')}
                               </p>
                             </>
