@@ -90,7 +90,7 @@ export default function SettingsAppearanceTab({
                   <div className="space-y-8 text-xs">
 
                     {!(surfaceHidden && accentHidden) && (
-                    <div data-appearance-card className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
+                    <div data-appearance-card className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-4">
                       {!surfaceHidden && (
                       <div data-settings-search-unit="appearance.surface">
                         <SectionHead icon={Layers} title={translate('app_surface_title')} desc={translate('app_surface_desc')} />
@@ -165,7 +165,7 @@ export default function SettingsAppearanceTab({
                     )}
 
                     {!layoutHidden && (
-                    <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
+                    <div className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-4">
                       <SectionHead icon={LayoutGrid} title={translate('app_layout')} desc={translate('app_layout_desc')} />
 
                       {!iconSizeHidden && (
@@ -258,7 +258,7 @@ export default function SettingsAppearanceTab({
                         surface: gradients have Light variants and images get a
                         paler treatment in Light (see App background layer). */}
                     {!bgTypeHidden && (
-                    <div data-settings-search-unit="appearance.bgType" className="bg-black/40 p-4 rounded-xl border border-white/5">
+                    <div data-settings-search-unit="appearance.bgType" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
                       <SectionHead icon={ImageIcon} title={translate('app_bg_type')} desc={translate('app_bg_type_desc')} />
                       <div className="grid grid-cols-2 gap-2">
                         {[
@@ -285,7 +285,7 @@ export default function SettingsAppearanceTab({
 
                     {/* Controles Dinámicos Según Tipo de Fondo */}
                     {config.bgType === 'gradient' && !gradientsHidden && (
-                      <div data-settings-search-unit="appearance.bgGradients" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
+                      <div data-settings-search-unit="appearance.bgGradients" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-3">
                         <SectionHead icon={Palette} title={translate('app_bg_gradients')} desc={translate('app_bg_gradients_desc')} />
                         <div className="grid grid-cols-2 gap-3">
                           {[
@@ -312,7 +312,7 @@ export default function SettingsAppearanceTab({
                     )}
 
                     {config.bgType === 'image' && !imagesHidden && (
-                      <div data-settings-search-unit="appearance.bgImages" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
+                      <div data-settings-search-unit="appearance.bgImages" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-4">
                         <SectionHead icon={ImageIcon} title={translate('app_bg_preset_images')} desc={translate('app_bg_preset_images_desc')} />
                         
                         {/* Presets Grid */}
@@ -369,7 +369,7 @@ export default function SettingsAppearanceTab({
 
                     {/* Sliders de Transparencia y/o Desenfoque */}
                     {!slidersHidden && (
-                      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
+                      <div className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-4">
                         
                         {config.bgType === 'image' && !opacityHidden && (
                           <div data-settings-search-unit="appearance.opacity">

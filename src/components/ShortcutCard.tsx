@@ -91,7 +91,7 @@ function ShortcutCard({
             onDragStart={(e) => onDragStart(e, item)}
             onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
             onMouseLeave={hideTooltip}
-            className={`rounded-xl p-2.5 flex items-center justify-between gap-3 cursor-pointer relative bg-black/20 backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+            className={`rounded-xl p-2.5 flex items-center justify-between gap-3 cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
               selected
                 ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
                 : 'border-white/5'
@@ -110,7 +110,7 @@ function ShortcutCard({
           )}
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div
-              className="flex-shrink-0 bg-black/30 border border-white/10 rounded-lg flex items-center justify-center overflow-hidden transition-colors duration-150 group-hover:border-white/25"
+              className="flex-shrink-0 bg-[var(--ct-surface-2)] border border-white/10 rounded-lg flex items-center justify-center overflow-hidden transition-colors duration-150 group-hover:border-white/25"
               style={{ width: `${density.listIconPx}px`, height: `${density.listIconPx}px` }}
             >
               {item.iconPath ? (
@@ -200,7 +200,7 @@ function ShortcutCard({
           onDragStart={(e) => onDragStart(e, item)}
           onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
           onMouseLeave={hideTooltip}
-          className={`rounded-2xl cursor-pointer relative bg-black/20 backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+          className={`rounded-2xl cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
             selected
               ? 'border-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10 ring-1 ring-[var(--neon-glow-color)]'
               : 'border-white/5'
@@ -222,7 +222,7 @@ function ShortcutCard({
           </span>
         )}
         <div
-          className="flex-shrink-0 bg-black/30 border border-white/10 rounded-lg flex items-center justify-center overflow-hidden transition-colors duration-150 group-hover:border-white/25 relative"
+          className="flex-shrink-0 bg-[var(--ct-surface-2)] border border-white/10 rounded-lg flex items-center justify-center overflow-hidden transition-colors duration-150 group-hover:border-white/25 relative"
           style={{ width: `${config.iconSize}px`, height: `${config.iconSize}px` }}
         >
           {item.iconPath ? (

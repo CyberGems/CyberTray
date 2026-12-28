@@ -55,7 +55,7 @@ export default function SettingsGeneralTab({
 
       {/* Idioma */}
       {!languageHidden && (
-      <div data-settings-search-unit="general.language" className="bg-black/40 p-4 rounded-xl border border-white/5">
+      <div data-settings-search-unit="general.language" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
         <SectionHead icon={Globe} title={translate('general_language')} desc={translate('general_language_desc')} />
         <div className="flex flex-wrap gap-1.5">
           {LANGUAGE_OPTIONS.map((option) => {
@@ -77,7 +77,7 @@ export default function SettingsGeneralTab({
 
       {/* Monitor de Despliegue */}
       {!monitorHidden && (
-      <div data-settings-search-unit="general.monitor" className="bg-black/40 p-4 rounded-xl border border-white/5">
+      <div data-settings-search-unit="general.monitor" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
         <SectionHead icon={Monitor} title={translate('general_monitor')} desc={translate('general_monitor_desc')} />
 
         <div className="space-y-1.5">
@@ -110,7 +110,7 @@ export default function SettingsGeneralTab({
 
       {/* Atajo de Activación Global */}
       {!shortcutHidden && (
-      <div data-settings-search-unit="general.shortcut" className="bg-black/40 p-4 rounded-xl border border-white/5">
+      <div data-settings-search-unit="general.shortcut" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
         <SectionHead icon={Keyboard} title={translate('general_shortcut')} desc={translate('general_shortcut_desc')} />
 
         <HotkeyInput

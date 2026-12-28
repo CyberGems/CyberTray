@@ -156,7 +156,7 @@ export default function KeyboardShortcutsModal({
   return (
     <div
       data-shortcuts-sheet-overlay
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-[var(--ct-overlay-1)] p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -166,7 +166,7 @@ export default function KeyboardShortcutsModal({
         aria-labelledby={titleId}
         data-dialog-open="true"
         onClick={(event) => event.stopPropagation()}
-        className="relative flex max-h-[86vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-[var(--neon-glow-border)] bg-[#070b13]/95 text-left shadow-2xl backdrop-blur-2xl"
+        className="relative flex max-h-[86vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-[var(--neon-glow-border)] bg-[var(--ct-bg-app-glass)] text-left shadow-2xl backdrop-blur-2xl"
       >
         <div className="flex shrink-0 items-start gap-3 border-b border-white/10 px-5 pb-3 pt-4">
           <span
@@ -282,7 +282,7 @@ export default function KeyboardShortcutsModal({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-white/10 bg-black/20 px-5 py-3">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-white/10 bg-[var(--ct-surface-1)] px-5 py-3">
           <button
             type="button"
             onClick={onClose}

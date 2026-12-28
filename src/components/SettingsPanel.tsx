@@ -260,7 +260,7 @@ export default function SettingsPanel({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowSettings(false)}
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 z-40 bg-[var(--ct-overlay-1)] backdrop-blur-sm"
             />
             <motion.div
               ref={settingsPanelRef}
@@ -271,7 +271,7 @@ export default function SettingsPanel({
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: '100%', opacity: 0.9 }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed right-0 top-0 bottom-0 w-[840px] max-w-[100vw] z-50 bg-[#070b13]/95 backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-2xl flex flex-col select-none overflow-hidden font-sans"
+              className="fixed right-0 top-0 bottom-0 w-[840px] max-w-[100vw] z-50 bg-[var(--ct-bg-app-glass)] backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-2xl flex flex-col select-none overflow-hidden font-sans"
             >
               {/* Cabecera: mismo patrón que CyberLauncher */}
               <div className="px-6 py-4 border-b border-[var(--neon-glow-border)] flex items-center justify-between shrink-0">
@@ -290,7 +290,7 @@ export default function SettingsPanel({
 
               <div className="flex flex-1 min-h-0">
                 {/* Raíl de pestañas */}
-                <div className="w-56 border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
+                <div className="w-56 border-r border-white/5 bg-[var(--ct-surface-1)] flex flex-col py-3 shrink-0 select-none">
                   <div className="px-3 pb-3 mb-2 shrink-0 border-b border-white/5">
                     {/* Mismo resaltado que el buscador del panel principal:
                         sin anillo, el borde se desvanece y el acento lo dibuja
@@ -387,7 +387,7 @@ export default function SettingsPanel({
 
                   <button
                     onClick={() => { setShowSettings(false); playCyberBeep(); }}
-                    className="w-full py-2.5 rounded-xl text-[13px] font-cyber font-semibold tracking-wide text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 rounded-xl text-[13px] font-cyber font-semibold tracking-wide text-slate-400 hover:text-slate-200 bg-[var(--ct-surface-2)] hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>{translate('close_btn')}</span>
                     <kbd className="inline-block text-[10px] font-mono font-bold leading-none px-1.5 py-1 rounded border border-white/10 bg-white/5 text-slate-400">Esc</kbd>

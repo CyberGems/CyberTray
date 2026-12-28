@@ -409,7 +409,7 @@ export default function NotificationCenter({
             transition={{ duration: 0.12 }}
             role="dialog"
             aria-label={translate('notifications_title')}
-            className="absolute right-0 top-full mt-1.5 z-50 w-[352px] max-h-[min(520px,calc(100vh-84px))] rounded-xl bg-[#0c121e]/97 backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_15px_rgba(34,211,238,0.08)] flex flex-col overflow-hidden focus:outline-none"
+            className="absolute right-0 top-full mt-1.5 z-50 w-[352px] max-h-[min(520px,calc(100vh-84px))] rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_15px_rgba(34,211,238,0.08)] flex flex-col overflow-hidden focus:outline-none"
           >
             <div className="shrink-0 flex items-center gap-2 px-2.5 h-8 border-b border-white/5">
               <Bell className="w-3 h-3 text-cyan-400 shrink-0" />

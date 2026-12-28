@@ -167,7 +167,7 @@ export default function ShelfOverlays({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setNewCatModal(false)}
-              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs"
+              className="fixed inset-0 z-50 bg-[var(--ct-overlay-1)] backdrop-blur-xs"
             />
             <motion.div
               ref={newCatDialogRef}
@@ -177,7 +177,7 @@ export default function ShelfOverlays({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[#070b13]/95 border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
             >
               <h3 id="folder-create-title" className="font-ui font-bold text-white text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
                 {translate('modal_folder_create_title')}
@@ -290,7 +290,7 @@ export default function ShelfOverlays({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setRenameCatModal({ open: false })}
-              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs"
+              className="fixed inset-0 z-50 bg-[var(--ct-overlay-1)] backdrop-blur-xs"
             />
             <motion.div
               ref={renameCatDialogRef}
@@ -300,7 +300,7 @@ export default function ShelfOverlays({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[#070b13]/95 border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
             >
               <h3 id="folder-rename-title" className="font-ui font-bold text-white text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
                 {translate('modal_folder_rename_title')}

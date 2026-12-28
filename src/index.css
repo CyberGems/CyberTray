@@ -355,6 +355,18 @@ textarea:focus-visible,
   --ct-text: #ffffff;
   --ct-text2: #e2e8f0;
   --ct-text3: #94a3b8;
+  --ct-bg-app: #070b13;
+  --ct-bg-app-glass: rgb(7 11 19 / 0.95);
+  --ct-bg-panel: rgb(12 18 30 / 0.96);
+  --ct-bg-solid: #0b1220;
+  --ct-field-bg: #0f172a;
+  --ct-toast-bg: rgb(12 17 28 / 0.95);
+  --ct-surface-1: rgb(0 0 0 / 0.2);
+  --ct-surface-2: rgb(0 0 0 / 0.3);
+  --ct-surface-3: rgb(0 0 0 / 0.4);
+  --ct-overlay-1: rgb(0 0 0 / 0.6);
+  --ct-overlay-2: rgb(0 0 0 / 0.7);
+  --ct-overlay-3: rgb(0 0 0 / 0.8);
   color-scheme: dark;
 }
 
@@ -369,6 +381,18 @@ textarea:focus-visible,
   --ct-text: #fafafa;
   --ct-text2: #d4d4d8;
   --ct-text3: #a1a1aa;
+  --ct-bg-app: #131315;
+  --ct-bg-app-glass: #101012;
+  --ct-bg-panel: #131315;
+  --ct-bg-solid: #131315;
+  --ct-field-bg: #131315;
+  --ct-toast-bg: rgb(12 17 28 / 0.95);
+  --ct-surface-1: rgb(0 0 0 / 0.2);
+  --ct-surface-2: rgb(0 0 0 / 0.3);
+  --ct-surface-3: rgb(0 0 0 / 0.4);
+  --ct-overlay-1: rgb(0 0 0 / 0.6);
+  --ct-overlay-2: rgb(0 0 0 / 0.7);
+  --ct-overlay-3: rgb(0 0 0 / 0.8);
   color-scheme: dark;
 }
 
@@ -384,6 +408,18 @@ textarea:focus-visible,
   --ct-text: #1f2733;
   --ct-text2: #334155;
   --ct-text3: #475569;
+  --ct-bg-app: #eef1f6;
+  --ct-bg-app-glass: #f7f9fc;
+  --ct-bg-panel: #ffffff;
+  --ct-bg-solid: #ffffff;
+  --ct-field-bg: #ffffff;
+  --ct-toast-bg: #f7f9fc;
+  --ct-surface-1: #f7f9fc;
+  --ct-surface-2: #f1f4f9;
+  --ct-surface-3: #eef1f6;
+  --ct-overlay-1: rgb(100 116 139 / 0.45);
+  --ct-overlay-2: rgb(100 116 139 / 0.5);
+  --ct-overlay-3: rgb(100 116 139 / 0.55);
   color-scheme: light;
 }
 
@@ -482,12 +518,6 @@ textarea:focus-visible,
 [data-surface="light"] .text-slate-950 { color: #ffffff; }
 [data-surface="light"] .hover\:text-slate-950:hover { color: #ffffff; }
 
-[data-surface="light"] .bg-black\/20 { background-color: #f7f9fc; }
-[data-surface="light"] .bg-black\/30 { background-color: #f1f4f9; }
-[data-surface="light"] .bg-black\/40 { background-color: #eef1f6; }
-[data-surface="light"] .bg-black\/60 { background-color: rgb(100 116 139 / 0.45); }
-[data-surface="light"] .bg-black\/70 { background-color: rgb(100 116 139 / 0.5); }
-[data-surface="light"] .bg-black\/80 { background-color: rgb(100 116 139 / 0.55); }
 [data-surface="light"] .bg-slate-950 { background-color: #f1f4f9; }
 [data-surface="light"] .bg-slate-900 { background-color: #eef1f6; }
 [data-surface="light"] .bg-slate-900\/80 { background-color: rgb(238 241 246 / 0.85); }
@@ -506,14 +536,6 @@ textarea:focus-visible,
 [data-surface="light"] .bg-slate-950\/75 { background-color: rgb(247 249 252 / 0.95); }
 [data-surface="light"] .bg-slate-950\/80 { background-color: rgb(247 249 252 / 0.96); }
 [data-surface="light"] .bg-slate-950\/90 { background-color: rgb(255 255 255 / 0.97); }
-[data-surface="light"] [class~="bg-[#070b13]"],
-[data-surface="light"][class~="bg-[#070b13]"] { background-color: #eef1f6; }
-[data-surface="light"] [class~="bg-[#070b13]/95"] { background-color: #f7f9fc; }
-[data-surface="light"] [class~="bg-[#0c121e]"],
-[data-surface="light"] [class~="bg-[#0c121e]/95"],
-[data-surface="light"] [class~="bg-[#0c121e]/97"],
-[data-surface="light"] [class~="bg-[#0b1220]"],
-[data-surface="light"] [class~="bg-[#0f172a]"] { background-color: #ffffff; }
 [data-surface="light"] .bg-white\/5 { background-color: rgb(100 116 139 / 0.05); }
 [data-surface="light"] .bg-white\/10 { background-color: rgb(100 116 139 / 0.08); }
 [data-surface="light"] .bg-white\/15 { background-color: rgb(100 116 139 / 0.1); }
@@ -571,9 +593,6 @@ textarea:focus-visible,
 /* Coverage for the remaining palette utilities used by the renderer.
    tests/light-theme-coverage.test.ts keeps new dark utilities from slipping
    into Light without a remap or a semantic --ct-* token. */
-[data-surface="light"] [class~="bg-[#070b13]/98"] { background-color: #f7f9fc; }
-[data-surface="light"] [class~="bg-[#0b1220]/98"] { background-color: #ffffff; }
-[data-surface="light"] [class~="bg-[#0c111c]/95"] { background-color: #f7f9fc; }
 [data-surface="light"] .bg-slate-400 { background-color: #a8b3c2; }
 [data-surface="light"] .bg-slate-800\/60 { background-color: rgb(227 233 241 / 0.7); }
 [data-surface="light"] .bg-slate-950\/20 { background-color: rgb(247 249 252 / 0.5); }
@@ -637,13 +656,6 @@ textarea:focus-visible,
 [data-surface="gray"] .bg-slate-950\/80 { background-color: rgb(12 12 14 / 0.95); }
 [data-surface="gray"] .bg-slate-950\/90 { background-color: rgb(12 12 14 / 0.96); }
 [data-surface="gray"] .bg-slate-950\/95 { background-color: #0c0c0e; }
-[data-surface="gray"] [class~="bg-[#070b13]"] { background-color: #131315; }
-[data-surface="gray"] [class~="bg-[#070b13]/95"] { background-color: #101012; }
-[data-surface="gray"] [class~="bg-[#0c121e]"],
-[data-surface="gray"] [class~="bg-[#0c121e]/95"],
-[data-surface="gray"] [class~="bg-[#0c121e]/97"],
-[data-surface="gray"] [class~="bg-[#0b1220]"],
-[data-surface="gray"] [class~="bg-[#0f172a]"] { background-color: #131315; }
 [data-surface="gray"] .border-slate-700 { border-color: rgb(255 255 255 / 0.14); }
 [data-surface="gray"] .border-slate-800 { border-color: rgb(255 255 255 / 0.09); }
 [data-surface="gray"] .border-slate-900 { border-color: rgb(255 255 255 / 0.07); }

@@ -186,7 +186,7 @@ function ShortcutFolderTile({
           key={folder.id}
           {...sharedProps}
           ref={(node) => registerFolder(folder.id, node)}
-          className={`rounded-xl p-2.5 flex items-center justify-between gap-3 relative group bg-black/20 backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses}`}
+          className={`rounded-xl p-2.5 flex items-center justify-between gap-3 relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses}`}
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {iconBox(density.listIconPx)}
@@ -214,7 +214,7 @@ function ShortcutFolderTile({
         key={folder.id}
         {...sharedProps}
         ref={(node) => registerFolder(folder.id, node)}
-        className={`rounded-2xl relative group bg-black/20 backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses} ${
+        className={`rounded-2xl relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses} ${
           isSmallGrid
             ? 'p-2 flex flex-col items-center justify-center gap-1.5 text-center'
             : 'p-3 flex items-center gap-3.5 text-left'
