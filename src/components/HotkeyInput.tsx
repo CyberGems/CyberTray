@@ -3,7 +3,7 @@ import { RotateCcw, X } from 'lucide-react';
 import { translate } from '../locales';
 import { isElectron } from '../lib/appUtils';
 import { DEFAULT_GLOBAL_SHORTCUT } from '../lib/configDefaults';
-import { isRecordableChord } from '../lib/shortcutChords';
+import { chordFromKeyboardEvent, isRecordableChord } from '../lib/shortcutChords';
 
 interface HotkeyInputProps {
   /** Atajo actual, cadena vacía si está desactivado. */
@@ -57,18 +57,10 @@ export default function HotkeyInput({ value, onChange, label, playBeep, classNam
       setError('');
       return;
     }
-    // Se espera a la tecla real: los modificadores solos no forman atajo.
-    if (['Control', 'Alt', 'Shift', 'Meta', 'OS'].includes(event.key)) return;
-
-    const parts: string[] = [];
-    if (event.ctrlKey) parts.push('Ctrl');
-    if (event.altKey) parts.push('Alt');
-    if (event.shiftKey) parts.push('Shift');
-    if (event.metaKey) parts.push('Meta');
-
-    const rawKey = event.key === ' ' ? 'Space' : event.key;
-    const mainKey = rawKey.length === 1 ? rawKey.toUpperCase() : rawKey;
-    const chord = [...parts, mainKey].join('+');
+    // Modifier-only presses do not form a chord; the shared helper keeps this
+    // recorder and the shortcut form on the same rules.
+    const chord = chordFromKeyboardEvent(event);
+    if (!chord) return;
     // La regla de acordes de la suite vive en un solo sitio: lib/shortcutChords.
     if (!isRecordableChord(chord)) {
       setError(translate('general_shortcut_invalid'));

@@ -135,6 +135,7 @@ export default function SettingsAppearanceTab({
                                 role="radio"
                                 aria-checked={selected}
                                 aria-label={label}
+                                tabIndex={selected ? 0 : -1}
                                 data-tint-id={tint.id}
                                 onClick={() => { handleUpdateConfigSetting('theme', tint.id); hideTooltip?.(); }}
                                 onMouseEnter={(e) => showTooltip?.(e, label)}

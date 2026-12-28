@@ -237,6 +237,44 @@ describe('TextFieldContextMenu', () => {
     expect(field.value).toBe('');
   });
 
+  it('is operable by keyboard: initial focus, arrows, Home/End, Tab and focus restore', async () => {
+    mountMenu();
+    setLocale('en');
+    const field = makeInput('abc');
+    typeInto(field, 'abcd');
+    await openMenu(field);
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
+    const enabled = menuItems().filter(button => !button.disabled);
+    expect(enabled.length).toBeGreaterThan(1);
+    expect(document.activeElement).toBe(enabled[0]);
+
+    const press = async (target: Element, key: string) => {
+      await act(async () => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      });
+    };
+    await press(document.activeElement!, 'ArrowDown');
+    expect(document.activeElement).toBe(enabled[1]);
+    await press(document.activeElement!, 'ArrowUp');
+    expect(document.activeElement).toBe(enabled[0]);
+    await press(document.activeElement!, 'End');
+    expect(document.activeElement).toBe(enabled[enabled.length - 1]);
+    await press(document.activeElement!, 'Home');
+    expect(document.activeElement).toBe(enabled[0]);
+    await press(document.activeElement!, 'Tab');
+    expect(document.activeElement).toBe(enabled[1]);
+    await act(async () => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+    });
+    expect(document.activeElement).toBe(enabled[0]);
+
+    await act(async () => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    });
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(field);
+  });
+
   it('closes on outside click', async () => {
     mountMenu();
     setLocale('en');

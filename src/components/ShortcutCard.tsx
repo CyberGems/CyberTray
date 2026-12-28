@@ -68,33 +68,33 @@ export default function ShortcutCard({
 
     if (viewMode === 'list') {
       return (
-        <div
-          key={item.id}
-          data-shortcut-id={item.id}
-          ref={(node) => registerItem(item.id, node)}
-          role="button"
-          tabIndex={tabbable ? 0 : -1}
-          aria-label={item.name}
-          onFocus={() => setActiveId(item.id)}
-          onClick={(e) => selectionMode ? onSelect(item, index, e) : onLaunch(item)}
-          onContextMenu={(e) => {
-            if (selectionMode) {
-              e.preventDefault();
-              e.stopPropagation();
-              return;
-            }
-            onContextMenu(e, item);
-          }}
-          draggable={!selectionMode}
-          onDragStart={(e) => onDragStart(e, item)}
-          onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
-          onMouseLeave={hideTooltip}
-          className={`rounded-xl p-2.5 flex items-center justify-between gap-3 cursor-pointer relative group bg-black/20 backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
-            selected
-              ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
-              : 'border-white/5'
-          }`}
-        >
+        <div key={item.id} className="relative group">
+          <div
+            data-shortcut-id={item.id}
+            ref={(node) => registerItem(item.id, node)}
+            role="button"
+            tabIndex={tabbable ? 0 : -1}
+            aria-label={item.name}
+            onFocus={() => setActiveId(item.id)}
+            onClick={(e) => selectionMode ? onSelect(item, index, e) : onLaunch(item)}
+            onContextMenu={(e) => {
+              if (selectionMode) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              onContextMenu(e, item);
+            }}
+            draggable={!selectionMode}
+            onDragStart={(e) => onDragStart(e, item)}
+            onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
+            onMouseLeave={hideTooltip}
+            className={`rounded-xl p-2.5 flex items-center justify-between gap-3 cursor-pointer relative bg-black/20 backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+              selected
+                ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
+                : 'border-white/5'
+            }`}
+          >
           {selectionMode && (
             <span
               className={`absolute -top-1.5 -left-1.5 z-20 w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
@@ -173,54 +173,57 @@ export default function ShortcutCard({
               </span>
             )}
 
-            {!selectionMode && (
+            {!selectionMode && <span className="h-5 w-5 shrink-0" aria-hidden="true" />}
+          </div>
+          </div>
+          {!selectionMode && (
             <button
+              type="button"
               onClick={(e) => onOpenEditModal(item, e)}
               aria-label={translate('edit_launch_config')}
               onMouseEnter={(e) => showTooltip(e, translate('edit_launch_config'))}
               onMouseLeave={hideTooltip}
-              className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer h-5 w-5 p-0"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer h-5 w-5 p-0"
             >
               <Edit className="w-2.5 h-2.5" />
             </button>
-            )}
-          </div>
+          )}
         </div>
       );
     }
 
     return (
-      <div
-        key={item.id}
-        data-shortcut-id={item.id}
-        ref={(node) => registerItem(item.id, node)}
-        role="button"
-        tabIndex={tabbable ? 0 : -1}
-        aria-label={item.name}
-        onFocus={() => setActiveId(item.id)}
-        onClick={(e) => selectionMode ? onSelect(item, index, e) : onLaunch(item)}
-        onContextMenu={(e) => {
-          if (selectionMode) {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-          }
-          onContextMenu(e, item);
-        }}
-        draggable={!selectionMode}
-        onDragStart={(e) => onDragStart(e, item)}
-        onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
-        onMouseLeave={hideTooltip}
-        className={`rounded-2xl cursor-pointer relative group bg-black/20 backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
-          selected
-            ? 'border-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10 ring-1 ring-[var(--neon-glow-color)]'
-            : 'border-white/5'
-        } ${
-          isSmallGrid
-            ? 'p-2 flex flex-col items-center justify-center gap-1.5 text-center'
-            : 'p-3 flex items-center gap-3.5 text-left'
-        }`}
-      >
+      <div key={item.id} className="relative group">
+        <div
+          data-shortcut-id={item.id}
+          ref={(node) => registerItem(item.id, node)}
+          role="button"
+          tabIndex={tabbable ? 0 : -1}
+          aria-label={item.name}
+          onFocus={() => setActiveId(item.id)}
+          onClick={(e) => selectionMode ? onSelect(item, index, e) : onLaunch(item)}
+          onContextMenu={(e) => {
+            if (selectionMode) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            onContextMenu(e, item);
+          }}
+          draggable={!selectionMode}
+          onDragStart={(e) => onDragStart(e, item)}
+          onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
+          onMouseLeave={hideTooltip}
+          className={`rounded-2xl cursor-pointer relative bg-black/20 backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+            selected
+              ? 'border-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10 ring-1 ring-[var(--neon-glow-color)]'
+              : 'border-white/5'
+          } ${
+            isSmallGrid
+              ? 'p-2 flex flex-col items-center justify-center gap-1.5 text-center'
+              : 'p-3 flex items-center gap-3.5 text-left'
+          }`}
+        >
         {selectionMode && (
           <span
             className={`absolute top-1 left-1 z-20 w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
@@ -326,22 +329,25 @@ export default function ShortcutCard({
           </span>
         )}
 
+        </div>
         {!selectionMode && (
-        <button
-          onClick={(e) => onOpenEditModal(item, e)}
-          onMouseEnter={(e) => showTooltip(e, translate('edit_launch_config'))}
-          onMouseLeave={hideTooltip}
-          className="absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer"
-          style={{
-            width: isSmallGrid ? '18px' : '24px',
-            height: isSmallGrid ? '18px' : '24px',
-            right: isSmallGrid ? '4px' : '8px',
-            top: isSmallGrid ? '4px' : '8px',
-            padding: 0
-          }}
-        >
-          <Edit style={{ width: isSmallGrid ? '10px' : '13px', height: isSmallGrid ? '10px' : '13px' }} />
-        </button>
+          <button
+            type="button"
+            onClick={(e) => onOpenEditModal(item, e)}
+            aria-label={translate('edit_launch_config')}
+            onMouseEnter={(e) => showTooltip(e, translate('edit_launch_config'))}
+            onMouseLeave={hideTooltip}
+            className="absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer"
+            style={{
+              width: isSmallGrid ? '18px' : '24px',
+              height: isSmallGrid ? '18px' : '24px',
+              right: isSmallGrid ? '4px' : '8px',
+              top: isSmallGrid ? '4px' : '8px',
+              padding: 0
+            }}
+          >
+            <Edit style={{ width: isSmallGrid ? '10px' : '13px', height: isSmallGrid ? '10px' : '13px' }} />
+          </button>
         )}
       </div>
     );

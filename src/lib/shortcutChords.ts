@@ -54,3 +54,29 @@ export function isRecordableChord(chord: string): boolean {
   const parsed = parseChord(chord);
   return !!parsed && parsed.modifiers.length > 0 && parsed.key.length > 0;
 }
+/** Minimal KeyboardEvent shape the recorder needs (works in DOM and tests). */
+export interface KeyboardChordEvent {
+  key: string;
+  code?: string;
+  ctrlKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+  metaKey?: boolean;
+}
+
+/**
+ * Builds the stored chord from a keydown event. Bare modifiers return null so
+ * the recorder waits for the real key; Space is normalized regardless of
+ * whether the browser reports `' '` or a layout-specific key name.
+ */
+export function chordFromKeyboardEvent(event: KeyboardChordEvent): string | null {
+  if (['Control', 'Alt', 'Shift', 'Meta', 'OS'].includes(event.key)) return null;
+  const parts: string[] = [];
+  if (event.ctrlKey) parts.push('Ctrl');
+  if (event.altKey) parts.push('Alt');
+  if (event.shiftKey) parts.push('Shift');
+  if (event.metaKey) parts.push('Meta');
+  const rawKey = event.key === ' ' || event.code === 'Space' ? 'Space' : event.key;
+  const mainKey = rawKey.length === 1 ? rawKey.toUpperCase() : rawKey;
+  return [...parts, mainKey].join('+');
+}
