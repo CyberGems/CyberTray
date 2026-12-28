@@ -158,8 +158,8 @@ export default function FolderTree({
             collapsed ? 'justify-center' : ''
           } ${
             selected
-              ? 'bg-[var(--neon-glow-color-raw)]/15 border-[var(--neon-glow-border)] text-white'
-              : 'border-transparent text-slate-400 hover:bg-slate-900/80 hover:text-slate-200'
+              ? 'bg-[var(--neon-glow-color-raw)]/15 border-[var(--neon-glow-border)] text-[var(--ct-text)]'
+              : 'border-transparent text-[var(--ct-text-3)] hover:bg-slate-900/80 hover:text-[var(--ct-text-strong)]'
           } ${dropFolderId === folder.id ? 'ring-1 ring-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/20' : ''} ${
             draggingFolderId === folder.id ? 'opacity-50' : ''
           }`}
@@ -177,7 +177,7 @@ export default function FolderTree({
                 event.stopPropagation();
                 if (hasChildren) toggleExpanded(folder.id);
               }}
-              className={`w-4 h-5 flex items-center justify-center text-slate-600 ${hasChildren ? 'cursor-pointer hover:text-slate-300' : 'cursor-default'}`}
+              className={`w-4 h-5 flex items-center justify-center text-[var(--ct-text-5)] ${hasChildren ? 'cursor-pointer hover:text-[var(--ct-text-2)]' : 'cursor-default'}`}
               aria-label={hasChildren ? translate(expanded ? 'explorer_collapse' : 'explorer_expand') : undefined}
               aria-expanded={hasChildren ? expanded : undefined}
             >
@@ -211,7 +211,7 @@ export default function FolderTree({
                 }}
                 onMouseEnter={(e) => showTooltip(e, translate('explorer_new_subfolder'))}
                 onMouseLeave={hideTooltip}
-                className="hidden group-hover:flex group-focus-within:flex w-5 h-5 items-center justify-center text-slate-600 hover:text-[var(--neon-glow-color)] cursor-pointer"
+                className="hidden group-hover:flex group-focus-within:flex w-5 h-5 items-center justify-center text-[var(--ct-text-5)] hover:text-[var(--neon-glow-color)] cursor-pointer"
                 aria-label={translate('explorer_new_subfolder')}
               >
                 <FolderPlus style={{ width: density.folderIconPx - 2, height: density.folderIconPx - 2 }} />
@@ -232,13 +232,13 @@ export default function FolderTree({
     order: -1,
   };
 
-  const railItem = (active: boolean, activeClasses = 'bg-[var(--neon-glow-color-raw)]/15 border-[var(--neon-glow-border)] text-white') =>
+  const railItem = (active: boolean, activeClasses = 'bg-[var(--neon-glow-color-raw)]/15 border-[var(--neon-glow-border)] text-[var(--ct-text)]') =>
     `flex items-center w-full rounded-md border cursor-pointer transition-all bg-transparent ${
       collapsed ? 'justify-center px-0' : 'gap-2 px-2 text-left'
     } ${
       active
         ? activeClasses
-        : 'border-transparent text-slate-400 hover:bg-slate-900/80 hover:text-slate-200'
+        : 'border-transparent text-[var(--ct-text-3)] hover:bg-slate-900/80 hover:text-[var(--ct-text-strong)]'
     }`;
 
   return (
@@ -252,7 +252,7 @@ export default function FolderTree({
       <div className={`flex items-center pb-2 border-b border-slate-900/80 ${collapsed ? 'justify-center' : 'justify-between px-2'}`}>
         {!collapsed && (
           <span
-            className="font-sidebar font-bold uppercase tracking-widest text-slate-500"
+            className="font-sidebar font-bold uppercase tracking-widest text-[var(--ct-text-4)]"
             style={{ fontSize: `${density.folderHeaderPx}px` }}
           >
             {translate('explorer_folders')}
@@ -265,7 +265,7 @@ export default function FolderTree({
               onClick={() => { hideTooltip(); onCreateFolder(null); }}
               onMouseEnter={(e) => showTooltip(e, translate('explorer_new_folder'))}
               onMouseLeave={hideTooltip}
-              className="w-6 h-6 flex items-center justify-center rounded-md border border-slate-800 text-slate-500 hover:text-[var(--neon-glow-color)] hover:border-[var(--neon-glow-border)] cursor-pointer"
+              className="w-6 h-6 flex items-center justify-center rounded-md border border-slate-800 text-[var(--ct-text-4)] hover:text-[var(--neon-glow-color)] hover:border-[var(--neon-glow-border)] cursor-pointer"
               aria-label={translate('explorer_new_folder')}
             >
               <FolderPlus style={{ width: density.folderIconPx, height: density.folderIconPx }} />
@@ -276,7 +276,7 @@ export default function FolderTree({
             onClick={() => { hideTooltip(); onToggleCollapsed(); }}
             onMouseEnter={(e) => showTooltip(e, translate(collapsed ? 'explorer_expand_sidebar' : 'explorer_collapse_sidebar'))}
             onMouseLeave={hideTooltip}
-            className="w-6 h-6 flex items-center justify-center rounded-md border border-slate-800 text-slate-500 hover:text-[var(--neon-glow-color)] hover:border-[var(--neon-glow-border)] cursor-pointer"
+            className="w-6 h-6 flex items-center justify-center rounded-md border border-slate-800 text-[var(--ct-text-4)] hover:text-[var(--neon-glow-color)] hover:border-[var(--neon-glow-border)] cursor-pointer"
             aria-label={translate(collapsed ? 'explorer_expand_sidebar' : 'explorer_collapse_sidebar')}
             aria-expanded={!collapsed}
           >
@@ -305,7 +305,7 @@ export default function FolderTree({
         aria-current={activeFolderId === ROOT_FOLDER_ID ? true : undefined}
         onClick={() => onSelect(ROOT_FOLDER_ID)}
       >
-        <Home className="text-slate-500" style={{ width: iconPx, height: iconPx }} />
+        <Home className="text-[var(--ct-text-4)]" style={{ width: iconPx, height: iconPx }} />
         {!collapsed && <span className="font-sidebar tracking-wide truncate" style={{ fontSize: `${density.folderLabelPx}px` }}>{translate('explorer_all')}</span>}
       </button>
 
@@ -331,7 +331,7 @@ export default function FolderTree({
       <div className="border-t border-slate-900/80 my-1" />
       {(childrenByParent.get(null) || []).map(folder => renderFolder(folder, 0))}
       {(childrenByParent.get(null) || []).length === 0 && !collapsed && (
-        <p className="px-2 py-3 text-slate-600 font-mono" style={{ fontSize: `${density.folderHeaderPx}px` }}>{translate('explorer_no_folders')}</p>
+        <p className="px-2 py-3 text-[var(--ct-text-5)] font-mono" style={{ fontSize: `${density.folderHeaderPx}px` }}>{translate('explorer_no_folders')}</p>
       )}
     </aside>
   );

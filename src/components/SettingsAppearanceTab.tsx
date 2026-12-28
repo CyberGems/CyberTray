@@ -90,7 +90,7 @@ export default function SettingsAppearanceTab({
                   <div className="space-y-8 text-xs">
 
                     {!(surfaceHidden && accentHidden) && (
-                    <div data-appearance-card className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-4">
+                    <div data-appearance-card className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)] space-y-4">
                       {!surfaceHidden && (
                       <div data-settings-search-unit="appearance.surface">
                         <SectionHead icon={Layers} title={translate('app_surface_title')} desc={translate('app_surface_desc')} />
@@ -153,7 +153,7 @@ export default function SettingsAppearanceTab({
                                   style={{ backgroundColor: accentTintColor(tint.id, surfaceTheme) }}
                                   aria-hidden="true"
                                 >
-                                  {selected && <Check className="h-3.5 w-3.5 text-slate-950" strokeWidth={3} />}
+                                  {selected && <Check className="h-3.5 w-3.5 text-[var(--ct-on-neon)]" strokeWidth={3} />}
                                 </span>
                               </button>
                             );
@@ -165,13 +165,13 @@ export default function SettingsAppearanceTab({
                     )}
 
                     {!layoutHidden && (
-                    <div className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-4">
+                    <div className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)] space-y-4">
                       <SectionHead icon={LayoutGrid} title={translate('app_layout')} desc={translate('app_layout_desc')} />
 
                       {!iconSizeHidden && (
                       <div data-settings-search-unit="appearance.iconSize">
                         <div className="flex justify-between items-center mb-2">
-                          <h5 className="font-cyber font-bold text-slate-200 text-[13px] tracking-wider">{translate('app_icon_size')}</h5>
+                          <h5 className="font-cyber font-bold text-[var(--ct-text-strong)] text-[13px] tracking-wider">{translate('app_icon_size')}</h5>
                           <span className="text-xs font-mono text-[var(--neon-glow-color)]">{config.iconSize}px</span>
                         </div>
                         <input
@@ -188,7 +188,7 @@ export default function SettingsAppearanceTab({
 
                       {!viewModeHidden && (
                       <div data-settings-search-unit="appearance.viewMode" className={iconSizeHidden ? '' : 'pt-2 border-t border-slate-900'}>
-                        <h5 className="font-cyber font-bold text-slate-200 text-[13px] tracking-wider mb-2">{translate('app_view_mode')}</h5>
+                        <h5 className="font-cyber font-bold text-[var(--ct-text-strong)] text-[13px] tracking-wider mb-2">{translate('app_view_mode')}</h5>
                         <div className="grid grid-cols-2 gap-2">
                           <button
                             type="button"
@@ -196,8 +196,8 @@ export default function SettingsAppearanceTab({
                             aria-pressed={viewMode === 'grid'}
                             className={`py-2 px-3 border rounded-lg text-xs font-cyber font-bold flex items-center justify-center gap-2 cursor-pointer ${
                               viewMode === 'grid'
-                                ? 'border-[var(--neon-glow-color)] text-white bg-slate-900'
-                                : 'border-slate-900 text-slate-400 hover:border-slate-800'
+                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900'
+                                : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'
                             }`}
                           >
                             <Grid className="w-3.5 h-3.5" aria-hidden="true" />
@@ -209,8 +209,8 @@ export default function SettingsAppearanceTab({
                             aria-pressed={viewMode === 'list'}
                             className={`py-2 px-3 border rounded-lg text-xs font-cyber font-bold flex items-center justify-center gap-2 cursor-pointer ${
                               viewMode === 'list'
-                                ? 'border-[var(--neon-glow-color)] text-white bg-slate-900'
-                                : 'border-slate-900 text-slate-400 hover:border-slate-800'
+                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900'
+                                : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'
                             }`}
                           >
                             <ListIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -222,7 +222,7 @@ export default function SettingsAppearanceTab({
 
                       {!sortOrderHidden && (
                       <div data-settings-search-unit="appearance.sortOrder" className={iconSizeHidden && viewModeHidden ? '' : 'pt-2 border-t border-slate-900'}>
-                        <h5 className="font-cyber font-bold text-slate-200 text-[13px] tracking-wider mb-2">{translate('app_sort_order')}</h5>
+                        <h5 className="font-cyber font-bold text-[var(--ct-text-strong)] text-[13px] tracking-wider mb-2">{translate('app_sort_order')}</h5>
                         <div className="grid grid-cols-3 gap-1.5">
                           {([
                             ['alpha', 'sort_alpha'],
@@ -242,8 +242,8 @@ export default function SettingsAppearanceTab({
                               onMouseLeave={() => hideTooltip?.()}
                               className={`py-2 px-2 border rounded-lg text-center text-[11.5px] font-cyber font-bold truncate cursor-pointer ${
                                 iconSortOrder === id
-                                  ? 'border-[var(--neon-glow-color)] text-white bg-slate-900'
-                                  : 'border-slate-900 text-slate-400 hover:border-slate-800'
+                                  ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900'
+                                  : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'
                               }`}
                             >
                               {translate(key)}
@@ -258,7 +258,7 @@ export default function SettingsAppearanceTab({
                         surface: gradients have Light variants and images get a
                         paler treatment in Light (see App background layer). */}
                     {!bgTypeHidden && (
-                    <div data-settings-search-unit="appearance.bgType" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
+                    <div data-settings-search-unit="appearance.bgType" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)]">
                       <SectionHead icon={ImageIcon} title={translate('app_bg_type')} desc={translate('app_bg_type_desc')} />
                       <div className="grid grid-cols-2 gap-2">
                         {[
@@ -271,8 +271,8 @@ export default function SettingsAppearanceTab({
                             aria-pressed={config.bgType === type.id}
                             className={`py-2 px-3 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
                               config.bgType === type.id 
-                                ? 'border-[var(--neon-glow-color)] text-white bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]' 
-                                : 'border-slate-900 text-slate-400 hover:border-slate-800'
+                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]'
+                                : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'
                             }`}
                           >
                             <type.icon className="w-3.5 h-3.5" />
@@ -285,7 +285,7 @@ export default function SettingsAppearanceTab({
 
                     {/* Controles Dinámicos Según Tipo de Fondo */}
                     {config.bgType === 'gradient' && !gradientsHidden && (
-                      <div data-settings-search-unit="appearance.bgGradients" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-3">
+                      <div data-settings-search-unit="appearance.bgGradients" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)] space-y-3">
                         <SectionHead icon={Palette} title={translate('app_bg_gradients')} desc={translate('app_bg_gradients_desc')} />
                         <div className="grid grid-cols-2 gap-3">
                           {[
@@ -304,7 +304,7 @@ export default function SettingsAppearanceTab({
                                   : 'hover:scale-[1.01]'
                               }`}
                             >
-                              <span className={`text-[10px] font-cyber font-extrabold tracking-widest group-hover:text-[var(--neon-glow-color)] transition-colors ${surfaceTheme === 'light' ? 'text-slate-700' : 'text-white'}`}>{gradient.name}</span>
+                              <span className={`text-[10px] font-cyber font-extrabold tracking-widest group-hover:text-[var(--neon-glow-color)] transition-colors ${surfaceTheme === 'light' ? 'text-[var(--ct-text-5)]' : 'text-[var(--ct-text)]'}`}>{gradient.name}</span>
                             </button>
                           ))}
                         </div>
@@ -312,7 +312,7 @@ export default function SettingsAppearanceTab({
                     )}
 
                     {config.bgType === 'image' && !imagesHidden && (
-                      <div data-settings-search-unit="appearance.bgImages" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-4">
+                      <div data-settings-search-unit="appearance.bgImages" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)] space-y-4">
                         <SectionHead icon={ImageIcon} title={translate('app_bg_preset_images')} desc={translate('app_bg_preset_images_desc')} />
                         
                         {/* Presets Grid */}
@@ -336,8 +336,8 @@ export default function SettingsAppearanceTab({
 
                         {/* Custom Background Image selection */}
                         <div className="border-t border-slate-900 pt-3">
-                          <h5 className="font-cyber font-bold text-white text-[10px] tracking-wider mb-1">{translate('app_bg_custom')}</h5>
-                          <p className="text-xs text-slate-400 mb-2">{translate('app_bg_custom_desc')}</p>
+                          <h5 className="font-cyber font-bold text-[var(--ct-text)] text-[10px] tracking-wider mb-1">{translate('app_bg_custom')}</h5>
+                          <p className="text-xs text-[var(--ct-text-3)] mb-2">{translate('app_bg_custom_desc')}</p>
                           
                           <div className="flex gap-2">
                             <input
@@ -347,18 +347,18 @@ export default function SettingsAppearanceTab({
                               onChange={(e) => setTempBgPath(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') handleApplyCustomBg(); }}
                               placeholder={translate('app_bg_custom_placeholder')}
-                              className="flex-1 bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs font-mono"
+                              className="flex-1 bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-[var(--ct-text)] focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs font-mono"
                             />
                             <button
                               onClick={handleBrowseBgImage}
-                              className="px-3 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 rounded-lg font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5"
+                              className="px-3 bg-[var(--ct-fill-1)] hover:bg-[var(--ct-fill-2)] border border-[var(--ct-border-2)] text-[var(--ct-text-2)] rounded-lg font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5"
                             >
                               <Upload className="w-3.5 h-3.5" />
                               {translate('app_bg_browse')}
                             </button>
                             <button
                               onClick={handleApplyCustomBg}
-                              className="px-4.5 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-slate-950 font-cyber font-bold tracking-widest text-[10px] rounded-lg border border-[var(--neon-glow-border)] transition-all cursor-pointer"
+                              className="px-4.5 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)] font-cyber font-bold tracking-widest text-[10px] rounded-lg border border-[var(--neon-glow-border)] transition-all cursor-pointer"
                             >
                               {translate('app_bg_apply')}
                             </button>
@@ -369,15 +369,15 @@ export default function SettingsAppearanceTab({
 
                     {/* Sliders de Transparencia y/o Desenfoque */}
                     {!slidersHidden && (
-                      <div className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-4">
+                      <div className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)] space-y-4">
                         
                         {config.bgType === 'image' && !opacityHidden && (
                           <div data-settings-search-unit="appearance.opacity">
                             <div className="flex justify-between items-center mb-1">
-                              <h5 className="font-cyber font-bold text-white text-[13px] tracking-wider">{translate('app_opacity')}</h5>
+                              <h5 className="font-cyber font-bold text-[var(--ct-text)] text-[13px] tracking-wider">{translate('app_opacity')}</h5>
                               <span className="text-[var(--neon-glow-color)] font-bold">{config.opacity}%</span>
                             </div>
-                            <p className="text-xs text-slate-400 mb-2">{translate('app_opacity_desc')}</p>
+                            <p className="text-xs text-[var(--ct-text-3)] mb-2">{translate('app_opacity_desc')}</p>
                             <input
                               type="range"
                               min="10"
@@ -393,10 +393,10 @@ export default function SettingsAppearanceTab({
                         {!blurHidden && (
                         <div data-settings-search-unit="appearance.blur" className={config.bgType === 'image' && !opacityHidden ? "border-t border-slate-900 pt-3" : ""}>
                           <div className="flex justify-between items-center mb-1">
-                            <h5 className="font-cyber font-bold text-white text-[13px] tracking-wider">{translate('app_blur')}</h5>
+                            <h5 className="font-cyber font-bold text-[var(--ct-text)] text-[13px] tracking-wider">{translate('app_blur')}</h5>
                             <span className="text-[var(--neon-glow-color)] font-bold">{config.blurLevel}px</span>
                           </div>
-                          <p className="text-xs text-slate-400 mb-2">{translate('app_blur_desc')}</p>
+                          <p className="text-xs text-[var(--ct-text-3)] mb-2">{translate('app_blur_desc')}</p>
                           <input
                             type="range"
                             min="0"

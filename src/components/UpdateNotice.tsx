@@ -16,7 +16,7 @@ interface UpdateNoticeProps {
 }
 
 const BUTTON = 'inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-50';
-const SECONDARY = `${BUTTON} text-slate-300 hover:bg-white/10 hover:text-white`;
+const SECONDARY = `${BUTTON} text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-2)] hover:text-[var(--ct-text)]`;
 const PRIMARY = `${BUTTON} update-notice-primary`;
 
 export default function UpdateNotice({
@@ -66,7 +66,7 @@ export default function UpdateNotice({
       aria-live="polite"
       aria-labelledby="update-notice-heading update-notice-version"
       data-no-dead-zone
-      className="update-notice custom-scrollbar fixed bottom-5 right-5 z-[70] flex max-h-[calc(100%-2.5rem)] w-[510px] max-w-[calc(100%-2.5rem)] flex-col gap-3 overflow-auto rounded-xl border border-[var(--neon-glow-border)] bg-slate-950 px-4 py-3.5 text-slate-200 shadow-2xl"
+      className="update-notice custom-scrollbar fixed bottom-5 right-5 z-[70] flex max-h-[calc(100%-2.5rem)] w-[510px] max-w-[calc(100%-2.5rem)] flex-col gap-3 overflow-auto rounded-xl border border-[var(--neon-glow-border)] bg-slate-950 px-4 py-3.5 text-[var(--ct-text-strong)] shadow-2xl"
       onKeyDown={event => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -81,18 +81,18 @@ export default function UpdateNotice({
             : status.state === 'downloaded' ? <Rocket size={16} /> : <Sparkles size={16} />}
         </span>
         <div className="flex flex-1 flex-wrap items-baseline gap-x-2 gap-y-1">
-          <h2 id="update-notice-heading" className="font-cyber text-sm font-bold text-slate-100">{title}</h2>
+          <h2 id="update-notice-heading" className="font-cyber text-sm font-bold text-[var(--ct-text-strong)]">{title}</h2>
           <div className="flex items-center gap-1.5">
             {installed && (
               <span
                 role="img"
                 aria-label={translate('update_installed_version', { version: installed })}
-                className="rounded border border-slate-700 bg-slate-800/60 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-300 [overflow-wrap:anywhere]"
+                className="rounded border border-slate-700 bg-slate-800/60 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--ct-text-2)] [overflow-wrap:anywhere]"
               >
                 v{installed}
               </span>
             )}
-            {installed && <span aria-hidden="true" className="text-slate-500">→</span>}
+            {installed && <span aria-hidden="true" className="text-[var(--ct-text-4)]">→</span>}
             <span
               id="update-notice-version"
               role="img"
@@ -110,29 +110,29 @@ export default function UpdateNotice({
           onMouseEnter={event => showTooltip(event, closeLabel)}
           onMouseLeave={hideTooltip}
           disabled={installing}
-          className="flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-white/10 hover:text-white disabled:opacity-50"
+          className="flex size-7 shrink-0 items-center justify-center rounded-md text-[var(--ct-text-3)] hover:bg-[var(--ct-fill-2)] hover:text-[var(--ct-text)] disabled:opacity-50"
         >
           <X size={15} aria-hidden="true" />
         </button>
       </div>
 
-      <section className="rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
-        <h3 className="font-cyber text-[11px] font-bold uppercase tracking-wider text-slate-400">{translate('about_release_notes')}</h3>
+      <section className="rounded-lg border border-[var(--ct-border-2)] bg-[var(--ct-fill-1)] px-3 py-2.5">
+        <h3 className="font-cyber text-[11px] font-bold uppercase tracking-wider text-[var(--ct-text-3)]">{translate('about_release_notes')}</h3>
         {notes.length > 0 ? (
           <>
-            <ul className="selectable-text custom-scrollbar mt-1 max-h-28 list-disc space-y-1 overflow-auto pl-4 text-xs leading-relaxed text-slate-200 [overflow-wrap:anywhere] marker:text-[var(--neon-glow-color)]">
+            <ul className="selectable-text custom-scrollbar mt-1 max-h-28 list-disc space-y-1 overflow-auto pl-4 text-xs leading-relaxed text-[var(--ct-text-strong)] [overflow-wrap:anywhere] marker:text-[var(--neon-glow-color)]">
               {notes.map((note, index) => <li key={index}>{note}</li>)}
             </ul>
           </>
         ) : (
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-[var(--ct-text-3)]">
             {translate(notesLoading ? 'update_notes_loading' : 'update_notes_unavailable')}
           </p>
         )}
       </section>
 
       {downloading && (
-        <div className="space-y-1 text-xs text-slate-300">
+        <div className="space-y-1 text-xs text-[var(--ct-text-2)]">
           <div className="flex flex-wrap justify-between gap-x-2">
             <span id="update-progress-label">{translate('update_progress')}</span>
             <span>
@@ -145,8 +145,8 @@ export default function UpdateNotice({
         </div>
       )}
 
-      {portableUrl && <p className="text-xs text-slate-400">{translate('update_portable_hint')}</p>}
-      {failure && <p role="alert" className="text-xs text-slate-200">{failure}</p>}
+      {portableUrl && <p className="text-xs text-[var(--ct-text-3)]">{translate('update_portable_hint')}</p>}
+      {failure && <p role="alert" className="text-xs text-[var(--ct-text-strong)]">{failure}</p>}
 
       <div className="update-notice-actions flex flex-wrap justify-end gap-1.5">
         {status.state === 'available' && (

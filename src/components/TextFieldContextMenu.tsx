@@ -332,10 +332,10 @@ export default function TextFieldContextMenu() {
               className={
                 item.danger
                   ? 'w-full py-1.5 px-3 text-left text-xs rounded hover:bg-red-950 hover:text-red-400 disabled:opacity-40 disabled:hover:bg-transparent text-red-500 flex items-center gap-2 cursor-pointer border-0 bg-transparent'
-                  : 'w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white disabled:opacity-40 disabled:hover:bg-transparent text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent'
+                  : 'w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] disabled:opacity-40 disabled:hover:bg-transparent text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent'
               }
             >
-              <item.icon className={`w-3.5 h-3.5${item.danger ? '' : ' text-slate-500'}`} />
+              <item.icon className={`w-3.5 h-3.5${item.danger ? '' : ' text-[var(--ct-text-4)]'}`} />
               {item.label}
             </button>
           )

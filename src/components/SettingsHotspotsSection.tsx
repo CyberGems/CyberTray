@@ -42,10 +42,10 @@ export default function SettingsHotspotsSection({
                     <div data-settings-search-unit="general.hotspots" className="space-y-4">
                       <SectionHead icon={MousePointer2} title={translate('general_hotspots')} />
 
-                      <div className="flex flex-col gap-4 bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
+                      <div className="flex flex-col gap-4 bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)]">
                         <div className="flex flex-col md:flex-row gap-6 items-center">
-                          <div className="relative w-48 h-32 bg-[var(--ct-surface-3)] border-2 border-white/10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
-                            <Monitor className="absolute text-slate-600 w-16 h-16 opacity-50" aria-hidden="true" />
+                          <div className="relative w-48 h-32 bg-[var(--ct-surface-3)] border-2 border-[var(--ct-border-2)] rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+                            <Monitor className="absolute text-[var(--ct-text-5)] w-16 h-16 opacity-50" aria-hidden="true" />
                             {HOTSPOT_CORNERS.map((corner) => {
                               const isActive = config.hotspotCorners?.includes(corner.id) || false;
                               return (
@@ -63,7 +63,7 @@ export default function SettingsHotspotsSection({
                                   className={`absolute w-10 h-10 flex items-center justify-center transition-all focus:outline-none cursor-pointer ${
                                     isActive
                                       ? 'bg-[var(--neon-glow-color-raw)]/30 border-[var(--neon-glow-color)] shadow-[0_0_15px_var(--neon-glow-color-raw)] z-10'
-                                      : 'bg-white/5 border-white/20 hover:bg-white/10'
+                                      : 'bg-[var(--ct-fill-1)] border-[var(--ct-border-4)] hover:bg-[var(--ct-fill-2)]'
                                   } ${
                                     corner.id === 'top-left' ? 'top-0 left-0 rounded-br-2xl border-b border-r' :
                                     corner.id === 'top-right' ? 'top-0 right-0 rounded-bl-2xl border-b border-l' :
@@ -85,13 +85,13 @@ export default function SettingsHotspotsSection({
 
                           <div className="flex-1 space-y-4 w-full">
                             <div>
-                              <h4 className="text-sm font-medium text-slate-200 mb-1">{translate('general_hotspots_corners')}</h4>
-                              <p className="text-xs text-slate-400 leading-relaxed">{translate('general_hotspots_corners_desc')}</p>
+                              <h4 className="text-sm font-medium text-[var(--ct-text-strong)] mb-1">{translate('general_hotspots_corners')}</h4>
+                              <p className="text-xs text-[var(--ct-text-3)] leading-relaxed">{translate('general_hotspots_corners_desc')}</p>
                             </div>
 
-                            <div className="space-y-2 pt-2 border-t border-white/5">
+                            <div className="space-y-2 pt-2 border-t border-[var(--ct-border-1)]">
                               <div className="flex justify-between items-center">
-                                <span className="text-sm font-medium text-slate-200">{translate('general_hotspots_delay')}</span>
+                                <span className="text-sm font-medium text-[var(--ct-text-strong)]">{translate('general_hotspots_delay')}</span>
                                 <span className="text-xs font-mono text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10 px-2 py-0.5 rounded border border-[var(--neon-glow-border)]">
                                   {config.hotspotDelay ?? 300}ms
                                 </span>
@@ -116,9 +116,9 @@ export default function SettingsHotspotsSection({
                                     }
                                   }, 300);
                                 }}
-                                className="w-full accent-[var(--neon-glow-color)] h-1 bg-white/10 rounded-full appearance-none outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[var(--neon-glow-color)] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-[0_0_10px_var(--neon-glow-color-raw)] cursor-pointer mt-3"
+                                className="w-full accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-fill-2)] rounded-full appearance-none outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[var(--neon-glow-color)] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-[0_0_10px_var(--neon-glow-color-raw)] cursor-pointer mt-3"
                               />
-                              <p className="text-[10px] text-slate-400 text-right mt-1">{translate('general_hotspots_delay_desc')}</p>
+                              <p className="text-[10px] text-[var(--ct-text-3)] text-right mt-1">{translate('general_hotspots_delay_desc')}</p>
                             </div>
                           </div>
                         </div>

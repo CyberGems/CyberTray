@@ -51,7 +51,7 @@ export default function ShortcutBadges({
         </span>
       )}
       {showUsage && (item.usageCount ?? 0) > 0 && (
-        <span className="text-[9px] font-ui tracking-wide text-slate-500/75 whitespace-nowrap">
+        <span className="text-[9px] font-ui tracking-wide text-[var(--ct-text-4)] whitespace-nowrap">
           {translatePlural('launch_count', item.usageCount ?? 0)}
         </span>
       )}

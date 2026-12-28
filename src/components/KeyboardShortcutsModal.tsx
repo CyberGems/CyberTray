@@ -56,11 +56,11 @@ function ChordChips({ chord }: { chord: string }) {
       {tokens.map((token, index) => (
         <span key={`${token}-${index}`} className="inline-flex items-center gap-1">
           {index > 0 && (
-            <span className="text-[10px] text-slate-500" aria-hidden="true">
+            <span className="text-[10px] text-[var(--ct-text-4)]" aria-hidden="true">
               +
             </span>
           )}
-          <kbd className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-md border border-white/10 bg-white/5 px-1.5 font-mono text-[10px] font-semibold text-slate-200 shadow-sm">
+          <kbd className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-md border border-[var(--ct-border-2)] bg-[var(--ct-fill-1)] px-1.5 font-mono text-[10px] font-semibold text-[var(--ct-text-strong)] shadow-sm">
             {token}
           </kbd>
         </span>
@@ -168,7 +168,7 @@ export default function KeyboardShortcutsModal({
         onClick={(event) => event.stopPropagation()}
         className="relative flex max-h-[86vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-[var(--neon-glow-border)] bg-[var(--ct-bg-app-glass)] text-left shadow-2xl backdrop-blur-2xl"
       >
-        <div className="flex shrink-0 items-start gap-3 border-b border-white/10 px-5 pb-3 pt-4">
+        <div className="flex shrink-0 items-start gap-3 border-b border-[var(--ct-border-2)] px-5 pb-3 pt-4">
           <span
             aria-hidden="true"
             className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color-raw)] text-[var(--neon-glow-color)]"
@@ -176,10 +176,10 @@ export default function KeyboardShortcutsModal({
             <Keyboard className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="font-cyber text-sm font-bold tracking-widest text-white">
+            <h2 id={titleId} className="font-cyber text-sm font-bold tracking-widest text-[var(--ct-text)]">
               {translate('shortcuts_sheet_title')}
             </h2>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--ct-text-3)]">
               {translate('shortcuts_sheet_subtitle')}
             </p>
           </div>
@@ -187,7 +187,7 @@ export default function KeyboardShortcutsModal({
             type="button"
             onClick={onClose}
             aria-label={translate('close_btn')}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--ct-text-3)] transition-colors hover:bg-[var(--ct-fill-2)] hover:text-[var(--ct-text)] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -197,9 +197,9 @@ export default function KeyboardShortcutsModal({
           {/* Mismo resaltado que la búsqueda principal y la de ajustes: el borde
               se desvanece, la superficie sube un punto y el acento lo dibuja un
               subrayado que se abre desde el centro. */}
-          <div className="group relative flex items-center h-8 rounded-lg bg-white/[0.02] border border-white/[0.06] transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-white/[0.12] hover:bg-white/[0.04] focus-within:border-white/[0.09] focus-within:bg-white/[0.045] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+          <div className="group relative flex items-center h-8 rounded-lg bg-[var(--ct-fill-subtle)] border border-[var(--ct-border-1)] transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-[var(--ct-border-3)] hover:bg-[var(--ct-fill-soft)] focus-within:border-[var(--ct-border-2)] focus-within:bg-[var(--ct-fill-soft)] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
             <Search
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--ct-text-3)] pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]"
               aria-hidden="true"
             />
             <input
@@ -213,7 +213,7 @@ export default function KeyboardShortcutsModal({
               aria-label={translate('shortcuts_sheet_search')}
               autoComplete="off"
               spellCheck={false}
-              className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-xs font-sans tracking-wide text-white placeholder:text-slate-400 caret-[var(--neon-glow-color)] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+              className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-xs font-sans tracking-wide text-[var(--ct-text)] placeholder:text-[var(--ct-text-3)] caret-[var(--neon-glow-color)] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query && (
               <button
@@ -224,7 +224,7 @@ export default function KeyboardShortcutsModal({
                 }}
                 onMouseDown={(event) => event.preventDefault()}
                 aria-label={translate('clear_search')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] transition-colors cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -238,7 +238,7 @@ export default function KeyboardShortcutsModal({
 
         <div className="custom-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-3">
           {groups.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-400">
+            <p className="py-8 text-center text-xs text-[var(--ct-text-3)]">
               {translate('shortcuts_sheet_no_results')}
             </p>
           ) : (
@@ -251,20 +251,20 @@ export default function KeyboardShortcutsModal({
                   {group.entries.map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex items-start justify-between gap-4 border-b border-white/5 py-2 last:border-b-0"
+                      className="flex items-start justify-between gap-4 border-b border-[var(--ct-border-1)] py-2 last:border-b-0"
                     >
-                      <dt className="min-w-0 flex-1 text-[11px] leading-relaxed text-slate-300">
+                      <dt className="min-w-0 flex-1 text-[11px] leading-relaxed text-[var(--ct-text-2)]">
                         {entry.label}
                       </dt>
                       <dd className="flex shrink-0 items-center justify-end">
                         {entry.chords.length === 0 ? (
-                          <span className="text-[10px] text-slate-500">{entry.emptyLabel}</span>
+                          <span className="text-[10px] text-[var(--ct-text-4)]">{entry.emptyLabel}</span>
                         ) : (
                           <span className="flex flex-wrap items-center justify-end gap-1.5">
                             {entry.chords.map((chord, index) => (
                               <span key={`${chord}-${index}`} className="inline-flex items-center gap-1.5">
                                 {index > 0 && (
-                                  <span className="text-[10px] text-slate-500" aria-hidden="true">
+                                  <span className="text-[10px] text-[var(--ct-text-4)]" aria-hidden="true">
                                     /
                                   </span>
                                 )}
@@ -282,16 +282,16 @@ export default function KeyboardShortcutsModal({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-white/10 bg-[var(--ct-surface-1)] px-5 py-3">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--ct-border-2)] bg-[var(--ct-surface-1)] px-5 py-3">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-cyber text-[10px] font-bold tracking-widest text-slate-200 transition-colors hover:bg-white/10 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg border border-[var(--ct-border-2)] bg-[var(--ct-fill-1)] px-3 py-1.5 font-cyber text-[10px] font-bold tracking-widest text-[var(--ct-text-strong)] transition-colors hover:bg-[var(--ct-fill-2)] cursor-pointer"
           >
             {translate('close_btn')}
             <kbd
               aria-hidden="true"
-              className="rounded border border-white/15 bg-white/10 px-1.5 py-1 font-mono text-[9px] font-bold leading-none text-slate-300"
+              className="rounded border border-[var(--ct-border-3)] bg-[var(--ct-fill-2)] px-1.5 py-1 font-mono text-[9px] font-bold leading-none text-[var(--ct-text-2)]"
             >
               Esc
             </kbd>

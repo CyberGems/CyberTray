@@ -70,8 +70,8 @@ import {
 } from 'lucide-react';
 
 const SKIPPED_UPDATE_KEY = 'cybertray_skipped_update_version';
-const HELP_ITEM_CLASS = 'group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer whitespace-nowrap';
-const HELP_ICON_CLASS = 'w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0';
+const HELP_ITEM_CLASS = 'group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-2)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-2)] transition-colors text-left cursor-pointer whitespace-nowrap';
+const HELP_ICON_CLASS = 'w-3.5 h-3.5 text-[var(--ct-text-3)] group-hover:text-cyan-400 transition-colors shrink-0';
 
 async function copyDiagnosticInfoToClipboard(): Promise<void> {
   try {
@@ -2387,7 +2387,7 @@ export default function App() {
           onClick={() => { setShowAboutModal(true); playCyberBeep(); hideTooltip(); }}
           onMouseEnter={(e) => showTooltip(e, translate('tooltip_about'))}
           onMouseLeave={hideTooltip}
-          className="flex items-center gap-2 shrink-0 rounded-lg px-1.5 py-0.5 -ml-1.5 hover:bg-white/5 transition-colors cursor-pointer"
+          className="flex items-center gap-2 shrink-0 rounded-lg px-1.5 py-0.5 -ml-1.5 hover:bg-[var(--ct-fill-1)] transition-colors cursor-pointer"
           aria-label={translate('tooltip_about')}
         >
           <CyberTrayLogo className="w-6 h-6 shrink-0" animated={activeTasksCount > 0} alt="" />
@@ -2403,7 +2403,7 @@ export default function App() {
           onMouseEnter={(e) => showTooltip(e, translate('tooltip_size_slider'))}
           onMouseLeave={hideTooltip}
         >
-          <Sliders className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+          <Sliders className="w-3.5 h-3.5 text-[var(--ct-text-4)] shrink-0" />
           <input
             type="range"
             min={ICON_SIZE_MIN}
@@ -2433,7 +2433,7 @@ export default function App() {
             className={`h-6 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer ${
               viewMode === 'grid'
                 ? 'bg-[var(--neon-glow-color-raw)]/15 border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)]'
-                : 'border border-transparent text-slate-500 hover:text-slate-200 hover:bg-white/5'
+                : 'border border-transparent text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:bg-[var(--ct-fill-1)]'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
@@ -2449,7 +2449,7 @@ export default function App() {
             className={`h-6 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer ${
               viewMode === 'list'
                 ? 'bg-[var(--neon-glow-color-raw)]/15 border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)]'
-                : 'border border-transparent text-slate-500 hover:text-slate-200 hover:bg-white/5'
+                : 'border border-transparent text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:bg-[var(--ct-fill-1)]'
             }`}
           >
             <List className="w-3.5 h-3.5" />
@@ -2471,7 +2471,7 @@ export default function App() {
           className={`h-8 w-8 rounded-lg border hidden md:flex items-center justify-center transition-all cursor-pointer ${
             config.watcherEnabled
               ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:border-emerald-400 hover:bg-emerald-500/20 shadow-[0_0_8px_rgba(16,185,129,0.25)]'
-              : 'bg-slate-800/40 border-slate-700/50 text-slate-500 hover:text-slate-300 hover:border-slate-500'
+              : 'bg-slate-800/40 border-slate-700/50 text-[var(--ct-text-4)] hover:text-[var(--ct-text-2)] hover:border-slate-500'
           }`}
         >
           {config.watcherEnabled ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -2496,7 +2496,7 @@ export default function App() {
                 onClick={handleSelectAll}
                 onMouseEnter={(e) => showTooltip(e, translate('select_all'), '', 'rgba(56,189,248,0.5)')}
                 onMouseLeave={hideTooltip}
-                className="h-8 w-8 bg-slate-800/40 border border-slate-700/50 hover:border-[var(--neon-glow-border)] text-slate-300 hover:text-[var(--neon-glow-color)] rounded-lg flex items-center justify-center transition-all cursor-pointer"
+                className="h-8 w-8 bg-slate-800/40 border border-slate-700/50 hover:border-[var(--neon-glow-border)] text-[var(--ct-text-2)] hover:text-[var(--neon-glow-color)] rounded-lg flex items-center justify-center transition-all cursor-pointer"
                 aria-label={translate('select_all')}
               >
                 <Check className="w-4 h-4" />
@@ -2506,7 +2506,7 @@ export default function App() {
                 onClick={handleClearSelection}
                 onMouseEnter={(e) => showTooltip(e, translate('unselect_all'), '', 'rgba(148,163,184,0.5)')}
                 onMouseLeave={hideTooltip}
-                className="h-8 w-8 bg-slate-800/40 border border-slate-700/50 hover:border-slate-500 text-slate-300 hover:text-white rounded-lg flex items-center justify-center transition-all cursor-pointer"
+                className="h-8 w-8 bg-slate-800/40 border border-slate-700/50 hover:border-slate-500 text-[var(--ct-text-2)] hover:text-[var(--ct-text)] rounded-lg flex items-center justify-center transition-all cursor-pointer"
                 aria-label={translate('unselect_all')}
               >
                 <X className="w-4 h-4" />
@@ -2533,7 +2533,7 @@ export default function App() {
               >
                 <Trash2 className="w-4 h-4" />
                 {selectedIds.size > 0 && (
-                  <span className="absolute -bottom-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold leading-4 text-center shadow-[0_0_6px_rgba(244,63,94,0.55)]">
+                  <span className="absolute -bottom-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-[var(--ct-on-accent)] text-[9px] font-bold leading-4 text-center shadow-[0_0_6px_rgba(244,63,94,0.55)]">
                     {selectedIds.size}
                   </span>
                 )}
@@ -2554,7 +2554,7 @@ export default function App() {
             className={`h-8 w-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
               selectionMode
                 ? 'bg-[var(--neon-glow-color-raw)]/15 border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] shadow-[0_0_8px_var(--neon-glow-color-raw)]'
-                : 'bg-slate-800/40 border-slate-700/50 text-slate-400 hover:text-slate-200 hover:border-slate-500'
+                : 'bg-slate-800/40 border-slate-700/50 text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] hover:border-slate-500'
             }`}
             aria-label={selectionMode ? translate('selection_exit') : translate('selection_mode')}
             aria-pressed={selectionMode}
@@ -2588,13 +2588,13 @@ export default function App() {
             onMouseEnter={(e) => showTooltip(e, translate('app_add_title'), translate('tooltip_add_shortcut'))}
             onMouseLeave={hideTooltip}
             aria-label={translate('add_btn')}
-            className="h-8 px-3 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-slate-950 font-cyber font-bold tracking-widest text-[10px] rounded-lg border border-[var(--neon-glow-border)] hover:shadow-[0_0_10px_var(--neon-glow-color)] transition-all flex items-center gap-1 cursor-pointer"
+            className="h-8 px-3 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)] font-cyber font-bold tracking-widest text-[10px] rounded-lg border border-[var(--neon-glow-border)] hover:shadow-[0_0_10px_var(--neon-glow-color)] transition-all flex items-center gap-1 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{translate('add_btn')}</span>
           </button>
 
-          <div className="w-px h-3.5 bg-white/10 mx-1" />
+          <div className="w-px h-3.5 bg-[var(--ct-fill-2)] mx-1" />
 
           {updateNoticeStatus && (
             <button
@@ -2643,7 +2643,7 @@ export default function App() {
                 ? 'bg-red-500/30 text-red-400 border border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.7)] animate-bounce'
                 : isPinned
                   ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shadow-[0_0_8px_rgba(34,211,238,0.4)]'
-                  : 'hover:bg-white/10 text-slate-400 hover:text-white'
+                  : 'hover:bg-[var(--ct-fill-2)] text-[var(--ct-text-3)] hover:text-[var(--ct-text)]'
             }`}
           >
             <Pin className={`w-3.5 h-3.5 transition-transform duration-300 ${
@@ -2663,7 +2663,7 @@ export default function App() {
             onMouseEnter={(e) => showTooltip(e, translate('tooltip_settings'))}
             onMouseLeave={hideTooltip}
             className={`flex items-center justify-center w-7 h-7 rounded-md transition-colors group cursor-pointer ${
-              showSettings ? 'bg-white/15 text-white' : 'hover:bg-white/10 text-slate-400 hover:text-white'
+              showSettings ? 'bg-[var(--ct-fill-3)] text-[var(--ct-text)]' : 'hover:bg-[var(--ct-fill-2)] text-[var(--ct-text-3)] hover:text-[var(--ct-text)]'
             }`}
           >
             <Settings className="w-3.5 h-3.5" />
@@ -2680,7 +2680,7 @@ export default function App() {
               aria-haspopup="true"
               aria-expanded={isMoreMenuOpen}
               className={`relative flex items-center justify-center w-7 h-7 rounded-md transition-colors group cursor-pointer ${
-                isMoreMenuOpen ? 'bg-white/15 text-white' : 'hover:bg-white/10 text-slate-400 hover:text-white'
+                isMoreMenuOpen ? 'bg-[var(--ct-fill-3)] text-[var(--ct-text)]' : 'hover:bg-[var(--ct-fill-2)] text-[var(--ct-text-3)] hover:text-[var(--ct-text)]'
               }`}
             >
               <MoreHorizontal className="w-3.5 h-3.5" />
@@ -2697,7 +2697,7 @@ export default function App() {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: -4 }}
                   transition={{ duration: 0.12 }}
-                  className="absolute right-0 top-full mt-1.5 z-50 w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                  className="absolute right-0 top-full mt-1.5 z-50 w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
                   role="menu"
                 >
                   <button
@@ -2708,19 +2708,19 @@ export default function App() {
                         window.electronAPI.openExternal(DONATE_URL);
                       }
                     }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-cyan-500/10 transition-colors text-left cursor-pointer"
+                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-strong)] hover:text-[var(--ct-text)] hover:bg-cyan-500/10 transition-colors text-left cursor-pointer"
                   >
                     <Heart className="w-3.5 h-3.5 text-[#00D8F1] fill-[#00D8F1]/20 group-hover:scale-110 group-hover:drop-shadow-[0_0_6px_rgba(0,216,241,0.8)] transition-transform shrink-0" />
                     <span className="font-semibold text-[#00D8F1]">{translate('more_menu_donate')}</span>
                   </button>
 
-                  <div className="h-px bg-white/10 my-1 mx-1.5" />
+                  <div className="h-px bg-[var(--ct-fill-2)] my-1 mx-1.5" />
 
                   <button
                     ref={helpTriggerRef}
                     type="button"
                     role="menuitem"
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
+                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-2)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-2)] transition-colors text-left cursor-pointer"
                     aria-haspopup="menu"
                     aria-expanded={helpMenuVisible}
                     onClick={() => { if (helpMenuVisible) closeHelpFlyout(false); else openHelpFlyout(false); }}
@@ -2732,7 +2732,7 @@ export default function App() {
                     <span>{translate('menu_help')}</span>
                     <ChevronRight className="w-3.5 h-3.5 ml-auto" />
                   </button>
-                  <div className="h-px bg-white/10 my-1 mx-1.5" />
+                  <div className="h-px bg-[var(--ct-fill-2)] my-1 mx-1.5" />
 
                   <button
                     type="button"
@@ -2740,11 +2740,11 @@ export default function App() {
                       setIsMoreMenuOpen(false);
                       window.electronAPI?.quitApp?.();
                     }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
+                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-2)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-2)] transition-colors text-left cursor-pointer"
                   >
                     <Power className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                     <span className="flex-1">{translate('more_menu_exit')}</span>
-                    <kbd className="px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-white/10 text-cyan-300 rounded border border-white/15 shadow-sm">Alt+F4</kbd>
+                    <kbd className="px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-[var(--ct-fill-2)] text-cyan-300 rounded border border-[var(--ct-border-3)] shadow-sm">Alt+F4</kbd>
                   </button>
                 </motion.div>
               )}
@@ -2756,7 +2756,7 @@ export default function App() {
                 aria-label={translate('menu_help')}
                 data-surface={surfaceTheme}
                 data-side="left"
-                className="cybertray-help-flyout w-max min-w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                className="cybertray-help-flyout w-max min-w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
                 style={{ position: 'fixed', left: 0, top: 0, zIndex: 1000 }}
                 onMouseEnter={clearHelpFlyoutTimers}
                 onMouseLeave={scheduleHelpFlyoutClose}
@@ -2775,7 +2775,7 @@ export default function App() {
                 >
                   <Keyboard className={HELP_ICON_CLASS} />
                   <span>{translate('more_menu_shortcuts')}</span>
-                  <kbd className="ml-auto px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-white/10 text-cyan-300 rounded border border-white/15 shadow-sm">Ctrl+/</kbd>
+                  <kbd className="ml-auto px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-[var(--ct-fill-2)] text-cyan-300 rounded border border-[var(--ct-border-3)] shadow-sm">Ctrl+/</kbd>
                 </button>
                 <button
                   type="button"
@@ -2847,7 +2847,7 @@ export default function App() {
                   <ClipboardCopy className={HELP_ICON_CLASS} />
                   <span>{translate('about_copy_diagnostics')}</span>
                 </button>
-                <div role="separator" className="h-px bg-white/10 my-1 mx-1.5" />
+                <div role="separator" className="h-px bg-[var(--ct-fill-2)] my-1 mx-1.5" />
                 <button
                   type="button"
                   role="menuitem"
@@ -2876,7 +2876,7 @@ export default function App() {
                   <Gem className={HELP_ICON_CLASS} />
                   <span>{translate('more_menu_website')}</span>
                 </button>
-                <div role="separator" className="h-px bg-white/10 my-1 mx-1.5" />
+                <div role="separator" className="h-px bg-[var(--ct-fill-2)] my-1 mx-1.5" />
                 <button
                   type="button"
                   role="menuitem"
@@ -2891,7 +2891,7 @@ export default function App() {
                   <Pin className={HELP_ICON_CLASS} />
                   <span>{translate('more_menu_pin_tray')}</span>
                 </button>
-                <div role="separator" className="h-px bg-white/10 my-1 mx-1.5" />
+                <div role="separator" className="h-px bg-[var(--ct-fill-2)] my-1 mx-1.5" />
                 <button
                   type="button"
                   role="menuitem"
@@ -2928,7 +2928,7 @@ export default function App() {
             )}
           </div>
 
-          <div className="w-px h-3.5 bg-white/10 mx-0.5" />
+          <div className="w-px h-3.5 bg-[var(--ct-fill-2)] mx-0.5" />
 
           <button
             type="button"
@@ -2945,9 +2945,9 @@ export default function App() {
             onMouseEnter={(e) => showTooltip(e, translate('tooltip_minimize'))}
             onMouseLeave={hideTooltip}
             aria-label={translate('tooltip_minimize')}
-            className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer"
+            className="flex items-center justify-center w-7 h-7 hover:bg-[var(--ct-fill-2)] rounded-md transition-colors group cursor-pointer"
           >
-            <Shrink className="w-3.5 h-3.5 text-slate-400 group-hover:text-white" />
+            <Shrink className="w-3.5 h-3.5 text-[var(--ct-text-3)] group-hover:text-[var(--ct-text)]" />
           </button>
         </div>
       </header>
@@ -2986,7 +2986,7 @@ export default function App() {
           <div data-no-dead-zone className="h-11 shrink-0 flex items-center gap-3 px-5 border-b border-slate-900/80 bg-slate-950/25">
             <nav className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto custom-scrollbar" aria-label={translate('explorer_folder_contents')}>
             <span
-              className="hidden md:inline text-slate-600 font-mono uppercase tracking-wider shrink-0"
+              className="hidden md:inline text-[var(--ct-text-5)] font-mono uppercase tracking-wider shrink-0"
               style={{ fontSize: `${density.breadcrumbPx}px` }}
             >
               {translate('explorer_folder_contents')}:
@@ -2996,12 +2996,12 @@ export default function App() {
               : [{ id: activeCategory, name: activeCategory === 'favorites' ? translate('explorer_favorites') : translate('explorer_all'), color: '', parentId: null, order: 0 }]
             ).map((folder, index, path) => (
               <React.Fragment key={folder.id}>
-                {index > 0 && <span className="text-slate-700" style={{ fontSize: `${density.breadcrumbPx}px` }}>/</span>}
+                {index > 0 && <span className="text-[var(--ct-text-5)]" style={{ fontSize: `${density.breadcrumbPx}px` }}>/</span>}
                 <button
                   type="button"
                   onClick={() => handleTabClick(folder.id)}
                   className={`font-ui tracking-wide uppercase truncate max-w-24 sm:max-w-44 cursor-pointer ${
-                    index === path.length - 1 ? 'text-[var(--neon-glow-color)]' : 'text-slate-500 hover:text-slate-200'
+                    index === path.length - 1 ? 'text-[var(--neon-glow-color)]' : 'text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)]'
                   }`}
                   style={{ fontSize: `${density.breadcrumbPx}px` }}
                 >
@@ -3015,8 +3015,8 @@ export default function App() {
                 contenido al que filtra. El foco no dibuja una caja: el borde se
                 desvanece, la superficie sube un punto y el acento lo lleva un
                 subrayado que se abre desde el centro. */}
-            <div className="group relative flex items-center shrink-0 h-8 w-[clamp(150px,24vw,300px)] focus-within:w-[min(220px,42vw)] sm:focus-within:w-[clamp(200px,27vw,340px)] rounded-lg bg-white/[0.02] border border-white/[0.06] transition-[width,background-color,border-color,box-shadow] duration-300 ease-out hover:border-white/[0.12] hover:bg-white/[0.04] focus-within:border-white/[0.09] focus-within:bg-white/[0.045] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]" />
+            <div className="group relative flex items-center shrink-0 h-8 w-[clamp(150px,24vw,300px)] focus-within:w-[min(220px,42vw)] sm:focus-within:w-[clamp(200px,27vw,340px)] rounded-lg bg-[var(--ct-fill-subtle)] border border-[var(--ct-border-1)] transition-[width,background-color,border-color,box-shadow] duration-300 ease-out hover:border-[var(--ct-border-3)] hover:bg-[var(--ct-fill-soft)] focus-within:border-[var(--ct-border-2)] focus-within:bg-[var(--ct-fill-soft)] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--ct-text-4)] pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -3035,7 +3035,7 @@ export default function App() {
                     }
                   }
                 }}
-                className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-[11px] font-sans tracking-wide text-white placeholder:text-slate-500 caret-[var(--neon-glow-color)] focus:outline-none"
+                className="w-full h-full bg-transparent rounded-lg pl-8 pr-7 text-[11px] font-sans tracking-wide text-[var(--ct-text)] placeholder:text-[var(--ct-text-4)] caret-[var(--neon-glow-color)] focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -3049,7 +3049,7 @@ export default function App() {
                   onMouseEnter={(e) => showTooltip(e, translate('clear_search'))}
                   onMouseLeave={hideTooltip}
                   aria-label={translate('clear_search')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-slate-500 hover:text-white cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 -mr-1 items-center justify-center rounded text-[var(--ct-text-4)] hover:text-[var(--ct-text)] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -3072,7 +3072,7 @@ export default function App() {
 
           {recentShortcuts.length > 0 && activeCategory === 'all' && !searchQuery.trim() && (
             <div className="shrink-0 flex items-center gap-2 px-5 py-2 border-b border-slate-900/60 overflow-x-auto">
-              <span className="flex items-center gap-1.5 text-slate-500 shrink-0">
+              <span className="flex items-center gap-1.5 text-[var(--ct-text-4)] shrink-0">
                 <History className="w-3.5 h-3.5" />
                 <span className="font-ui tracking-wide uppercase" style={{ fontSize: `${density.childChipPx}px` }}>
                   {translate('recent_shortcuts')}
@@ -3086,9 +3086,9 @@ export default function App() {
                   onContextMenu={(e) => handleShortcutContextMenu(e, item)}
                   onMouseEnter={(e) => showTooltip(e, item.name, isStoreAppId(item.path) ? translate('store_app_location') : item.path)}
                   onMouseLeave={hideTooltip}
-                  className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-md border border-slate-800 bg-slate-950/40 hover:border-[var(--neon-glow-border)] hover:bg-slate-900/80 text-slate-400 hover:text-white transition-all cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-md border border-slate-800 bg-slate-950/40 hover:border-[var(--neon-glow-border)] hover:bg-slate-900/80 text-[var(--ct-text-3)] hover:text-[var(--ct-text)] transition-all cursor-pointer shrink-0"
                 >
-                  <span className="w-5 h-5 rounded bg-slate-900/80 border border-white/5 flex items-center justify-center overflow-hidden shrink-0">
+                  <span className="w-5 h-5 rounded bg-slate-900/80 border border-[var(--ct-border-1)] flex items-center justify-center overflow-hidden shrink-0">
                     {item.iconPath ? (
                       <img src={shortcutIconSrc(item.iconPath)} alt="" className="w-3.5 h-3.5 object-contain" draggable={false} />
                     ) : (
@@ -3360,7 +3360,7 @@ export default function App() {
       {globalTooltip.visible && (
         <div
           ref={tooltipNodeRef}
-          className="fixed bg-slate-950 text-slate-300 text-[10px] font-mono rounded-lg p-2 shadow-2xl z-[999999] pointer-events-none flex flex-col gap-0.5 border w-max text-center"
+          className="fixed bg-slate-950 text-[var(--ct-text-2)] text-[10px] font-mono rounded-lg p-2 shadow-2xl z-[999999] pointer-events-none flex flex-col gap-0.5 border w-max text-center"
           style={{
             borderColor: globalTooltip.borderColor,
             left: `${globalTooltip.x}px`,
@@ -3376,9 +3376,9 @@ export default function App() {
               : `translate(calc(-50% + ${globalTooltip.shiftX}px), calc(-100% + ${globalTooltip.shiftY}px))`,
           }}
         >
-          <div className="font-bold text-white uppercase tracking-wider leading-snug [overflow-wrap:anywhere]">{globalTooltip.text}</div>
+          <div className="font-bold text-[var(--ct-text)] uppercase tracking-wider leading-snug [overflow-wrap:anywhere]">{globalTooltip.text}</div>
           {globalTooltip.subText && (
-            <div className="text-slate-400 text-[9px] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
+            <div className="text-[var(--ct-text-3)] text-[9px] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
               {withPathBreaks(globalTooltip.subText)}
             </div>
           )}

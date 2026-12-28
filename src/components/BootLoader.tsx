@@ -81,7 +81,7 @@ export default function BootLoader() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.4, delay: reduceMotion ? 0 : 0.08, ease: 'easeOut' }}
         >
-          <CyberTrayWordmark className="mt-8 text-[22px] uppercase tracking-[0.34em] text-slate-300" />
+          <CyberTrayWordmark className="mt-8 text-[22px] uppercase tracking-[0.34em] text-[var(--ct-text-2)]" />
 
           <div className="mt-6 h-[3px] w-64 overflow-hidden rounded-full bg-slate-800/70" aria-hidden="true">
             {reduceMotion ? (
@@ -95,7 +95,7 @@ export default function BootLoader() {
             )}
           </div>
 
-          <span className="mt-4 text-[10px] font-mono uppercase tracking-[0.32em] text-slate-500">
+          <span className="mt-4 text-[10px] font-mono uppercase tracking-[0.32em] text-[var(--ct-text-4)]">
             {translate('boot_loading')}
           </span>
         </motion.div>

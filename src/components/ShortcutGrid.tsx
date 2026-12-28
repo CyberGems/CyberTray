@@ -327,7 +327,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
       className="col-span-full mt-4 mb-2 flex items-center gap-3 opacity-60 text-left select-none"
       style={{ gridColumn: '1 / -1' }}
     >
-      <span className="text-[13px] font-cyber font-bold text-slate-400 w-6 pl-1 tracking-wider">{letter}</span>
+      <span className="text-[13px] font-cyber font-bold text-[var(--ct-text-3)] w-6 pl-1 tracking-wider">{letter}</span>
       <div className="h-px bg-gradient-to-r from-slate-700/40 via-slate-800/10 to-transparent flex-1" />
     </div>
   );
@@ -342,13 +342,13 @@ function ShortcutGrid(props: ShortcutGridProps) {
     }) => (
       <div className="flex h-full w-full flex-col items-center justify-center px-4 py-8 text-center">
         <div className="flex w-full max-w-sm flex-col items-center">
-          <div aria-hidden="true" className="mb-4 text-slate-500">
+          <div aria-hidden="true" className="mb-4 text-[var(--ct-text-4)]">
             {content.icon}
           </div>
-          <h3 className="font-ui text-[15px] font-medium text-slate-200">
+          <h3 className="font-ui text-[15px] font-medium text-[var(--ct-text-strong)]">
             {content.title}
           </h3>
-          <p className="mt-2 max-w-[340px] font-sans text-[12px] leading-relaxed text-slate-400 break-words">
+          <p className="mt-2 max-w-[340px] font-sans text-[12px] leading-relaxed text-[var(--ct-text-3)] break-words">
             {content.body}
           </p>
           {content.action}
@@ -365,7 +365,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
           <button
             type="button"
             onClick={onClearSearch}
-            className="mt-3 rounded-lg border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color-raw)] px-4 py-1.5 font-cyber text-[10px] font-bold uppercase tracking-widest text-[var(--neon-glow-color)] transition-colors cursor-pointer hover:bg-[var(--neon-glow-color)] hover:text-slate-950"
+            className="mt-3 rounded-lg border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color-raw)] px-4 py-1.5 font-cyber text-[10px] font-bold uppercase tracking-widest text-[var(--neon-glow-color)] transition-colors cursor-pointer hover:bg-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)]"
           >
             {translate('clear_search')}
           </button>
@@ -384,7 +384,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
           <button
             type="button"
             onClick={onClearKindFilter}
-            className="mt-3 rounded-lg border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color-raw)] px-4 py-1.5 font-cyber text-[10px] font-bold uppercase tracking-widest text-[var(--neon-glow-color)] transition-colors cursor-pointer hover:bg-[var(--neon-glow-color)] hover:text-slate-950"
+            className="mt-3 rounded-lg border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color-raw)] px-4 py-1.5 font-cyber text-[10px] font-bold uppercase tracking-widest text-[var(--neon-glow-color)] transition-colors cursor-pointer hover:bg-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)]"
           >
             {translate('filter_type_show_all')}
           </button>
@@ -406,7 +406,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
           type="button"
           onClick={onCreateShortcut}
           disabled={!onCreateShortcut}
-          className="group flex max-w-full cursor-pointer flex-col items-center gap-3 rounded-2xl px-8 py-5 text-slate-300 transition-colors hover:text-white disabled:cursor-default"
+          className="group flex max-w-full cursor-pointer flex-col items-center gap-3 rounded-2xl px-8 py-5 text-[var(--ct-text-2)] transition-colors hover:text-[var(--ct-text)] disabled:cursor-default"
         >
           <Plus
             aria-hidden="true"
@@ -417,7 +417,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
             {translate('app_add_submit')}
           </span>
         </button>
-        <p className="mt-1 max-w-xs font-sans text-[12px] leading-relaxed text-slate-400">
+        <p className="mt-1 max-w-xs font-sans text-[12px] leading-relaxed text-[var(--ct-text-3)]">
           {translate('empty_folder_hint')}
         </p>
       </div>

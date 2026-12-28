@@ -91,17 +91,17 @@ function ShortcutCard({
             onDragStart={(e) => onDragStart(e, item)}
             onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
             onMouseLeave={hideTooltip}
-            className={`rounded-xl p-2.5 flex items-center justify-between gap-3 cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+            className={`rounded-xl p-2.5 flex items-center justify-between gap-3 cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-[var(--ct-fill-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
               selected
                 ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
-                : 'border-white/5'
+                : 'border-[var(--ct-border-1)]'
             }`}
           >
           {selectionMode && (
             <span
               className={`absolute -top-1.5 -left-1.5 z-20 w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
                 selected
-                  ? 'bg-[var(--neon-glow-color)] border-[var(--neon-glow-color)] text-slate-950'
+                  ? 'bg-[var(--neon-glow-color)] border-[var(--neon-glow-color)] text-[var(--ct-on-neon)]'
                   : 'bg-slate-950/90 border-slate-600 text-transparent'
               }`}
             >
@@ -110,7 +110,7 @@ function ShortcutCard({
           )}
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div
-              className="flex-shrink-0 bg-[var(--ct-surface-2)] border border-white/10 rounded-lg flex items-center justify-center overflow-hidden transition-colors duration-150 group-hover:border-white/25"
+              className="flex-shrink-0 bg-[var(--ct-surface-2)] border border-[var(--ct-border-2)] rounded-lg flex items-center justify-center overflow-hidden transition-colors duration-150 group-hover:border-[var(--ct-border-5)]"
               style={{ width: `${density.listIconPx}px`, height: `${density.listIconPx}px` }}
             >
               {item.iconPath ? (
@@ -122,13 +122,13 @@ function ShortcutCard({
 
             <div className="min-w-0 flex-1 text-left">
               <h4
-                className="font-ui font-bold text-white truncate tracking-wide group-hover:text-[var(--neon-glow-color)] flex items-center gap-1"
+                className="font-ui font-bold text-[var(--ct-text)] truncate tracking-wide group-hover:text-[var(--neon-glow-color)] flex items-center gap-1"
                 style={{ fontSize: `${density.titlePx}px` }}
               >
                 <span className="truncate">{item.name}</span>
               </h4>
               <MarqueeText
-                className="font-sans tracking-tight w-full text-slate-500"
+                className="font-sans tracking-tight w-full text-[var(--ct-text-4)]"
                 style={{ fontSize: `${density.pathPx}px` }}
                 text={displayTarget(item)}
               />
@@ -169,7 +169,7 @@ function ShortcutCard({
               aria-label={translate('edit_launch_config')}
               onMouseEnter={(e) => showTooltip(e, translate('edit_launch_config'))}
               onMouseLeave={hideTooltip}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer h-5 w-5 p-0"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-[var(--ct-text-3)] hover:text-[var(--ct-text)] flex items-center justify-center transition-all duration-200 cursor-pointer h-5 w-5 p-0"
             >
               <Edit className="w-2.5 h-2.5" />
             </button>
@@ -200,10 +200,10 @@ function ShortcutCard({
           onDragStart={(e) => onDragStart(e, item)}
           onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
           onMouseLeave={hideTooltip}
-          className={`rounded-2xl cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+          className={`rounded-2xl cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-[var(--ct-fill-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
             selected
               ? 'border-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10 ring-1 ring-[var(--neon-glow-color)]'
-              : 'border-white/5'
+              : 'border-[var(--ct-border-1)]'
           } ${
             isSmallGrid
               ? 'p-2 flex flex-col items-center justify-center gap-1.5 text-center'
@@ -214,7 +214,7 @@ function ShortcutCard({
           <span
             className={`absolute top-1 left-1 z-20 w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
               selected
-                ? 'bg-[var(--neon-glow-color)] border-[var(--neon-glow-color)] text-slate-950'
+                ? 'bg-[var(--neon-glow-color)] border-[var(--neon-glow-color)] text-[var(--ct-on-neon)]'
                 : 'bg-slate-950/90 border-slate-600 text-transparent'
             }`}
           >
@@ -222,7 +222,7 @@ function ShortcutCard({
           </span>
         )}
         <div
-          className="flex-shrink-0 bg-[var(--ct-surface-2)] border border-white/10 rounded-lg flex items-center justify-center overflow-hidden transition-colors duration-150 group-hover:border-white/25 relative"
+          className="flex-shrink-0 bg-[var(--ct-surface-2)] border border-[var(--ct-border-2)] rounded-lg flex items-center justify-center overflow-hidden transition-colors duration-150 group-hover:border-[var(--ct-border-5)] relative"
           style={{ width: `${config.iconSize}px`, height: `${config.iconSize}px` }}
         >
           {item.iconPath ? (
@@ -244,7 +244,7 @@ function ShortcutCard({
 
         <div className={`min-w-0 ${isSmallGrid ? 'w-full text-center flex flex-col items-center' : 'flex-1 text-left'}`}>
           <h4
-            className="font-ui font-bold text-white truncate tracking-wide group-hover:text-[var(--neon-glow-color)] flex items-center gap-1"
+            className="font-ui font-bold text-[var(--ct-text)] truncate tracking-wide group-hover:text-[var(--neon-glow-color)] flex items-center gap-1"
             style={{
               fontSize: `${density.titlePx}px`,
               justifyContent: isSmallGrid ? 'center' : 'flex-start',
@@ -256,7 +256,7 @@ function ShortcutCard({
 
           {!isSmallGrid && (
             <MarqueeText
-              className="font-sans tracking-tight w-full text-slate-500"
+              className="font-sans tracking-tight w-full text-[var(--ct-text-4)]"
               style={{ fontSize: `${density.pathPx}px` }}
               text={displayTarget(item)}
             />
@@ -311,7 +311,7 @@ function ShortcutCard({
             aria-label={translate('edit_launch_config')}
             onMouseEnter={(e) => showTooltip(e, translate('edit_launch_config'))}
             onMouseLeave={hideTooltip}
-            className="absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer"
+            className="absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-[var(--ct-text-3)] hover:text-[var(--ct-text)] flex items-center justify-center transition-all duration-200 cursor-pointer"
             style={{
               width: isSmallGrid ? '18px' : '24px',
               height: isSmallGrid ? '18px' : '24px',

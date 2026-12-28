@@ -152,7 +152,7 @@ export default function AboutModal({
               <button
                 type="button"
                 onClick={() => setShowAboutModal(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--ct-text-4)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-2)] transition-colors cursor-pointer"
                 aria-label={t('close_btn')}
                 onMouseEnter={(e) => showTooltip(e, t('close_btn'))}
                 onMouseLeave={hideTooltip}
@@ -169,7 +169,7 @@ export default function AboutModal({
               <h1 className="mb-1">
                 <CyberTrayWordmark className="text-[26px]" />
               </h1>
-              <div className="text-[11px] font-digits font-bold text-slate-500 uppercase tracking-[0.12em] mb-3.5">
+              <div className="text-[11px] font-digits font-bold text-[var(--ct-text-4)] uppercase tracking-[0.12em] mb-3.5">
                 {t('about_version', { version: appVersion || '…' })}
                 {versions?.portable && (
                   <span className="ml-2 inline-block align-middle text-[9px] font-cyber font-bold tracking-wider text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.5 rounded normal-case">
@@ -178,7 +178,7 @@ export default function AboutModal({
                 )}
               </div>
 
-              <p className="text-[13px] text-slate-400 leading-relaxed mb-6">
+              <p className="text-[13px] text-[var(--ct-text-3)] leading-relaxed mb-6">
                 {t('about_desc')}
               </p>
 
@@ -192,7 +192,7 @@ export default function AboutModal({
                 {status !== 'idle' && (status === 'latest' ? (
                   <div role="status" className="mb-2.5 text-center">
                     <div className="text-[11px] font-semibold text-emerald-400">{t('about_up_to_date_headline')}</div>
-                    <div className="mt-1 text-[11px] text-slate-400">
+                    <div className="mt-1 text-[11px] text-[var(--ct-text-3)]">
                       {t('about_up_to_date_detail', { version: appVersion || '…' })}
                     </div>
                   </div>
@@ -201,7 +201,7 @@ export default function AboutModal({
                     role="status"
                     className={`mb-2.5 text-center text-[11px] font-medium ${status === 'available'
                       ? 'text-[var(--neon-glow-color)]'
-                      : 'text-slate-400'}`}
+                      : 'text-[var(--ct-text-3)]'}`}
                   >
                     {t(`about_status_${status}`)}
                   </div>
@@ -212,7 +212,7 @@ export default function AboutModal({
                     type="button"
                     onClick={handleCheck}
                     disabled={status === 'checking'}
-                    className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-cyber font-bold tracking-wider bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border border-white/10 disabled:opacity-50 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-cyber font-bold tracking-wider bg-[var(--ct-fill-soft)] hover:bg-[var(--ct-fill-hover)] text-[var(--ct-text-strong)] border border-[var(--ct-border-2)] disabled:opacity-50 transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${status === 'checking' ? 'animate-spin' : ''}`} aria-hidden="true" />
                     {t('about_check_updates')}
@@ -225,7 +225,7 @@ export default function AboutModal({
                     className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-cyber font-bold tracking-wider border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       diagCopied
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                        : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border-white/10'
+                        : 'bg-[var(--ct-fill-soft)] hover:bg-[var(--ct-fill-hover)] text-[var(--ct-text-strong)] border-[var(--ct-border-2)]'
                     }`}
                   >
                     {diagCopied ? <Check className="w-3.5 h-3.5" /> : <ClipboardCopy className="w-3.5 h-3.5" />}
@@ -235,7 +235,7 @@ export default function AboutModal({
                 </div>
               </div>
 
-              <section className="mt-5 pt-4 border-t border-white/10" aria-label={t('about_suite_title')}>
+              <section className="mt-5 pt-4 border-t border-[var(--ct-border-2)]" aria-label={t('about_suite_title')}>
                 <h2 className="text-[11px] font-cyber font-bold uppercase text-[var(--neon-glow-color)] tracking-wider mb-3">{t('about_suite_title')}</h2>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   {suitePick.map((app) => (
@@ -247,23 +247,23 @@ export default function AboutModal({
                       onMouseEnter={(e) => showTooltip(e, app.name, t(app.pitchKey))}
                       onMouseLeave={hideTooltip}
                       onBlur={hideTooltip}
-                      className="group flex items-center justify-center w-11 h-11 rounded-xl border border-white/10 hover:border-[var(--neon-glow-border)] hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[var(--neon-glow-color)] transition-colors cursor-pointer"
+                      className="group flex items-center justify-center w-11 h-11 rounded-xl border border-[var(--ct-border-2)] hover:border-[var(--neon-glow-border)] hover:bg-[var(--ct-fill-1)] focus-visible:outline-2 focus-visible:outline-[var(--neon-glow-color)] transition-colors cursor-pointer"
                     >
                       <img src={`./suite/${app.slug}.png`} alt="" draggable={false} className="w-7 h-7 object-contain opacity-70 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" />
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={() => openUrl('https://cybergems.org/#apps')} className="inline-flex items-center gap-1 mt-2 text-[11px] text-slate-400 hover:text-[var(--neon-glow-color)] focus-visible:underline cursor-pointer">
+                <button type="button" onClick={() => openUrl('https://cybergems.org/#apps')} className="inline-flex items-center gap-1 mt-2 text-[11px] text-[var(--ct-text-3)] hover:text-[var(--neon-glow-color)] focus-visible:underline cursor-pointer">
                   {t('about_suite_all')} <span aria-hidden="true">→</span>
                 </button>
               </section>
             </div>
 
-            <div className="flex items-center justify-between px-6 py-3 border-t border-white/5 bg-[var(--ct-surface-2)] shrink-0">
+            <div className="flex items-center justify-between px-6 py-3 border-t border-[var(--ct-border-1)] bg-[var(--ct-surface-2)] shrink-0">
               <button
                 type="button"
                 onClick={() => openUrl(WEBSITE_URL)}
-                className="text-[11px] font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer select-none"
+                className="text-[11px] font-semibold text-[var(--ct-text-3)] hover:text-[var(--ct-text)] transition-colors cursor-pointer select-none"
                 onMouseEnter={(e) => showTooltip(e, t('about_website_tooltip'))}
                 onMouseLeave={hideTooltip}
               >
@@ -293,7 +293,7 @@ export default function AboutModal({
                   onClick={() => openUrl(DONATE_URL)}
                   onMouseEnter={(e) => showTooltip(e, t('about_donate_tooltip'))}
                   onMouseLeave={hideTooltip}
-                  className="group flex items-center justify-center w-[30px] h-[30px] rounded-md hover:bg-white/10 transition-colors cursor-pointer"
+                  className="group flex items-center justify-center w-[30px] h-[30px] rounded-md hover:bg-[var(--ct-fill-2)] transition-colors cursor-pointer"
                   aria-label={t('about_donate_tooltip')}
                 >
                   <Heart className="w-4 h-4 fill-[#F43F5E] text-[#F43F5E] transition-transform group-hover:scale-110" />
@@ -329,7 +329,7 @@ function FooterIconButton({
       disabled={disabled}
       onMouseEnter={(e) => showTooltip(e, label)}
       onMouseLeave={hideTooltip}
-      className="group flex items-center justify-center w-[30px] h-[30px] rounded-md hover:bg-white/10 text-slate-400 hover:text-[var(--neon-glow-color)] transition-colors cursor-pointer"
+      className="group flex items-center justify-center w-[30px] h-[30px] rounded-md hover:bg-[var(--ct-fill-2)] text-[var(--ct-text-3)] hover:text-[var(--neon-glow-color)] transition-colors cursor-pointer"
       aria-label={label}
     >
       {children}

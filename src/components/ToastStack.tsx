@@ -59,12 +59,12 @@ export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToa
             <div className={`shrink-0 ${t.detail ? 'mt-0.5' : ''}`}>
               {t.type === 'success' && <CheckCircle2 className="w-5 h-5 text-[var(--neon-glow-color)]" />}
               {t.type === 'error' && <AlertTriangle className="w-5 h-5 text-rose-400" />}
-              {t.type === 'info' && <Info className="w-5 h-5 text-slate-300" />}
+              {t.type === 'info' && <Info className="w-5 h-5 text-[var(--ct-text-2)]" />}
             </div>
             <div className="flex-1 min-w-0 flex flex-col gap-1">
-              <p className="text-[12px] font-ui text-slate-100 leading-snug break-words">{t.message}</p>
+              <p className="text-[12px] font-ui text-[var(--ct-text-strong)] leading-snug break-words">{t.message}</p>
               {t.detail && (
-                <p className="text-[11px] text-slate-400 leading-snug whitespace-pre-wrap line-clamp-3">
+                <p className="text-[11px] text-[var(--ct-text-3)] leading-snug whitespace-pre-wrap line-clamp-3">
                   {t.detail}
                 </p>
               )}
@@ -73,7 +73,7 @@ export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToa
                   {t.secondaryActionLabel && (
                     <button
                       onClick={(e) => { e.stopPropagation(); t.onSecondaryAction?.(); }}
-                      className="shrink-0 text-[10px] font-cyber font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border border-slate-700 text-slate-300 hover:bg-white/5 transition-colors cursor-pointer"
+                      className="shrink-0 text-[10px] font-cyber font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border border-slate-700 text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)] transition-colors cursor-pointer"
                     >
                       {t.secondaryActionLabel}
                     </button>
@@ -92,12 +92,12 @@ export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToa
             <button
               onClick={(e) => { e.stopPropagation(); dismissToast(t.id); }}
               aria-label={translate('toast_dismiss')}
-              className="shrink-0 text-slate-500 hover:text-white transition-colors cursor-pointer"
+              className="shrink-0 text-[var(--ct-text-4)] hover:text-[var(--ct-text)] transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="absolute bottom-0 left-0 h-[2.5px] w-full bg-white/5">
+          <div className="absolute bottom-0 left-0 h-[2.5px] w-full bg-[var(--ct-fill-1)]">
             <div
               className="h-full w-full origin-left group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
               style={{

@@ -35,14 +35,14 @@ function parseDragId(raw: string, prefix: string): number | null {
 /** Etiqueta de la barra: mayúsculas pequeñas, misma voz que la barra lateral. */
 function StatLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="font-sidebar text-[9.5px] font-semibold uppercase leading-none tracking-[0.14em] text-slate-500">
+    <span className="font-sidebar text-[9.5px] font-semibold uppercase leading-none tracking-[0.14em] text-[var(--ct-text-4)]">
       {children}
     </span>
   );
 }
 
 /** Cifra: monoespaciada y tabular, para que no baile al actualizarse. */
-function StatValue({ children, tone = 'text-slate-200' }: { children: React.ReactNode; tone?: string }) {
+function StatValue({ children, tone = 'text-[var(--ct-text-strong)]' }: { children: React.ReactNode; tone?: string }) {
   return (
     <span className={`font-mono text-[11.5px] leading-none tabular-nums ${tone}`}>
       {children}
@@ -53,7 +53,7 @@ function StatValue({ children, tone = 'text-slate-200' }: { children: React.Reac
 /** Unidad o sufijo: un punto más pequeño y apagado que la cifra. */
 function StatUnit({ children }: { children: React.ReactNode }) {
   return (
-    <span className="font-sidebar text-[9.5px] font-medium leading-none text-slate-500">
+    <span className="font-sidebar text-[9.5px] font-medium leading-none text-[var(--ct-text-4)]">
       {children}
     </span>
   );
@@ -69,7 +69,7 @@ function meterTone(percent: number) {
 function meterTextTone(percent: number) {
   if (percent >= 95) return 'text-red-300';
   if (percent >= 85) return 'text-amber-300';
-  return 'text-slate-200';
+  return 'text-[var(--ct-text-strong)]';
 }
 
 /** Medidor de 3 px compartido por RAM y disco: antes cada uno tenía su forma.
@@ -85,7 +85,7 @@ function StatMeter({ percent, label }: { percent: number; label: string }) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped)}
-      className="inline-flex w-9 h-[3px] shrink-0 overflow-hidden rounded-full bg-white/[0.08]"
+      className="inline-flex w-9 h-[3px] shrink-0 overflow-hidden rounded-full bg-[var(--ct-fill-hover)]"
     >
       <span
         aria-hidden="true"
@@ -143,12 +143,12 @@ export default function TelemetryBar({
           onClick={() => { hideTooltip(); onOpenAdd(); }}
           onMouseEnter={(e) => showTooltip(e, translate('tooltip_add_taskbar'))}
           onMouseLeave={hideTooltip}
-          className="w-9 h-9 shrink-0 flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/10 rounded-lg transition-all border border-dashed border-white/15 hover:border-white/25 cursor-pointer"
+          className="w-9 h-9 shrink-0 flex items-center justify-center text-[var(--ct-text-4)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-2)] rounded-lg transition-all border border-dashed border-[var(--ct-border-3)] hover:border-[var(--ct-border-5)] cursor-pointer"
           aria-label={translate('tooltip_add_taskbar')}
         >
           <Plus className="w-4 h-4" />
         </button>
-        <div className="w-px h-6 bg-white/[0.07] shrink-0" />
+        <div className="w-px h-6 bg-[var(--ct-fill-hover)] shrink-0" />
         <div
           ref={stripRef}
           onWheel={(e) => {
@@ -189,9 +189,9 @@ export default function TelemetryBar({
               onMouseEnter={(e) => showTooltip(e, item.name)}
               onMouseLeave={hideTooltip}
               aria-label={item.name}
-              className="group relative shrink-0 p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+              className="group relative shrink-0 p-1 rounded-lg hover:bg-[var(--ct-fill-2)] transition-colors cursor-pointer"
             >
-              <span className="w-8 h-8 rounded-lg bg-slate-900/80 border border-white/5 flex items-center justify-center overflow-hidden">
+              <span className="w-8 h-8 rounded-lg bg-slate-900/80 border border-[var(--ct-border-1)] flex items-center justify-center overflow-hidden">
                 {item.iconPath ? (
                   <img src={shortcutIconSrc(item.iconPath)} alt="" className="w-5 h-5 object-contain" draggable={false} />
                 ) : (
@@ -206,30 +206,30 @@ export default function TelemetryBar({
 
       {/* Tres bloques: contenido, sesión y sistema. Un solo tipo de etiqueta,
           una sola tipografía para las cifras y un separador entre bloques. */}
-      <div className="flex items-center gap-4 shrink-0 min-w-0 text-slate-400">
+      <div className="flex items-center gap-4 shrink-0 min-w-0 text-[var(--ct-text-3)]">
         <div className="flex items-center gap-3.5">
           <div className="flex items-center gap-2">
             <StatLabel>{translate('stat_total_categories')}</StatLabel>
-            <StatValue tone="text-slate-100">{categoriesCount}</StatValue>
+            <StatValue tone="text-[var(--ct-text-strong)]">{categoriesCount}</StatValue>
           </div>
           <div className="flex items-center gap-2">
             <StatLabel>{translate('stat_total_shortcuts')}</StatLabel>
-            <StatValue tone="text-slate-100">{shortcutsCount}</StatValue>
+            <StatValue tone="text-[var(--ct-text-strong)]">{shortcutsCount}</StatValue>
           </div>
           <div className="hidden md:flex items-center gap-2">
             <StatLabel>{translate('stat_total_launches')}</StatLabel>
-            <StatValue tone="text-slate-100">{totalLaunches}</StatValue>
+            <StatValue tone="text-[var(--ct-text-strong)]">{totalLaunches}</StatValue>
           </div>
         </div>
 
-        <span className="hidden lg:block w-px h-3.5 bg-white/[0.07]" />
+        <span className="hidden lg:block w-px h-3.5 bg-[var(--ct-fill-hover)]" />
 
         <div
           className="hidden lg:flex items-center gap-1.5 cursor-help"
           onMouseEnter={(e) => showTooltip(e, translate('stat_uptime'), translate('tooltip_uptime'))}
           onMouseLeave={hideTooltip}
         >
-          <Clock className="w-3.5 h-3.5 text-slate-500" />
+          <Clock className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
           <span className="flex items-baseline gap-0.5">
             <StatValue>{Math.floor(systemInfo.uptime / 3600)}</StatValue>
             <StatUnit>h</StatUnit>
@@ -238,14 +238,14 @@ export default function TelemetryBar({
           </span>
         </div>
 
-        <span className="hidden lg:block w-px h-3.5 bg-white/[0.07]" />
+        <span className="hidden lg:block w-px h-3.5 bg-[var(--ct-fill-hover)]" />
 
         <div
           className="hidden xl:flex items-center gap-2 whitespace-nowrap cursor-help"
           onMouseEnter={(e) => showTooltip(e, translate('stat_cpu'), `${translate('stat_cpu_cores', { count: String(systemInfo.cpu.cores) })}\n\n${systemInfo.cpu.model}`)}
           onMouseLeave={hideTooltip}
         >
-          <Cpu className="w-3.5 h-3.5 text-slate-500" />
+          <Cpu className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
           <StatLabel>CPU</StatLabel>
           <span className="flex items-baseline gap-1">
             <StatValue>{systemInfo.cpu.cores}</StatValue>
@@ -258,7 +258,7 @@ export default function TelemetryBar({
           onMouseEnter={(e) => showTooltip(e, translate('stat_ram'), `${translate('tooltip_ram')}\n\nTotal: ${systemInfo.memory.total.toFixed(1)} GB`)}
           onMouseLeave={hideTooltip}
         >
-          <Sliders className="w-3.5 h-3.5 text-slate-500" />
+          <Sliders className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
           <StatLabel>RAM</StatLabel>
           <StatMeter percent={systemInfo.memory.percent} label={translate('stat_ram')} />
           <span aria-hidden="true" className="flex items-baseline gap-[1px]">
@@ -276,10 +276,10 @@ export default function TelemetryBar({
             : translate('stat_disks_unavailable'))}
           onMouseLeave={hideTooltip}
         >
-          <HardDrive className="w-3.5 h-3.5 text-slate-500" />
+          <HardDrive className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
           {disks[0] ? (
             <>
-              <span className="font-mono text-[11.5px] leading-none tabular-nums text-slate-400">{disks[0].drive}</span>
+              <span className="font-mono text-[11.5px] leading-none tabular-nums text-[var(--ct-text-3)]">{disks[0].drive}</span>
               <StatMeter percent={disks[0].percent} label={translate('stat_disks')} />
               <span aria-hidden="true" className="flex items-baseline gap-[1px]">
                 <StatValue tone={meterTextTone(disks[0].percent)}>
@@ -289,7 +289,7 @@ export default function TelemetryBar({
               </span>
             </>
           ) : (
-            <span className="font-mono text-[11.5px] leading-none text-slate-600">--</span>
+            <span className="font-mono text-[11.5px] leading-none text-[var(--ct-text-5)]">--</span>
           )}
         </div>
       </div>

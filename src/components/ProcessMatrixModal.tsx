@@ -74,13 +74,13 @@ export default function ProcessMatrixModal({
           >
             <div className="flex items-center justify-between border-b border-slate-900 pb-3 mb-3 shrink-0">
               <div>
-                <h3 id="process-matrix-title" className="font-ui font-bold text-white text-sm tracking-widest">{translate('tab_process_matrix')}</h3>
-                <p className="text-[10px] text-slate-500 mt-1">
+                <h3 id="process-matrix-title" className="font-ui font-bold text-[var(--ct-text)] text-sm tracking-widest">{translate('tab_process_matrix')}</h3>
+                <p className="text-[10px] text-[var(--ct-text-4)] mt-1">
                   {translate('process_matrix_desc')}
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <div className="text-right text-[10px] text-slate-400 mr-1">
+                <div className="text-right text-[10px] text-[var(--ct-text-3)] mr-1">
                   {translate('process_count_label')}{' '}
                   <span className="text-emerald-400 font-bold">
                     {filteredCount}
@@ -90,7 +90,7 @@ export default function ProcessMatrixModal({
                   <button
                     onClick={handleScanProcesses}
                     disabled={isScanningProcesses}
-                    className="px-2.5 py-1.5 text-[10px] rounded border border-slate-800 hover:border-[var(--neon-glow-border)] bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white flex items-center gap-1 transition-all cursor-pointer font-cyber disabled:opacity-50"
+                    className="px-2.5 py-1.5 text-[10px] rounded border border-slate-800 hover:border-[var(--neon-glow-border)] bg-slate-950 hover:bg-slate-900 text-[var(--ct-text-2)] hover:text-[var(--ct-text)] flex items-center gap-1 transition-all cursor-pointer font-cyber disabled:opacity-50"
                     onMouseEnter={(e) => showTooltip(e, translate('process_scan_tooltip'))}
                     onMouseLeave={hideTooltip}
                   >
@@ -103,7 +103,7 @@ export default function ProcessMatrixModal({
                 <button
                   onClick={() => setShowProcessMatrixModal(false)}
                   aria-label={translate('close_btn')}
-                  className="w-7 h-7 rounded-lg border border-slate-800 hover:border-red-500/50 text-slate-500 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-all cursor-pointer flex-shrink-0"
+                  className="w-7 h-7 rounded-lg border border-slate-800 hover:border-red-500/50 text-[var(--ct-text-4)] hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-all cursor-pointer flex-shrink-0"
                   onMouseEnter={(e) => showTooltip(e, translate('close_btn'))}
                   onMouseLeave={hideTooltip}
                 >
@@ -133,9 +133,9 @@ export default function ProcessMatrixModal({
 
             <div className="border-t border-slate-800/50 shrink-0 pt-3 pb-3 flex items-center gap-3 px-1">
               <div className="flex items-center gap-1.5 flex-shrink-0">
-                <Cpu className="w-4 h-4 text-slate-400" />
-                <span className="text-[9px] font-mono text-slate-500 tracking-widest uppercase">VRAM</span>
-                <span className="text-[10px] font-mono font-bold text-white tracking-wider">
+                <Cpu className="w-4 h-4 text-[var(--ct-text-3)]" />
+                <span className="text-[9px] font-mono text-[var(--ct-text-4)] tracking-widest uppercase">VRAM</span>
+                <span className="text-[10px] font-mono font-bold text-[var(--ct-text)] tracking-wider">
                   {systemInfo.vram ? `${systemInfo.vram.total.toFixed(2)} GB` : '--'}
                 </span>
               </div>
@@ -154,7 +154,7 @@ export default function ProcessMatrixModal({
                 <span className="text-[10px] font-mono text-[var(--neon-glow-color)] tracking-wider whitespace-nowrap flex-shrink-0">
                   {systemInfo.memory.used.toFixed(2)} / {systemInfo.memory.total.toFixed(2)} GB
                 </span>
-                <div className="px-1.5 py-0.5 rounded border border-slate-700 text-[10px] font-mono text-white tracking-wider flex-shrink-0">
+                <div className="px-1.5 py-0.5 rounded border border-slate-700 text-[10px] font-mono text-[var(--ct-text)] tracking-wider flex-shrink-0">
                   {Math.round(systemInfo.memory.percent)}%
                 </div>
               </div>

@@ -76,10 +76,10 @@ export default function SettingsWatcherSection({
                           {!promptHidden && (
                             <>
                               <div data-settings-search-unit="general.watcherPrompt" className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900/40">
-                                <Timer className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                                <Timer className="w-4 h-4 text-[var(--ct-text-3)] shrink-0" aria-hidden="true" />
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-sm text-slate-200">{translate('watcher_prompt_seconds')}</p>
-                                  <p className="text-[11.5px] text-slate-400">{translate('watcher_prompt_seconds_desc')}</p>
+                                  <p className="text-sm text-[var(--ct-text-strong)]">{translate('watcher_prompt_seconds')}</p>
+                                  <p className="text-[11.5px] text-[var(--ct-text-3)]">{translate('watcher_prompt_seconds_desc')}</p>
                                 </div>
                                 <input
                                   type="range"
@@ -95,7 +95,7 @@ export default function SettingsWatcherSection({
                                   {config.watcherPromptSeconds ?? DEFAULT_WATCHER_PROMPT_SECONDS}s
                                 </span>
                               </div>
-                              <p className="px-1 text-[11.5px] text-slate-400 leading-relaxed">
+                              <p className="px-1 text-[11.5px] text-[var(--ct-text-3)] leading-relaxed">
                                 {translate('watcher_restart_note')}
                               </p>
                             </>

@@ -228,7 +228,7 @@ describe('SettingsPanel · búsqueda de ajustes', () => {
 
     const wrapper = input.parentElement as HTMLElement;
     expect(wrapper.className).toContain('group');
-    expect(wrapper.className).toContain('focus-within:border-white/[0.09]');
+    expect(wrapper.className).toContain('focus-within:border-[var(--ct-border-2)]');
 
     const underline = wrapper.querySelector(':scope > span.search-underline');
     expect(underline).not.toBeNull();

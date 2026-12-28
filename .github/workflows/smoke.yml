@@ -51,6 +51,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Install the Electron binary
+        run: node node_modules/electron/install.js
       - name: Build the app
         run: npm run build
       # No browser download: _electron.launch starts the app's own Electron
@@ -68,6 +70,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Install the Electron binary
+        run: node node_modules/electron/install.js
       - name: Build the app
         run: npm run build
       - name: Run the keyboard end-to-end test

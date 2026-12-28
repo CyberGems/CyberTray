@@ -135,8 +135,8 @@ export default function FolderPicker({
           <div
             className={`group flex items-center gap-1 rounded-lg border transition-colors ${
               selected
-                ? 'bg-cyan-500/10 border-cyan-500/30 text-white'
-                : 'border-transparent text-slate-300 hover:bg-white/5'
+                ? 'bg-cyan-500/10 border-cyan-500/30 text-[var(--ct-text)]'
+                : 'border-transparent text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)]'
             }`}
             style={{ paddingLeft: 6 + depth * 14 }}
           >
@@ -150,7 +150,7 @@ export default function FolderPicker({
                 event.stopPropagation();
                 if (hasChildren) toggleExpanded(folder.id);
               }}
-              className={`w-5 h-8 flex items-center justify-center shrink-0 ${hasChildren ? 'cursor-pointer text-slate-500 hover:text-slate-300' : 'cursor-default text-transparent'}`}
+              className={`w-5 h-8 flex items-center justify-center shrink-0 ${hasChildren ? 'cursor-pointer text-[var(--ct-text-4)] hover:text-[var(--ct-text-2)]' : 'cursor-default text-transparent'}`}
               aria-hidden={!hasChildren}
             >
               {hasChildren && (
@@ -188,19 +188,19 @@ export default function FolderPicker({
         aria-label={translate('app_field_folder')}
         onClick={() => setOpen(prev => !prev)}
         className={`w-full flex items-center justify-between gap-2 bg-[var(--ct-surface-2)] border rounded-lg px-4 py-2 text-sm text-left transition-colors cursor-pointer outline-none focus:outline-none ${
-          open ? 'border-cyan-500/50' : 'border-white/10 hover:border-white/20'
+          open ? 'border-cyan-500/50' : 'border-[var(--ct-border-2)] hover:border-[var(--ct-border-4)]'
         }`}
       >
-        <span className={`truncate ${value ? 'text-white' : 'text-slate-500'}`}>
+        <span className={`truncate ${value ? 'text-[var(--ct-text)]' : 'text-[var(--ct-text-4)]'}`}>
           {displayPath(categories, value)}
         </span>
-        <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-[var(--ct-text-3)] shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
-        <div className="mt-2 rounded-xl border border-white/10 bg-[var(--ct-bg-solid)] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
-          <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5">
-            <Search className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+        <div className="mt-2 rounded-xl border border-[var(--ct-border-2)] bg-[var(--ct-bg-solid)] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
+          <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--ct-border-1)]">
+            <Search className="w-3.5 h-3.5 text-[var(--ct-text-4)] shrink-0" />
             <input
               ref={searchRef}
               type="text"
@@ -217,7 +217,7 @@ export default function FolderPicker({
               }}
               aria-label={translate('app_folder_search')}
               placeholder={translate('app_folder_search')}
-              className="flex-1 bg-transparent text-sm text-white placeholder:text-slate-600 outline-none focus:outline-none"
+              className="flex-1 bg-transparent text-sm text-[var(--ct-text)] placeholder:text-[var(--ct-text-5)] outline-none focus:outline-none"
             />
           </div>
           <div className="max-h-52 overflow-y-auto custom-scrollbar p-1.5">
@@ -229,18 +229,18 @@ export default function FolderPicker({
                     type="button"
                     onClick={() => selectFolder(folder.id)}
                     className={`w-full flex flex-col items-start gap-0.5 px-2.5 py-1.5 rounded-lg text-left cursor-pointer ${
-                      value === folder.id ? 'bg-cyan-500/10 text-white' : 'text-slate-300 hover:bg-white/5'
+                      value === folder.id ? 'bg-cyan-500/10 text-[var(--ct-text)]' : 'text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)]'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0 w-full">
                       <Folder className="w-4 h-4 shrink-0" style={{ color: folder.color }} />
                       <span className="truncate text-[13px]">{folder.name}</span>
                     </span>
-                    <span className="pl-6 text-[11px] text-slate-500 truncate w-full">{displayPath(categories, folder.id)}</span>
+                    <span className="pl-6 text-[11px] text-[var(--ct-text-4)] truncate w-full">{displayPath(categories, folder.id)}</span>
                   </button>
                 ))}
                 {filtered.length === 0 && (
-                  <p className="px-2.5 py-3 text-[12px] text-slate-500">{translate('app_folder_empty')}</p>
+                  <p className="px-2.5 py-3 text-[12px] text-[var(--ct-text-4)]">{translate('app_folder_empty')}</p>
                 )}
               </>
             ) : (
@@ -249,16 +249,16 @@ export default function FolderPicker({
                   type="button"
                   onClick={() => selectFolder(UNCATEGORIZED_ID)}
                   className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left cursor-pointer mb-0.5 ${
-                    value === UNCATEGORIZED_ID ? 'bg-cyan-500/10 text-white' : 'text-slate-300 hover:bg-white/5'
+                    value === UNCATEGORIZED_ID ? 'bg-cyan-500/10 text-[var(--ct-text)]' : 'text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)]'
                   }`}
                 >
-                  <Inbox className="w-4 h-4 text-slate-400 shrink-0" />
+                  <Inbox className="w-4 h-4 text-[var(--ct-text-3)] shrink-0" />
                   <span className="truncate text-[13px]">{translate('folder_all')}</span>
                 </button>
-                <div className="border-t border-white/5 my-1" />
+                <div className="border-t border-[var(--ct-border-1)] my-1" />
                 {renderTree(null, 0)}
                 {getChildFolders(categories, null).length === 0 && (
-                  <p className="px-2.5 py-3 text-[12px] text-slate-500">{translate('explorer_no_folders')}</p>
+                  <p className="px-2.5 py-3 text-[12px] text-[var(--ct-text-4)]">{translate('explorer_no_folders')}</p>
                 )}
               </>
             )}
