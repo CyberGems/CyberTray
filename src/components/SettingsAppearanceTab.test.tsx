@@ -156,6 +156,17 @@ describe('SettingsAppearanceTab · unified appearance picker', () => {
     expect(hideTooltip.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('uses roving tabindex inside both radiogroups', () => {
+    const { container } = mount({
+      config: { ...createDefaultConfig(), surfaceTheme: 'gray', theme: 'pink' },
+    });
+    const cards = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-theme-card]'));
+    expect(cards.map((card) => card.tabIndex)).toEqual([-1, 0, -1]);
+    const tints = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-tint-id]'));
+    expect(tints.filter((tint) => tint.tabIndex === 0).map((tint) => tint.getAttribute('data-tint-id'))).toEqual(['pink']);
+    expect(tints.filter((tint) => tint.tabIndex === -1)).toHaveLength(tints.length - 1);
+  });
+
   it('moves across the tint radiogroup with arrow keys', () => {
     const handleUpdateConfigSetting = vi.fn();
     const { container } = mount({ handleUpdateConfigSetting });

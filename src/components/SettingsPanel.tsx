@@ -346,7 +346,7 @@ export default function SettingsPanel({
                         onClick={() => { setSearchQuery(''); setSettingsTab(id); playFolderSound(); }}
                         role="tab"
                         aria-selected={settingsTab === id}
-                        aria-controls={searchActive ? undefined : 'settings-tabpanel'}
+                        aria-controls="settings-tabpanel"
                         aria-label={label}
                         tabIndex={settingsTab === id ? 0 : -1}
                         className={`flex items-center gap-2.5 min-w-0 px-4 py-3.5 text-[13px] font-cyber font-semibold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
@@ -400,7 +400,7 @@ export default function SettingsPanel({
                 <div
                   ref={settingsContentRef}
                   id="settings-tabpanel"
-                  role={searchActive ? undefined : 'tabpanel'}
+                  role="tabpanel"
                   aria-labelledby={searchActive ? undefined : `settings-tab-${settingsTab}`}
                   className="p-4 sm:p-6 custom-scrollbar flex-1 text-slate-300 text-left overflow-y-auto space-y-8"
                 >

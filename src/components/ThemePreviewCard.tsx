@@ -64,6 +64,7 @@ export default function ThemePreviewCard({
       role="radio"
       aria-checked={selected}
       aria-label={caption}
+      tabIndex={selected ? 0 : -1}
       data-theme-card={id}
       data-preview-accent={accent}
       onClick={onSelect}

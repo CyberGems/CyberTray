@@ -3,12 +3,14 @@
  * hotkey registration, the shelf visibility/hold/drag state and the config
  * switches that touch the main process (auto-launch, blur, taskbar, top).
  */
-import { ipcMain, screen, app, shell } from 'electron';
+import { screen, app, shell } from 'electron';
 import { MONITOR_FOLLOW_CURSOR } from '../windowPlacement';
 import type { IpcContext } from './context';
+import { createIpcRegistrar } from './senderGuard';
 
 export function registerWindowIpc(ctx: IpcContext) {
-  ipcMain.handle('get-monitors', async () => {
+  const { handleIpc } = createIpcRegistrar(ctx);
+  handleIpc('get-monitors', async () => {
     const displays = screen.getAllDisplays();
     const primaryId = screen.getPrimaryDisplay().id.toString();
     return displays.map(d => ({
@@ -20,7 +22,7 @@ export function registerWindowIpc(ctx: IpcContext) {
     }));
   });
 
-  ipcMain.handle('set-monitor', async (_, monitorId) => {
+  handleIpc('set-monitor', async (_, monitorId) => {
     if (monitorId === MONITOR_FOLLOW_CURSOR) {
       ctx.saveConfig({ monitorId: MONITOR_FOLLOW_CURSOR, monitorBounds: undefined });
       ctx.alignWindows();
@@ -33,7 +35,7 @@ export function registerWindowIpc(ctx: IpcContext) {
     ctx.alignWindows();
   });
 
-  ipcMain.handle('register-shortcut', async (_, shortcut) => {
+  handleIpc('register-shortcut', async (_, shortcut) => {
     const registered = ctx.registerGlobalShortcutKey(shortcut);
     if (registered) {
       ctx.saveConfig({ shortcut });
@@ -43,33 +45,41 @@ export function registerWindowIpc(ctx: IpcContext) {
     return { success: false, shortcut, error: 'shortcut_conflict' };
   });
 
-  ipcMain.handle('window-hide-to-tray', async () => {
+  handleIpc('window-hide-to-tray', async () => {
     ctx.hideShelf();
   });
 
-  ipcMain.handle('get-bundled-asset-url', async (_event, relativePath: string) => {
+  handleIpc('get-bundled-asset-url', async (_event, relativePath: string) => {
     return ctx.getBundledAssetUrl(relativePath);
   });
 
-  ipcMain.handle('set-auto-launch', async (_, enabled) => {
-    ctx.saveConfig({ autoLaunch: enabled });
+  handleIpc('set-auto-launch', async (_, enabled) => {
+    if (!ctx.saveConfig({ autoLaunch: enabled })) {
+      return { success: false, enabled: ctx.getConfig().autoLaunch, error: 'Could not save the configuration.' };
+    }
     ctx.applyAutoLaunchSettings(enabled);
     return { success: true, enabled };
   });
 
-  ipcMain.handle('set-hide-on-blur', async (_, enabled) => {
-    ctx.saveConfig({ hideOnBlur: enabled });
+  handleIpc('set-hide-on-blur', async (_, enabled) => {
+    if (!ctx.saveConfig({ hideOnBlur: enabled })) {
+      return { success: false, enabled: ctx.getConfig().hideOnBlur, error: 'Could not save the configuration.' };
+    }
     return { success: true, enabled };
   });
 
-  ipcMain.handle('set-show-taskbar-icon', async (_, enabled) => {
-    ctx.saveConfig({ showTaskbarIcon: enabled });
+  handleIpc('set-show-taskbar-icon', async (_, enabled) => {
+    if (!ctx.saveConfig({ showTaskbarIcon: enabled })) {
+      return { success: false, enabled: ctx.getConfig().showTaskbarIcon, error: 'Could not save the configuration.' };
+    }
     ctx.alignWindows();
     return { success: true, enabled };
   });
 
-  ipcMain.handle('set-always-on-top', async (_, enabled) => {
-    ctx.saveConfig({ alwaysOnTop: enabled });
+  handleIpc('set-always-on-top', async (_, enabled) => {
+    if (!ctx.saveConfig({ alwaysOnTop: enabled })) {
+      return { success: false, enabled: ctx.getConfig().alwaysOnTop, error: 'Could not save the configuration.' };
+    }
     ctx.alignWindows();
     return { success: true, enabled };
   });
@@ -79,7 +89,7 @@ export function registerWindowIpc(ctx: IpcContext) {
   // se perdería al desmontarse (el escaneo de importación, por ejemplo). No
   // bloquea el cierre manual: botón, atajo global, bandeja y UAC siguen
   // ocultando el panel con normalidad.
-  ipcMain.handle('set-shelf-hold', async (_, reason, active) => {
+  handleIpc('set-shelf-hold', async (_, reason, active) => {
     const key = String(reason || 'default');
     const reasons = ctx.getShelfHoldReasons();
     if (active) {
@@ -101,7 +111,7 @@ export function registerWindowIpc(ctx: IpcContext) {
   });
 
   // --- Canales de CyberTray ---
-  ipcMain.handle('set-drag-active', async (_, active) => {
+  handleIpc('set-drag-active', async (_, active) => {
     ctx.setIsDragActive(active);
     const win = ctx.getShelfWindow();
     if (!active && win && !win.isDestroyed() && !win.isFocused() && ctx.getConfig().hideOnBlur) {
@@ -114,12 +124,12 @@ export function registerWindowIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.handle('open-dev-tools', async () => {
+  handleIpc('open-dev-tools', async () => {
     ctx.getShelfWindow()?.webContents.openDevTools({ mode: 'detach' });
     return { success: true };
   });
 
-  ipcMain.handle('open-data-folder', async () => {
+  handleIpc('open-data-folder', async () => {
     shell.openPath(app.getPath('userData'));
   });
 }

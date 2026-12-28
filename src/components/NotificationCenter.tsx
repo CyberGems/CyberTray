@@ -331,6 +331,8 @@ export default function NotificationCenter({
   onOpenSettings,
 }: NotificationCenterProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef(true);
   const unseen = countUnseenEntries(state);
   const total = state.entries.reduce((sum, entry) => sum + entry.items.length, 0);
   const targetFolders = useMemo(
@@ -340,20 +342,40 @@ export default function NotificationCenter({
 
   useEffect(() => {
     if (!open) return;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    restoreFocusRef.current = true;
+    const raf = requestAnimationFrame(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const firstControl = panel.querySelector<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      (firstControl ?? panel).focus();
+    });
     const onPointerDown = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
       // El desplegable de carpeta vive en un portal fuera del panel.
       if (target.closest?.('[data-folder-menu]')) return;
-      if (rootRef.current && !rootRef.current.contains(target)) onClose();
+      if (rootRef.current && !rootRef.current.contains(target)) {
+        restoreFocusRef.current = false;
+        onClose();
+      }
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        restoreFocusRef.current = true;
+        onClose();
+      }
     };
     document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, true);
     return () => {
+      cancelAnimationFrame(raf);
       document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
+      if (restoreFocusRef.current && previouslyFocused?.isConnected) previouslyFocused.focus();
     };
   }, [open, onClose]);
 
@@ -379,13 +401,15 @@ export default function NotificationCenter({
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: -4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -4 }}
             transition={{ duration: 0.12 }}
             role="dialog"
             aria-label={translate('notifications_title')}
-            className="absolute right-0 top-full mt-1.5 z-50 w-[352px] max-h-[min(520px,calc(100vh-84px))] rounded-xl bg-[#0c121e]/97 backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_15px_rgba(34,211,238,0.08)] flex flex-col overflow-hidden"
+            className="absolute right-0 top-full mt-1.5 z-50 w-[352px] max-h-[min(520px,calc(100vh-84px))] rounded-xl bg-[#0c121e]/97 backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_15px_rgba(34,211,238,0.08)] flex flex-col overflow-hidden focus:outline-none"
           >
             <div className="shrink-0 flex items-center gap-2 px-2.5 h-8 border-b border-white/5">
               <Bell className="w-3 h-3 text-cyan-400 shrink-0" />

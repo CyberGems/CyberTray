@@ -132,7 +132,7 @@ public class CybertrayIcon {
 
   const pendingIconRequests = new Map<string, Array<(buffer: Buffer | null) => void>>();
   let iconBatchTimer: NodeJS.Timeout | null = null;
-  let iconBatchSeq = 0;
+  const tempId = () => `${process.pid}-${crypto.randomUUID()}`;
 
   // Los PNG ya extraídos se guardan en memoria: un mismo ejecutable puede ser el
   // destino de varios accesos y el escaneo se repite cada vez que se abre el
@@ -144,7 +144,7 @@ public class CybertrayIcon {
     const todo = targets.filter((target) => !iconPngCache.has(target));
     if (todo.length === 0) return;
 
-    const stamp = `${process.pid}-${Date.now()}-${++iconBatchSeq}`;
+    const stamp = tempId();
     const tempDir = ctx.getPath('temp');
     const listPath = path.join(tempDir, `cybertray-icon-batch-${stamp}.txt`);
     const outputs = new Map<string, string>();
@@ -192,6 +192,9 @@ public class CybertrayIcon {
       // Un fallo no se cachea: la siguiente resolución lo vuelve a intentar.
     } finally {
       try { fs.unlinkSync(listPath); } catch { /* ignore */ }
+      for (const out of outputs.values()) {
+        try { fs.unlinkSync(out); } catch { /* ignore */ }
+      }
     }
   }
 
@@ -306,7 +309,7 @@ public class CybertrayIcon {
     const pending = requests.filter((item) => item.name && !packagedIconCache.has(item.name.toLowerCase()));
     if (pending.length === 0) return;
 
-    const stamp = `${process.pid}-${Date.now()}`;
+    const stamp = tempId();
     const tempDir = ctx.getPath('temp');
     const listPath = path.join(tempDir, `cybertray-pkg-${stamp}.txt`);
     const outPath = path.join(tempDir, `cybertray-pkg-${stamp}.json`);
@@ -460,7 +463,8 @@ public class CybertrayIcon {
   async function extractIconPngWithPowerShell(targetPath: string): Promise<Buffer | null> {
     const escapedPath = String(targetPath).replace(/'/g, "''");
     const psScript = `Add-Type -AssemblyName System.Drawing; $icon=[System.Drawing.Icon]::ExtractAssociatedIcon('${escapedPath}'); if ($icon) { $bmp=$icon.ToBitmap(); $tmp=[System.IO.Path]::GetTempFileName()+'.png'; $bmp.Save($tmp,[System.Drawing.Imaging.ImageFormat]::Png); Write-Output $tmp; $icon.Dispose(); $bmp.Dispose() }`;
-    const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-Command', psScript], {
+    const encoded = Buffer.from(psScript, 'utf16le').toString('base64');
+    const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], {
       windowsHide: true,
       timeout: 8000,
       encoding: 'utf-8',
@@ -475,7 +479,7 @@ public class CybertrayIcon {
   async function computeGenericShortcutIconHashes(): Promise<Set<string>> {
     const startedAt = Date.now();
     const hashes = new Set<string>();
-    const stamp = `${process.pid}-${Date.now()}`;
+    const stamp = tempId();
     const tempDir = ctx.getPath('temp');
     const probeLnk = path.join(tempDir, `cybertray-icon-probe-${stamp}.lnk`);
     const probeExe = path.join(tempDir, `cybertray-icon-probe-${stamp}.exe`);

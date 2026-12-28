@@ -227,12 +227,20 @@ async function pollStoreApps(watcher: ActiveWatcher): Promise<void> {
   if (listing.length === 0) return;
 
   const fresh = listing.filter(entry => !watcher.knownStoreAumids.has(entry.aumid.toLowerCase()));
-  watcher.knownStoreAumids = new Set(listing.map(entry => entry.aumid.toLowerCase()));
-  if (fresh.length === 0) return;
-  if (Date.now() - watcher.startedAt < STARTUP_GRACE_MS) return;
+  if (fresh.length === 0) {
+    watcher.knownStoreAumids = new Set(listing.map(entry => entry.aumid.toLowerCase()));
+    return;
+  }
+  if (Date.now() - watcher.startedAt < STARTUP_GRACE_MS) {
+    watcher.knownStoreAumids = new Set(listing.map(entry => entry.aumid.toLowerCase()));
+    return;
+  }
 
   const freshIds = new Set(fresh.map(entry => entry.aumid.toLowerCase()));
   const resolved = await scanStoreApps();
+  // Only advance the baseline once the scan succeeded, otherwise a transient
+  // failure would mark those AUMIDs as known forever.
+  watcher.knownStoreAumids = new Set(listing.map(entry => entry.aumid.toLowerCase()));
   const items: ScannedShortcut[] = dedupeWatcherItems(resolved
     .filter(entry => freshIds.has(entry.path.toLowerCase()))
     .map(entry => ({
@@ -300,7 +308,9 @@ export function startDesktopWatcher(deps: DesktopWatcherDeps): void {
   }
 
   if (settings.watchStore) {
-    watcher.storePoll = setInterval(() => { void pollStoreApps(watcher); }, STORE_POLL_MS);
+    watcher.storePoll = setInterval(() => {
+      void pollStoreApps(watcher).catch(error => watcher.deps.onError?.(error instanceof Error ? error.message : String(error)));
+    }, STORE_POLL_MS);
     // Primera lectura solo para fijar la referencia, sin avisar de nada.
     void listStartAppIds().then(listing => {
       if (watcher.knownStoreAumids.size === 0) {

@@ -4,15 +4,20 @@
  * discrete argv (execFile) or EncodedCommand: nothing is interpolated into a
  * shell command, because they can come from an imported config.
  */
-import { ipcMain, clipboard, shell } from 'electron';
+import { clipboard, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { cmdFallbackArgs, windowsTerminalArgs } from '../launchGuards';
 import type { IpcContext } from './context';
+import { createIpcRegistrar } from './senderGuard';
+
+const execFileAsync = promisify(execFile);
 
 export function registerFilesIpc(ctx: IpcContext) {
-  ipcMain.handle('open-file-location', async (_, filePath) => {
+  const { handleIpc } = createIpcRegistrar(ctx);
+  handleIpc('open-file-location', async (_, filePath) => {
     try {
       if (fs.existsSync(filePath)) {
         shell.showItemInFolder(filePath);
@@ -24,7 +29,7 @@ export function registerFilesIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.handle('copy-to-clipboard', async (_, text) => {
+  handleIpc('copy-to-clipboard', async (_, text) => {
     try {
       clipboard.writeText(String(text ?? ''));
       return { success: true };
@@ -35,7 +40,7 @@ export function registerFilesIpc(ctx: IpcContext) {
 
   // El menú contextual de campos de texto del renderer lee el portapapeles
   // para saber si Pegar aplica y para insertar su contenido.
-  ipcMain.handle('clipboard:read-text', () => {
+  handleIpc('clipboard:read-text', () => {
     try {
       return { success: true, text: clipboard.readText() };
     } catch (e) {
@@ -43,7 +48,7 @@ export function registerFilesIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.handle('open-folder', async (_, targetPath) => {
+  handleIpc('open-folder', async (_, targetPath) => {
     try {
       const dir = path.dirname(String(targetPath || ''));
       if (!fs.existsSync(dir)) {
@@ -56,35 +61,43 @@ export function registerFilesIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.handle('open-in-terminal', async (_, targetPath) => {
+  handleIpc('open-in-terminal', async (_, targetPath) => {
     try {
       const dir = path.dirname(String(targetPath || ''));
       if (!fs.existsSync(dir)) {
         return { success: false, error: 'Folder does not exist' };
       }
-      // Windows Terminal si está instalado; si no, la consola clásica. Las
-      // rutas pueden venir de un config importado, así que van como argv
-      // discreto (execFile) o como EncodedCommand: nada se interpola en un
-      // comando de shell.
-      execFile('where.exe', ['wt.exe'], { windowsHide: true }, (err) => {
-        if (!err) {
-          execFile('wt.exe', windowsTerminalArgs(dir), { windowsHide: true }, (spawnErr) => {
-            if (spawnErr) console.warn('[TERMINAL] Windows Terminal launch failed:', spawnErr.message);
-          });
+      // Windows Terminal if installed; otherwise fall back to the classic
+      // console. Paths can come from an imported config, so they travel as
+      // discrete argv (execFile) or EncodedCommand, never interpolated.
+      let hasWindowsTerminal = false;
+      try {
+        await execFileAsync('where.exe', ['wt.exe'], { windowsHide: true });
+        hasWindowsTerminal = true;
+      } catch {
+        hasWindowsTerminal = false;
+      }
+      try {
+        if (hasWindowsTerminal) {
+          await execFileAsync('wt.exe', windowsTerminalArgs(dir), { windowsHide: true });
         } else {
-          execFile('powershell.exe', cmdFallbackArgs(dir), { windowsHide: true }, (spawnErr) => {
-            if (spawnErr) console.warn('[TERMINAL] Console fallback launch failed:', spawnErr.message);
-          });
+          await execFileAsync('powershell.exe', cmdFallbackArgs(dir), { windowsHide: true });
         }
-      });
-      return { success: true };
+        return { success: true };
+      } catch (spawnErr) {
+        const message = spawnErr instanceof Error ? spawnErr.message : String(spawnErr);
+        console.warn('[TERMINAL] Launch failed:', message);
+        return { success: false, error: message };
+      }
     } catch (e) {
       return { success: false, error: e instanceof Error ? e.message : String(e) };
     }
   });
 
-  ipcMain.handle('set-hotspots', async (_, corners, delay) => {
-    ctx.saveConfig({ hotspotCorners: corners, hotspotDelay: delay });
+  handleIpc('set-hotspots', async (_, corners, delay) => {
+    if (!ctx.saveConfig({ hotspotCorners: corners, hotspotDelay: delay })) {
+      return { success: false, error: 'Could not save the configuration.' };
+    }
     return { success: true };
   });
 }

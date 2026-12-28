@@ -19,9 +19,14 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run lint:hooks
+      - run: npm run lint:compiler
       - run: npm run i18n:check
       - run: npm run ipc:check
+      - run: npm run installer:check
+      - run: npm run build
       - run: npm test
+      - run: node scripts/check-github-star.mjs
+      - run: node scripts/check-help.mjs
       - run: node scripts/smoke.mjs
 
   winget-policy:
@@ -52,3 +57,18 @@ jobs:
       # binary, so Playwright's bundled Chromium is not used.
       - name: Run the desktop end-to-end test
         run: npm run test:e2e:desktop
+
+  keyboard-e2e:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the app
+        run: npm run build
+      - name: Run the keyboard end-to-end test
+        run: npm run test:keyboard

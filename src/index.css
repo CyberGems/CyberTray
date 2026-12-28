@@ -568,6 +568,26 @@ textarea:focus-visible,
 [data-surface="light"] .border-purple-800,
 [data-surface="light"] .border-red-950 { border-color: rgb(100 116 139 / 0.22); }
 
+/* Coverage for the remaining palette utilities used by the renderer.
+   tests/light-theme-coverage.test.ts keeps new dark utilities from slipping
+   into Light without a remap or a semantic --ct-* token. */
+[data-surface="light"] [class~="bg-[#070b13]/98"] { background-color: #f7f9fc; }
+[data-surface="light"] [class~="bg-[#0b1220]/98"] { background-color: #ffffff; }
+[data-surface="light"] [class~="bg-[#0c111c]/95"] { background-color: #f7f9fc; }
+[data-surface="light"] .bg-slate-400 { background-color: #a8b3c2; }
+[data-surface="light"] .bg-slate-800\/60 { background-color: rgb(227 233 241 / 0.7); }
+[data-surface="light"] .bg-slate-950\/20 { background-color: rgb(247 249 252 / 0.5); }
+[data-surface="light"] .border-slate-950 { border-color: rgb(100 116 139 / 0.16); }
+[data-surface="light"] .focus-visible\:ring-slate-500\/50:focus-visible { --tw-ring-color: rgb(100 116 139 / 0.35); }
+[data-surface="light"] .from-slate-700\/40 { --tw-gradient-from: rgb(100 116 139 / 0.25); }
+[data-surface="light"] .via-slate-800\/10 { --tw-gradient-via: rgb(100 116 139 / 0.08); }
+[data-surface="light"] .group:hover .group-hover\:text-slate-200 { color: var(--ct-text); }
+[data-surface="light"] .group:hover .group-hover\:text-slate-300 { color: var(--ct-text2); }
+[data-surface="light"] .hover\:bg-slate-900\/40:hover { background-color: rgb(238 241 246 / 0.6); }
+[data-surface="light"] .hover\:border-slate-500:hover { border-color: rgb(100 116 139 / 0.4); }
+[data-surface="light"] .hover\:text-slate-300:hover { color: var(--ct-text2); }
+[data-surface="light"] .text-slate-500\/75 { color: var(--ct-text3); }
+
 [data-surface="light"] .border-white\/5 { border-color: rgb(100 116 139 / 0.1); }
 [data-surface="light"] .border-white\/10 { border-color: rgb(100 116 139 / 0.16); }
 [data-surface="light"] .border-white\/15 { border-color: rgb(100 116 139 / 0.2); }

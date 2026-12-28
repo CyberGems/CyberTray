@@ -7,6 +7,9 @@
   "homepage": "https://cybergems.org",
   "description": "Your favorite apps, files and links one gesture away, without a crowded taskbar.",
   "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "node scripts/dev-server.mjs",

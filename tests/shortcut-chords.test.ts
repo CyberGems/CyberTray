@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chordFromKeyboardEvent,
   isRecordableChord,
   normalizeAccelerator,
   parseChord,
@@ -42,5 +43,19 @@ describe('isRecordableChord', () => {
     expect(isRecordableChord('Ctrl')).toBe(false);
     expect(isRecordableChord('')).toBe(false);
     expect(isRecordableChord('Ctrl+')).toBe(false);
+  });
+});
+describe('chordFromKeyboardEvent', () => {
+  it('builds the stored chord from modifiers and the main key', () => {
+    expect(chordFromKeyboardEvent({ key: 't', ctrlKey: true, altKey: true })).toBe('Ctrl+Alt+T');
+    expect(chordFromKeyboardEvent({ key: ' ', ctrlKey: true })).toBe('Ctrl+Space');
+    expect(chordFromKeyboardEvent({ key: 'Unidentified', code: 'Space', altKey: true })).toBe('Alt+Space');
+    expect(chordFromKeyboardEvent({ key: 'ArrowUp', shiftKey: true })).toBe('Shift+ArrowUp');
+  });
+
+  it('ignores modifier-only presses', () => {
+    for (const key of ['Control', 'Alt', 'Shift', 'Meta', 'OS']) {
+      expect(chordFromKeyboardEvent({ key, ctrlKey: true })).toBeNull();
+    }
   });
 });

@@ -26,9 +26,9 @@ declare global {
       windowHideToTray: () => Promise<void>;
       quitApp: () => void;
       showTrayPinTip: () => void;
-      setAutoLaunch: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean }>;
-      setHideOnBlur: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean }>;
-      setShowTaskbarIcon: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean }>;
+      setAutoLaunch: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean; error?: string }>;
+      setHideOnBlur: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean; error?: string }>;
+      setShowTaskbarIcon: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean; error?: string }>;
       getSystemInfo: () => Promise<{ memory: { total: number; used: number; percent: number }; cpu: { model: string; cores: number }; vram: { total: number; name: string } | null; uptime: number }>;
       getDiskInfo: () => Promise<Array<{ drive: string; total: number; free: number; used: number; percent: number }>>;
       getRunningProcesses: () => Promise<Array<{ pid: number; name: string; path: string; memory: number }>>;
@@ -47,7 +47,7 @@ declare global {
       openFolder: (targetPath: string) => Promise<{ success: boolean; error?: string }>;
       openInTerminal: (targetPath: string) => Promise<{ success: boolean; error?: string }>;
       getPathForFile: (file: File) => string;
-      setHotspots: (corners: string[], delay: number) => Promise<{ success: boolean }>;
+      setHotspots: (corners: string[], delay: number) => Promise<{ success: boolean; error?: string }>;
       openDevTools: () => Promise<{ success: boolean }>;
       exportConfig: (jsonData: string) => Promise<string | null>;
       importConfig: () => Promise<string | null>;
@@ -57,7 +57,7 @@ declare global {
       getConfigPath: () => Promise<string>;
       openDataFolder: () => Promise<void>;
       onReloadConfig: (callback: (nextConfig?: CyberTrayConfig) => void) => () => void;
-      setAlwaysOnTop: (enabled: boolean) => Promise<{ success: boolean }>;
+      setAlwaysOnTop: (enabled: boolean) => Promise<{ success: boolean; enabled?: boolean; error?: string }>;
       onAlwaysOnTopBlurAttempt: (callback: () => void) => () => void;
       onOpenSettings: (callback: () => void) => () => void;
       onOpenAbout: (callback: (opts?: { checkUpdates?: boolean }) => void) => () => void;
@@ -73,10 +73,10 @@ declare global {
       }>;
       getUpdateStatus: () => Promise<PendingUpdate | null>;
       checkForUpdates: () => Promise<UpdateCheckResult>;
-      downloadUpdate: (version: string) => Promise<void>;
+      downloadUpdate: (version: string) => Promise<{ success: boolean; error?: string } | void>;
       cancelUpdateDownload: (version: string) => Promise<void>;
       installUpdate: (version: string) => Promise<void>;
-      setAutoUpdate: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean }>;
+      setAutoUpdate: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean; error?: string }>;
       openExternal: (url: string) => Promise<{ success: boolean; error?: string }>;
       starRepository: () => Promise<'starred' | 'opened'>;
       onUpdateStatus: (callback: (status: PendingUpdate | null) => void) => () => void;

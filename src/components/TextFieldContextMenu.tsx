@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ClipboardPaste, Copy, Redo2, Scissors, TextSelect, Trash2, Undo2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { translate } from '../locales';
@@ -101,6 +101,29 @@ async function writeClipboardText(text: string): Promise<void> {
 
 export default function TextFieldContextMenu() {
   const [menu, setMenu] = useState<MenuState | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const openFieldRef = useRef<HTMLElement | null>(null);
+  const menuFieldRef = useRef<HTMLElement | null>(null);
+  menuFieldRef.current = menu?.field ?? null;
+  const isOpen = menu !== null;
+
+  // Move focus into the menu when it opens and return it to the field when it
+  // closes, so keyboard users never lose their place in the document.
+  useEffect(() => {
+    if (!isOpen) return;
+    openFieldRef.current = menuFieldRef.current;
+    const raf = requestAnimationFrame(() => {
+      const first = itemRefs.current.find((button) => button && !button.disabled);
+      (first ?? menuRef.current)?.focus();
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      const field = openFieldRef.current;
+      openFieldRef.current = null;
+      if (field && field.isConnected) field.focus();
+    };
+  }, [isOpen]);
 
   // Delegated listeners: one pair for the whole document, so every field the
   // app adds later is covered without wiring each one.
@@ -229,6 +252,50 @@ export default function TextFieldContextMenu() {
     },
   ];
 
+  let firstEnabledKey: string | undefined;
+  for (const item of items) {
+    if (item.kind === 'item' && !item.disabled) {
+      firstEnabledKey = item.key;
+      break;
+    }
+  }
+
+  const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const buttons = itemRefs.current.filter(
+      (button): button is HTMLButtonElement => Boolean(button && !button.disabled)
+    );
+    if (buttons.length === 0) {
+      if (event.key === 'Tab') event.preventDefault();
+      return;
+    }
+    const active = document.activeElement;
+    const currentIndex = buttons.findIndex((button) => button === active);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      const next = currentIndex < 0 ? 0 : (currentIndex + delta + buttons.length) % buttons.length;
+      buttons[next].focus();
+      return;
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      buttons[0].focus();
+      return;
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      buttons[buttons.length - 1].focus();
+      return;
+    }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      const delta = event.shiftKey ? -1 : 1;
+      const start = currentIndex < 0 ? (event.shiftKey ? 0 : -1) : currentIndex;
+      const next = (start + delta + buttons.length) % buttons.length;
+      buttons[next].focus();
+    }
+  };
+
   const left = Math.max(4, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
   const top = Math.max(4, Math.min(menu.y, window.innerHeight - MENU_HEIGHT_ESTIMATE - 8));
 
@@ -243,8 +310,11 @@ export default function TextFieldContextMenu() {
         }}
       />
       <div
+        ref={menuRef}
         role="menu"
-        className="fixed z-[70] bg-slate-950 border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 text-left font-mono w-44"
+        tabIndex={-1}
+        onKeyDown={handleMenuKeyDown}
+        className="fixed z-[70] bg-slate-950 border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 text-left font-mono w-44 focus:outline-none"
         style={{ left, top }}
       >
         {items.map((item, index) =>
@@ -256,6 +326,8 @@ export default function TextFieldContextMenu() {
               type="button"
               role="menuitem"
               disabled={item.disabled}
+              tabIndex={item.disabled ? -1 : item.key === firstEnabledKey ? 0 : -1}
+              ref={(node) => { itemRefs.current[index] = node; }}
               onClick={item.run}
               className={
                 item.danger

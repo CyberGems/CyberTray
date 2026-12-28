@@ -19,6 +19,9 @@ Current pure modules:
 | `electron/trayRecents.ts` | Recents sanitizing, dedupe and cap, icon source shapes | `tests/tray-recents.test.ts` |
 | `electron/shortcutRegistry.ts` | Per-shortcut hotkey registration with the Windows calls injected | `tests/shortcut-registry.test.ts` |
 | `electron/launchGuards.ts` | PID sanitizing and shell-free terminal launch arguments | `tests/launch-guards.test.ts` |
+| `electron/launchTargets.ts` | Launch allowlist normalization, library targets and tray-recents filtering | `tests/launch-targets.test.ts` |
+| `electron/hotspot-gesture.ts` | Corner-hotspot gesture state machine (exit requirement, dwell and cooldown) | `src/lib/hotspotGesture.test.ts` |
+| `electron/tray-tooltip.ts` | Tray tooltip format and 63-character cap | `tests/tray-tooltip.test.ts` |
 | `electron/systemTelemetry.ts` | Telemetry parsers: nvidia-smi, CIM, drives, statfs, tasklist | `tests/system-telemetry.test.ts` |
 | `electron/importPipeline.ts` | Import guards and scan/commit orchestration with an injected context | `tests/import-pipeline.test.ts` |
 | `electron/windowPlacement.ts` | Monitor selection, shelf rectangle, overlay retry bounds | `tests/window-placement.test.ts` |
@@ -53,6 +56,11 @@ stay in `main.ts` and the module logic is testable or at least isolated.
 | `electron/shelfInteraction.ts` | Shelf visibility state machine (show/hide/toggle, blur guard, click-through) and corner-hotspot polling | `ShelfInteractionContext`: shelf window, config, placement functions, `createWindows`, power/hold flags |
 | `electron/shelfWindow.ts` | The shelf window itself: construction, event wiring (reveal guard, blur, Alt+F4 quit gesture, renderer recovery, close-to-hide) and the initial content load | `ShelfWindowContext`: window registration, config, placement, app icon, hidden start, visibility callbacks, quit flags |
 | `electron/windowSecurity.ts` | The navigation lock every app-owned window shares (no navigation, no window opening, web links to the user browser) | none (pure `shell` use) |
+| `electron/updater.ts` | electron-updater lifecycle: check, download cancellation, status broadcast and auto-update toggle | `handleIpc`, `saveAutoUpdate`, app version/environment |
+| `electron/notification-store.ts` | Persistent notification-center state and item mutations | file path and change callback |
+| `electron/desktop-watcher.ts` | Desktop/Start-menu polling, Store AUMID baseline and new-item detection | `DesktopWatcherDeps`: file resolver, config, detection/error callbacks |
+| `electron/store-apps.ts` | Store app listing, full scan and icon persistence | none (Node child processes and app paths) |
+| `electron/windows-hotspot-cursor.ts` | Persistent native cursor helper process with timeout and backoff | helper exe path and failure reporter |
 
 `main.ts` builds each instance once at module level and destructures the
 functions the rest of the file calls, so call sites read as before while the
@@ -68,6 +76,10 @@ watcher, backup, files, window, config), each exporting a
 context carries the services (`backupService`, `importPipeline`) and every
 piece of mutable state behind accessors, so `main.ts` stays the single
 source of truth for the windows, flags and timers the handlers touch.
+Every registration goes through `createIpcRegistrar(ctx)` in
+`electron/ipc/senderGuard.ts`, which enforces the channel-to-window policy:
+channels default to the shelf window and the few secondary-window channels
+(tray menu, pin tip, watcher prompt) are listed explicitly.
 
 ## Renderer layout
 
@@ -113,9 +125,11 @@ new chord claimed by two sites fails CI, this one does not.
   bridge references a channel nobody registers or sends.
 - IPC payloads are typed on both sides: `electron/preload.ts` and
   `src/electron.d.ts` share the same contracts, and `main.ts` carries no `any`.
-- The renderer carries no `any` either: library entries, folders, telemetry
-  and config props have domain types (`LibraryShortcut`, `CyberFolder`,
-  `SystemInfo`, `MonitorInfo`), and strict `tsc` is the net for both sides.
+- The renderer has domain types for library entries, folders, telemetry and
+  config props (`LibraryShortcut`, `CyberFolder`, `SystemInfo`, `MonitorInfo`)
+  and strict `tsc` checks both sides. Some legacy `any` remains in
+  `src/lib/appUtils.ts` and `src/lib/loadedConfig.ts`; `no-explicit-any` is not
+  an ESLint error yet, and this line stays honest until those are migrated.
 - User-facing strings live in the six catalogs under `src/shared/locales/`;
   the `npm run i18n:check` guard enforces parity across languages.
 - `npm run dev` runs through `scripts/dev-server.mjs`, which survives the

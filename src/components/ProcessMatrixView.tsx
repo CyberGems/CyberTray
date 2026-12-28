@@ -148,7 +148,7 @@ export default function ProcessMatrixView({
           placeholder={translate('search_process_placeholder')}
           value={processSearchQuery}
           onChange={(e) => setProcessSearchQuery(e.target.value)}
-          className="w-full bg-slate-950/60 border border-slate-900 focus:border-[var(--neon-glow-color)] text-white placeholder-slate-600 rounded-lg py-2 pl-9 pr-4 text-xs font-mono transition-all outline-none"
+          className="w-full bg-slate-950/60 border border-slate-900 focus:border-[var(--neon-glow-color)] text-white placeholder:text-slate-600 rounded-lg py-2 pl-9 pr-4 text-xs font-mono transition-all outline-none"
         />
         {processSearchQuery && (
           <button

@@ -13,3 +13,13 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+    # Major npm upgrades are reviewed separately on a quarterly cadence rather
+    # than opened weekly.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions-updates:
+        patterns: ["*"]

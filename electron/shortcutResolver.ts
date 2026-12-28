@@ -128,7 +128,8 @@ export function createShortcutResolver(ctx: ShortcutResolverContext) {
               // Fallback con PowerShell (asíncrono para no bloquear el proceso main).
               const escapedPath = normalized.replace(/'/g, "''");
               const psCommand = `$s = New-Object -ComObject WScript.Shell; $s.CreateShortcut('${escapedPath}').TargetPath`;
-              const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-Command', psCommand], {
+              const encoded = Buffer.from(psCommand, 'utf16le').toString('base64');
+              const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], {
                 windowsHide: true,
                 timeout: 8000,
                 encoding: 'utf-8',

@@ -36,7 +36,7 @@ export function scanIpcChannels(root) {
   const sentFound = new Set();
   for (const file of walkTs(electronDir).filter((f) => !f.endsWith('preload.ts'))) {
     const src = fs.readFileSync(file, 'utf8');
-    for (const m of src.matchAll(/ipcMain\.(?:handle|on)\(\s*'([^']+)'/g)) mainFound.add(m[1]);
+    for (const m of src.matchAll(/(?:ipcMain\.(?:handle|on)|(?:handleIpc|onIpc))\(\s*'([^']+)'/g)) mainFound.add(m[1]);
     for (const m of src.matchAll(/\.send\(\s*'([^']+)'/g)) sentFound.add(m[1]);
   }
   return { main: [...mainFound].sort(), sent: [...sentFound].sort() };

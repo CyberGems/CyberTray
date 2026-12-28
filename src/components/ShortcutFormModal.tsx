@@ -8,6 +8,7 @@ import { translate } from '../locales';
 import { isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
 import { shortcutIconSrc } from '../lib/iconSrc';
+import { chordFromKeyboardEvent, isRecordableChord } from '../lib/shortcutChords';
 import ShortcutGlyph from './ShortcutGlyph';
 import Toggle from './Toggle';
 import FolderPicker from './FolderPicker';
@@ -100,18 +101,6 @@ export default function ShortcutFormModal({
     // Only when the drawer opens: later field edits should not force the panel back open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shortcutModal.open]);
-
-  useEffect(() => {
-    if (!shortcutModal.open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setShortcutModal({ open: false });
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [shortcutModal.open, setShortcutModal]);
 
   const canSave = isBatch
     ? batchItems.length > 0 && !!formCategory
@@ -331,18 +320,17 @@ export default function ShortcutFormModal({
                           if (!recordingHotkey) return;
                           e.preventDefault();
                           e.stopPropagation();
-                          const keys: string[] = [];
-                          if (e.ctrlKey) keys.push('Ctrl');
-                          if (e.altKey) keys.push('Alt');
-                          if (e.shiftKey) keys.push('Shift');
-                          if (e.metaKey) keys.push('Meta');
-                          if (e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Shift' && e.key !== 'Meta') {
-                            keys.push(e.code === 'Space' ? 'Space' : e.key.length === 1 ? e.key.toUpperCase() : e.key);
-                            setFormHotkey(keys.join('+'));
+                          if (e.key === 'Escape') {
                             setRecordingHotkey(false);
+                            return;
                           }
+                          const chord = chordFromKeyboardEvent(e);
+                          if (!chord || !isRecordableChord(chord)) return;
+                          setFormHotkey(chord);
+                          setRecordingHotkey(false);
                         }}
                         onBlur={() => setRecordingHotkey(false)}
+                        data-hotkey-recording={recordingHotkey ? 'true' : undefined}
                         className={`w-full text-center px-3 py-2.5 rounded-lg text-xs font-mono outline-none transition-all cursor-pointer ${
                           recordingHotkey
                             ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.2)]'

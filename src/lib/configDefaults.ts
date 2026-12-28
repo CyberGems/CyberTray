@@ -201,6 +201,30 @@ function keepPath(value: unknown, fallback: string): string {
   return typeof value === 'string' && value.length <= MAX_CONFIG_PATH_LENGTH ? value : fallback;
 }
 
+/**
+ * Validates a persisted shortcut icon path. Data and hosted URLs pass
+ * through; local-resource URLs and raw paths must not escape with `..`
+ * segments or control characters.
+ */
+function normalizeIconPath(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const icon = value.trim();
+  if (!icon) return '';
+  if (icon.length > MAX_CONFIG_PATH_LENGTH) return '';
+  if (/^data:image\//i.test(icon) || /^https?:\/\//i.test(icon)) return icon;
+  if (icon.startsWith('local-resource:')) {
+    try {
+      const decoded = decodeURIComponent(icon.replace(/^local-resource:\/\/\/?/i, ''));
+      if (decoded.includes('\0') || decoded.split(/[\\/]+/).some((part) => part === '..')) return '';
+    } catch {
+      return '';
+    }
+    return icon;
+  }
+  if (icon.includes('\0')) return '';
+  return icon;
+}
+
 function normalizeConfigValues(config: Record<string, unknown>): Record<string, unknown> {
   // Solo se normalizan las claves presentes: sanitizeConfig conserva la
   // forma del objeto y nunca añade claves. Un valor que no pasa su control
@@ -254,6 +278,7 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
     : []);
   setIfPresent('shortcutsList', (v) => Array.isArray(v)
     ? (v as unknown[]).filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
+      .map((item) => ('iconPath' in item ? { ...item, iconPath: normalizeIconPath(item.iconPath) } : item))
     : []);
   setIfPresent('categoriesList', (v) => Array.isArray(v)
     ? (v as unknown[]).filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')

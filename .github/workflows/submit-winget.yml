@@ -44,7 +44,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: '24'
+          node-version: 22
 
       - name: Test submission policy
         run: node --test .github/scripts/submit-winget.checks.mjs

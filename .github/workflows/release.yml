@@ -10,7 +10,36 @@ permissions:
   contents: read
 
 jobs:
+  verify:
+    name: Verify gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - name: Install Dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run lint
+      - name: React hooks guard
+        run: npm run lint:hooks
+      - name: i18n guard
+        run: npm run i18n:check
+      - name: IPC inventory guard
+        run: npm run ipc:check
+      - name: Installer languages guard
+        run: npm run installer:check
+      - name: Unit tests
+        run: npm test
+
   release:
+    name: Build & Publish Windows Installer
+    needs: verify
+    runs-on: windows-latest
     name: Build & Publish Windows Installer
     runs-on: windows-latest
     permissions:
@@ -43,7 +72,7 @@ jobs:
         # --publish never: packaging only. Artifact upload is handled below.
         # electron-builder otherwise auto-publishes on tags and fails without GH_TOKEN.
         # latest.yml + .blockmap are required by electron-updater.
-        run: npm run build && npx electron-builder --win --publish never
+        run: npm run build:store-launcher && npm run build:taskbar-settings && npm run build && npx electron-builder --win --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
 

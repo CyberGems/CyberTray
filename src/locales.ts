@@ -53,6 +53,17 @@ function catalogFor(lang: string): TranslationCatalog {
   return translations[resolveLanguage(lang)] || translations[DEFAULT_LANGUAGE]
 }
 
+const warnedMissingKeys = new Set<string>();
+
+function missingTranslation(key: string, lang: string): string {
+  const cacheKey = `${lang}:${key}`;
+  if (import.meta.env?.DEV && !warnedMissingKeys.has(cacheKey)) {
+    warnedMissingKeys.add(cacheKey);
+    console.warn(`[i18n] Missing translation "${key}" for "${lang}"`);
+  }
+  return key;
+}
+
 /** Untyped lookup, so a key that no catalog defines reads as undefined. */
 function lookup(dict: TranslationCatalog, key: string): string | undefined {
   return (dict as Record<string, string | undefined>)[key]
@@ -76,7 +87,7 @@ function interpolate(text: string, variables?: Record<string, string>): string {
  */
 export function translate(key: TranslationKey, variables?: Record<string, string>): string {
   const dict = catalogFor(currentLang)
-  const text = lookup(dict, key) ?? lookup(translations[DEFAULT_LANGUAGE], key) ?? String(key)
+  const text = lookup(dict, key) ?? lookup(translations[DEFAULT_LANGUAGE], key) ?? missingTranslation(String(key), currentLang)
   return interpolate(text, variables)
 }
 
@@ -90,7 +101,7 @@ export function translateIn(
   variables?: Record<string, string>
 ): string {
   const dict = catalogFor(resolveLanguage(language))
-  const text = lookup(dict, key) ?? lookup(translations[DEFAULT_LANGUAGE], key) ?? String(key)
+  const text = lookup(dict, key) ?? lookup(translations[DEFAULT_LANGUAGE], key) ?? missingTranslation(String(key), resolveLanguage(language))
   return interpolate(text, variables)
 }
 
@@ -112,6 +123,6 @@ export function translatePlural(
     lookup(dict, `${base}_${category}`) ??
     lookup(dict, `${base}_other`) ??
     lookup(dict, `${base}_one`) ??
-    `${base}_${category}`
+    missingTranslation(`${base}_${category}`, currentLang)
   return interpolate(text, { count: String(count), ...variables })
 }

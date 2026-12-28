@@ -216,7 +216,9 @@ export function createShelfInteraction(ctx: ShelfInteractionContext) {
 
           const revision = hotspotRevision;
           const native = windowsHotspotCursor;
-          const sample = native ? await native.read() : screen.getCursorScreenPoint();
+          // During helper backoff read() returns null; this loop still reschedules
+        // every 250 ms, so the next call after the cooldown retries automatically.
+        const sample = native ? await native.read() : screen.getCursorScreenPoint();
           if (timer !== hotspotTimer || revision !== hotspotRevision || window !== ctx.getShelfWindow() || window.isDestroyed()) return;
 
           const now = performance.now();

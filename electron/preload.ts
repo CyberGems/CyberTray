@@ -185,7 +185,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // --- Vigilante de escritorio ---
   watcher: {
     onPrompt: (callback: (state: WatcherPromptState) => void) => {
-      const handler = (_event: Electron.IpcRendererEvent, state: any) => callback(state);
+      const handler = (_event: Electron.IpcRendererEvent, state: WatcherPromptState) => callback(state);
       ipcRenderer.on('watcher-prompt-state', handler);
       return () => { ipcRenderer.removeListener('watcher-prompt-state', handler); };
     },
@@ -206,7 +206,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     addItems: (payload: { keys: string[]; categoryId: string }) => ipcRenderer.invoke('notifications:add-items', payload),
     openCenter: () => ipcRenderer.invoke('notifications:open-center'),
     onChanged: (callback: (state: NotificationState) => void) => {
-      const handler = (_event: Electron.IpcRendererEvent, state: any) => callback(state);
+      const handler = (_event: Electron.IpcRendererEvent, state: NotificationState) => callback(state);
       ipcRenderer.on('notifications:changed', handler);
       return () => { ipcRenderer.removeListener('notifications:changed', handler); };
     },
@@ -220,7 +220,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // --- Custom tray menu ---
   trayMenu: {
     onState: (callback: (state: TrayMenuState) => void) => {
-      const handler = (_event: Electron.IpcRendererEvent, state: any) => callback(state);
+      const handler = (_event: Electron.IpcRendererEvent, state: TrayMenuState) => callback(state);
       ipcRenderer.on('tray-menu-state', handler);
       return () => { ipcRenderer.removeListener('tray-menu-state', handler); };
     },
@@ -237,7 +237,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // --- Tray pin tip ---
   trayPinTip: {
     onState: (callback: (state: TrayPinTipState) => void) => {
-      const handler = (_event: Electron.IpcRendererEvent, state: any) => callback(state);
+      const handler = (_event: Electron.IpcRendererEvent, state: TrayPinTipState) => callback(state);
       ipcRenderer.on('tray-pin-tip-state', handler);
       return () => { ipcRenderer.removeListener('tray-pin-tip-state', handler); };
     },

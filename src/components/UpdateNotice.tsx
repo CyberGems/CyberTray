@@ -62,7 +62,8 @@ export default function UpdateNotice({
     <div
       ref={noticeRef}
       tabIndex={-1}
-      role="dialog"
+      role="status"
+      aria-live="polite"
       aria-labelledby="update-notice-heading update-notice-version"
       data-no-dead-zone
       className="update-notice custom-scrollbar fixed bottom-5 right-5 z-[70] flex max-h-[calc(100%-2.5rem)] w-[510px] max-w-[calc(100%-2.5rem)] flex-col gap-3 overflow-auto rounded-xl border border-[var(--neon-glow-border)] bg-slate-950 px-4 py-3.5 text-slate-200 shadow-2xl"

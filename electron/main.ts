@@ -1,9 +1,9 @@
 import { createGitHubStarAction } from './github-star';
-import { app, BrowserWindow, ipcMain, shell, Tray, globalShortcut, screen, nativeImage, dialog, protocol, powerMonitor } from 'electron';
+import { app, BrowserWindow, shell, Tray, globalShortcut, screen, nativeImage, dialog, protocol, powerMonitor } from 'electron';
 
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { exec } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import { initUpdater } from './updater';
 import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../src/lib/configDefaults';
@@ -17,6 +17,7 @@ import {
 } from './trayRecents';
 import { activateStoreApp, isStoreAppUserModelId, resolveStoreAppLauncher } from './store-app-launch';
 import { formatTrayTooltip } from './tray-tooltip';
+import { collectAllowedLaunchTargets, filterRecentsToLibrary, normalizedLaunchTarget } from './launchTargets';
 import {
   fetchVramInfoInBackground,
 } from './systemTelemetry';
@@ -36,6 +37,7 @@ import {
   type StoredShortcut,
 } from './iconPipeline';
 import type { IpcContext, LibraryCandidate } from './ipc/context';
+import { createIpcRegistrar } from './ipc/senderGuard';
 import { registerBackupIpc } from './ipc/backup';
 import { registerDialogsIpc } from './ipc/dialogs';
 import { registerFilesIpc } from './ipc/files';
@@ -57,11 +59,10 @@ import type { NotificationTextPart } from '../src/lib/notificationCenter';
 // Versiones asíncronas: nunca usar execSync en el proceso main, bloquea el
 // tray, la ventana y todo el IPC mientras el hijo de PowerShell corre.
 const starRepository = createGitHubStarAction(() => shell.openExternal('https://github.com/CyberGems/CyberTray'));
-ipcMain.handle('github:star', () => starRepository());
 
 // Registrar el protocolo antes de que la app esté lista
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'local-resource', privileges: { bypassCSP: true, secure: true, supportFetchAPI: true, allowServiceWorkers: true } }
+  { scheme: 'local-resource', privileges: { secure: true, supportFetchAPI: true } }
 ]);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -292,13 +293,25 @@ const scheduleTrayPinTip = trayPinTipWindow.schedule;
 let trayRecents: TrayRecentItem[] = [];
 let lastTrayRecentsKey = '';
 function setTrayRecents(items: unknown[]): void {
-  // El saneado del payload vive en trayRecents (puro y testeado).
-  const next = sanitizeTrayRecents(items);
+  // The payload is sanitized (pure) and then filtered against the library:
+  // a compromised renderer cannot register an arbitrary executable as recent.
+  const sanitized = sanitizeTrayRecents(items);
+  const next = filterRecentsToLibrary(sanitized, config.shortcutsList);
   const key = recentsKey(next);
   if (key === lastTrayRecentsKey) return;
   lastTrayRecentsKey = key;
   trayRecents = next;
   rebuildTrayMenu();
+}
+
+function runPowerShellEncoded(command: string): Promise<void> {
+  const encoded = Buffer.from(command, 'utf16le').toString('base64');
+  return new Promise((resolve, reject) => {
+    execFile('powershell.exe', ['-NoProfile', '-EncodedCommand', encoded], { windowsHide: true }, (error) => {
+      if (error) reject(error);
+      else resolve();
+    });
+  });
 }
 
 async function launchAppInternal(
@@ -336,10 +349,10 @@ async function launchAppInternal(
       if (hasArgs) command += ` -ArgumentList '${esc(args)}'`;
       if (cwd && cwd.trim()) command += ` -WorkingDirectory '${esc(cwd)}'`;
       if (isAdmin) command += ` -Verb RunAs`;
-      // EncodedCommand evita construir la línea de comandos con comillas:
-      // un destino con `"` rompía el entrecomillado y podía colar argumentos.
-      const encoded = Buffer.from(command, 'utf16le').toString('base64');
-      exec(`powershell -NoProfile -EncodedCommand ${encoded}`, { windowsHide: true });
+      // EncodedCommand avoids building the command line with quotes: a target
+      // containing `"` broke the quoting and could smuggle arguments. Await the
+      // child so a failed Start-Process (bad path, UAC denied) is reported.
+      await runPowerShellEncoded(command);
     } else {
       // shell.openPath resuelve con un mensaje de error (o cadena vacía si fue bien).
       const failure = await shell.openPath(target);
@@ -702,6 +715,13 @@ function registerGlobalShortcutKey(shortcut: string): boolean {
 
   const electronShortcut = trimmed.replace(/Meta/g, 'Super').replace(/Ctrl/g, 'CommandOrControl');
 
+  // Re-registering the chord we already hold would fail: globalShortcut still
+  // reports the key as occupied by our own registration.
+  if (currentGlobalShortcut === electronShortcut) {
+    if (tray && !tray.isDestroyed()) tray.setToolTip(formatTrayTooltip(trimmed));
+    return true;
+  }
+
   try {
     if (!globalShortcut.register(electronShortcut, () => {
       toggleShelf();
@@ -747,14 +767,37 @@ interface LaunchableShortcut {
   name?: string;
 }
 
+// Conflicts found before the renderer is listening are kept until it is ready;
+// re-running registerAll to re-send them would unregister every working hotkey.
+let pendingHotkeyConflicts: Array<{ name: string; hotkey: string }> = [];
+let hotkeyConflictFlushTimer: NodeJS.Timeout | null = null;
+
+function flushHotkeyConflicts(): void {
+  if (hotkeyConflictFlushTimer) {
+    clearTimeout(hotkeyConflictFlushTimer);
+    hotkeyConflictFlushTimer = null;
+  }
+  if (pendingHotkeyConflicts.length === 0) return;
+  if (!shelfWindow || shelfWindow.isDestroyed() || shelfWindow.webContents.isLoading()) {
+    hotkeyConflictFlushTimer = setTimeout(flushHotkeyConflicts, 500);
+    return;
+  }
+  const conflicts = pendingHotkeyConflicts;
+  pendingHotkeyConflicts = [];
+  for (const conflict of conflicts) {
+    shelfWindow.webContents.send('hotkey-conflict', conflict);
+  }
+}
+
 function notifyHotkeyConflict(item: { name?: string }, hotkey: string): void {
   console.warn(`Atajo ocupado: ${hotkey} (${item?.name || 'acceso'})`);
-  if (shelfWindow && !shelfWindow.isDestroyed()) {
-    shelfWindow.webContents.send('hotkey-conflict', {
-      name: item?.name || '',
-      hotkey: String(hotkey || ''),
-    });
+  const payload = { name: item?.name || '', hotkey: String(hotkey || '') };
+  if (!shelfWindow || shelfWindow.isDestroyed() || shelfWindow.webContents.isLoading()) {
+    pendingHotkeyConflicts.push(payload);
+    if (!hotkeyConflictFlushTimer) hotkeyConflictFlushTimer = setTimeout(flushHotkeyConflicts, 2500);
+    return;
   }
+  shelfWindow.webContents.send('hotkey-conflict', payload);
 }
 
 async function launchShortcutByHotkey(item: LaunchableShortcut): Promise<void> {
@@ -892,31 +935,9 @@ async function runStartupImportSync() {
   notifyStartupSync(result.created, result.updated, errors);
 }
 
-/**
- * Normaliza un destino para compararlo contra la librería: los esquemas se
- * comparan en minúsculas con su separador original y las rutas se resuelven
- * (la comparación final ignora mayúsculas, como el propio Windows).
- */
-function normalizedLaunchTarget(target: string): string {
-  const scheme = protocolScheme(target);
-  if (scheme && scheme !== 'file') {
-    return (scheme + target.slice(target.indexOf(':')).toLowerCase());
-  }
-  return path.resolve(target).toLowerCase();
-}
-
-/** Destinos que la librería y los recientes permiten lanzar ahora mismo. */
+/** Targets the library and recents allow launching right now. */
 function allowedLaunchTargets(): Set<string> {
-  const allowed = new Set<string>();
-  const shortcuts = Array.isArray(config.shortcutsList) ? config.shortcutsList : [];
-  for (const shortcut of shortcuts) {
-    const target = (shortcut as { target?: unknown })?.target;
-    if (typeof target === 'string' && target.trim()) allowed.add(normalizedLaunchTarget(target));
-  }
-  for (const recent of trayRecents) {
-    if (recent.path) allowed.add(normalizedLaunchTarget(recent.path));
-  }
-  return allowed;
+  return collectAllowedLaunchTargets(trayRecents, config.shortcutsList);
 }
 
 // ── IPC INTERACTIVE COMMS BINDERS ──
@@ -985,10 +1006,13 @@ function registerIpcHandlers() {
     isShelfHeld,
   };
 
+  const ipcRegistrar = createIpcRegistrar(ipcCtx);
+  ipcRegistrar.handleIpc('github:star', () => starRepository());
+
   // Dominios extraídos: diálogos, telemetría, importación, notificaciones,
   // vigilante y pin tip, respaldo y operaciones de archivo.
   registerDialogsIpc(ipcCtx);
-  registerTelemetryIpc();
+  registerTelemetryIpc(ipcCtx);
   registerImportIpc(ipcCtx);
   registerNotificationsIpc(ipcCtx);
   registerWatcherIpc(ipcCtx);
@@ -997,7 +1021,7 @@ function registerIpcHandlers() {
   registerTrayIpc(ipcCtx);
   registerWindowIpc(ipcCtx);
   registerConfigIpc(ipcCtx);
-
+  return ipcRegistrar;
 }
 
 // ── PROTOCOLO DE RECURSO LOCAL ──
@@ -1010,6 +1034,22 @@ function registerIpcHandlers() {
  * archivos que el usuario haya configurado explícitamente. Es una barrera de
  * defensa por capas junto con el CSP del renderer.
  */
+const LOCAL_RESOURCE_MIME: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.aac': 'audio/aac',
+  '.m4a': 'audio/mp4',
+};
+
+const MAX_LOCAL_RESOURCE_BYTES = 20 * 1024 * 1024;
+
 function isLocalResourceAllowed(targetPath: string): boolean {
   let resolved: string;
   try {
@@ -1018,14 +1058,14 @@ function isLocalResourceAllowed(targetPath: string): boolean {
     return false;
   }
 
+  // Only packaged assets, the app-owned icons directory and files the user
+  // picked as background or sound. A crafted shortcut iconPath cannot widen
+  // this set: its icons are persisted inside the icons directory.
   const allowedRoots: string[] = [
     getIconsDir(),
     getAssetsDir(),
-    app.getAppPath(),
-    path.join(app.getAppPath(), 'public'),
   ];
 
-  // Archivos que el usuario eligió personalmente como fondo o sonido.
   const explicitFiles = [config.bgCustomPath, config.soundPath];
   for (const file of explicitFiles) {
     if (file && file.trim()) {
@@ -1037,20 +1077,7 @@ function isLocalResourceAllowed(targetPath: string): boolean {
     }
   }
 
-  // Iconos que la propia app gestiona en los accesos guardados.
-  const shortcutIcons = Array.isArray(config.shortcutsList)
-    ? config.shortcutsList.map((s: StoredShortcut) => s?.iconPath).filter((p): p is string => typeof p === 'string' && !!p)
-    : [];
-  for (const iconPath of shortcutIcons) {
-    if (!iconPath.startsWith('local-resource:')) continue;
-    try {
-      const decoded = decodeURIComponent(iconPath.replace(/^local-resource:\/\/\/?/i, ''));
-      allowedRoots.push(path.resolve(decoded));
-    } catch {
-      // Ruta inválida: se ignora.
-    }
-  }
-
+  if (!(path.extname(resolved).toLowerCase() in LOCAL_RESOURCE_MIME)) return false;
   return allowedRoots.some((root) => {
     const normalizedRoot = path.resolve(root);
     return resolved === normalizedRoot || resolved.startsWith(normalizedRoot + path.sep);
@@ -1058,7 +1085,7 @@ function isLocalResourceAllowed(targetPath: string): boolean {
 }
 
 function registerLocalResourceProtocol() {
-  protocol.handle('local-resource', (request) => {
+  protocol.handle('local-resource', async (request) => {
     const decodedUrl = decodeURIComponent(request.url);
     const filePath = decodedUrl.replace(/^local-resource:\/\/\/?/i, '');
     
@@ -1075,26 +1102,18 @@ function registerLocalResourceProtocol() {
         console.warn('[local-resource] Ruta no permitida:', normalizedPath);
         return new Response('Forbidden', { status: 403 });
       }
-      if (fs.existsSync(normalizedPath)) {
-        const data = fs.readFileSync(normalizedPath);
-        const ext = path.extname(normalizedPath).toLowerCase();
-        let contentType = 'application/octet-stream';
-        if (ext === '.jpg' || ext === '.jpeg') contentType = 'image/jpeg';
-        else if (ext === '.png') contentType = 'image/png';
-        else if (ext === '.gif') contentType = 'image/gif';
-        else if (ext === '.webp') contentType = 'image/webp';
-        else if (ext === '.svg') contentType = 'image/svg+xml';
-        else if (ext === '.mp3') contentType = 'audio/mpeg';
-        else if (ext === '.wav') contentType = 'audio/wav';
-        else if (ext === '.ogg') contentType = 'audio/ogg';
-        else if (ext === '.aac') contentType = 'audio/aac';
-        else if (ext === '.m4a') contentType = 'audio/mp4';
-        
-        return new Response(data, {
-          headers: { 'Content-Type': contentType }
-        });
+      const stat = await fs.promises.stat(normalizedPath).catch(() => null);
+      if (!stat || !stat.isFile()) {
+        return new Response('File not found', { status: 404 });
       }
-      return new Response('File not found', { status: 404 });
+      if (stat.size > MAX_LOCAL_RESOURCE_BYTES) {
+        return new Response('Too large', { status: 413 });
+      }
+      const data = await fs.promises.readFile(normalizedPath);
+      const ext = path.extname(normalizedPath).toLowerCase();
+      return new Response(data, {
+        headers: { 'Content-Type': LOCAL_RESOURCE_MIME[ext] || 'application/octet-stream' }
+      });
     } catch (err) {
       console.error('Failed to read local resource:', normalizedPath, err);
       return new Response('File not found', { status: 404 });
@@ -1132,7 +1151,7 @@ app.whenReady().then(async () => {
     },
   });
   registerLocalResourceProtocol();
-  registerIpcHandlers();
+  const ipcRegistrar = registerIpcHandlers();
   fetchVramInfoInBackground(); // Carga de VRAM asíncrona en segundo plano al iniciar
   createWindows();
   createTray();
@@ -1150,11 +1169,6 @@ app.whenReady().then(async () => {
   shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
     void launchShortcutByHotkey(item as LaunchableShortcut);
   });
-  // Se repite el registro unos segundos después: el renderer todavía no está
-  // escuchando al arrancar, y así los conflictos de atajo se pueden notificar.
-  setTimeout(() => shortcutRegistry.registerAll(config.shortcutsList || [], (item) => {
-    void launchShortcutByHotkey(item as LaunchableShortcut);
-  }), 2500);
   updateCachedDisplays();
   startHotspotPolling();
   startDesktopWatcherIfEnabled();
@@ -1174,7 +1188,11 @@ app.whenReady().then(async () => {
   } else if (typeof config.autoCheckUpdates === 'boolean') {
     bootAutoUpdate = config.autoCheckUpdates;
   }
-  initUpdater({ autoUpdate: bootAutoUpdate });
+  initUpdater({
+    autoUpdate: bootAutoUpdate,
+    handleIpc: ipcRegistrar.handleIpc,
+    saveAutoUpdate: (enabled) => saveConfig({ autoUpdate: enabled }, { broadcastReload: false }),
+  });
 
   // Re-alinear ventanas cuando cambian los monitores (conexión / desconexión / cambio de resolución).
   // Soluciona que, tras reiniciar Windows, el monitor objetivo aún no esté disponible al arrancar

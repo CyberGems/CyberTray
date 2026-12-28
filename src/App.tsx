@@ -1486,7 +1486,8 @@ export default function App() {
         pushToast('error', translate('toast_launch_error', { name: item.name }));
       }
     } else {
-      alert(`Lanzando mock: ${item.name} (${item.path})`);
+      // Browser preview has no native launcher: keep the simulated launch going silently.
+      console.info(`[mock] Launching ${item.name} (${item.path})`);
     }
 
     // Solo se contabilizan los lanzamientos que realmente salieron.
