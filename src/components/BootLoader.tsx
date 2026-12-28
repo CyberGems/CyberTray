@@ -83,7 +83,7 @@ export default function BootLoader() {
         >
           <CyberTrayWordmark className="mt-8 text-[22px] uppercase tracking-[0.34em] text-[var(--ct-text-2)]" />
 
-          <div className="mt-6 h-[3px] w-64 overflow-hidden rounded-full bg-slate-800/70" aria-hidden="true">
+          <div className="mt-6 h-[3px] w-64 overflow-hidden rounded-full bg-[var(--ct-bg-raised-70)]" aria-hidden="true">
             {reduceMotion ? (
               <span className="block h-full w-1/3 rounded-full bg-[var(--neon-glow-color)] opacity-70" />
             ) : (

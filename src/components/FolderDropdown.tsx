@@ -142,7 +142,7 @@ export default function FolderDropdown({
           }
         }}
         className={`min-w-0 flex-1 h-6 flex items-center gap-1 pl-1.5 pr-1 rounded-md border bg-[var(--ct-surface-3)] text-[10px] text-[var(--ct-text-2)] outline-none transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default ${
-          open ? 'border-cyan-400/50' : 'border-[var(--ct-border-2)] hover:border-[var(--ct-border-5)]'
+          open ? 'border-[var(--ct-info-400)]/50' : 'border-[var(--ct-border-2)] hover:border-[var(--ct-border-5)]'
         }`}
       >
         {current?.color && (
@@ -179,7 +179,7 @@ export default function FolderDropdown({
                   triggerRef.current?.focus();
                 }}
                 className={`w-full h-7 flex items-center gap-1.5 px-2 text-[11px] text-left transition-colors cursor-pointer ${
-                  active ? 'text-cyan-300 bg-cyan-500/12' : 'text-[var(--ct-text-2)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-hover)]'
+                  active ? 'text-[var(--ct-info-300)] bg-[var(--ct-info-500)]/12' : 'text-[var(--ct-text-2)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-hover)]'
                 }`}
               >
                 <span

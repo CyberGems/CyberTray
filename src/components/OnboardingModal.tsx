@@ -185,7 +185,7 @@ export default function OnboardingModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-            className="w-full max-w-2xl bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl bg-[var(--ct-bg-deep)] border border-[var(--ct-border-raised)] rounded-2xl shadow-2xl overflow-hidden"
           >
             <div className="flex items-center justify-between px-6 pt-5 pb-3">
               <div className="flex items-center gap-2 text-[var(--neon-glow-color)]">
@@ -197,14 +197,14 @@ export default function OnboardingModal({
                   {Array.from({ length: STEP_COUNT }).map((_, index) => (
                     <span
                       key={index}
-                      className={`h-1.5 rounded-full transition-all ${index === step ? 'w-6 bg-[var(--neon-glow-color)]' : index < step ? 'w-2.5 bg-slate-600' : 'w-2.5 bg-slate-800'}`}
+                      className={`h-1.5 rounded-full transition-all ${index === step ? 'w-6 bg-[var(--neon-glow-color)]' : index < step ? 'w-2.5 bg-[var(--ct-bg-muted)]' : 'w-2.5 bg-[var(--ct-bg-raised)]'}`}
                     />
                   ))}
                 </div>
                 <button
                   onClick={onFinish}
                   disabled={busy}
-                  className="p-1.5 rounded-lg text-[var(--ct-text-4)] hover:text-[var(--ct-text)] hover:bg-slate-900 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded-lg text-[var(--ct-text-4)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-bg-elevated)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   aria-label={translate('onboarding_skip')}
                 >
                   <X className="w-4 h-4" />
@@ -227,7 +227,7 @@ export default function OnboardingModal({
                           key={option.value}
                           onClick={() => onSelectLanguage(option.value)}
                           aria-pressed={active}
-                          className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm transition-all cursor-pointer ${active ? 'border-[var(--neon-glow-color)] bg-slate-900 text-[var(--ct-text)]' : 'border-slate-800 text-[var(--ct-text-3)] hover:border-slate-700 hover:text-[var(--ct-text-strong)]'}`}
+                          className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm transition-all cursor-pointer ${active ? 'border-[var(--neon-glow-color)] bg-[var(--ct-bg-elevated)] text-[var(--ct-text)]' : 'border-[var(--ct-border-raised)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-control)] hover:text-[var(--ct-text-strong)]'}`}
                         >
                           <span>{option.label}</span>
                           {active && <Check className="w-4 h-4 text-[var(--neon-glow-color)]" />}
@@ -253,17 +253,17 @@ export default function OnboardingModal({
                           onClick={() => toggleChoice(option.key)}
                           aria-pressed={active}
                           disabled={busy}
-                          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-50 ${active ? 'border-cyan-500/50 bg-cyan-500/5' : 'border-slate-800 hover:border-slate-700'}`}
+                          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-50 ${active ? 'border-[var(--ct-info-500)]/50 bg-[var(--ct-info-500)]/5' : 'border-[var(--ct-border-raised)] hover:border-[var(--ct-border-control)]'}`}
                         >
-                          <span className={`w-9 h-9 rounded-lg flex items-center justify-center border ${active ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300' : 'border-slate-800 bg-slate-900 text-[var(--ct-text-4)]'}`}>
+                          <span className={`w-9 h-9 rounded-lg flex items-center justify-center border ${active ? 'border-[var(--ct-info-500)]/30 bg-[var(--ct-info-500)]/10 text-[var(--ct-info-300)]' : 'border-[var(--ct-border-raised)] bg-[var(--ct-bg-elevated)] text-[var(--ct-text-4)]'}`}>
                             <Icon className="w-4 h-4" />
                           </span>
                           <span className="flex-1 min-w-0">
                             <span className="block text-sm text-[var(--ct-text-strong)]">{option.title}</span>
                             <span className="block text-[11px] text-[var(--ct-text-4)] truncate">{option.desc}</span>
                           </span>
-                          <span className={`w-4 h-4 rounded border flex items-center justify-center ${active ? 'border-cyan-400 bg-cyan-400/20' : 'border-slate-700'}`}>
-                            {active && <Check className="w-3 h-3 text-cyan-300" />}
+                          <span className={`w-4 h-4 rounded border flex items-center justify-center ${active ? 'border-[var(--ct-info-border-400)] bg-[var(--ct-info-400)]/20' : 'border-[var(--ct-border-control)]'}`}>
+                            {active && <Check className="w-3 h-3 text-[var(--ct-info-300)]" />}
                           </span>
                         </button>
                       );
@@ -272,7 +272,7 @@ export default function OnboardingModal({
 
                   {busy && (
                     <div className="mt-4">
-                      <div className="h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-[var(--ct-bg-elevated)] overflow-hidden">
                         <div
                           className="h-full bg-[var(--neon-glow-color)] transition-all"
                           style={{ width: `${progress.total ? Math.min(100, Math.round((progress.completed / progress.total) * 100)) : 5}%` }}
@@ -286,7 +286,7 @@ export default function OnboardingModal({
                   )}
 
                   {error && (
-                    <p role="alert" className="mt-4 text-[11px] text-red-400 font-mono">{error}</p>
+                    <p role="alert" className="mt-4 text-[11px] text-[var(--ct-danger-400)] font-mono">{error}</p>
                   )}
 
                   <p className="mt-4 text-[10px] text-[var(--ct-text-5)] leading-relaxed">{translate('onboarding_import_note')}</p>
@@ -298,7 +298,7 @@ export default function OnboardingModal({
                   <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-[var(--ct-text)] tracking-wide outline-none">{translate('onboarding_hotkey_title')}</h2>
                   <p className="mt-2 text-sm text-[var(--ct-text-3)] leading-relaxed">{translate('onboarding_hotkey_desc')}</p>
 
-                  <div className="mt-5 bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+                  <div className="mt-5 bg-[var(--ct-bg-deep-60)] border border-[var(--ct-border-raised)] rounded-xl p-4">
                     <HotkeyInput
                       value={shortcut}
                       label={translate('general_shortcut')}
@@ -309,7 +309,7 @@ export default function OnboardingModal({
 
                   {result && (
                     <div className="mt-4 flex items-start gap-2 text-[11px] text-[var(--ct-text-3)]">
-                      <Check className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-[var(--ct-success-400)] mt-0.5 shrink-0" />
                       <span>
                         {result.created > 0
                           ? translate('onboarding_result_imported', { count: String(result.created) })
@@ -328,7 +328,7 @@ export default function OnboardingModal({
                   <button
                     onClick={() => { setStep(step - 1); playCyberBeep(); }}
                     disabled={busy}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-800 text-xs text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] disabled:opacity-40 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--ct-border-raised)] text-xs text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] disabled:opacity-40 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     {translate('onboarding_back')}
@@ -340,7 +340,7 @@ export default function OnboardingModal({
                 {step === 0 && (
                   <button
                     onClick={() => { setStep(1); playCyberBeep(); }}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold hover:bg-cyan-500/20 cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--ct-info-500)]/10 border border-[var(--ct-info-500)]/30 text-[var(--ct-info-300)] text-xs font-bold hover:bg-[var(--ct-info-500)]/20 cursor-pointer"
                   >
                     {translate('onboarding_next')}
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -352,14 +352,14 @@ export default function OnboardingModal({
                     <button
                       onClick={finishEmpty}
                       disabled={busy}
-                      className="px-3 py-2 rounded-lg border border-slate-800 text-xs text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] disabled:opacity-40 cursor-pointer"
+                      className="px-3 py-2 rounded-lg border border-[var(--ct-border-raised)] text-xs text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] disabled:opacity-40 cursor-pointer"
                     >
                       {translate('onboarding_start_empty')}
                     </button>
                     <button
                       onClick={runImport}
                       disabled={busy || selectedCount === 0}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold hover:bg-cyan-500/20 disabled:opacity-40 cursor-pointer"
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--ct-info-500)]/10 border border-[var(--ct-info-500)]/30 text-[var(--ct-info-300)] text-xs font-bold hover:bg-[var(--ct-info-500)]/20 disabled:opacity-40 cursor-pointer"
                     >
                       {translate('onboarding_import_btn')}
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -370,7 +370,7 @@ export default function OnboardingModal({
                 {step === 2 && (
                   <button
                     onClick={onFinish}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold hover:bg-cyan-500/20 cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--ct-info-500)]/10 border border-[var(--ct-info-500)]/30 text-[var(--ct-info-300)] text-xs font-bold hover:bg-[var(--ct-info-500)]/20 cursor-pointer"
                   >
                     {translate('onboarding_finish')}
                     <Check className="w-3.5 h-3.5" />

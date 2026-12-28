@@ -211,8 +211,8 @@ export default function BackupPanel({
           <Toggle
             on={enabled}
             onClick={() => { void handleUpdateConfigSetting('autoBackupEnabled', !enabled); playCyberBeep(); }}
-            colorClass="bg-cyan-500"
-            ringClass="focus-visible:ring-cyan-500/50"
+            colorClass="bg-[var(--ct-info-solid)]"
+            ringClass="focus-visible:ring-[var(--ct-info-500)]/50"
             ariaLabel={translate('backup_enable')}
           />
         </div>
@@ -279,7 +279,7 @@ export default function BackupPanel({
           </div>
           <span className={`text-[9px] font-cyber font-bold tracking-wider px-2 py-1 rounded border shrink-0 ${
             usingCustom
-              ? 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30'
+              ? 'text-[var(--ct-info-400)] bg-[var(--ct-info-500)]/10 border-[var(--ct-info-500)]/30'
               : 'text-[var(--ct-text-3)] bg-[var(--ct-fill-1)] border-[var(--ct-border-2)]'
           }`}>
             {usingCustom ? translate('backup_folder_custom_tag') : translate('backup_folder_default_tag')}
@@ -291,7 +291,7 @@ export default function BackupPanel({
         </div>
 
         {customUnavailable && (
-          <p className="text-[11px] text-amber-400 leading-relaxed flex items-start gap-1.5">
+          <p className="text-[11px] text-[var(--ct-warning-400)] leading-relaxed flex items-start gap-1.5">
             <span className="shrink-0">⚠</span>
             {translate('backup_folder_unavailable')}
           </p>
@@ -301,14 +301,14 @@ export default function BackupPanel({
           <button
             type="button"
             onClick={() => { void handleChooseFolder(); }}
-            className="px-3 py-1.5 rounded-lg border border-cyan-500/40 text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 transition-all text-xs font-cyber font-bold tracking-wider cursor-pointer"
+            className="px-3 py-1.5 rounded-lg border border-[var(--ct-info-500)]/40 text-[var(--ct-info-400)] bg-[var(--ct-info-500)]/10 hover:bg-[var(--ct-info-500)]/20 transition-all text-xs font-cyber font-bold tracking-wider cursor-pointer"
           >
             {translate('backup_folder_choose')}
           </button>
           <button
             type="button"
             onClick={() => { void handleOpenFolder(); }}
-            className="px-3 py-1.5 rounded-lg border border-slate-800 text-[var(--ct-text-2)] hover:border-slate-700 hover:text-[var(--ct-text-strong)] transition-all text-xs font-cyber font-bold tracking-wider cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg border border-[var(--ct-border-raised)] text-[var(--ct-text-2)] hover:border-[var(--ct-border-control)] hover:text-[var(--ct-text-strong)] transition-all text-xs font-cyber font-bold tracking-wider cursor-pointer flex items-center gap-1.5"
           >
             <FolderOpen className="w-3.5 h-3.5" />
             {translate('backup_folder_open')}
@@ -317,7 +317,7 @@ export default function BackupPanel({
             <button
               type="button"
               onClick={() => { void handleResetFolder(); }}
-              className="px-3 py-1.5 rounded-lg border border-slate-800 text-[var(--ct-text-3)] hover:border-slate-700 hover:text-[var(--ct-text-strong)] transition-all text-xs font-cyber font-bold tracking-wider cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-[var(--ct-border-raised)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-control)] hover:text-[var(--ct-text-strong)] transition-all text-xs font-cyber font-bold tracking-wider cursor-pointer"
             >
               {translate('backup_folder_reset')}
             </button>
@@ -332,13 +332,13 @@ export default function BackupPanel({
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h4 className="text-xs font-cyber font-bold text-[var(--ct-text-2)] tracking-wide leading-tight mb-1">{translate('backup_last')}</h4>
-            <p className="font-mono text-[11px] text-cyan-400">{formatDateTime(status?.settings.last ?? config.autoBackupLast ?? null)}</p>
+            <p className="font-mono text-[11px] text-[var(--ct-info-400)]">{formatDateTime(status?.settings.last ?? config.autoBackupLast ?? null)}</p>
           </div>
           <button
             type="button"
             onClick={() => { void handleBackupNow(); }}
             disabled={busy !== 'idle'}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 bg-cyan-500/15 hover:bg-cyan-500/25 transition-all text-xs font-cyber font-bold tracking-wider disabled:opacity-50 disabled:cursor-wait shrink-0 cursor-pointer"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--ct-info-500)]/40 text-[var(--ct-info-300)] bg-[var(--ct-info-500)]/15 hover:bg-[var(--ct-info-500)]/25 transition-all text-xs font-cyber font-bold tracking-wider disabled:opacity-50 disabled:cursor-wait shrink-0 cursor-pointer"
           >
             {busy === 'backing' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Archive className="w-3.5 h-3.5" />}
             {busy === 'backing' ? translate('backup_running') : translate('backup_now')}
@@ -349,7 +349,7 @@ export default function BackupPanel({
           <p
             role="status"
             className={`text-[11px] leading-relaxed ${
-              feedback.tone === 'error' ? 'text-red-400' : feedback.tone === 'warn' ? 'text-amber-400' : 'text-emerald-400'
+              feedback.tone === 'error' ? 'text-[var(--ct-danger-400)]' : feedback.tone === 'warn' ? 'text-[var(--ct-warning-400)]' : 'text-[var(--ct-success-400)]'
             }`}
           >
             {feedback.text}
@@ -390,7 +390,7 @@ export default function BackupPanel({
                     type="button"
                     onClick={() => handleRestore(item)}
                     disabled={busy !== 'idle'}
-                    className="flex items-center gap-1 px-2 py-1 rounded border border-cyan-500/20 text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 hover:border-cyan-500/40 transition-colors text-[11px] font-medium disabled:opacity-40 cursor-pointer"
+                    className="flex items-center gap-1 px-2 py-1 rounded border border-[var(--ct-info-500)]/20 text-[var(--ct-info-400)] bg-[var(--ct-info-500)]/10 hover:bg-[var(--ct-info-500)]/20 hover:border-[var(--ct-info-500)]/40 transition-colors text-[11px] font-medium disabled:opacity-40 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
                     {translate('backup_restore')}
@@ -400,7 +400,7 @@ export default function BackupPanel({
                     onClick={() => handleDelete(item)}
                     disabled={busy !== 'idle'}
                     aria-label={translate('backup_delete')}
-                    className="flex items-center justify-center w-6 h-6 rounded border border-red-500/20 text-red-400 bg-red-500/10 hover:bg-red-500/20 hover:border-red-500/40 transition-colors disabled:opacity-40 cursor-pointer"
+                    className="flex items-center justify-center w-6 h-6 rounded border border-[var(--ct-danger-500)]/20 text-[var(--ct-danger-400)] bg-[var(--ct-danger-500)]/10 hover:bg-[var(--ct-danger-500)]/20 hover:border-[var(--ct-danger-500)]/40 transition-colors disabled:opacity-40 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>

@@ -314,12 +314,12 @@ export default function TextFieldContextMenu() {
         role="menu"
         tabIndex={-1}
         onKeyDown={handleMenuKeyDown}
-        className="fixed z-[70] bg-slate-950 border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 text-left font-mono w-44 focus:outline-none"
+        className="fixed z-[70] bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 text-left font-mono w-44 focus:outline-none"
         style={{ left, top }}
       >
         {items.map((item, index) =>
           item.kind === 'separator' ? (
-            <div key={`separator-${index}`} role="separator" className="my-1 border-t border-slate-800" />
+            <div key={`separator-${index}`} role="separator" className="my-1 border-t border-[var(--ct-border-raised)]" />
           ) : (
             <button
               key={item.key}
@@ -331,8 +331,8 @@ export default function TextFieldContextMenu() {
               onClick={item.run}
               className={
                 item.danger
-                  ? 'w-full py-1.5 px-3 text-left text-xs rounded hover:bg-red-950 hover:text-red-400 disabled:opacity-40 disabled:hover:bg-transparent text-red-500 flex items-center gap-2 cursor-pointer border-0 bg-transparent'
-                  : 'w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] disabled:opacity-40 disabled:hover:bg-transparent text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent'
+                  ? 'w-full py-1.5 px-3 text-left text-xs rounded hover:bg-[var(--ct-danger-deep-solid)] hover:text-[var(--ct-danger-400)] disabled:opacity-40 disabled:hover:bg-transparent text-[var(--ct-danger-500)] flex items-center gap-2 cursor-pointer border-0 bg-transparent'
+                  : 'w-full py-1.5 px-3 text-left text-xs rounded hover:bg-[var(--ct-bg-elevated)] hover:text-[var(--ct-text)] disabled:opacity-40 disabled:hover:bg-transparent text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent'
               }
             >
               <item.icon className={`w-3.5 h-3.5${item.danger ? '' : ' text-[var(--ct-text-4)]'}`} />

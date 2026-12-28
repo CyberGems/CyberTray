@@ -216,28 +216,28 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
             role="dialog" aria-modal="true" aria-label={translate('import_title')}
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-900">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--ct-border-elevated)]">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20"><Import className="w-5 h-5 text-cyan-400" /></div>
+                <div className="p-2 rounded-lg bg-[var(--ct-info-500)]/10 border border-[var(--ct-info-500)]/20"><Import className="w-5 h-5 text-[var(--ct-info-400)]" /></div>
                 <div>
                   <h2 className="text-sm font-cyber font-bold text-[var(--ct-text)] tracking-widest">{translate('import_title')}</h2>
                   <p className="text-xs text-[var(--ct-text-4)] mt-1">{translate('import_desc')}</p>
                 </div>
               </div>
-              <button onClick={requestClose} disabled={busy && !scanning} className="p-2 text-[var(--ct-text-4)] hover:text-[var(--ct-text)] rounded-lg hover:bg-slate-900 disabled:opacity-40" aria-label={translate('close_btn')}><X className="w-4 h-4" /></button>
+              <button onClick={requestClose} disabled={busy && !scanning} className="p-2 text-[var(--ct-text-4)] hover:text-[var(--ct-text)] rounded-lg hover:bg-[var(--ct-bg-elevated)] disabled:opacity-40" aria-label={translate('close_btn')}><X className="w-4 h-4" /></button>
             </div>
 
             <div className="grid grid-cols-[280px_1fr] flex-1 min-h-0">
-              <aside className="border-r border-slate-900 p-4 overflow-y-auto custom-scrollbar space-y-4">
+              <aside className="border-r border-[var(--ct-border-elevated)] p-4 overflow-y-auto custom-scrollbar space-y-4">
                 <div>
                   <label className="text-[10px] font-cyber font-bold text-[var(--ct-text-3)] tracking-widest">{translate('import_sources')}</label>
                   <div className="mt-2 space-y-1.5">
                     {sourceTypes.map(source => {
                       const selected = sources.some(item => item.id === source.id);
                       return (
-                        <label key={source.id} className="flex items-center gap-2.5 p-2 rounded-lg border border-slate-900 hover:border-slate-700 cursor-pointer text-xs text-[var(--ct-text-2)]">
-                          <input type="checkbox" checked={selected} disabled={busy} onChange={() => toggleSource(source)} className="w-4 h-4 shrink-0 accent-cyan-400" />
-                          {source.kind === 'store' ? <Store className="w-3.5 h-3.5 text-purple-400" /> : <FolderOpen className="w-3.5 h-3.5 text-cyan-400" />}
+                        <label key={source.id} className="flex items-center gap-2.5 p-2 rounded-lg border border-[var(--ct-border-elevated)] hover:border-[var(--ct-border-control)] cursor-pointer text-xs text-[var(--ct-text-2)]">
+                          <input type="checkbox" checked={selected} disabled={busy} onChange={() => toggleSource(source)} className="w-4 h-4 shrink-0 accent-[var(--ct-info-400)]" />
+                          {source.kind === 'store' ? <Store className="w-3.5 h-3.5 text-[var(--ct-violet-400)]" /> : <FolderOpen className="w-3.5 h-3.5 text-[var(--ct-info-400)]" />}
                           <span>{sourceLabel(source)}</span>
                         </label>
                       );
@@ -248,43 +248,43 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                     disabled={busy}
                     onMouseEnter={event => showTooltip(event, translate('import_add_folder_hint'))}
                     onMouseLeave={hideTooltip}
-                    className="mt-2 w-full px-3 py-2 rounded-lg border border-slate-800 text-xs text-[var(--ct-text-2)] hover:border-cyan-500/50 hover:text-cyan-300 disabled:opacity-40"
+                    className="mt-2 w-full px-3 py-2 rounded-lg border border-[var(--ct-border-raised)] text-xs text-[var(--ct-text-2)] hover:border-[var(--ct-info-500)]/50 hover:text-[var(--ct-info-300)] disabled:opacity-40"
                   >{translate('import_add_folder')}</button>
                   {sources.filter(source => source.kind === 'folder').map(source => (
                     <div key={source.id} className="mt-2 flex items-center gap-2 text-[10px] text-[var(--ct-text-4)]">
                       <span className="truncate flex-1">{source.path}</span>
-                      <button onClick={() => toggleSource(source)} disabled={busy} className="-mr-1 rounded p-1.5 text-[var(--ct-text-4)] hover:text-red-400 hover:bg-[var(--ct-fill-1)] disabled:opacity-40" aria-label={translate('import_remove_source')}><X className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => toggleSource(source)} disabled={busy} className="-mr-1 rounded p-1.5 text-[var(--ct-text-4)] hover:text-[var(--ct-danger-400)] hover:bg-[var(--ct-fill-1)] disabled:opacity-40" aria-label={translate('import_remove_source')}><X className="w-3.5 h-3.5" /></button>
                     </div>
                   ))}
                 </div>
 
                 <div>
                   <label className="text-[10px] font-cyber font-bold text-[var(--ct-text-3)] tracking-widest">{translate('import_target_category')}</label>
-                  <select value={sources[0]?.targetCategory || UNCATEGORIZED_ID} disabled={busy} aria-label={translate('import_target_category')} onChange={event => updateSources({ targetCategory: event.target.value })} className="mt-2 w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-[var(--ct-text-strong)]">
+                  <select value={sources[0]?.targetCategory || UNCATEGORIZED_ID} disabled={busy} aria-label={translate('import_target_category')} onChange={event => updateSources({ targetCategory: event.target.value })} className="mt-2 w-full bg-[var(--ct-bg-deep)] border border-[var(--ct-border-raised)] rounded-lg px-3 py-2 text-xs text-[var(--ct-text-strong)]">
                     <option value={UNCATEGORIZED_ID}>{translate('folder_all')}</option>
                     {categories.filter(category => category.id !== 'all').map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                   </select>
                 </div>
                 <label className="flex items-start gap-2 text-xs text-[var(--ct-text-3)] cursor-pointer">
-                  <input type="checkbox" checked={sources[0]?.preserveFolders ?? true} disabled={busy} onChange={event => updateSources({ preserveFolders: event.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-cyan-400" />
+                  <input type="checkbox" checked={sources[0]?.preserveFolders ?? true} disabled={busy} onChange={event => updateSources({ preserveFolders: event.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--ct-info-400)]" />
                   <span>{translate('import_preserve_folders')}</span>
                 </label>
                 <label className="flex items-start gap-2 text-xs text-[var(--ct-text-3)] cursor-pointer">
-                  <input type="checkbox" checked={sources[0]?.skipUninstallers ?? true} disabled={busy} onChange={event => updateSources({ skipUninstallers: event.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-cyan-400" />
+                  <input type="checkbox" checked={sources[0]?.skipUninstallers ?? true} disabled={busy} onChange={event => updateSources({ skipUninstallers: event.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--ct-info-400)]" />
                   <span>{translate('import_skip_uninstallers')}</span>
                 </label>
                 <label className="flex items-start gap-2 text-xs text-[var(--ct-text-3)] cursor-pointer">
-                  <input type="checkbox" checked={sources[0]?.includeFiles ?? false} disabled={busy} onChange={event => updateSources({ includeFiles: event.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-cyan-400" />
+                  <input type="checkbox" checked={sources[0]?.includeFiles ?? false} disabled={busy} onChange={event => updateSources({ includeFiles: event.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--ct-info-400)]" />
                   <span>{translate('import_include_files')}</span>
                 </label>
-                <button disabled={!sources.length || (busy && !scanning)} onClick={scanning ? cancelScan : runScan} className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold disabled:opacity-40">
+                <button disabled={!sources.length || (busy && !scanning)} onClick={scanning ? cancelScan : runScan} className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-[var(--ct-info-500)]/10 border border-[var(--ct-info-500)]/30 text-[var(--ct-info-300)] text-xs font-bold disabled:opacity-40">
                   <RefreshCw className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} />
                   {translate(scanning ? 'import_cancel_scan' : plan ? 'import_rescan' : 'import_scan')}
                 </button>
                 {scanning && (
                   <div className="space-y-1.5" aria-live="polite">
-                    <div className="h-1 rounded-full bg-slate-900 overflow-hidden">
-                      <div className="h-full bg-cyan-400 transition-all" style={{ width: progress.total ? `${Math.round(progress.completed / progress.total * 100)}%` : '20%' }} />
+                    <div className="h-1 rounded-full bg-[var(--ct-bg-elevated)] overflow-hidden">
+                      <div className="h-full bg-[var(--ct-info-400)] transition-all" style={{ width: progress.total ? `${Math.round(progress.completed / progress.total * 100)}%` : '20%' }} />
                     </div>
                     <p className="text-[10px] text-[var(--ct-text-4)] text-center">{translate('import_progress', { completed: String(progress.completed), total: String(progress.total) })}</p>
                   </div>
@@ -292,17 +292,17 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
               </aside>
 
               <section className="flex flex-col min-h-0">
-                <div className="p-4 border-b border-slate-900 space-y-3">
+                <div className="p-4 border-b border-[var(--ct-border-elevated)] space-y-3">
                   <div className="flex flex-wrap gap-1.5">
                     {['all', 'create', 'update', 'missing', 'duplicate', 'skipped', 'error'].map(action => (
-                      <button key={action} onClick={() => setFilter(action)} aria-pressed={filter === action} className={`px-3 py-1.5 rounded-md text-[11px] border ${filter === action ? 'border-cyan-500/50 text-cyan-300 bg-cyan-500/10' : 'border-slate-800 text-[var(--ct-text-4)]'}`}>
+                      <button key={action} onClick={() => setFilter(action)} aria-pressed={filter === action} className={`px-3 py-1.5 rounded-md text-[11px] border ${filter === action ? 'border-[var(--ct-info-500)]/50 text-[var(--ct-info-300)] bg-[var(--ct-info-500)]/10' : 'border-[var(--ct-border-raised)] text-[var(--ct-text-4)]'}`}>
                         {translate(`import_filter_${action}` as TranslationKey)}{action !== 'all' && plan ? ` (${counts[action] || 0})` : ''}
                       </button>
                     ))}
                   </div>
                   <div className="relative">
                     <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[var(--ct-text-5)]" />
-                    <input value={query} data-autofocus onChange={event => setQuery(event.target.value)} placeholder={translate('import_search')} aria-label={translate('import_search')} className="w-full bg-slate-950/70 border border-slate-900 rounded-lg pl-9 pr-3 py-2 text-xs text-[var(--ct-text-strong)] outline-none focus:border-cyan-500/50" />
+                    <input value={query} data-autofocus onChange={event => setQuery(event.target.value)} placeholder={translate('import_search')} aria-label={translate('import_search')} className="w-full bg-[var(--ct-bg-deep-70)] border border-[var(--ct-border-elevated)] rounded-lg pl-9 pr-3 py-2 text-xs text-[var(--ct-text-strong)] outline-none focus:border-[var(--ct-info-500)]/50" />
                   </div>
                 </div>
 
@@ -317,23 +317,23 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                         const item = filteredItems[virtualRow.index];
                         return (
                           <div key={item.key} data-index={virtualRow.index} ref={virtualizer.measureElement} className="absolute inset-x-0 top-0 px-4 py-1.5" style={{ transform: `translateY(${virtualRow.start}px)` }}>
-                            <div className={`flex items-center gap-3 min-h-[60px] p-2.5 rounded-lg border ${item.selected ? 'border-cyan-500/30 bg-cyan-500/5' : 'border-slate-900 bg-slate-950/40'}`}>
+                            <div className={`flex items-center gap-3 min-h-[60px] p-2.5 rounded-lg border ${item.selected ? 'border-[var(--ct-info-500)]/30 bg-[var(--ct-info-500)]/5' : 'border-[var(--ct-border-elevated)] bg-[var(--ct-bg-deep-40)]'}`}>
                               <label className="flex items-center cursor-pointer">
-                                <input type="checkbox" disabled={!['create', 'update', 'missing', 'skipped'].includes(item.action)} checked={item.selected} onChange={() => toggleItem(item.key)} className="w-4 h-4 shrink-0 accent-cyan-400" />
+                                <input type="checkbox" disabled={!['create', 'update', 'missing', 'skipped'].includes(item.action)} checked={item.selected} onChange={() => toggleItem(item.key)} className="w-4 h-4 shrink-0 accent-[var(--ct-info-400)]" />
                               </label>
-                              <div className="w-9 h-9 shrink-0 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden">
+                              <div className="w-9 h-9 shrink-0 rounded-lg bg-[var(--ct-bg-elevated)] border border-[var(--ct-border-raised)] flex items-center justify-center overflow-hidden">
                                 {item.iconPath ? <img src={shortcutIconSrc(item.iconPath)} alt="" className="w-7 h-7 object-contain" /> : <ShortcutGlyph className="w-5 h-5 text-[var(--neon-glow-color)]" />}
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
                                   <span className="text-xs font-medium text-[var(--ct-text-strong)] truncate">{item.name}</span>
-                                  <span className={`text-[9px] px-1.5 py-0.5 rounded border ${item.action === 'missing' || item.action === 'error' ? 'text-red-400 border-red-500/20' : item.action === 'create' ? 'text-emerald-400 border-emerald-500/20' : 'text-[var(--ct-text-4)] border-slate-800'}`}>{translate(`import_filter_${item.action}` as TranslationKey)}</span>
-                                  {!item.exists && item.action !== 'missing' && <AlertTriangle className="w-3 h-3 text-amber-400" />}
+                                  <span className={`text-[9px] px-1.5 py-0.5 rounded border ${item.action === 'missing' || item.action === 'error' ? 'text-[var(--ct-danger-400)] border-[var(--ct-danger-500)]/20' : item.action === 'create' ? 'text-[var(--ct-success-400)] border-[var(--ct-success-500)]/20' : 'text-[var(--ct-text-4)] border-[var(--ct-border-raised)]'}`}>{translate(`import_filter_${item.action}` as TranslationKey)}</span>
+                                  {!item.exists && item.action !== 'missing' && <AlertTriangle className="w-3 h-3 text-[var(--ct-warning-400)]" />}
                                 </div>
                                 <p className="text-[10px] font-mono text-[var(--ct-text-4)] truncate" onMouseEnter={event => showTooltip(event, item.path || item.sourcePath)} onMouseLeave={hideTooltip}>{item.path || item.sourcePath}</p>
                                 <p className="text-[9px] text-[var(--ct-text-5)] truncate">{sourceLabel(sources.find(source => source.id === item.sourceId) || { kind: 'folder', id: item.sourceId, targetCategory: UNCATEGORIZED_ID, preserveFolders: false, skipUninstallers: true, includeFiles: false })}{item.relativeFolder ? ` · ${item.relativeFolder}` : ''}{item.changedFields?.length ? ` · ${item.changedFields.join(', ')}` : ''}</p>
                               </div>
-                              {item.selected && <Check className="w-4 h-4 text-cyan-400 shrink-0" />}
+                              {item.selected && <Check className="w-4 h-4 text-[var(--ct-info-400)] shrink-0" />}
                             </div>
                           </div>
                         );
@@ -343,11 +343,11 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                 </div>
 
                 {(errors.length > 0 || applyError) && (
-                  <div className="px-4 py-2 border-t border-red-500/20 bg-red-500/5 text-[10px] text-red-300 max-h-20 overflow-y-auto">
+                  <div className="px-4 py-2 border-t border-[var(--ct-danger-500)]/20 bg-[var(--ct-danger-500)]/5 text-[10px] text-[var(--ct-danger-300)] max-h-20 overflow-y-auto">
                     {applyError || errors.map(error => `${error.sourceId}: ${error.message}`).join(' · ')}
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-slate-900">
+                <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-[var(--ct-border-elevated)]">
                   <span className="text-[10px] text-[var(--ct-text-4)]">{translate('import_selected', { count: String(selectedChanges) })}</span>
                   <div className="flex items-center gap-2">
                     {backupAvailable && !confirmUndo && (
@@ -356,18 +356,18 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
                         onClick={() => setConfirmUndo(true)}
                         onMouseEnter={event => showTooltip(event, translate('import_undo_hint'))}
                         onMouseLeave={hideTooltip}
-                        className="px-3 py-2 rounded-lg border border-amber-500/30 text-xs text-amber-300 hover:border-amber-400/60 disabled:opacity-40"
+                        className="px-3 py-2 rounded-lg border border-[var(--ct-warning-500)]/30 text-xs text-[var(--ct-warning-300)] hover:border-[var(--ct-warning-400)]/60 disabled:opacity-40"
                       >{translate('import_undo')}</button>
                     )}
                     {backupAvailable && confirmUndo && (
-                      <div className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/5">
-                        <span className="text-[10px] leading-snug text-amber-200/90 max-w-[260px]">{translate('import_undo_confirm')}</span>
-                        <button disabled={busy} onClick={() => setConfirmUndo(false)} className="px-2 py-1 rounded border border-slate-700 text-[10px] text-[var(--ct-text-2)] hover:border-slate-500 disabled:opacity-40">{translate('modal_btn_cancel_short')}</button>
-                        <button disabled={busy} onClick={undoLastImport} className="px-2 py-1 rounded border border-amber-500/40 bg-amber-500/10 text-[10px] font-bold text-amber-200 hover:bg-amber-500/20 disabled:opacity-40">{translate('import_undo_confirm_btn')}</button>
+                      <div className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-lg border border-[var(--ct-warning-500)]/40 bg-[var(--ct-warning-500)]/5">
+                        <span className="text-[10px] leading-snug text-[var(--ct-warning-200-muted)] max-w-[260px]">{translate('import_undo_confirm')}</span>
+                        <button disabled={busy} onClick={() => setConfirmUndo(false)} className="px-2 py-1 rounded border border-[var(--ct-border-control)] text-[10px] text-[var(--ct-text-2)] hover:border-[var(--ct-border-soft-hover)] disabled:opacity-40">{translate('modal_btn_cancel_short')}</button>
+                        <button disabled={busy} onClick={undoLastImport} className="px-2 py-1 rounded border border-[var(--ct-warning-500)]/40 bg-[var(--ct-warning-500)]/10 text-[10px] font-bold text-[var(--ct-warning-200)] hover:bg-[var(--ct-warning-500)]/20 disabled:opacity-40">{translate('import_undo_confirm_btn')}</button>
                       </div>
                     )}
-                    <button onClick={requestClose} disabled={busy && !scanning} className="px-4 py-2 rounded-lg border border-slate-800 text-xs text-[var(--ct-text-3)] disabled:opacity-40">{translate('modal_btn_cancel_short')}</button>
-                    <button disabled={!plan || busy || selectedChanges === 0} onClick={applyPlan} className="px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold disabled:opacity-40">{translate('import_apply')}</button>
+                    <button onClick={requestClose} disabled={busy && !scanning} className="px-4 py-2 rounded-lg border border-[var(--ct-border-raised)] text-xs text-[var(--ct-text-3)] disabled:opacity-40">{translate('modal_btn_cancel_short')}</button>
+                    <button disabled={!plan || busy || selectedChanges === 0} onClick={applyPlan} className="px-4 py-2 rounded-lg bg-[var(--ct-success-500)]/10 border border-[var(--ct-success-500)]/30 text-[var(--ct-success-300)] text-xs font-bold disabled:opacity-40">{translate('import_apply')}</button>
                   </div>
                 </div>
               </section>

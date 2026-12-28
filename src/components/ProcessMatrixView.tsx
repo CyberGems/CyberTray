@@ -125,7 +125,7 @@ export default function ProcessMatrixView({
   return (
     <div data-locale={locale} className={`space-y-3 max-w-3xl font-mono text-xs flex flex-col ${embedded ? '' : 'h-full'}`}>
       {showToolbar && (
-        <div className="flex items-center justify-between border-b border-slate-900 pb-2">
+        <div className="flex items-center justify-between border-b border-[var(--ct-border-elevated)] pb-2">
           <div>
             <h4 className="font-ui font-bold text-[var(--ct-text)] text-xs tracking-widest">{translate('tab_process_matrix')}</h4>
             <p className="text-[10px] text-[var(--ct-text-4)] mt-1">
@@ -134,7 +134,7 @@ export default function ProcessMatrixView({
           </div>
           <div className="text-right text-[10px] text-[var(--ct-text-3)]">
             {translate('process_count_label')}{' '}
-            <span className="text-emerald-400 font-bold">{sorted.length}</span>
+            <span className="text-[var(--ct-success-400)] font-bold">{sorted.length}</span>
           </div>
         </div>
       )}
@@ -148,7 +148,7 @@ export default function ProcessMatrixView({
           placeholder={translate('search_process_placeholder')}
           value={processSearchQuery}
           onChange={(e) => setProcessSearchQuery(e.target.value)}
-          className="w-full bg-slate-950/60 border border-slate-900 focus:border-[var(--neon-glow-color)] text-[var(--ct-text)] placeholder:text-[var(--ct-text-5)] rounded-lg py-2 pl-9 pr-4 text-xs font-mono transition-all outline-none"
+          className="w-full bg-[var(--ct-bg-deep-60)] border border-[var(--ct-border-elevated)] focus:border-[var(--neon-glow-color)] text-[var(--ct-text)] placeholder:text-[var(--ct-text-5)] rounded-lg py-2 pl-9 pr-4 text-xs font-mono transition-all outline-none"
         />
         {processSearchQuery && (
           <button
@@ -161,7 +161,7 @@ export default function ProcessMatrixView({
         )}
       </div>
 
-      <div className="flex items-center justify-between bg-slate-950/70 border border-slate-900 px-4 py-2 text-[9px] font-bold tracking-wider select-none">
+      <div className="flex items-center justify-between bg-[var(--ct-bg-deep-70)] border border-[var(--ct-border-elevated)] px-4 py-2 text-[9px] font-bold tracking-wider select-none">
         <div className="flex-1 flex items-center gap-3">
           <button
             onClick={() => handleColumnSort('pid')}
@@ -192,7 +192,7 @@ export default function ProcessMatrixView({
 
       <div
         ref={scrollContainerRef}
-        className="border border-slate-900 rounded-xl overflow-y-auto custom-scrollbar bg-slate-950/20 flex-1"
+        className="border border-[var(--ct-border-elevated)] rounded-xl overflow-y-auto custom-scrollbar bg-[var(--ct-bg-deep-20)] flex-1"
         style={{ maxHeight: embedded ? 340 : undefined }}
       >
         {sorted.length > 0 ? (
@@ -209,7 +209,7 @@ export default function ProcessMatrixView({
               return (
                 <div
                   key={proc.pid}
-                  className="flex items-center justify-between border-b border-slate-900/60 px-4 hover:bg-slate-900/40 font-mono text-xs text-[var(--ct-text-2)]"
+                  className="flex items-center justify-between border-b border-[var(--ct-border-elevated-60)] px-4 hover:bg-[var(--ct-bg-elevated-40)] font-mono text-xs text-[var(--ct-text-2)]"
                   style={{
                     position: 'absolute',
                     top: 0,
@@ -220,7 +220,7 @@ export default function ProcessMatrixView({
                   }}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <span className="text-emerald-500 font-bold w-12 flex-shrink-0">PID {proc.pid}</span>
+                    <span className="text-[var(--ct-success-500)] font-bold w-12 flex-shrink-0">PID {proc.pid}</span>
                     <div className="min-w-0 flex-1">
                       <span
                         className="text-[var(--ct-text)] font-bold truncate block"
@@ -239,10 +239,10 @@ export default function ProcessMatrixView({
                     </div>
                   </div>
                   <div className="flex items-center gap-4 flex-shrink-0">
-                    <span className="text-purple-400 font-bold w-20 text-right">{ramMb} MB</span>
+                    <span className="text-[var(--ct-violet-400)] font-bold w-20 text-right">{ramMb} MB</span>
                     <button
                       onClick={() => handleKillProcess(proc.pid)}
-                      className="px-2.5 py-1.5 bg-red-950/30 border border-red-500/30 hover:bg-red-500/20 text-red-400 hover:text-red-300 text-[10px] font-cyber font-bold rounded cursor-pointer transition-all"
+                      className="px-2.5 py-1.5 bg-[var(--ct-danger-deep-30)] border border-[var(--ct-danger-500)]/30 hover:bg-[var(--ct-danger-500)]/20 text-[var(--ct-danger-400)] hover:text-[var(--ct-danger-300)] text-[10px] font-cyber font-bold rounded cursor-pointer transition-all"
                     >
                       {translate('kill_btn')}
                     </button>

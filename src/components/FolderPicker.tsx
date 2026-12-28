@@ -135,7 +135,7 @@ export default function FolderPicker({
           <div
             className={`group flex items-center gap-1 rounded-lg border transition-colors ${
               selected
-                ? 'bg-cyan-500/10 border-cyan-500/30 text-[var(--ct-text)]'
+                ? 'bg-[var(--ct-info-500)]/10 border-[var(--ct-info-500)]/30 text-[var(--ct-text)]'
                 : 'border-transparent text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)]'
             }`}
             style={{ paddingLeft: 6 + depth * 14 }}
@@ -188,7 +188,7 @@ export default function FolderPicker({
         aria-label={translate('app_field_folder')}
         onClick={() => setOpen(prev => !prev)}
         className={`w-full flex items-center justify-between gap-2 bg-[var(--ct-surface-2)] border rounded-lg px-4 py-2 text-sm text-left transition-colors cursor-pointer outline-none focus:outline-none ${
-          open ? 'border-cyan-500/50' : 'border-[var(--ct-border-2)] hover:border-[var(--ct-border-4)]'
+          open ? 'border-[var(--ct-info-500)]/50' : 'border-[var(--ct-border-2)] hover:border-[var(--ct-border-4)]'
         }`}
       >
         <span className={`truncate ${value ? 'text-[var(--ct-text)]' : 'text-[var(--ct-text-4)]'}`}>
@@ -229,7 +229,7 @@ export default function FolderPicker({
                     type="button"
                     onClick={() => selectFolder(folder.id)}
                     className={`w-full flex flex-col items-start gap-0.5 px-2.5 py-1.5 rounded-lg text-left cursor-pointer ${
-                      value === folder.id ? 'bg-cyan-500/10 text-[var(--ct-text)]' : 'text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)]'
+                      value === folder.id ? 'bg-[var(--ct-info-500)]/10 text-[var(--ct-text)]' : 'text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)]'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0 w-full">
@@ -249,7 +249,7 @@ export default function FolderPicker({
                   type="button"
                   onClick={() => selectFolder(UNCATEGORIZED_ID)}
                   className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left cursor-pointer mb-0.5 ${
-                    value === UNCATEGORIZED_ID ? 'bg-cyan-500/10 text-[var(--ct-text)]' : 'text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)]'
+                    value === UNCATEGORIZED_ID ? 'bg-[var(--ct-info-500)]/10 text-[var(--ct-text)]' : 'text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)]'
                   }`}
                 >
                   <Inbox className="w-4 h-4 text-[var(--ct-text-3)] shrink-0" />

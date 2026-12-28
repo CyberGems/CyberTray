@@ -126,7 +126,7 @@ function ItemRow({
   const [iconBroken, setIconBroken] = useState(false);
   return (
     <div className="group flex items-center gap-2 px-1.5 py-1 rounded-md hover:bg-[var(--ct-fill-1)] transition-colors">
-      <span className="w-6 h-6 shrink-0 rounded bg-slate-900/80 border border-[var(--ct-border-1)] flex items-center justify-center overflow-hidden">
+      <span className="w-6 h-6 shrink-0 rounded bg-[var(--ct-bg-elevated-80)] border border-[var(--ct-border-1)] flex items-center justify-center overflow-hidden">
         {item.iconPath && !iconBroken ? (
           <img
             src={shortcutIconSrc(item.iconPath)}
@@ -150,7 +150,7 @@ function ItemRow({
         disabled={disabled}
         onClick={onAdd}
         aria-label={translate('notifications_add')}
-        className="shrink-0 flex items-center justify-center w-6 h-6 rounded-md border border-[var(--ct-border-2)] text-[var(--ct-text-3)] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 hover:text-cyan-300 hover:border-cyan-400/40 hover:bg-cyan-500/10 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
+        className="shrink-0 flex items-center justify-center w-6 h-6 rounded-md border border-[var(--ct-border-2)] text-[var(--ct-text-3)] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 hover:text-[var(--ct-info-300)] hover:border-[var(--ct-info-400)]/40 hover:bg-[var(--ct-info-500)]/10 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
       >
         <Plus className="w-3.5 h-3.5" />
       </button>
@@ -199,12 +199,12 @@ function EntryCard({
       className={`relative rounded-lg border transition-colors ${
         entry.seen
           ? 'border-[var(--ct-border-1)] bg-[var(--ct-fill-subtle)]'
-          : 'border-cyan-400/20 bg-cyan-400/[0.04] shadow-[inset_2px_0_0_0_var(--neon-glow-color,#22d3ee)]'
+          : 'border-[var(--ct-info-400)]/20 bg-[var(--ct-info-400)]/[0.04] shadow-[inset_2px_0_0_0_var(--neon-glow-color,#22d3ee)]'
       }`}
     >
       <div className="flex items-center gap-1.5 px-2 pt-1.5">
         {!entry.seen && (
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)] shrink-0" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--ct-info-400)] shadow-[0_0_6px_rgba(34,211,238,0.9)] shrink-0" />
         )}
         <span className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-[var(--ct-text-4)]">
           {sources.map((source) => {
@@ -222,7 +222,7 @@ function EntryCard({
           type="button"
           onClick={() => onRemove([entry.id])}
           aria-label={translate('notifications_remove')}
-          className="flex items-center justify-center w-4 h-4 rounded text-[var(--ct-text-5)] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+          className="flex items-center justify-center w-4 h-4 rounded text-[var(--ct-text-5)] hover:text-[var(--ct-danger-400)] hover:bg-[var(--ct-danger-500)]/10 transition-colors cursor-pointer"
         >
           <X className="w-3 h-3" />
         </button>
@@ -252,7 +252,7 @@ function EntryCard({
           type="button"
           disabled={busy}
           onClick={() => void add(entry.items.map(item => item.key))}
-          className="shrink-0 h-6 px-2 rounded-md border border-cyan-400/40 bg-cyan-500/15 text-cyan-300 text-[10px] font-semibold tracking-wide hover:bg-cyan-500/25 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"
+          className="shrink-0 h-6 px-2 rounded-md border border-[var(--ct-info-400)]/40 bg-[var(--ct-info-500)]/15 text-[var(--ct-info-300)] text-[10px] font-semibold tracking-wide hover:bg-[var(--ct-info-500)]/25 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"
         >
           {entry.items.length === 1 ? translate('notifications_add') : translate('notifications_add_all')}
         </button>
@@ -274,10 +274,10 @@ function MessageCard({
   const nodeRef = useSeenWhenVisible(entry.id, entry.seen, onMarkSeen);
   const level = entry.level || 'info';
   const tone = level === 'error'
-    ? { icon: 'text-red-400', border: 'border-red-500/25', bg: 'bg-red-500/[0.05]' }
+    ? { icon: 'text-[var(--ct-danger-400)]', border: 'border-[var(--ct-danger-500)]/25', bg: 'bg-[var(--ct-danger-500)]/[0.05]' }
     : level === 'warning'
-      ? { icon: 'text-amber-400', border: 'border-amber-500/25', bg: 'bg-amber-500/[0.05]' }
-      : { icon: 'text-cyan-400', border: 'border-cyan-500/20', bg: 'bg-cyan-500/[0.04]' };
+      ? { icon: 'text-[var(--ct-warning-400)]', border: 'border-[var(--ct-warning-500)]/25', bg: 'bg-[var(--ct-warning-500)]/[0.05]' }
+      : { icon: 'text-[var(--ct-info-400)]', border: 'border-[var(--ct-info-500)]/20', bg: 'bg-[var(--ct-info-500)]/[0.04]' };
   const Icon = level === 'info' ? Info : AlertTriangle;
   // Stored entries carry catalog parts, so the text is resolved with the
   // language active now instead of the one active when the entry was created.
@@ -308,7 +308,7 @@ function MessageCard({
           type="button"
           onClick={() => onRemove([entry.id])}
           aria-label={translate('notifications_remove')}
-          className="shrink-0 flex items-center justify-center w-4 h-4 rounded text-[var(--ct-text-5)] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+          className="shrink-0 flex items-center justify-center w-4 h-4 rounded text-[var(--ct-text-5)] hover:text-[var(--ct-danger-400)] hover:bg-[var(--ct-danger-500)]/10 transition-colors cursor-pointer"
         >
           <X className="w-3 h-3" />
         </button>
@@ -392,7 +392,7 @@ export default function NotificationCenter({
       >
         <Bell className="w-3.5 h-3.5" />
         {unseen > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[13px] h-[13px] px-1 rounded-full bg-cyan-400 text-[8px] font-bold text-[var(--ct-on-neon)] flex items-center justify-center shadow-[0_0_8px_rgba(34,211,238,0.8)]">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[13px] h-[13px] px-1 rounded-full bg-[var(--ct-info-400)] text-[8px] font-bold text-[var(--ct-on-neon)] flex items-center justify-center shadow-[0_0_8px_rgba(34,211,238,0.8)]">
             {unseen > 9 ? '9+' : unseen}
           </span>
         )}
@@ -412,12 +412,12 @@ export default function NotificationCenter({
             className="absolute right-0 top-full mt-1.5 z-50 w-[352px] max-h-[min(520px,calc(100vh-84px))] rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_15px_rgba(34,211,238,0.08)] flex flex-col overflow-hidden focus:outline-none"
           >
             <div className="shrink-0 flex items-center gap-2 px-2.5 h-8 border-b border-[var(--ct-border-1)]">
-              <Bell className="w-3 h-3 text-cyan-400 shrink-0" />
+              <Bell className="w-3 h-3 text-[var(--ct-info-400)] shrink-0" />
               <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ct-text-strong)]">
                 {translate('notifications_title')}
               </span>
               {unseen > 0 ? (
-                <span className="text-[9px] text-cyan-300/80 font-mono">{translate('notifications_unseen', { count: String(unseen) })}</span>
+                <span className="text-[9px] text-[var(--ct-info-300-muted)] font-mono">{translate('notifications_unseen', { count: String(unseen) })}</span>
               ) : total > 0 ? (
                 <span className="text-[9px] text-[var(--ct-text-5)] font-mono">{translate('notifications_all_seen')}</span>
               ) : null}
@@ -427,7 +427,7 @@ export default function NotificationCenter({
                   disabled={unseen === 0}
                   onClick={() => onMarkSeen(state.entries.filter(entry => !entry.seen).map(entry => entry.id))}
                   aria-label={translate('notifications_mark_all')}
-                  className="flex items-center justify-center w-5 h-5 rounded text-[var(--ct-text-4)] hover:text-cyan-300 hover:bg-[var(--ct-fill-2)] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
+                  className="flex items-center justify-center w-5 h-5 rounded text-[var(--ct-text-4)] hover:text-[var(--ct-info-300)] hover:bg-[var(--ct-fill-2)] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                 </button>
@@ -436,7 +436,7 @@ export default function NotificationCenter({
                   disabled={state.entries.length === 0}
                   onClick={onClear}
                   aria-label={translate('notifications_clear')}
-                  className="flex items-center justify-center w-5 h-5 rounded text-[var(--ct-text-4)] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
+                  className="flex items-center justify-center w-5 h-5 rounded text-[var(--ct-text-4)] hover:text-[var(--ct-danger-400)] hover:bg-[var(--ct-danger-500)]/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -477,7 +477,7 @@ export default function NotificationCenter({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="shrink-0 px-2.5 py-1.5 border-t border-[var(--ct-border-1)] text-left text-[10px] text-[var(--ct-text-4)] hover:text-cyan-300 hover:bg-[var(--ct-fill-1)] transition-colors cursor-pointer"
+                className="shrink-0 px-2.5 py-1.5 border-t border-[var(--ct-border-1)] text-left text-[10px] text-[var(--ct-text-4)] hover:text-[var(--ct-info-300)] hover:bg-[var(--ct-fill-1)] transition-colors cursor-pointer"
               >
                 {translate('notifications_watcher_off')}
               </button>

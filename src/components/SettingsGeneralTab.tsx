@@ -65,7 +65,7 @@ export default function SettingsGeneralTab({
                 key={option.value}
                 onClick={() => handleChangeLanguage(option.value)}
                 aria-pressed={active}
-                className={`px-2.5 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold cursor-pointer ${active ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-[var(--ct-text-3)] hover:border-slate-700'}`}
+                className={`px-2.5 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold cursor-pointer ${active ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-[var(--ct-border-raised)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-control)]'}`}
               >
                 {option.label}
               </button>
@@ -84,10 +84,10 @@ export default function SettingsGeneralTab({
           <button
             onClick={() => setMonitor('follow-cursor')}
             aria-pressed={config.monitorId === 'follow-cursor'}
-            className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === 'follow-cursor' ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900' : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'}`}
+            className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === 'follow-cursor' ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-[var(--ct-bg-elevated)]' : 'border-[var(--ct-border-elevated)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-raised)]'}`}
           >
             <span>{translate('general_monitor_follow')}</span>
-            <span className="text-[10px] font-cyber bg-cyan-500/10 text-cyan-400 px-1 py-0.2 rounded">{translate('general_monitor_follow_tag')}</span>
+            <span className="text-[10px] font-cyber bg-[var(--ct-info-500)]/10 text-[var(--ct-info-400)] px-1 py-0.2 rounded">{translate('general_monitor_follow_tag')}</span>
           </button>
           {monitors.length === 0 ? (
             <span className="text-[var(--ct-text-3)] text-xs italic">{translate('general_monitor_loading')}</span>
@@ -97,10 +97,10 @@ export default function SettingsGeneralTab({
                 key={mon.id}
                 onClick={() => setMonitor(mon.id)}
                 aria-pressed={config.monitorId === mon.id || (mon.isPrimary && !config.monitorId)}
-                className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === mon.id || (mon.isPrimary && !config.monitorId) ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900' : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'}`}
+                className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === mon.id || (mon.isPrimary && !config.monitorId) ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-[var(--ct-bg-elevated)]' : 'border-[var(--ct-border-elevated)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-raised)]'}`}
               >
                 <span>{mon.label}</span>
-                {mon.isPrimary && <span className="text-[10px] font-cyber bg-cyan-500/10 text-cyan-400 px-1 py-0.2 rounded">{translate('general_monitor_primary')}</span>}
+                {mon.isPrimary && <span className="text-[10px] font-cyber bg-[var(--ct-info-500)]/10 text-[var(--ct-info-400)] px-1 py-0.2 rounded">{translate('general_monitor_primary')}</span>}
               </button>
             ))
           )}
@@ -132,7 +132,7 @@ export default function SettingsGeneralTab({
       >
         <button
           onClick={onOpenOnboarding}
-          className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-[var(--ct-text-strong)] rounded-lg transition-colors text-sm font-medium border border-slate-800 shrink-0 cursor-pointer"
+          className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ct-bg-elevated)] hover:bg-[var(--ct-bg-raised)] text-[var(--ct-text-strong)] rounded-lg transition-colors text-sm font-medium border border-[var(--ct-border-raised)] shrink-0 cursor-pointer"
         >
           <Sparkles className="w-4 h-4" />
           {translate('onboarding_replay_btn')}
@@ -155,7 +155,7 @@ export default function SettingsGeneralTab({
           }}
         >
           {!!config.alwaysOnTop && (
-            <p className="text-[10px] text-amber-400/90 font-mono tracking-wide">
+            <p className="text-[10px] text-[var(--ct-warning-400-muted)] font-mono tracking-wide">
               {translate('general_hide_on_blur_pinned_note')}
             </p>
           )}

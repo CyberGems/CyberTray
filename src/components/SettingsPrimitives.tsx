@@ -10,13 +10,13 @@ import Toggle from './Toggle';
 import { useSettingsSearchHidden } from './SettingsSearchContext';
 
 const ICON_TONES = {
-  cyan: { wrap: 'bg-cyan-500/10 border-cyan-500/20', icon: 'text-cyan-400', toggle: 'bg-cyan-500', ring: 'focus-visible:ring-cyan-500/50' },
-  blue: { wrap: 'bg-blue-500/10 border-blue-500/20', icon: 'text-blue-400', toggle: 'bg-blue-500', ring: 'focus-visible:ring-blue-500/50' },
-  amber: { wrap: 'bg-amber-500/10 border-amber-500/20', icon: 'text-amber-400', toggle: 'bg-amber-500', ring: 'focus-visible:ring-amber-500/50' },
-  purple: { wrap: 'bg-purple-500/10 border-purple-500/20', icon: 'text-purple-400', toggle: 'bg-purple-500', ring: 'focus-visible:ring-purple-500/50' },
-  slate: { wrap: 'bg-slate-500/10 border-slate-500/20', icon: 'text-[var(--ct-text-3)]', toggle: 'bg-slate-500', ring: 'focus-visible:ring-slate-500/50' },
-  emerald: { wrap: 'bg-emerald-500/10 border-emerald-500/20', icon: 'text-emerald-400', toggle: 'bg-emerald-500', ring: 'focus-visible:ring-emerald-500/50' },
-  red: { wrap: 'bg-red-500/10 border-red-500/20', icon: 'text-red-400', toggle: 'bg-red-500', ring: 'focus-visible:ring-red-500/50' },
+  cyan: { wrap: 'bg-[var(--ct-info-500)]/10 border-[var(--ct-info-500)]/20', icon: 'text-[var(--ct-info-400)]', toggle: 'bg-[var(--ct-info-solid)]', ring: 'focus-visible:ring-[var(--ct-info-500)]/50' },
+  blue: { wrap: 'bg-[var(--ct-blue-500)]/10 border-[var(--ct-blue-500)]/20', icon: 'text-[var(--ct-blue-400)]', toggle: 'bg-[var(--ct-blue-solid)]', ring: 'focus-visible:ring-[var(--ct-blue-500)]/50' },
+  amber: { wrap: 'bg-[var(--ct-warning-500)]/10 border-[var(--ct-warning-500)]/20', icon: 'text-[var(--ct-warning-400)]', toggle: 'bg-[var(--ct-warning-solid)]', ring: 'focus-visible:ring-[var(--ct-warning-500)]/50' },
+  purple: { wrap: 'bg-[var(--ct-violet-500)]/10 border-[var(--ct-violet-500)]/20', icon: 'text-[var(--ct-violet-400)]', toggle: 'bg-[var(--ct-violet-solid)]', ring: 'focus-visible:ring-[var(--ct-violet-500)]/50' },
+  slate: { wrap: 'bg-[var(--ct-bg-neutral-tint)] border-[var(--ct-border-soft)]', icon: 'text-[var(--ct-text-3)]', toggle: 'bg-[var(--ct-bg-neutral)]', ring: 'focus-visible:ring-[var(--ct-ring-neutral)]' },
+  emerald: { wrap: 'bg-[var(--ct-success-500)]/10 border-[var(--ct-success-500)]/20', icon: 'text-[var(--ct-success-400)]', toggle: 'bg-[var(--ct-success-solid)]', ring: 'focus-visible:ring-[var(--ct-success-500)]/50' },
+  red: { wrap: 'bg-[var(--ct-danger-500)]/10 border-[var(--ct-danger-500)]/20', icon: 'text-[var(--ct-danger-400)]', toggle: 'bg-[var(--ct-danger-solid)]', ring: 'focus-visible:ring-[var(--ct-danger-500)]/50' },
 } as const;
 
 export type IconTone = keyof typeof ICON_TONES;
@@ -44,11 +44,11 @@ export function SectionHead({
   return (
     <div className="flex items-start gap-2.5 mb-3">
       <Icon
-        className={`w-4 h-4 mt-0.5 shrink-0 ${danger ? 'text-red-400' : 'text-[var(--neon-glow-color)]'}`}
+        className={`w-4 h-4 mt-0.5 shrink-0 ${danger ? 'text-[var(--ct-danger-400)]' : 'text-[var(--neon-glow-color)]'}`}
         aria-hidden="true"
       />
       <div className="min-w-0">
-        <h4 className={`text-[13px] font-cyber font-bold uppercase tracking-widest ${danger ? 'text-red-400' : 'text-[var(--ct-text-strong)]'}`}>
+        <h4 className={`text-[13px] font-cyber font-bold uppercase tracking-widest ${danger ? 'text-[var(--ct-danger-400)]' : 'text-[var(--ct-text-strong)]'}`}>
           {title}
         </h4>
         {desc && <p className="text-[11.5px] text-[var(--ct-text-3)] mt-1 leading-relaxed">{desc}</p>}
@@ -125,7 +125,7 @@ export function BackgroundPreset({
       className={`h-20 rounded-xl border relative overflow-hidden transition-all text-left flex flex-col justify-end p-2 cursor-pointer group ${
         selected
           ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] scale-[1.02] shadow-[0_0_10px_var(--neon-glow-color-raw)]'
-          : 'border-slate-950 hover:border-slate-900'
+          : 'border-[var(--ct-border-deep)] hover:border-[var(--ct-border-elevated-hover)]'
       }`}
     >
       <img src={src} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover z-0 group-hover:scale-105 transition-transform duration-300" />

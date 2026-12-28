@@ -61,14 +61,14 @@ function StatUnit({ children }: { children: React.ReactNode }) {
 
 /** Color del medidor según lo lleno que esté: el acento solo cuando importa. */
 function meterTone(percent: number) {
-  if (percent >= 95) return 'bg-red-400';
-  if (percent >= 85) return 'bg-amber-400';
+  if (percent >= 95) return 'bg-[var(--ct-danger-400)]';
+  if (percent >= 85) return 'bg-[var(--ct-warning-400)]';
   return 'bg-[var(--neon-glow-color)]';
 }
 
 function meterTextTone(percent: number) {
-  if (percent >= 95) return 'text-red-300';
-  if (percent >= 85) return 'text-amber-300';
+  if (percent >= 95) return 'text-[var(--ct-danger-300)]';
+  if (percent >= 85) return 'text-[var(--ct-warning-300)]';
   return 'text-[var(--ct-text-strong)]';
 }
 
@@ -132,7 +132,7 @@ export default function TelemetryBar({
   };
 
   return (
-    <footer data-no-dead-zone className="h-12 shrink-0 border-t border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-4 px-3 sm:px-5 bg-slate-950/80 z-10 overflow-x-hidden">
+    <footer data-no-dead-zone className="h-12 shrink-0 border-t border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-4 px-3 sm:px-5 bg-[var(--ct-bg-deep-80)] z-10 overflow-x-hidden">
       <div
         className="flex items-center gap-2 min-w-0 flex-1"
         onDragOver={acceptDrop}
@@ -191,7 +191,7 @@ export default function TelemetryBar({
               aria-label={item.name}
               className="group relative shrink-0 p-1 rounded-lg hover:bg-[var(--ct-fill-2)] transition-colors cursor-pointer"
             >
-              <span className="w-8 h-8 rounded-lg bg-slate-900/80 border border-[var(--ct-border-1)] flex items-center justify-center overflow-hidden">
+              <span className="w-8 h-8 rounded-lg bg-[var(--ct-bg-elevated-80)] border border-[var(--ct-border-1)] flex items-center justify-center overflow-hidden">
                 {item.iconPath ? (
                   <img src={shortcutIconSrc(item.iconPath)} alt="" className="w-5 h-5 object-contain" draggable={false} />
                 ) : (

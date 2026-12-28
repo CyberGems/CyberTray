@@ -66,7 +66,7 @@ export default function UpdateNotice({
       aria-live="polite"
       aria-labelledby="update-notice-heading update-notice-version"
       data-no-dead-zone
-      className="update-notice custom-scrollbar fixed bottom-5 right-5 z-[70] flex max-h-[calc(100%-2.5rem)] w-[510px] max-w-[calc(100%-2.5rem)] flex-col gap-3 overflow-auto rounded-xl border border-[var(--neon-glow-border)] bg-slate-950 px-4 py-3.5 text-[var(--ct-text-strong)] shadow-2xl"
+      className="update-notice custom-scrollbar fixed bottom-5 right-5 z-[70] flex max-h-[calc(100%-2.5rem)] w-[510px] max-w-[calc(100%-2.5rem)] flex-col gap-3 overflow-auto rounded-xl border border-[var(--neon-glow-border)] bg-[var(--ct-bg-deep)] px-4 py-3.5 text-[var(--ct-text-strong)] shadow-2xl"
       onKeyDown={event => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -87,7 +87,7 @@ export default function UpdateNotice({
               <span
                 role="img"
                 aria-label={translate('update_installed_version', { version: installed })}
-                className="rounded border border-slate-700 bg-slate-800/60 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--ct-text-2)] [overflow-wrap:anywhere]"
+                className="rounded border border-[var(--ct-border-control)] bg-[var(--ct-bg-raised-60)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--ct-text-2)] [overflow-wrap:anywhere]"
               >
                 v{installed}
               </span>

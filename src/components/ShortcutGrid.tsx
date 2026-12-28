@@ -328,7 +328,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
       style={{ gridColumn: '1 / -1' }}
     >
       <span className="text-[13px] font-cyber font-bold text-[var(--ct-text-3)] w-6 pl-1 tracking-wider">{letter}</span>
-      <div className="h-px bg-gradient-to-r from-slate-700/40 via-slate-800/10 to-transparent flex-1" />
+      <div className="h-px bg-gradient-to-r from-[var(--ct-gradient-from)] via-[var(--ct-gradient-via)] to-transparent flex-1" />
     </div>
   );
 

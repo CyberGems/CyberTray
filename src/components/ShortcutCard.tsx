@@ -102,7 +102,7 @@ function ShortcutCard({
               className={`absolute -top-1.5 -left-1.5 z-20 w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
                 selected
                   ? 'bg-[var(--neon-glow-color)] border-[var(--neon-glow-color)] text-[var(--ct-on-neon)]'
-                  : 'bg-slate-950/90 border-slate-600 text-transparent'
+                  : 'bg-[var(--ct-bg-deep-90)] border-[var(--ct-border-muted)] text-transparent'
               }`}
             >
               <Check className="w-2.5 h-2.5" strokeWidth={3} />
@@ -169,7 +169,7 @@ function ShortcutCard({
               aria-label={translate('edit_launch_config')}
               onMouseEnter={(e) => showTooltip(e, translate('edit_launch_config'))}
               onMouseLeave={hideTooltip}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-[var(--ct-text-3)] hover:text-[var(--ct-text)] flex items-center justify-center transition-all duration-200 cursor-pointer h-5 w-5 p-0"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-[var(--ct-border-control)] hover:border-[var(--neon-glow-color)] bg-[var(--ct-bg-deep)] hover:bg-[var(--ct-bg-elevated)] text-[var(--ct-text-3)] hover:text-[var(--ct-text)] flex items-center justify-center transition-all duration-200 cursor-pointer h-5 w-5 p-0"
             >
               <Edit className="w-2.5 h-2.5" />
             </button>
@@ -215,7 +215,7 @@ function ShortcutCard({
             className={`absolute top-1 left-1 z-20 w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
               selected
                 ? 'bg-[var(--neon-glow-color)] border-[var(--neon-glow-color)] text-[var(--ct-on-neon)]'
-                : 'bg-slate-950/90 border-slate-600 text-transparent'
+                : 'bg-[var(--ct-bg-deep-90)] border-[var(--ct-border-muted)] text-transparent'
             }`}
           >
             <Check className="w-2.5 h-2.5" strokeWidth={3} />
@@ -233,7 +233,7 @@ function ShortcutCard({
 
           {item.isFavorite && isSmallGrid && (
             <span
-              className="absolute -top-0.5 -right-0.5 text-[9px] text-amber-400 bg-slate-950/90 border border-amber-500/30 rounded-full w-3.5 h-3.5 flex items-center justify-center shadow-[0_0_4px_rgba(251,191,36,0.5)] z-10 font-sans"
+              className="absolute -top-0.5 -right-0.5 text-[9px] text-[var(--ct-warning-400)] bg-[var(--ct-bg-deep-90)] border border-[var(--ct-warning-500)]/30 rounded-full w-3.5 h-3.5 flex items-center justify-center shadow-[0_0_4px_rgba(251,191,36,0.5)] z-10 font-sans"
               onMouseEnter={(e) => showTooltip(e, translate('favorite_badge'))}
               onMouseLeave={hideTooltip}
             >
@@ -295,7 +295,7 @@ function ShortcutCard({
 
         {item.isFavorite && !isSmallGrid && (
           <span
-            className="absolute right-2 top-2 text-[10px] text-amber-400 drop-shadow-[0_0_4px_rgba(251,191,36,0.6)] z-10"
+            className="absolute right-2 top-2 text-[10px] text-[var(--ct-warning-400)] drop-shadow-[0_0_4px_rgba(251,191,36,0.6)] z-10"
             onMouseEnter={(e) => showTooltip(e, translate('favorite_badge'))}
             onMouseLeave={hideTooltip}
           >
@@ -311,7 +311,7 @@ function ShortcutCard({
             aria-label={translate('edit_launch_config')}
             onMouseEnter={(e) => showTooltip(e, translate('edit_launch_config'))}
             onMouseLeave={hideTooltip}
-            className="absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-slate-700 hover:border-[var(--neon-glow-color)] bg-slate-950 hover:bg-slate-900 text-[var(--ct-text-3)] hover:text-[var(--ct-text)] flex items-center justify-center transition-all duration-200 cursor-pointer"
+            className="absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 rounded border border-[var(--ct-border-control)] hover:border-[var(--neon-glow-color)] bg-[var(--ct-bg-deep)] hover:bg-[var(--ct-bg-elevated)] text-[var(--ct-text-3)] hover:text-[var(--ct-text)] flex items-center justify-center transition-all duration-200 cursor-pointer"
             style={{
               width: isSmallGrid ? '18px' : '24px',
               height: isSmallGrid ? '18px' : '24px',

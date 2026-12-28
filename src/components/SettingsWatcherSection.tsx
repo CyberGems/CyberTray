@@ -45,7 +45,7 @@ export default function SettingsWatcherSection({
                         onClick={() => handleUpdateConfigSetting('watcherEnabled', !config.watcherEnabled)}
                       />
                       {!!config.watcherEnabled && !subHidden && (
-                        <div className="ml-3 pl-3 border-l border-slate-800 space-y-2">
+                        <div className="ml-3 pl-3 border-l border-[var(--ct-border-raised)] space-y-2">
                           <ToggleCard
                             icon={Monitor}
                             tone="slate"
@@ -75,7 +75,7 @@ export default function SettingsWatcherSection({
                           />
                           {!promptHidden && (
                             <>
-                              <div data-settings-search-unit="general.watcherPrompt" className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900/40">
+                              <div data-settings-search-unit="general.watcherPrompt" className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-[var(--ct-border-raised)] bg-[var(--ct-bg-elevated-40)]">
                                 <Timer className="w-4 h-4 text-[var(--ct-text-3)] shrink-0" aria-hidden="true" />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm text-[var(--ct-text-strong)]">{translate('watcher_prompt_seconds')}</p>
@@ -88,7 +88,7 @@ export default function SettingsWatcherSection({
                                   step={1}
                                   value={config.watcherPromptSeconds ?? DEFAULT_WATCHER_PROMPT_SECONDS}
                                   onChange={(e) => handleUpdateConfigSetting('watcherPromptSeconds', parseInt(e.target.value, 10))}
-                                  className="w-24 accent-[var(--neon-glow-color)] h-1 bg-slate-800 rounded-full cursor-pointer shrink-0"
+                                  className="w-24 accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-bg-raised)] rounded-full cursor-pointer shrink-0"
                                   aria-label={translate('watcher_prompt_seconds')}
                                 />
                                 <span className="w-8 text-right text-xs font-mono text-[var(--neon-glow-color)] shrink-0">

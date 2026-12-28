@@ -44,7 +44,7 @@ export default function SettingsSoundSection({
                               aria-label={translate('settings_sound_launch_path')}
                               readOnly
                               value={config.soundPath ? config.soundPath : translate('settings_sound_default_label')}
-                              className="flex-1 min-w-[180px] bg-slate-950 border border-slate-900 text-[var(--ct-text-strong)] font-mono text-[10px] rounded-lg px-3 py-1.5 focus:outline-none truncate"
+                              className="flex-1 min-w-[180px] bg-[var(--ct-bg-deep)] border border-[var(--ct-border-elevated)] text-[var(--ct-text-strong)] font-mono text-[10px] rounded-lg px-3 py-1.5 focus:outline-none truncate"
                             />
                             <button
                               type="button"
@@ -76,7 +76,7 @@ export default function SettingsSoundSection({
                                   handleUpdateConfigSetting('soundPath', '');
                                   playFolderSound();
                                 }}
-                                className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-red-950/20 hover:bg-red-950/40 border border-red-900/50 hover:border-red-800/80 text-red-400 hover:text-red-300 rounded-lg text-[10px] font-bold transition-all cursor-pointer font-cyber"
+                                className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-[var(--ct-danger-deep)] hover:bg-[var(--ct-danger-deep-hover)] border border-[var(--ct-danger-border-900)] hover:border-[var(--ct-danger-border-800)] text-[var(--ct-danger-400)] hover:text-[var(--ct-danger-300)] rounded-lg text-[10px] font-bold transition-all cursor-pointer font-cyber"
                               >
                                 {translate('settings_sound_launch_reset')}
                               </button>
