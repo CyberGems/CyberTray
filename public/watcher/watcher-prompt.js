@@ -164,7 +164,7 @@ function renderFolder() {
   const current = options.find(option => option.id === selectedFolderId) || options[0];
   selectedFolderId = current ? current.id : '';
   el.folderValue.textContent = current ? current.name : '';
-  el.folderDot.style.background = (current && current.color) || 'var(--text-dim)';
+  el.folderDot.style.background = (current && current.color) || 'var(--ct-text-4)';
 
   el.menu.replaceChildren();
   for (const option of options) {
