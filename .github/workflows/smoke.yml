@@ -59,6 +59,14 @@ jobs:
       # binary, so Playwright's bundled Chromium is not used.
       - name: Run the desktop end-to-end test
         run: npm run test:e2e:desktop
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-e2e-failure
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
   keyboard-e2e:
     runs-on: windows-latest
@@ -76,3 +84,11 @@ jobs:
         run: npm run build
       - name: Run the keyboard end-to-end test
         run: npm run test:keyboard
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-e2e-failure
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

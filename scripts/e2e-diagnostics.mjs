@@ -5,10 +5,14 @@
  * empty. Keep a bounded ring buffer of renderer/main logs and dump a small
  * page snapshot when the shelf does not appear.
  */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const MAX_EVENTS = 80;
 const MAX_LINE_LENGTH = 500;
 const attached = new WeakMap();
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function pushLines(events, source, raw) {
   for (const line of String(raw ?? "").split(/\r?\n/)) {
@@ -79,4 +83,55 @@ export async function formatLaunchDiagnostics(page, error) {
     for (const event of events) lines.push(`    ${event}`);
   }
   return lines.join("\n");
+}
+
+/** Writes the diagnostics report and a screenshot to test-results/ on failure. */
+export async function writeFailureArtifacts(page, label, error, options = {}) {
+  const directory = options.directory || path.join(ROOT, "test-results");
+  fs.mkdirSync(directory, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const baseName = `${label}-${stamp}`;
+  const reportPath = path.join(directory, `${baseName}.txt`);
+  const report = await formatLaunchDiagnostics(page, error);
+  fs.writeFileSync(reportPath, report, "utf8");
+
+  let screenshotPath = null;
+  if (page && !(page.isClosed?.() ?? false)) {
+    try {
+      screenshotPath = path.join(directory, `${baseName}.png`);
+      await page.screenshot({ path: screenshotPath });
+    } catch {
+      screenshotPath = null;
+    }
+  }
+  return { reportPath, screenshotPath };
+}
+
+/**
+ * Waits for the shelf renderer, skipping the prewarmed tray-menu window that
+ * can be the first page Playwright discovers after launch.
+ */
+export async function waitForMainWindow(app, options = {}) {
+  const timeoutMs = options.timeoutMs ?? 45000;
+  const pollMs = options.pollMs ?? 100;
+  const isMainWindow = (page) => {
+    const url = page.url();
+    if (!url) return false;
+    if (url.includes('/tray/') || url.includes('watcher-prompt') || url.includes('tray-pin-tip')) {
+      return false;
+    }
+    return url.includes('/dist/index.html')
+      || url.startsWith('http://localhost')
+      || url.startsWith('http://127.0.0.1');
+  };
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const page = app.windows().find(isMainWindow);
+    if (page) return page;
+    if (Date.now() >= deadline) {
+      const open = app.windows().map((win) => win.url()).join(', ') || 'none';
+      throw new Error(`The CyberTray shelf window did not open within ${timeoutMs}ms (open pages: ${open})`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
 }

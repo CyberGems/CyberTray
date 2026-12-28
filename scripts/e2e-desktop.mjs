@@ -13,7 +13,7 @@
 // Usage: node scripts/e2e-desktop.mjs [--keep-profile]
 // Requires a built app: npm run build (vite builds the renderer and electron/main.ts).
 import { _electron as electron } from "@playwright/test";
-import { attachLaunchDiagnostics, formatLaunchDiagnostics } from "./e2e-diagnostics.mjs";
+import { attachLaunchDiagnostics, formatLaunchDiagnostics, waitForMainWindow, writeFailureArtifacts } from "./e2e-diagnostics.mjs";
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -24,6 +24,19 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const PROFILE_PREFIX = "cybertray-desktop-e2e-";
 const CONFIG_FILE = "cyber-tray-config.json";
 const keepProfile = process.argv.includes("--keep-profile");
+let activePage = null;
+let failureArtifactsWritten = false;
+
+async function reportFailure(error) {
+  if (failureArtifactsWritten) return;
+  try {
+    const artifact = await writeFailureArtifacts(activePage, 'desktop-failure', error);
+    failureArtifactsWritten = true;
+    console.error(`[e2e] failure artifacts: ${artifact.reportPath}${artifact.screenshotPath ? `, ${artifact.screenshotPath}` : ''}`);
+  } catch (artifactError) {
+    console.error('[e2e] could not write failure artifacts:', artifactError?.message || artifactError);
+  }
+}
 
 // A run without these tags is a broken checkout, not a test result.
 function assert(condition, message) {
@@ -96,8 +109,10 @@ async function launchApp(profile) {
     CYBERTRAY_SHOTS_HOOK: "1",
   };
   delete env.ELECTRON_RUN_AS_NODE;
+  activePage = null;
   const app = await electron.launch({ args: [ROOT], env });
-  const page = await app.firstWindow();
+  const page = await waitForMainWindow(app);
+  activePage = page;
   attachLaunchDiagnostics(app, page);
   try {
     await page.waitForLoadState("domcontentloaded", { timeout: 45000 });
@@ -215,6 +230,30 @@ async function closeMoreHelp(page) {
   }
 }
 
+async function readMenuMetrics(menu) {
+  return menu.evaluate((el) => ({
+    height: el.getBoundingClientRect().height,
+    transform: getComputedStyle(el).transform,
+    rows: el.querySelectorAll(':scope > button').length,
+    directChildren: el.children.length,
+  }));
+}
+
+/** Waits until the menu animation settles before comparing its geometry. */
+async function waitForStableMenu(menu) {
+  let previous = await readMenuMetrics(menu);
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    await delay(50);
+    const current = await readMenuMetrics(menu);
+    if (Math.abs(current.height - previous.height) <= 0.01
+      && current.transform === previous.transform) {
+      return current;
+    }
+    previous = current;
+  }
+  return previous;
+}
+
 async function openMoreHelp(page) {
   const moreButton = page.locator('header button[aria-haspopup="true"]');
   if ((await moreButton.getAttribute('aria-expanded')) === 'true') {
@@ -224,17 +263,13 @@ async function openMoreHelp(page) {
   await moreButton.click();
   const menu = page.locator('header [role="menu"]');
   await menu.waitFor({ state: 'visible', timeout: 5000 });
-  await delay(180);
-  const menuBefore = await menu.evaluate((el) => ({
-    height: el.getBoundingClientRect().height,
-    rows: el.querySelectorAll(':scope > button').length,
-    directChildren: el.children.length,
-  }));
+  const menuBefore = await waitForStableMenu(menu);
   await menu.locator('button[aria-haspopup="menu"]').click();
   const flyout = page.locator('.cybertray-help-flyout');
   await flyout.waitFor({ state: 'visible', timeout: 5000 });
   await delay(260);
-  return { menu, flyout, menuBefore };
+  const menuAfter = await waitForStableMenu(menu);
+  return { menu, flyout, menuBefore, menuAfter };
 }
 
 async function checkMoreHelpMatrix(page) {
@@ -251,7 +286,7 @@ async function checkMoreHelpMatrix(page) {
         labels.copyDiagnostics, labels.star, labels.website, labels.pinTray,
         labels.checkUpdates, labels.about,
       ];
-      const { menu, menuBefore } = await openMoreHelp(page);
+      const { menu, menuBefore, menuAfter } = await openMoreHelp(page);
       try {
         const data = await page.evaluate(() => {
           const flyout = document.querySelector('.cybertray-help-flyout');
@@ -285,11 +320,6 @@ async function checkMoreHelpMatrix(page) {
             labels: rows.map((row) => (row.querySelector('span')?.textContent || '').trim()),
             clipped,
             gem: Boolean(flyout.querySelector('[data-help-action="website"] svg.lucide-gem')),
-            menuAfter: {
-              height: dropdown.getBoundingClientRect().height,
-              rows: dropdown.querySelectorAll(':scope > button').length,
-              directChildren: dropdown.children.length,
-            },
             gap,
             overlaps,
             insideViewport: rect.left >= -0.5 && rect.top >= -0.5
@@ -309,8 +339,8 @@ async function checkMoreHelpMatrix(page) {
         assert(JSON.stringify(data.labels) === JSON.stringify(expectedLabels), `More Help labels mismatch for ${lang}: ${JSON.stringify(data.labels)}`);
         assert(data.clipped.length === 0, `More Help rows clip for ${lang}/${surface}: ${JSON.stringify(data.clipped)}`);
         assert(data.gem, `More Help website row lacks the gem icon for ${lang}/${surface}`);
-        assert(Math.abs(data.menuAfter.height - menuBefore.height) <= 0.5, `More Help changed the More menu height for ${lang}/${surface}: ${menuBefore.height} -> ${data.menuAfter.height}`);
-        assert(data.menuAfter.rows === menuBefore.rows && data.menuAfter.directChildren === menuBefore.directChildren, `More Help changed the More menu rows for ${lang}/${surface}`);
+        assert(Math.abs(menuAfter.height - menuBefore.height) <= 0.5, `More Help changed the More menu height for ${lang}/${surface}: ${menuBefore.height} -> ${menuAfter.height}`);
+        assert(menuAfter.rows === menuBefore.rows && menuAfter.directChildren === menuBefore.directChildren, `More Help changed the More menu rows for ${lang}/${surface}`);
         assert(Math.abs(data.gap - 6) <= 1, `More Help gap is ${data.gap}px for ${lang}/${surface}`);
         assert(!data.overlaps, `More Help overlaps the More menu for ${lang}/${surface}`);
         assert(data.insideViewport, `More Help leaves the window for ${lang}/${surface}`);
@@ -603,6 +633,9 @@ async function main() {
     console.log(
       "E2E PASS: isolated profile, real form input, config file row, tile restored after restart, Help tray + More matrix in six languages and three surfaces",
     );
+  } catch (error) {
+    await reportFailure(error);
+    throw error;
   } finally {
     if (app) await app.close().catch(() => {});
     await removeProfile(profile);
@@ -611,8 +644,9 @@ async function main() {
 
 const keepAlive = setInterval(() => {}, 1000);
 main()
-  .catch((error) => {
+  .catch(async (error) => {
     console.error("E2E FAIL:", error?.stack || error?.message || error);
+    await reportFailure(error);
     process.exitCode = 1;
   })
   .finally(() => clearInterval(keepAlive));
