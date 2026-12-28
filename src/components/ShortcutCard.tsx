@@ -4,12 +4,13 @@
  * presentation: ShortcutGrid owns the rows, the virtualizer and the focus
  * and selection state, and passes everything the card renders.
  */
-import { Check, Clock, Edit } from 'lucide-react';
+import { Check, Edit } from 'lucide-react';
 import { densityFromIconSize } from '../lib/appUtils';
 import { shortcutIconSrc } from '../lib/iconSrc';
 import MarqueeText from './MarqueeText';
 import ShortcutGlyph from './ShortcutGlyph';
-import { translate, translatePlural } from '../locales';
+import ShortcutBadges from './ShortcutBadges';
+import { translate } from '../locales';
 import { isStoreAppId } from '../lib/shortcutKind';
 import type { CyberTrayConfig } from '../lib/configDefaults';
 import type { CyberFolder, LibraryShortcut } from '../lib/appUtils';
@@ -150,28 +151,12 @@ export default function ShortcutCard({
                 </span>
               );
             })()}
-            {item.isFavorite && (
-              <span
-                className="text-[10px] text-amber-400 drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                onMouseEnter={(e) => showTooltip(e, translate('favorite_badge'))}
-                onMouseLeave={hideTooltip}
-              >★</span>
-            )}
-            {item.isAdmin && (
-              <span
-                className="text-[9px] font-ui font-bold bg-amber-500/10 border border-amber-500/30 text-amber-500 px-1 py-0.2 rounded"
-                onMouseEnter={(e) => showTooltip(e, translate('shortcut_run_admin'))}
-                onMouseLeave={hideTooltip}
-              >
-                {translate('shortcut_admin_tag')}
-              </span>
-            )}
-            {(item.delay ?? 0) > 0 && (
-              <span className="text-[9px] font-mono text-cyan-400 bg-cyan-950/20 px-1 py-0.2 rounded flex items-center gap-0.5">
-                <Clock className="w-2.5 h-2.5" />
-                {(item.delay ?? 0)}s
-              </span>
-            )}
+            <ShortcutBadges
+              item={item}
+              variant="list"
+              showTooltip={showTooltip}
+              hideTooltip={hideTooltip}
+            />
 
             {!selectionMode && <span className="h-5 w-5 shrink-0" aria-hidden="true" />}
           </div>
@@ -295,26 +280,14 @@ export default function ShortcutCard({
                   </span>
                 );
               })()}
-              {item.isAdmin && !isSmallGrid && (
-                <span
-                  className="text-[9px] font-ui font-bold bg-amber-500/10 border border-amber-500/30 text-amber-500 px-1 py-0.2 rounded"
-                  onMouseEnter={(e) => showTooltip(e, translate('shortcut_run_admin'))}
-                  onMouseLeave={hideTooltip}
-                >
-                  {translate('shortcut_admin_tag')}
-                </span>
-              )}
-              {(item.delay ?? 0) > 0 && !isSmallGrid && (
-                <span className="text-[9px] font-mono text-cyan-400 bg-cyan-950/20 px-1 py-0.2 rounded flex items-center gap-0.5">
-                  <Clock className="w-2.5 h-2.5" />
-                  {item.delay}s
-                </span>
-              )}
-              {(item.usageCount ?? 0) > 0 && !isSmallGrid && (
-                <span className="text-[9px] font-ui tracking-wide text-slate-500/75 whitespace-nowrap">
-                  {translatePlural('launch_count', item.usageCount ?? 0)}
-                </span>
-              )}
+              <ShortcutBadges
+                item={item}
+                variant="grid"
+                compact={isSmallGrid}
+                showUsage={!isSmallGrid}
+                showTooltip={showTooltip}
+                hideTooltip={hideTooltip}
+              />
             </div>
           )}
         </div>
