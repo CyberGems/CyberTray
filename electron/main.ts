@@ -6,7 +6,8 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import { initUpdater } from './updater';
-import { createDefaultConfig, sanitizeConfig, type CyberTrayConfig } from '../src/lib/configDefaults';
+import { createDefaultConfig, normalizeSurfaceTheme, sanitizeConfig, type CyberTrayConfig } from '../src/lib/configDefaults';
+import { accentTintColor, brandPaletteForSurface, normalizeAccentTint } from '../src/lib/accentTints';
 import { createImportPipeline, normalizeImportSources } from './importPipeline';
 import { createShortcutRegistry } from './shortcutRegistry';
 import {
@@ -292,6 +293,12 @@ if (process.env.CYBERTRAY_SHOTS_HOOK === '1') {
       hideTrayPinTip: () => void;
       showWatcherPrompt: () => void;
       hideWatcherPrompt: () => void;
+      expectedAuxiliaryTheme: () => {
+        surfaceTheme: string;
+        theme: string;
+        accent: string;
+        brandPalette: ReturnType<typeof brandPaletteForSurface>;
+      };
     };
   }).__cybertrayShots = {
     showTrayMenu: () => { trayMenuWindow.showCustomTrayMenu(undefined); },
@@ -326,6 +333,16 @@ if (process.env.CYBERTRAY_SHOTS_HOOK === '1') {
       ]);
     },
     hideWatcherPrompt: () => { hideWatcherPrompt(); },
+    expectedAuxiliaryTheme: () => {
+      const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
+      const theme = normalizeAccentTint(config.theme);
+      return {
+        surfaceTheme,
+        theme,
+        accent: accentTintColor(theme, surfaceTheme),
+        brandPalette: brandPaletteForSurface(theme, surfaceTheme),
+      };
+    },
   };
 }
 

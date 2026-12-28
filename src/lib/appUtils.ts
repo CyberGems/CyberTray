@@ -52,6 +52,12 @@ export interface LibraryShortcut {
   [key: string]: unknown;
 }
 
+/** Preset colors offered when creating a folder; stored verbatim as user data. */
+export const FOLDER_COLOR_PRESETS = ['#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#10b981', '#ec4899'] as const;
+export const DEFAULT_FOLDER_COLOR = FOLDER_COLOR_PRESETS[0];
+/** Fallback color for folders created by import sources. */
+export const DEFAULT_IMPORT_FOLDER_COLOR = '#60a5fa';
+
 export const INITIAL_CATEGORIES = [
   { id: 'all', name: 'All', color: '#a1a1a1', parentId: null, order: -1 },
   { id: 'ai', name: 'Tools', color: '#34d399', parentId: null, order: 0 },
@@ -125,7 +131,7 @@ export const normalizeCategoriesList = (list: any[] = []): CyberFolder[] => {
     ...restCategories.map((category: any, index: number) => ({
       id: category.id,
       name: category.name.trim(),
-      color: category.color || '#60a5fa',
+      color: category.color || DEFAULT_IMPORT_FOLDER_COLOR,
       parentId: normalizeParentId(category.parentId, category.id, ids),
       order: Number.isFinite(category.order) ? category.order : index,
     })),

@@ -296,7 +296,7 @@ export default function AboutModal({
                   className="group flex items-center justify-center w-[30px] h-[30px] rounded-md hover:bg-[var(--ct-fill-2)] transition-colors cursor-pointer"
                   aria-label={t('about_donate_tooltip')}
                 >
-                  <Heart className="w-4 h-4 fill-[#F43F5E] text-[#F43F5E] transition-transform group-hover:scale-110" />
+                  <Heart className="w-4 h-4 fill-[var(--ct-rose-400)] text-[var(--ct-rose-400)] transition-transform group-hover:scale-110" />
                 </button>
               </div>
             </div>

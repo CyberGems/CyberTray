@@ -1,5 +1,5 @@
 import type { CyberFolder } from './appUtils';
-import { UNCATEGORIZED_ID } from './appUtils';
+import { DEFAULT_IMPORT_FOLDER_COLOR, UNCATEGORIZED_ID } from './appUtils';
 
 export type ImportSourceKind = 'desktop' | 'start-menu' | 'folder' | 'store';
 
@@ -237,7 +237,7 @@ function ensureImportedCategory(
     }
     const id = stableFolderId(item.sourceId, parentId || 'root', name);
     const order = next.filter(folder => folder.parentId === parentId).length;
-    next = [...next, { id, name, color: '#60a5fa', parentId, order }];
+    next = [...next, { id, name, color: DEFAULT_IMPORT_FOLDER_COLOR, parentId, order }];
     parentId = id;
   }
   return next;

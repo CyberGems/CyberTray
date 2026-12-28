@@ -289,10 +289,10 @@ export default function SettingsAppearanceTab({
                         <SectionHead icon={Palette} title={translate('app_bg_gradients')} desc={translate('app_bg_gradients_desc')} />
                         <div className="grid grid-cols-2 gap-3">
                           {[
-                            { id: 'preset-1', name: translate('app_bg_gradient_cyan'), css: 'bg-gradient-to-br from-[#061826] via-[#070b13] to-[#042f40] border-[var(--ct-info-border-800)]', lightCss: 'bg-gradient-to-br from-[#d9ecf7] via-[#eef1f6] to-[#c4e2f2] border-[var(--ct-info-border-700)]' },
-                            { id: 'preset-2', name: translate('app_bg_gradient_purple'), css: 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b] border-[var(--ct-violet-border-800)]', lightCss: 'bg-gradient-to-br from-[#eaddfa] via-[#eef1f6] to-[#d8c6f5] border-[var(--ct-violet-border-700)]' },
-                            { id: 'preset-3', name: translate('app_bg_gradient_amber'), css: 'bg-gradient-to-br from-[#1c0d02] via-[#070b13] to-[#3a1a03] border-[var(--ct-warning-border-800)]', lightCss: 'bg-gradient-to-br from-[#f9ecca] via-[#eef1f6] to-[#f3dfae] border-[var(--ct-warning-border-700)]' },
-                            { id: 'preset-4', name: translate('app_bg_gradient_crimson'), css: 'bg-gradient-to-br from-[#1c0202] via-[#070b13] to-[#3d0303] border-[var(--ct-danger-border-950)]', lightCss: 'bg-gradient-to-br from-[#f9e2dc] via-[#eef1f6] to-[#f3cec6] border-[var(--ct-danger-border-700)]' }
+                            { id: 'preset-1', name: translate('app_bg_gradient_cyan'), css: 'preset-gradient-1 border-[var(--ct-info-border-800)]', lightCss: 'preset-gradient-1 border-[var(--ct-info-border-700)]' },
+                            { id: 'preset-2', name: translate('app_bg_gradient_purple'), css: 'preset-gradient-2 border-[var(--ct-violet-border-800)]', lightCss: 'preset-gradient-2 border-[var(--ct-violet-border-700)]' },
+                            { id: 'preset-3', name: translate('app_bg_gradient_amber'), css: 'preset-gradient-3 border-[var(--ct-warning-border-800)]', lightCss: 'preset-gradient-3 border-[var(--ct-warning-border-700)]' },
+                            { id: 'preset-4', name: translate('app_bg_gradient_crimson'), css: 'preset-gradient-4 border-[var(--ct-danger-border-950)]', lightCss: 'preset-gradient-4 border-[var(--ct-danger-border-700)]' }
                           ].map((gradient) => (
                             <button
                               key={gradient.id}

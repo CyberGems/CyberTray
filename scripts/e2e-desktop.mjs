@@ -167,20 +167,11 @@ const SHORTCUT_NAME = `E2E ${crypto.randomUUID().slice(0, 8)}`;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const AUX_SURFACES = ['default', 'gray', 'light'];
+const AUX_TINTS = ['cyan', 'blue', 'violet', 'pink', 'rose', 'red', 'coral', 'amber', 'green', 'silver'];
 const AUX_PANELS = {
   default: '#0f172a',
   gray: '#18181b',
   light: '#eef1f6',
-};
-const AUX_CYAN_ACCENTS = {
-  default: '#22d3ee',
-  gray: '#22d3ee',
-  light: '#0e7490',
-};
-const AUX_CYAN_BRANDS = {
-  default: { base: '#11161f', mid: '#249bb3', bright: '#5fd4e8', tab: '#7bc6d4', line: '#e6e8ec' },
-  gray: { base: '#1c1c20', mid: '#249bb3', bright: '#5fd4e8', tab: '#7bc6d4', line: '#e2e2e6' },
-  light: { base: '#1a2430', mid: '#1f8499', bright: '#1993ad', tab: '#5cb3c4', line: '#f0f3f7' },
 };
 
 function parseCssColor(value) {
@@ -356,7 +347,29 @@ async function hideAuxiliaryWindow(app, hookName, urlPart) {
   );
 }
 
-async function checkTraySurfaceRender(trayPage, surface) {
+async function applyAuxiliaryConfig(page, surface, theme) {
+  await page.evaluate(async ({ surfaceTheme, themeId }) => {
+    await window.electronAPI.saveConfig({ language: 'en', surfaceTheme, theme: themeId }, { broadcastReload: true });
+  }, { surfaceTheme: surface, themeId: theme });
+  await waitFor(async () => page.evaluate(({ expectedSurface }) => {
+    const root = document.querySelector('[data-surface]');
+    return root?.getAttribute('data-surface') === expectedSurface;
+  }, { expectedSurface: surface }), `auxiliary config ${surface}/${theme}`);
+  await delay(150);
+}
+
+async function readExpectedAuxiliaryTheme(app) {
+  const expected = await app.evaluate(() => globalThis.__cybertrayShots?.expectedAuxiliaryTheme?.());
+  assert(expected, 'Auxiliary theme expectation hook is unavailable');
+  assert(
+    expected.surfaceTheme && expected.theme && expected.accent && expected.brandPalette,
+    'Auxiliary theme expectation payload is incomplete',
+  );
+  return expected;
+}
+
+async function checkTraySurfaceRender(trayPage, expected) {
+  const context = `tray menu ${expected.surfaceTheme}/${expected.theme}`;
   const styles = await readAuxiliaryStyles(trayPage, {
     card: '#card',
     statusText: '.status-text',
@@ -367,47 +380,58 @@ async function checkTraySurfaceRender(trayPage, surface) {
     dangerIcon: '.item-danger .item-ico',
     sectionLabel: '.section-label',
     brandBasePath: '.head-logo path:nth-of-type(1)',
+    brandTabPath: '.head-logo path:nth-of-type(2)',
+    brandBrightPath: '.head-logo path:nth-of-type(3)',
+    brandMidPath: '.head-logo rect:nth-of-type(1)',
   }, { tooltip: ['#head', '::after'] });
-  const elements = requireElements(styles, `Tray menu ${surface}`, [
+  const elements = requireElements(styles, context, [
     'card', 'statusText', 'headVer', 'itemLabel', 'itemIcon',
-    'dangerLabel', 'dangerIcon', 'sectionLabel', 'brandBasePath', 'tooltip',
+    'dangerLabel', 'dangerIcon', 'sectionLabel', 'brandBasePath',
+    'brandTabPath', 'brandBrightPath', 'brandMidPath', 'tooltip',
   ]);
-  assert(styles.surface === surface, `Tray menu surface is ${styles.surface}, expected ${surface}`);
-  assert(styles.theme === 'cyan', `Tray menu theme is ${styles.theme}, expected cyan`);
-  assertCssColor(`tray menu ${surface} panel token`, styles.tokens['--ct-bg-panel'], AUX_PANELS[surface]);
-  assertCssColor(`tray menu ${surface} accent token`, styles.tokens['--ct-accent'], AUX_CYAN_ACCENTS[surface]);
+  assert(styles.surface === expected.surfaceTheme, `${context}: surface is ${styles.surface}`);
+  assert(styles.theme === expected.theme, `${context}: theme is ${styles.theme}`);
+  assertCssColor(`${context} panel token`, styles.tokens['--ct-bg-panel'], AUX_PANELS[expected.surfaceTheme]);
+  assertCssColor(`${context} accent token`, styles.tokens['--ct-accent'], expected.accent);
+  for (const [key, value] of Object.entries(expected.brandPalette)) {
+    assertCssColor(`${context} --brand-${key}`, styles.tokens[`--brand-${key}`], value);
+  }
+  assertCssColor(`${context} brand base svg`, elements.brandBasePath.fill, expected.brandPalette.base);
+  assertCssColor(`${context} brand tab svg`, elements.brandTabPath.fill, expected.brandPalette.tab);
+  assertCssColor(`${context} brand bright svg`, elements.brandBrightPath.fill, expected.brandPalette.bright);
+  assertCssColor(`${context} brand mid svg`, elements.brandMidPath.fill, expected.brandPalette.mid);
   assert(
     (elements.card.backgroundImage || '').includes('gradient'),
-    `Tray menu ${surface} card has no gradient background`,
+    `${context}: card has no gradient background`,
   );
-  const panel = AUX_PANELS[surface];
-  assertCssContrast(`tray menu ${surface} status`, elements.statusText.color, panel);
-  assertCssContrast(`tray menu ${surface} version`, elements.headVer.color, panel);
-  assertCssContrast(`tray menu ${surface} item label`, elements.itemLabel.color, panel);
-  assertCssContrast(`tray menu ${surface} item icon`, elements.itemIcon.color, panel);
-  assertCssContrast(`tray menu ${surface} danger label`, elements.dangerLabel.color, panel);
-  assertCssContrast(`tray menu ${surface} danger icon`, elements.dangerIcon.color, panel);
-  assertCssContrast(`tray menu ${surface} section label`, elements.sectionLabel.color, panel);
+  const panel = AUX_PANELS[expected.surfaceTheme];
+  assertCssContrast(`${context} status`, elements.statusText.color, panel);
+  assertCssContrast(`${context} version`, elements.headVer.color, panel);
+  assertCssContrast(`${context} item label`, elements.itemLabel.color, panel);
+  assertCssContrast(`${context} item icon`, elements.itemIcon.color, panel);
+  assertCssContrast(`${context} danger label`, elements.dangerLabel.color, panel);
+  assertCssContrast(`${context} danger icon`, elements.dangerIcon.color, panel);
+  assertCssContrast(`${context} section label`, elements.sectionLabel.color, panel);
   assertCssContrast(
-    `tray menu ${surface} tooltip`,
+    `${context} tooltip`,
     elements.tooltip.color,
     elements.tooltip.backgroundColor,
     { base: panel },
   );
-  assertCssColor(
-    `tray menu ${surface} brand base svg`,
-    elements.brandBasePath.fill,
-    AUX_CYAN_BRANDS[surface].base,
-  );
 }
 
-async function checkPinTipSurfaceRender(app, surface) {
+async function checkPinTipSurfaceRender(app, expected) {
+  const context = `tray pin tip ${expected.surfaceTheme}/${expected.theme}`;
   await app.evaluate(() => globalThis.__cybertrayShots?.showTrayPinTip());
   const pinPage = await auxiliaryPage(app, 'tray-pin-tip', 'tray pin tip');
   await waitFor(
-    () => pinPage.evaluate((expected) => document.documentElement.dataset.surface === expected
-      && (document.querySelector('#title')?.textContent || '').includes('Keep CyberTray'), surface),
-    `tray pin tip state for ${surface}`,
+    () => pinPage.evaluate(({ expectedSurface, expectedTheme }) => document.documentElement.dataset.surface === expectedSurface
+      && document.documentElement.dataset.theme === expectedTheme
+      && (document.querySelector('#title')?.textContent || '').includes('Keep CyberTray'), {
+      expectedSurface: expected.surfaceTheme,
+      expectedTheme: expected.theme,
+    }),
+    `tray pin tip state for ${context}`,
     10000,
   );
   await delay(250);
@@ -424,65 +448,69 @@ async function checkPinTipSurfaceRender(app, surface) {
     brandMidPath: '.title-icon rect:nth-of-type(1)',
     cursorPath: '.tray-pin-anim-cursor path',
   });
-  const elements = requireElements(styles, `Tray pin tip ${surface}`, [
+  const elements = requireElements(styles, context, [
     'card', 'title', 'body', 'checkLabel', 'ghost', 'accent',
     'brandBasePath', 'brandTabPath', 'brandBrightPath', 'brandMidPath', 'cursorPath',
   ]);
-  assert(styles.surface === surface, `Tray pin tip surface is ${styles.surface}, expected ${surface}`);
-  assert(styles.theme === 'cyan', `Tray pin tip theme is ${styles.theme}, expected cyan`);
-  assertCssColor(`pin tip ${surface} panel token`, styles.tokens['--ct-bg-panel'], AUX_PANELS[surface]);
-  assertCssColor(`pin tip ${surface} accent token`, styles.tokens['--ct-accent'], AUX_CYAN_ACCENTS[surface]);
-  const brand = AUX_CYAN_BRANDS[surface];
-  for (const [key, value] of Object.entries(brand)) {
-    assertCssColor(`pin tip ${surface} --brand-${key}`, styles.tokens[`--brand-${key}`], value);
+  assert(styles.surface === expected.surfaceTheme, `${context}: surface is ${styles.surface}`);
+  assert(styles.theme === expected.theme, `${context}: theme is ${styles.theme}`);
+  assertCssColor(`${context} panel token`, styles.tokens['--ct-bg-panel'], AUX_PANELS[expected.surfaceTheme]);
+  assertCssColor(`${context} accent token`, styles.tokens['--ct-accent'], expected.accent);
+  for (const [key, value] of Object.entries(expected.brandPalette)) {
+    assertCssColor(`${context} --brand-${key}`, styles.tokens[`--brand-${key}`], value);
   }
-  assertCssColor(`pin tip ${surface} brand base svg`, elements.brandBasePath.fill, brand.base);
-  assertCssColor(`pin tip ${surface} brand tab svg`, elements.brandTabPath.fill, brand.tab);
-  assertCssColor(`pin tip ${surface} brand bright svg`, elements.brandBrightPath.fill, brand.bright);
-  assertCssColor(`pin tip ${surface} brand mid svg`, elements.brandMidPath.fill, brand.mid);
+  assertCssColor(`${context} brand base svg`, elements.brandBasePath.fill, expected.brandPalette.base);
+  assertCssColor(`${context} brand tab svg`, elements.brandTabPath.fill, expected.brandPalette.tab);
+  assertCssColor(`${context} brand bright svg`, elements.brandBrightPath.fill, expected.brandPalette.bright);
+  assertCssColor(`${context} brand mid svg`, elements.brandMidPath.fill, expected.brandPalette.mid);
   assertCssColor(
-    `pin tip ${surface} cursor fill`,
+    `${context} cursor fill`,
     elements.cursorPath.fill,
     styles.tokens['--ct-anim-cursor-fill'],
   );
   assertCssColor(
-    `pin tip ${surface} cursor stroke`,
+    `${context} cursor stroke`,
     elements.cursorPath.stroke,
     styles.tokens['--ct-anim-cursor-stroke'],
   );
   assert(
     (elements.card.backgroundImage || '').includes('gradient'),
-    `Tray pin tip ${surface} card has no gradient background`,
+    `${context}: card has no gradient background`,
   );
-  const panel = AUX_PANELS[surface];
-  assertCssContrast(`pin tip ${surface} title`, elements.title.color, panel);
-  assertCssContrast(`pin tip ${surface} body`, elements.body.color, panel);
-  assertCssContrast(`pin tip ${surface} checkbox label`, elements.checkLabel.color, panel);
+  const panel = AUX_PANELS[expected.surfaceTheme];
+  assertCssContrast(`${context} title`, elements.title.color, panel);
+  assertCssContrast(`${context} body`, elements.body.color, panel);
+  assertCssContrast(`${context} checkbox label`, elements.checkLabel.color, panel);
   assertCssContrast(
-    `pin tip ${surface} ghost button`,
+    `${context} ghost button`,
     elements.ghost.color,
     elements.ghost.backgroundColor,
     { base: panel },
   );
   const accentSolid = styles.tokens['--ct-accent-solid'];
-  assert(accentSolid, `Pin tip ${surface} has no computed --ct-accent-solid`);
-  assertCssColor(`pin tip ${surface} accent button background`, elements.accent.backgroundColor, accentSolid);
+  assert(accentSolid, `${context}: no computed --ct-accent-solid`);
+  assertCssColor(`${context} accent button background`, elements.accent.backgroundColor, accentSolid);
   assertCssContrast(
-    `pin tip ${surface} accent button label`,
+    `${context} accent button label`,
     elements.accent.color,
     elements.accent.backgroundColor,
     { base: panel },
   );
 }
 
-async function checkWatcherPromptSurfaceRender(app, surface) {
+async function checkWatcherPromptSurfaceRender(app, expected) {
+  const context = `watcher ${expected.surfaceTheme}/${expected.theme}`;
   await app.evaluate(() => globalThis.__cybertrayShots?.showWatcherPrompt());
   const watcherPage = await auxiliaryPage(app, 'watcher-prompt', 'watcher prompt');
   await waitFor(
-    () => watcherPage.evaluate((expected) => document.documentElement.dataset.surface === expected
+    () => watcherPage.evaluate(({ expectedSurface, expectedTheme }) => document.documentElement.dataset.surface === expectedSurface
+      && document.documentElement.dataset.theme === expectedTheme
       && document.querySelectorAll('#items .item').length === 2
-      && (document.querySelector('#title')?.textContent || '') === 'New items detected', surface),
-    `watcher prompt state for ${surface}`,
+      && (document.querySelector('#title')?.textContent || '') === 'New items detected', {
+      expectedSurface: expected.surfaceTheme,
+      expectedTheme: expected.theme,
+    }),
+    `watcher prompt state for ${context}`,
     10000,
   );
   await delay(250);
@@ -497,38 +525,38 @@ async function checkWatcherPromptSurfaceRender(app, surface) {
     ghost: '.btn-ghost',
     accent: '.btn-accent',
   });
-  const base = requireElements(baseStyles, `Watcher ${surface}`, [
+  const base = requireElements(baseStyles, context, [
     'card', 'title', 'countdown', 'itemName', 'itemPath',
     'folderLabel', 'pickerTrigger', 'ghost', 'accent',
   ]);
-  assert(baseStyles.surface === surface, `Watcher surface is ${baseStyles.surface}, expected ${surface}`);
-  assert(baseStyles.theme === 'cyan', `Watcher theme is ${baseStyles.theme}, expected cyan`);
-  assertCssColor(`watcher ${surface} panel token`, baseStyles.tokens['--ct-bg-panel'], AUX_PANELS[surface]);
-  assertCssColor(`watcher ${surface} accent token`, baseStyles.tokens['--ct-accent'], AUX_CYAN_ACCENTS[surface]);
+  assert(baseStyles.surface === expected.surfaceTheme, `${context}: surface is ${baseStyles.surface}`);
+  assert(baseStyles.theme === expected.theme, `${context}: theme is ${baseStyles.theme}`);
+  assertCssColor(`${context} panel token`, baseStyles.tokens['--ct-bg-panel'], AUX_PANELS[expected.surfaceTheme]);
+  assertCssColor(`${context} accent token`, baseStyles.tokens['--ct-accent'], expected.accent);
   assert(
     (base.card.backgroundImage || '').includes('gradient'),
-    `Watcher ${surface} card has no gradient background`,
+    `${context}: card has no gradient background`,
   );
-  const panel = AUX_PANELS[surface];
-  assertCssContrast(`watcher ${surface} title`, base.title.color, panel);
-  assertCssContrast(`watcher ${surface} countdown`, base.countdown.color, base.countdown.backgroundColor, { base: panel });
-  assertCssContrast(`watcher ${surface} item name`, base.itemName.color, panel);
-  assertCssContrast(`watcher ${surface} item path`, base.itemPath.color, panel);
-  assertCssContrast(`watcher ${surface} folder label`, base.folderLabel.color, panel);
+  const panel = AUX_PANELS[expected.surfaceTheme];
+  assertCssContrast(`${context} title`, base.title.color, panel);
+  assertCssContrast(`${context} countdown`, base.countdown.color, base.countdown.backgroundColor, { base: panel });
+  assertCssContrast(`${context} item name`, base.itemName.color, panel);
+  assertCssContrast(`${context} item path`, base.itemPath.color, panel);
+  assertCssContrast(`${context} folder label`, base.folderLabel.color, panel);
   assertCssContrast(
-    `watcher ${surface} picker trigger`,
+    `${context} picker trigger`,
     base.pickerTrigger.color,
     base.pickerTrigger.backgroundColor,
     { base: panel },
   );
   assertCssContrast(
-    `watcher ${surface} ghost button`,
+    `${context} ghost button`,
     base.ghost.color,
     base.ghost.backgroundColor,
     { base: panel },
   );
   assertCssContrast(
-    `watcher ${surface} accent button`,
+    `${context} accent button`,
     base.accent.color,
     base.accent.backgroundColor,
     { base: panel },
@@ -538,20 +566,20 @@ async function checkWatcherPromptSurfaceRender(app, surface) {
   await watcherPage.waitForSelector('#folder-menu:not([hidden])', { state: 'visible', timeout: 5000 });
   await delay(180);
   const expanded = await watcherPage.evaluate(() => document.getElementById('folder-button')?.getAttribute('aria-expanded'));
-  assert(expanded === 'true', `Watcher ${surface} folder picker did not expand`);
+  assert(expanded === 'true', `${context}: folder picker did not expand`);
   const menuStyles = await readAuxiliaryStyles(watcherPage, {
     menu: '.picker-menu',
     selected: '.picker-option[aria-selected="true"]',
     idle: '.picker-option:not([aria-selected="true"])',
   });
-  const menu = requireElements(menuStyles, `Watcher ${surface} picker`, ['menu', 'selected', 'idle']);
+  const menu = requireElements(menuStyles, `${context} picker`, ['menu', 'selected', 'idle']);
   assertLayeredContrast(
-    `watcher ${surface} picker idle option`,
+    `${context} picker idle option`,
     menu.idle.color,
     [menu.idle.backgroundColor, menu.menu.backgroundColor, panel],
   );
   assertLayeredContrast(
-    `watcher ${surface} picker selected option`,
+    `${context} picker selected option`,
     menu.selected.color,
     [menu.selected.backgroundColor, menu.menu.backgroundColor, panel],
   );
@@ -564,7 +592,10 @@ async function checkAuxiliarySurfaceRender(app, page) {
   let checked = 0;
   try {
     for (const surface of AUX_SURFACES) {
-      await applyHelpConfig(page, 'en', surface);
+      await applyAuxiliaryConfig(page, surface, 'cyan');
+      const expected = await readExpectedAuxiliaryTheme(app);
+      assert(expected.surfaceTheme === surface && expected.theme === 'cyan',
+        `Auxiliary surface ${surface}: unexpected config ${expected.surfaceTheme}/${expected.theme}`);
       moveCursor({
         x: work.x + Math.round(work.width * 0.25),
         y: work.y + Math.round(work.height * 0.45),
@@ -573,17 +604,17 @@ async function checkAuxiliarySurfaceRender(app, page) {
       const trayPage = await openTrayMenu(app, previousTrayPage);
       previousTrayPage = trayPage;
       try {
-        await checkTraySurfaceRender(trayPage, surface);
+        await checkTraySurfaceRender(trayPage, expected);
       } finally {
         await hideTrayMenu(trayPage);
       }
       try {
-        await checkPinTipSurfaceRender(app, surface);
+        await checkPinTipSurfaceRender(app, expected);
       } finally {
         await hideAuxiliaryWindow(app, 'hideTrayPinTip', 'tray-pin-tip');
       }
       try {
-        await checkWatcherPromptSurfaceRender(app, surface);
+        await checkWatcherPromptSurfaceRender(app, expected);
       } finally {
         await hideAuxiliaryWindow(app, 'hideWatcherPrompt', 'watcher-prompt');
       }
@@ -595,6 +626,47 @@ async function checkAuxiliarySurfaceRender(app, page) {
   assert(checked === AUX_SURFACES.length, `Checked ${checked} auxiliary surfaces instead of ${AUX_SURFACES.length}`);
   assert(previousTrayPage?.isClosed(), 'The last auxiliary tray menu window stayed open');
   console.log(`Auxiliary render matrix checked: ${AUX_SURFACES.join(', ')}`);
+}
+
+async function checkAuxiliaryAccentMatrix(app, page) {
+  const work = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().workArea);
+  const savedCursor = await app.evaluate(({ screen }) => screen.getCursorScreenPoint());
+  let previousTrayPage = null;
+  let checked = 0;
+  try {
+    moveCursor({
+      x: work.x + Math.round(work.width * 0.25),
+      y: work.y + Math.round(work.height * 0.45),
+    });
+    await delay(120);
+    for (const surface of AUX_SURFACES) {
+      for (const theme of AUX_TINTS) {
+        await applyAuxiliaryConfig(page, surface, theme);
+        const expected = await readExpectedAuxiliaryTheme(app);
+        assert(expected.surfaceTheme === surface && expected.theme === theme,
+          `Auxiliary accent ${surface}/${theme}: unexpected config ${expected.surfaceTheme}/${expected.theme}`);
+        const trayPage = await openTrayMenu(app, previousTrayPage);
+        previousTrayPage = trayPage;
+        try {
+          await checkTraySurfaceRender(trayPage, expected);
+        } finally {
+          await hideTrayMenu(trayPage);
+        }
+        try {
+          await checkPinTipSurfaceRender(app, expected);
+        } finally {
+          await hideAuxiliaryWindow(app, 'hideTrayPinTip', 'tray-pin-tip');
+        }
+        checked += 1;
+      }
+    }
+  } finally {
+    moveCursor(savedCursor);
+  }
+  assert(checked === AUX_SURFACES.length * AUX_TINTS.length,
+    `Checked ${checked} auxiliary accent combinations instead of ${AUX_SURFACES.length * AUX_TINTS.length}`);
+  assert(previousTrayPage?.isClosed(), 'The last auxiliary tray menu window stayed open');
+  console.log(`Auxiliary accent matrix checked: ${AUX_TINTS.length} tints across ${AUX_SURFACES.length} surfaces`);
 }
 
 /** Moves the OS cursor like the capture harness so the tray menu anchors at a
@@ -1064,9 +1136,10 @@ async function main() {
     await checkHelpActions(app, page);
     await checkTrayHelpMatrix(app, page);
     await checkAuxiliarySurfaceRender(app, page);
+    await checkAuxiliaryAccentMatrix(app, page);
 
     console.log(
-      "E2E PASS: isolated profile, real form input, config file row, tile restored after restart, Help tray + More matrix in six languages and three surfaces, auxiliary window render matrix in three surfaces",
+      "E2E PASS: isolated profile, real form input, config file row, tile restored after restart, Help tray + More matrix in six languages and three surfaces, auxiliary render matrix in three surfaces and ten accents",
     );
   } catch (error) {
     await reportFailure(error);

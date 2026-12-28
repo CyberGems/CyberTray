@@ -40,6 +40,7 @@ import {
   getDescendantFolderIds,
   getFolderPath,
   densityFromIconSize,
+  FOLDER_COLOR_PRESETS,
   UNCATEGORIZED_ID,
   ICON_SIZE_MIN,
   ICON_SIZE_MAX,
@@ -754,7 +755,7 @@ export default function App() {
 
   // Form de Nueva Categoría
   const [newCatName, setNewCatName] = useState<string>('');
-  const [newCatColor, setNewCatColor] = useState<string>('#3b82f6');
+  const [newCatColor, setNewCatColor] = useState<string>(FOLDER_COLOR_PRESETS[0]);
   const [newCatParentId, setNewCatParentId] = useState<string | null>(null);
 
   // Neural Telemetry States
@@ -1979,7 +1980,7 @@ export default function App() {
 
   const handleCreateFolder = (parentId: string | null) => {
     setNewCatName('');
-    setNewCatColor('#3b82f6');
+    setNewCatColor(FOLDER_COLOR_PRESETS[0]);
     setNewCatParentId(parentId);
     setNewCatModal(true);
     playCyberBeep();
@@ -2259,19 +2260,12 @@ export default function App() {
   }, [brandVars]);
   // Gradient and image presets have Light variants. Custom images get the
   // paler filter treatment under Light instead of being ignored.
-  const gradientClasses: Record<string, string> = surfaceTheme === 'light'
-    ? {
-        'preset-2': 'bg-gradient-to-br from-[#eaddfa] via-[#eef1f6] to-[#d8c6f5]',
-        'preset-3': 'bg-gradient-to-br from-[#f9ecca] via-[#eef1f6] to-[#f3dfae]',
-        'preset-4': 'bg-gradient-to-br from-[#f9e2dc] via-[#eef1f6] to-[#f3cec6]',
-        'preset-1': 'bg-gradient-to-br from-[#d9ecf7] via-[#eef1f6] to-[#c4e2f2]',
-      }
-    : {
-        'preset-2': 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b]',
-        'preset-3': 'bg-gradient-to-br from-[#1c0d02] via-[#070b13] to-[#3a1a03]',
-        'preset-4': 'bg-gradient-to-br from-[#1c0202] via-[#070b13] to-[#3d0303]',
-        'preset-1': 'bg-gradient-to-br from-[#061826] via-[#070b13] to-[#042f40]',
-      };
+  const gradientClasses: Record<string, string> = {
+    'preset-1': 'preset-gradient-1',
+    'preset-2': 'preset-gradient-2',
+    'preset-3': 'preset-gradient-3',
+    'preset-4': 'preset-gradient-4',
+  };
   const bgGradient = config.bgGradient || 'preset-1';
   const bgImage = config.bgImage || 'preset-1';
   const bgCustomPath = config.bgCustomPath || '';
@@ -2710,8 +2704,8 @@ export default function App() {
                     }}
                     className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-strong)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-info-500)]/10 transition-colors text-left cursor-pointer"
                   >
-                    <Heart className="w-3.5 h-3.5 text-[#00D8F1] fill-[#00D8F1]/20 group-hover:scale-110 group-hover:drop-shadow-[0_0_6px_rgba(0,216,241,0.8)] transition-transform shrink-0" />
-                    <span className="font-semibold text-[#00D8F1]">{translate('more_menu_donate')}</span>
+                    <Heart className="w-3.5 h-3.5 text-[var(--ct-info-400)] group-hover:scale-110 group-hover:drop-shadow-[0_0_6px_var(--neon-glow-color-raw)] transition-transform shrink-0" fill="currentColor" fillOpacity={0.2} />
+                    <span className="font-semibold text-[var(--ct-info-400)]">{translate('more_menu_donate')}</span>
                   </button>
 
                   <div className="h-px bg-[var(--ct-fill-2)] my-1 mx-1.5" />

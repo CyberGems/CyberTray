@@ -3,7 +3,7 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Copy, Edit, ExternalLink, Folder, FolderOpen, Pin, Play, Power, RotateCcw, Shield, Terminal, Trash2 } from 'lucide-react';
 import { translate } from '../locales';
-import { getFolderPath, isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
+import { FOLDER_COLOR_PRESETS, getFolderPath, isElectron, type CyberFolder, type LibraryShortcut } from '../lib/appUtils';
 import { hasExtractableIcon, isStoreAppId } from '../lib/shortcutKind';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
 
@@ -201,7 +201,7 @@ export default function ShelfOverlays({
                 <div>
                   <span id="new-folder-color-label" className="block text-[9.5px] text-[var(--ct-text-4)] mb-1.5 tracking-wider uppercase">{translate('modal_folder_color_label')}</span>
                   <div className="flex gap-2.5" role="group" aria-labelledby="new-folder-color-label">
-                    {['#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#10b981', '#ec4899'].map(color => (
+                    {FOLDER_COLOR_PRESETS.map(color => (
                       <button
                         key={color}
                         type="button"

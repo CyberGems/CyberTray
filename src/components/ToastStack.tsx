@@ -104,8 +104,8 @@ export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToa
                 animation: `toast-shrink ${t.duration}ms linear forwards`,
                 background:
                   t.type === 'error'
-                    ? 'linear-gradient(90deg,#f43f5e,#fb7185)'
-                    : 'linear-gradient(90deg, var(--neon-glow-color), #a855f7)',
+                    ? 'linear-gradient(90deg, var(--ct-rose-500), var(--ct-rose-400))'
+                    : 'linear-gradient(90deg, var(--neon-glow-color), var(--ct-violet-500))',
                 boxShadow: '0 0 8px var(--neon-glow-color-raw)',
               }}
             />
