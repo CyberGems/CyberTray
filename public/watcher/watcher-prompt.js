@@ -122,7 +122,7 @@ function shortPath(value) {
 
 /** Opciones del selector: primero el destino sin carpeta, luego las reales. */
 function folderOptions() {
-  const options = [{ id: state.defaultFolderId, name: t('all'), color: '#64748b' }, ...state.folders];
+  const options = [{ id: state.defaultFolderId, name: t('all'), color: 'var(--ct-text-3)' }, ...state.folders];
   const seen = new Set();
   return options.filter((option) => {
     if (!option.id || seen.has(option.id)) return false;
@@ -176,7 +176,7 @@ function renderFolder() {
 
     const dot = document.createElement('span');
     dot.className = 'picker-option-dot';
-    dot.style.background = option.color || '#475569';
+    dot.style.background = option.color || 'var(--ct-text-4)';
 
     const name = document.createElement('span');
     name.className = 'picker-option-name';

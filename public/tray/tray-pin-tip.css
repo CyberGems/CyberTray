@@ -30,6 +30,8 @@
   --ct-anim-flyout-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
   --ct-anim-placeholder: rgba(255, 255, 255, 0.16);
   --ct-anim-taskbar-bg: rgba(10, 15, 27, 0.98);
+  --ct-anim-cursor-fill: #f8fafc;
+  --ct-anim-cursor-stroke: #0b0f17;
 }
 
 html[data-theme="cyan"] {
@@ -128,6 +130,8 @@ html[data-surface="gray"] {
   --ct-anim-flyout-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
   --ct-anim-placeholder: rgba(255, 255, 255, 0.16);
   --ct-anim-taskbar-bg: rgba(12, 12, 14, 0.98);
+  --ct-anim-cursor-fill: #f8fafc;
+  --ct-anim-cursor-stroke: #0b0f17;
 }
 
 html[data-surface="light"] {
@@ -158,6 +162,8 @@ html[data-surface="light"] {
   --ct-anim-flyout-shadow: 0 8px 20px rgba(31, 39, 51, 0.18);
   --ct-anim-placeholder: rgba(31, 39, 51, 0.22);
   --ct-anim-taskbar-bg: rgba(255, 255, 255, 0.92);
+  --ct-anim-cursor-fill: #1f2733;
+  --ct-anim-cursor-stroke: #f7f9fc;
 }
 
 html[data-surface="light"][data-theme="cyan"] {

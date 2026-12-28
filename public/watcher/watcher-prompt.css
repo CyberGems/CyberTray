@@ -573,7 +573,7 @@ html, body {
 .btn-accent {
   background: rgba(var(--ct-accent-rgb), 0.16);
   border: 1px solid rgba(var(--ct-accent-rgb), 0.45);
-  color: var(--ct-accent);
+  color: var(--ct-text);
 }
 
 .btn-accent:hover { background: rgba(var(--ct-accent-rgb), 0.26); }

@@ -183,6 +183,20 @@ for (const { file, label } of AUXILIARY_FILES) {
       });
     }
 
+    if (label === 'tray pin tip') {
+      it('keeps the illustration cursor readable on every surface', () => {
+        for (const surface of SURFACES) {
+          const tokens = surfaces[surface];
+          const fill = tokens['--ct-anim-cursor-fill'];
+          const stroke = tokens['--ct-anim-cursor-stroke'];
+          expect(fill, `${surface} cursor fill`).toBeDefined();
+          expect(stroke, `${surface} cursor stroke`).toBeDefined();
+          const ratio = contrast(parseColor(fill), parseColor(stroke));
+          expect(ratio, `${surface} cursor outline (${ratio.toFixed(2)})`).toBeGreaterThanOrEqual(3);
+        }
+      });
+    }
+
     if (label === 'watcher prompt') {
       it('keeps picker, input and urgent-countdown tokens readable on every surface', () => {
         for (const surface of SURFACES) {
@@ -203,14 +217,36 @@ for (const { file, label } of AUXILIARY_FILES) {
 }
 
 describe('auxiliary window scripts', () => {
+  const AUX_HTML_JS = [
+    'public/tray/tray-menu.html',
+    'public/tray/tray-menu.js',
+    'public/tray/tray-pin-tip.html',
+    'public/tray/tray-pin-tip.js',
+    'public/watcher/watcher-prompt.html',
+    'public/watcher/watcher-prompt.js',
+  ];
+
   it('read and write the --ct-* tokens instead of the legacy names', () => {
     const watcherJs = read('public/watcher/watcher-prompt.js');
     expect(watcherJs).toContain("'var(--ct-text-4)'");
+    expect(watcherJs).toContain("color: 'var(--ct-text-3)'");
     expect(watcherJs).not.toContain('var(--text-dim)');
 
     const pinJs = read('public/tray/tray-pin-tip.js');
     expect(pinJs).toContain("getPropertyValue('--ct-accent')");
     expect(pinJs).toContain("setProperty('--ct-accent-solid'");
+    expect(pinJs).toContain("removeProperty('--ct-accent-solid')");
+    const pinHtml = read('public/tray/tray-pin-tip.html');
+    expect(pinHtml).toContain('fill="var(--brand-base)"');
+    expect(pinHtml).toContain('fill="var(--ct-anim-cursor-fill)"');
+    expect(pinHtml).toContain('stroke="var(--ct-anim-cursor-stroke)"');
     expect(read('public/tray/tray-pin-tip.css')).toContain('var(--ct-accent-solid, #0e7490)');
+  });
+
+  it('keeps literal colors out of auxiliary HTML and scripts', () => {
+    const literalColor = /#[0-9a-f]{3,8}\b|rgba?\s*\(|hsla?\s*\(/i;
+    for (const file of AUX_HTML_JS) {
+      expect(read(file), `${file} literal color`).not.toMatch(literalColor);
+    }
   });
 });
