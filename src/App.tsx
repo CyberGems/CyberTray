@@ -48,6 +48,7 @@ import {
 } from './lib/appUtils';
 import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryPolling';
 import { useTooltipManager } from './lib/useTooltipManager';
+import { useStableCallback } from './lib/useStableCallback';
 import { buildBackupPayload, parseBackupImport } from './lib/backupTransfer';
 import { dropTargetCategory, ingestDroppedFiles, resolveDropOutcome, type ResolvedDrop } from './lib/dropIngest';
 import { canSaveShortcut, computeSaveMode, saveShortcut } from './lib/shortcutSave';
@@ -2298,6 +2299,28 @@ export default function App() {
     return counts;
   }, [shortcuts]);
 
+  // Stable identities for the grid boundary: profiling showed telemetry polls
+  // and tooltips re-rendering every mounted ShortcutCard. The grid and its
+  // cards are memoized, so these wrappers keep their closures fresh without
+  // changing props on unrelated App renders.
+  const stableTabClick = useStableCallback(handleTabClick);
+  const stableCategoryContextMenu = useStableCallback(handleCategoryContextMenu);
+  const stableCategoryDragStart = useStableCallback(handleCategoryDragStart);
+  const stableCategoryDragEnd = useStableCallback(handleCategoryDragEnd);
+  const stableCategoryDrop = useStableCallback(handleCategoryDrop);
+  const stableOpenAddModal = useStableCallback(handleOpenAddModal);
+  const stableLassoMouseDown = useStableCallback(handleLassoMouseDown);
+  const stableLassoMouseMove = useStableCallback(handleLassoMouseMove);
+  const stableLassoMouseUp = useStableCallback(handleLassoMouseUp);
+  const stableItemSelect = useStableCallback(handleItemSelect);
+  const stableLaunch = useStableCallback(handleLaunch);
+  const stableShortcutContextMenu = useStableCallback(handleShortcutContextMenu);
+  const stableShortcutDragStart = useStableCallback(handleShortcutDragStart);
+  const stableOpenEditModal = useStableCallback(handleOpenEditModal);
+  const stableRequestDeleteShortcut = useStableCallback(handleRequestDeleteShortcut);
+  const clearKindFilter = useCallback(() => setKindFilter('all'), []);
+  const clearSearch = useCallback(() => setSearchQuery(''), []);
+
   // El árbol se mantiene montado aunque el panel esté oculto: desmontarlo
   // obligaba a React a reconstruir toda la UI (iconos incluidos) en cada
   // apertura, y el panel se veía vacío durante los primeros fotogramas.
@@ -3088,33 +3111,33 @@ export default function App() {
               filteredShortcutsList={filteredShortcutsList}
               searchQuery={searchQuery}
               kindFilter={kindFilter}
-              onClearKindFilter={() => setKindFilter('all')}
-              onClearSearch={() => setSearchQuery('')}
+              onClearKindFilter={clearKindFilter}
+              onClearSearch={clearSearch}
               viewMode={viewMode}
               iconSortOrder={iconSortOrder}
               config={config}
               categories={categories}
               activeCategory={activeCategory}
               folderShortcutCounts={folderShortcutCounts}
-              onOpenFolder={handleTabClick}
-              onFolderContextMenu={handleCategoryContextMenu}
-              onFolderDragStart={handleCategoryDragStart}
-              onFolderDragEnd={handleCategoryDragEnd}
-              onFolderDrop={handleCategoryDrop}
+              onOpenFolder={stableTabClick}
+              onFolderContextMenu={stableCategoryContextMenu}
+              onFolderDragStart={stableCategoryDragStart}
+              onFolderDragEnd={stableCategoryDragEnd}
+              onFolderDrop={stableCategoryDrop}
               draggingFolderId={draggingCategoryId}
               dropFolderId={dragOverCategoryId}
               onDropFolderChange={setDragOverCategoryId}
-              onCreateShortcut={handleOpenAddModal}
+              onCreateShortcut={stableOpenAddModal}
               selectedIds={selectedIds}
-              handleLassoMouseDown={handleLassoMouseDown}
-              handleLassoMouseMove={handleLassoMouseMove}
-              handleLassoMouseUp={handleLassoMouseUp}
-              handleItemSelect={handleItemSelect}
-              handleLaunch={handleLaunch}
-              handleShortcutContextMenu={handleShortcutContextMenu}
-              handleShortcutDragStart={handleShortcutDragStart}
-              handleOpenEditModal={handleOpenEditModal}
-              handleDeleteShortcut={handleRequestDeleteShortcut}
+              handleLassoMouseDown={stableLassoMouseDown}
+              handleLassoMouseMove={stableLassoMouseMove}
+              handleLassoMouseUp={stableLassoMouseUp}
+              handleItemSelect={stableItemSelect}
+              handleLaunch={stableLaunch}
+              handleShortcutContextMenu={stableShortcutContextMenu}
+              handleShortcutDragStart={stableShortcutDragStart}
+              handleOpenEditModal={stableOpenEditModal}
+              handleDeleteShortcut={stableRequestDeleteShortcut}
               showTooltip={showTooltip}
               hideTooltip={hideTooltip}
             />

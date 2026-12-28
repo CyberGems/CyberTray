@@ -128,7 +128,7 @@ export function useAppSounds(config: CyberTrayConfig): AppSounds {
     }
   }, []);
 
-  const playCyberBeep = () => {
+  const playCyberBeep = useCallback(() => {
     // Two-step sine chirp: the app's confirm/click feedback.
     withAudioContext((ctx) => {
       const osc = ctx.createOscillator();
@@ -147,20 +147,20 @@ export function useAppSounds(config: CyberTrayConfig): AppSounds {
       osc.start();
       osc.stop(ctx.currentTime + 0.22);
     });
-  };
+  }, []);
 
 
   // Sonido de cambio de pestaña (Folders)
-  const playFolderSound = () => {
+  const playFolderSound = useCallback(() => {
     if (folderAudioRef.current) {
       try {
         folderAudioRef.current.currentTime = 0;
         folderAudioRef.current.play().catch(() => {});
       } catch {}
     }
-  };
+  }, []);
 
-  const playLaunchSound = () => {
+  const playLaunchSound = useCallback(() => {
     try {
       if (launchAudioRef.current) {
         launchAudioRef.current.currentTime = 0;
@@ -173,7 +173,7 @@ export function useAppSounds(config: CyberTrayConfig): AppSounds {
     } catch (err) {
       console.log('Launch audio preview error:', err);
     }
-  };
+  }, [config.soundPath]);
 
   // Sonido sutil de bloqueo (low-pitch thud, no annoying)
   const playBlockedSound = useCallback(() => {

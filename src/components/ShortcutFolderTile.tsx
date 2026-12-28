@@ -3,7 +3,7 @@
  * drop targets, roving focus and the hover tooltip with the folder path.
  * Pure presentation: ShortcutGrid owns the strip state and passes handlers.
  */
-import {  } from 'lucide-react';
+import { memo } from 'react';
 import { translate, translatePlural } from '../locales';
 import { ChevronRight, Folder } from 'lucide-react';
 import { densityFromIconSize, getFolderPath, type CyberFolder } from '../lib/appUtils';
@@ -39,7 +39,7 @@ interface ShortcutFolderTileProps {
 
 
 
-export default function ShortcutFolderTile({
+function ShortcutFolderTile({
   folder,
   index,
   viewMode,
@@ -238,3 +238,4 @@ export default function ShortcutFolderTile({
     );
   };
 
+export default memo(ShortcutFolderTile);

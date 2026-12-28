@@ -4,6 +4,7 @@
  * presentation: ShortcutGrid owns the rows, the virtualizer and the focus
  * and selection state, and passes everything the card renders.
  */
+import { memo } from 'react';
 import { Check, Edit } from 'lucide-react';
 import { densityFromIconSize } from '../lib/appUtils';
 import { shortcutIconSrc } from '../lib/iconSrc';
@@ -44,7 +45,7 @@ interface ShortcutCardProps {
   const tooltipTarget = (shortcut: LibraryShortcut): string =>
     isStoreAppId(shortcut?.path) ? translate('store_app_location') : String(shortcut?.path || '');
 
-export default function ShortcutCard({
+function ShortcutCard({
   item,
   index,
   viewMode,
@@ -327,3 +328,5 @@ export default function ShortcutCard({
   };
 
   /** Mensajes y acciones sobre el fondo, sin un panel adicional. */
+
+export default memo(ShortcutCard);
