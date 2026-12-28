@@ -173,14 +173,12 @@ describe('accent tints standardization', () => {
 
       const grayBlock = extractBlock(css, 'html[data-surface="gray"]');
       expect(grayBlock).not.toBe('');
-      expect(grayBlock).not.toMatch(/--accent(?:-rgb|-glow)?:/);
-      expect(grayBlock).not.toMatch(/--border:/);
-      expect(grayBlock).not.toMatch(/--bg-hover:/);
+      expect(grayBlock).not.toMatch(/--ct-accent(?:-rgb|-glow|-border|-hover)?:/);
 
       for (const tint of ACCENT_TINTS) {
-        expect(extractBlock(css, `html[data-theme="${tint.id}"]`)).toContain(`--accent: ${tint.dark};`);
+        expect(extractBlock(css, `html[data-theme="${tint.id}"]`)).toContain(`--ct-accent: ${tint.dark};`);
         expect(extractBlock(css, `html[data-surface="light"][data-theme="${tint.id}"]`)).toContain(
-          `--accent: ${tint.light};`,
+          `--ct-accent: ${tint.light};`,
         );
       }
     }

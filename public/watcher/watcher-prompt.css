@@ -1,152 +1,203 @@
 :root {
   color-scheme: dark;
-  --accent: #22d3ee;
-  --accent-rgb: 34, 211, 238;
-  --border: rgba(34, 211, 238, 0.22);
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --text-main: #f1f5f9;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
-  --bg-card: linear-gradient(165deg, rgba(15, 23, 42, 0.98) 0%, rgba(10, 15, 26, 0.99) 60%, rgba(6, 10, 19, 1) 100%);
+  --ct-accent: #22d3ee;
+  --ct-accent-rgb: 34, 211, 238;
+  --ct-accent-border: rgba(34, 211, 238, 0.22);
+  --ct-border-1: rgba(255, 255, 255, 0.07);
+  --ct-text: #f1f5f9;
+  --ct-text-3: #94a3b8;
+  --ct-text-4: #7f90a8;
+  --ct-bg-card: linear-gradient(165deg, rgba(15, 23, 42, 0.98) 0%, rgba(10, 15, 26, 0.99) 60%, rgba(6, 10, 19, 1) 100%);
+  --ct-bg-panel: #0f172a;
+  --ct-text-hover: #ffffff;
+  --ct-on-accent: #ffffff;
+  --ct-border-2: rgba(255, 255, 255, 0.05);
+  --ct-border-3: rgba(255, 255, 255, 0.10);
+  --ct-border-4: rgba(255, 255, 255, 0.22);
+  --ct-fill-1: rgba(255, 255, 255, 0.03);
+  --ct-fill-2: rgba(255, 255, 255, 0.05);
+  --ct-fill-3: rgba(255, 255, 255, 0.08);
+  --ct-fill-4: rgba(255, 255, 255, 0.10);
+  --ct-bg-popover: rgba(9, 14, 24, 0.99);
+  --ct-bg-input: rgba(0, 0, 0, 0.35);
+  --ct-shadow-color: rgba(0, 0, 0, 0.80);
+  --ct-popover-ring: rgba(0, 0, 0, 0.40);
+  --ct-scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --ct-warning-text: #fbbf24;
+  --ct-warning-tint: rgba(251, 191, 36, 0.12);
 }
 
 html[data-theme="cyan"] {
-  --accent: #22d3ee;
-  --accent-rgb: 34, 211, 238;
-  --border: rgba(34, 211, 238, 0.28);
+  --ct-accent: #22d3ee;
+  --ct-accent-rgb: 34, 211, 238;
+  --ct-accent-border: rgba(34, 211, 238, 0.28);
 }
 
 html[data-theme="blue"] {
-  --accent: #5ea0f5;
-  --accent-rgb: 94, 160, 245;
-  --border: rgba(94, 160, 245, 0.28);
+  --ct-accent: #5ea0f5;
+  --ct-accent-rgb: 94, 160, 245;
+  --ct-accent-border: rgba(94, 160, 245, 0.28);
 }
 
 html[data-theme="violet"] {
-  --accent: #b172f8;
-  --accent-rgb: 177, 114, 248;
-  --border: rgba(177, 114, 248, 0.28);
+  --ct-accent: #b172f8;
+  --ct-accent-rgb: 177, 114, 248;
+  --ct-accent-border: rgba(177, 114, 248, 0.28);
 }
 
 html[data-theme="pink"] {
-  --accent: #f472b6;
-  --accent-rgb: 244, 114, 182;
-  --border: rgba(244, 114, 182, 0.28);
+  --ct-accent: #f472b6;
+  --ct-accent-rgb: 244, 114, 182;
+  --ct-accent-border: rgba(244, 114, 182, 0.28);
 }
 
 html[data-theme="rose"] {
-  --accent: #ff6987;
-  --accent-rgb: 255, 105, 135;
-  --border: rgba(255, 105, 135, 0.28);
+  --ct-accent: #ff6987;
+  --ct-accent-rgb: 255, 105, 135;
+  --ct-accent-border: rgba(255, 105, 135, 0.28);
 }
 
 html[data-theme="red"] {
-  --accent: #e08080;
-  --accent-rgb: 224, 128, 128;
-  --border: rgba(224, 128, 128, 0.28);
+  --ct-accent: #e08080;
+  --ct-accent-rgb: 224, 128, 128;
+  --ct-accent-border: rgba(224, 128, 128, 0.28);
 }
 
 html[data-theme="coral"] {
-  --accent: #f07e5a;
-  --accent-rgb: 240, 126, 90;
-  --border: rgba(240, 126, 90, 0.28);
+  --ct-accent: #f07e5a;
+  --ct-accent-rgb: 240, 126, 90;
+  --ct-accent-border: rgba(240, 126, 90, 0.28);
 }
 
 html[data-theme="amber"] {
-  --accent: #f59e0b;
-  --accent-rgb: 245, 158, 11;
-  --border: rgba(245, 158, 11, 0.28);
+  --ct-accent: #f59e0b;
+  --ct-accent-rgb: 245, 158, 11;
+  --ct-accent-border: rgba(245, 158, 11, 0.28);
 }
 
 html[data-theme="green"] {
-  --accent: #10b981;
-  --accent-rgb: 16, 185, 129;
-  --border: rgba(16, 185, 129, 0.28);
+  --ct-accent: #10b981;
+  --ct-accent-rgb: 16, 185, 129;
+  --ct-accent-border: rgba(16, 185, 129, 0.28);
 }
 
 html[data-theme="silver"] {
-  --accent: #d4d4d8;
-  --accent-rgb: 212, 212, 216;
-  --border: rgba(212, 212, 216, 0.3);
+  --ct-accent: #d4d4d8;
+  --ct-accent-rgb: 212, 212, 216;
+  --ct-accent-border: rgba(212, 212, 216, 0.3);
 }
 
 /* Surface themes (suite standard). Accent tints stay orthogonal on Gray
    (select Silver for pure monochrome Gray); Light uses AA-darkened tints. */
 html[data-surface="gray"] {
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --text-main: #fafafa;
-  --text-muted: #a1a1aa;
-  --text-dim: #71717a;
-  --bg-card: linear-gradient(165deg, rgba(24, 24, 27, 0.98) 0%, rgba(12, 12, 14, 0.99) 60%, rgba(9, 9, 11, 1) 100%);
+  --ct-border-1: rgba(255, 255, 255, 0.07);
+  --ct-text: #fafafa;
+  --ct-text-3: #a1a1aa;
+  --ct-text-4: #8a8a94;
+  --ct-bg-card: linear-gradient(165deg, rgba(24, 24, 27, 0.98) 0%, rgba(12, 12, 14, 0.99) 60%, rgba(9, 9, 11, 1) 100%);
+  --ct-bg-panel: #18181b;
+  --ct-text-hover: #ffffff;
+  --ct-on-accent: #ffffff;
+  --ct-border-2: rgba(255, 255, 255, 0.05);
+  --ct-border-3: rgba(255, 255, 255, 0.10);
+  --ct-border-4: rgba(255, 255, 255, 0.22);
+  --ct-fill-1: rgba(255, 255, 255, 0.03);
+  --ct-fill-2: rgba(255, 255, 255, 0.05);
+  --ct-fill-3: rgba(255, 255, 255, 0.08);
+  --ct-fill-4: rgba(255, 255, 255, 0.10);
+  --ct-bg-popover: rgba(12, 12, 14, 0.99);
+  --ct-bg-input: rgba(0, 0, 0, 0.35);
+  --ct-shadow-color: rgba(0, 0, 0, 0.80);
+  --ct-popover-ring: rgba(0, 0, 0, 0.40);
+  --ct-scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --ct-warning-text: #fbbf24;
+  --ct-warning-tint: rgba(251, 191, 36, 0.12);
 }
 
 html[data-surface="light"] {
   color-scheme: light;
-  --border-subtle: rgba(100, 116, 139, 0.18);
-  --text-main: #1f2733;
-  --text-muted: #475569;
-  --text-dim: #64748b;
-  --bg-card: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 249, 252, 0.99) 60%, rgba(238, 241, 246, 1) 100%);
+  --ct-border-1: rgba(100, 116, 139, 0.18);
+  --ct-text: #1f2733;
+  --ct-text-3: #475569;
+  --ct-text-4: #59697e;
+  --ct-bg-card: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 249, 252, 0.99) 60%, rgba(238, 241, 246, 1) 100%);
+  --ct-bg-panel: #eef1f6;
+  --ct-text-hover: #1f2733;
+  --ct-on-accent: #ffffff;
+  --ct-border-2: rgba(100, 116, 139, 0.18);
+  --ct-border-3: rgba(100, 116, 139, 0.22);
+  --ct-border-4: rgba(100, 116, 139, 0.42);
+  --ct-fill-1: rgba(31, 39, 51, 0.04);
+  --ct-fill-2: rgba(31, 39, 51, 0.05);
+  --ct-fill-3: rgba(31, 39, 51, 0.08);
+  --ct-fill-4: rgba(31, 39, 51, 0.08);
+  --ct-bg-popover: #ffffff;
+  --ct-bg-input: rgba(100, 116, 139, 0.08);
+  --ct-shadow-color: rgba(31, 39, 51, 0.18);
+  --ct-popover-ring: rgba(31, 39, 51, 0.06);
+  --ct-scrollbar-thumb: rgba(31, 39, 51, 0.25);
+  --ct-warning-text: #92400e;
+  --ct-warning-tint: rgba(146, 64, 14, 0.12);
 }
 
 html[data-surface="light"][data-theme="cyan"] {
-  --accent: #0e7490;
-  --accent-rgb: 14, 116, 144;
-  --border: rgba(14, 116, 144, 0.42);
+  --ct-accent: #0e7490;
+  --ct-accent-rgb: 14, 116, 144;
+  --ct-accent-border: rgba(14, 116, 144, 0.42);
 }
 
 html[data-surface="light"][data-theme="blue"] {
-  --accent: #225eb3;
-  --accent-rgb: 34, 94, 179;
-  --border: rgba(34, 94, 179, 0.42);
+  --ct-accent: #225eb3;
+  --ct-accent-rgb: 34, 94, 179;
+  --ct-accent-border: rgba(34, 94, 179, 0.42);
 }
 
 html[data-surface="light"][data-theme="violet"] {
-  --accent: #7e22ce;
-  --accent-rgb: 126, 34, 206;
-  --border: rgba(126, 34, 206, 0.42);
+  --ct-accent: #7e22ce;
+  --ct-accent-rgb: 126, 34, 206;
+  --ct-accent-border: rgba(126, 34, 206, 0.42);
 }
 
 html[data-surface="light"][data-theme="pink"] {
-  --accent: #be185d;
-  --accent-rgb: 190, 24, 93;
-  --border: rgba(190, 24, 93, 0.42);
+  --ct-accent: #be185d;
+  --ct-accent-rgb: 190, 24, 93;
+  --ct-accent-border: rgba(190, 24, 93, 0.42);
 }
 
 html[data-surface="light"][data-theme="rose"] {
-  --accent: #c71035;
-  --accent-rgb: 199, 16, 53;
-  --border: rgba(199, 16, 53, 0.42);
+  --ct-accent: #c71035;
+  --ct-accent-rgb: 199, 16, 53;
+  --ct-accent-border: rgba(199, 16, 53, 0.42);
 }
 
 html[data-surface="light"][data-theme="red"] {
-  --accent: #7f1d1d;
-  --accent-rgb: 127, 29, 29;
-  --border: rgba(127, 29, 29, 0.42);
+  --ct-accent: #7f1d1d;
+  --ct-accent-rgb: 127, 29, 29;
+  --ct-accent-border: rgba(127, 29, 29, 0.42);
 }
 
 html[data-surface="light"][data-theme="coral"] {
-  --accent: #b84220;
-  --accent-rgb: 184, 66, 32;
-  --border: rgba(184, 66, 32, 0.42);
+  --ct-accent: #b84220;
+  --ct-accent-rgb: 184, 66, 32;
+  --ct-accent-border: rgba(184, 66, 32, 0.42);
 }
 
 html[data-surface="light"][data-theme="amber"] {
-  --accent: #8d5c07;
-  --accent-rgb: 141, 92, 7;
-  --border: rgba(141, 92, 7, 0.42);
+  --ct-accent: #8d5c07;
+  --ct-accent-rgb: 141, 92, 7;
+  --ct-accent-border: rgba(141, 92, 7, 0.42);
 }
 
 html[data-surface="light"][data-theme="green"] {
-  --accent: #047857;
-  --accent-rgb: 4, 120, 87;
-  --border: rgba(4, 120, 87, 0.42);
+  --ct-accent: #047857;
+  --ct-accent-rgb: 4, 120, 87;
+  --ct-accent-border: rgba(4, 120, 87, 0.42);
 }
 
 html[data-surface="light"][data-theme="silver"] {
-  --accent: #52525b;
-  --accent-rgb: 82, 82, 91;
-  --border: rgba(82, 82, 91, 0.42);
+  --ct-accent: #52525b;
+  --ct-accent-rgb: 82, 82, 91;
+  --ct-accent-border: rgba(82, 82, 91, 0.42);
 }
 
 * { box-sizing: border-box; }
@@ -174,11 +225,11 @@ html, body {
 .card {
   width: 100%;
   border-radius: 14px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
+  background: var(--ct-bg-card);
+  border: 1px solid var(--ct-accent-border);
   box-shadow:
     0 12px 28px -6px rgba(0, 0, 0, 0.7),
-    0 0 18px rgba(var(--accent-rgb), 0.12),
+    0 0 18px rgba(var(--ct-accent-rgb), 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   /* Sin recorte: el desplegable de carpeta sube por encima de la tarjeta. */
   overflow: visible;
@@ -190,15 +241,15 @@ html, body {
   align-items: center;
   gap: 8px;
   padding: 11px 12px 9px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--ct-border-1);
 }
 
 .dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.85);
+  background: var(--ct-accent);
+  box-shadow: 0 0 8px rgba(var(--ct-accent-rgb), 0.85);
   flex: 0 0 auto;
 }
 
@@ -210,7 +261,7 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--text-main);
+  color: var(--ct-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -225,14 +276,14 @@ html, body {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-dim);
+  color: var(--ct-text-4);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.close:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-main); }
+.close:hover { background: var(--ct-fill-3); color: var(--ct-text); }
 
 /* Cuenta regresiva: número y barra que se agota al mismo ritmo */
 .countdown {
@@ -240,24 +291,24 @@ html, body {
   min-width: 26px;
   padding: 1px 4px;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--ct-fill-2);
   text-align: center;
   font-family: "JetBrains Mono", "Consolas", monospace;
   font-size: 9.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
+  color: var(--ct-text-3);
   transition: color 0.2s ease, background 0.2s ease;
 }
 
 .countdown.urgent {
-  color: #fbbf24;
-  background: rgba(251, 191, 36, 0.12);
+  color: var(--ct-warning-text);
+  background: var(--ct-warning-tint);
 }
 
 .meter {
   height: 2px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--ct-fill-2);
   overflow: hidden;
 }
 
@@ -265,8 +316,8 @@ html, body {
   height: 100%;
   width: 100%;
   transform-origin: left center;
-  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), var(--accent));
-  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.6);
+  background: linear-gradient(90deg, rgba(var(--ct-accent-rgb), 0.55), var(--ct-accent));
+  box-shadow: 0 0 8px rgba(var(--ct-accent-rgb), 0.6);
 }
 
 /* Lista de elementos detectados */
@@ -279,7 +330,7 @@ html, body {
 }
 
 .items::-webkit-scrollbar { width: 6px; }
-.items::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 3px; }
+.items::-webkit-scrollbar-thumb { background: var(--ct-scrollbar-thumb); border-radius: 3px; }
 
 .item {
   display: flex;
@@ -296,16 +347,16 @@ html, body {
   flex: 0 0 auto;
   border-radius: 6px;
   object-fit: contain;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--ct-fill-2);
 }
 
 /* Acceso sin icono propio: glifo vectorial sobre fondo de acento. */
 .item-icon-glyph {
   display: grid;
   place-items: center;
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.1);
-  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  color: var(--ct-accent);
+  background: rgba(var(--ct-accent-rgb), 0.1);
+  border: 1px solid rgba(var(--ct-accent-rgb), 0.22);
 }
 
 .item-icon-glyph svg { width: 62%; height: 62%; }
@@ -314,7 +365,7 @@ html, body {
 
 .item-name {
   font-size: 12px;
-  color: var(--text-main);
+  color: var(--ct-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -322,7 +373,7 @@ html, body {
 
 .item-path {
   font-size: 10px;
-  color: var(--text-dim);
+  color: var(--ct-text-4);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -339,8 +390,8 @@ html, body {
   height: 22px;
   border: 0;
   border-radius: 6px;
-  background: rgba(var(--accent-rgb), 0.08);
-  color: var(--accent);
+  background: rgba(var(--ct-accent-rgb), 0.08);
+  color: var(--ct-accent);
   font-family: inherit;
   font-size: 10px;
   font-weight: 600;
@@ -349,7 +400,7 @@ html, body {
   transition: background 0.15s ease;
 }
 
-.more-btn:hover { background: rgba(var(--accent-rgb), 0.16); }
+.more-btn:hover { background: rgba(var(--ct-accent-rgb), 0.16); }
 
 /* Selector de carpeta */
 .folder {
@@ -357,14 +408,14 @@ html, body {
   align-items: center;
   gap: 8px;
   padding: 7px 12px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--ct-border-1);
 }
 
 .folder-label {
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--ct-text-3);
   flex: 0 0 auto;
 }
 
@@ -382,9 +433,9 @@ html, body {
   gap: 6px;
   padding: 0 6px;
   border-radius: 7px;
-  border: 1px solid var(--border-subtle);
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--text-main);
+  border: 1px solid var(--ct-border-1);
+  background: var(--ct-bg-input);
+  color: var(--ct-text);
   font-size: 11px;
   font-family: inherit;
   cursor: pointer;
@@ -392,10 +443,10 @@ html, body {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.picker-trigger:hover { border-color: rgba(255, 255, 255, 0.18); }
+.picker-trigger:hover { border-color: var(--ct-border-4); }
 .picker-trigger[aria-expanded="true"] {
-  border-color: rgba(var(--accent-rgb), 0.55);
-  background: rgba(var(--accent-rgb), 0.08);
+  border-color: rgba(var(--ct-accent-rgb), 0.55);
+  background: rgba(var(--ct-accent-rgb), 0.08);
 }
 
 /* Keyboard focus stays visible in the watcher window too: the picker resets
@@ -403,7 +454,7 @@ html, body {
 .close:focus-visible,
 .more-btn:focus-visible,
 .picker-trigger:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ct-accent);
   outline-offset: 2px;
 }
 
@@ -411,7 +462,7 @@ html, body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--text-dim);
+  background: var(--ct-text-4);
   flex: 0 0 auto;
 }
 
@@ -428,7 +479,7 @@ html, body {
   width: 10px;
   height: 10px;
   flex: 0 0 auto;
-  color: var(--text-dim);
+  color: var(--ct-text-4);
   transition: transform 0.15s ease;
 }
 
@@ -441,16 +492,16 @@ html, body {
   bottom: calc(100% + 6px);
   padding: 4px;
   border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(9, 14, 24, 0.99);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--ct-border-3);
+  background: var(--ct-bg-popover);
+  box-shadow: 0 14px 30px var(--ct-shadow-color), 0 0 0 1px var(--ct-popover-ring);
   max-height: 220px;
   overflow-y: auto;
   z-index: 10;
 }
 
 .picker-menu::-webkit-scrollbar { width: 6px; }
-.picker-menu::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 3px; }
+.picker-menu::-webkit-scrollbar-thumb { background: var(--ct-scrollbar-thumb); border-radius: 3px; }
 
 .picker-option {
   display: flex;
@@ -462,7 +513,7 @@ html, body {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--ct-text-3);
   font-family: inherit;
   font-size: 11px;
   text-align: left;
@@ -470,11 +521,11 @@ html, body {
   transition: background 0.12s ease, color 0.12s ease;
 }
 
-.picker-option:hover { background: rgba(255, 255, 255, 0.07); color: var(--text-main); }
+.picker-option:hover { background: var(--ct-fill-3); color: var(--ct-text); }
 
 .picker-option[aria-selected="true"] {
-  background: rgba(var(--accent-rgb), 0.12);
-  color: var(--accent);
+  background: rgba(var(--ct-accent-rgb), 0.12);
+  color: var(--ct-accent);
 }
 
 .picker-option-dot {
@@ -513,35 +564,18 @@ html, body {
 
 .btn-ghost {
   background: transparent;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
+  border: 1px solid var(--ct-border-1);
+  color: var(--ct-text-3);
 }
 
-.btn-ghost:hover { border-color: rgba(255, 255, 255, 0.22); color: var(--text-main); }
+.btn-ghost:hover { border-color: var(--ct-border-4); color: var(--ct-text); }
 
 .btn-accent {
-  background: rgba(var(--accent-rgb), 0.16);
-  border: 1px solid rgba(var(--accent-rgb), 0.45);
-  color: var(--accent);
+  background: rgba(var(--ct-accent-rgb), 0.16);
+  border: 1px solid rgba(var(--ct-accent-rgb), 0.45);
+  color: var(--ct-accent);
 }
 
-.btn-accent:hover { background: rgba(var(--accent-rgb), 0.26); }
+.btn-accent:hover { background: rgba(var(--ct-accent-rgb), 0.26); }
 
 .btn:disabled { opacity: 0.4; cursor: default; }
-
-/* Light surface: literal white-alpha fills and the dark picker menu flip to
-   light-surface values (the vars alone would leave the menu dark). */
-html[data-surface="light"] .close:hover { background: rgba(31, 39, 51, 0.08); }
-html[data-surface="light"] .countdown { background: rgba(31, 39, 51, 0.06); }
-html[data-surface="light"] .meter { background: rgba(31, 39, 51, 0.08); }
-html[data-surface="light"] .items::-webkit-scrollbar-thumb,
-html[data-surface="light"] .picker-menu::-webkit-scrollbar-thumb { background: rgba(31, 39, 51, 0.25); }
-html[data-surface="light"] .item-icon { background: rgba(31, 39, 51, 0.05); }
-html[data-surface="light"] .picker-trigger:hover { border-color: rgba(100, 116, 139, 0.45); }
-html[data-surface="light"] .picker-menu {
-  background: #ffffff;
-  border-color: rgba(100, 116, 139, 0.25);
-  box-shadow: 0 14px 30px rgba(31, 39, 51, 0.18), 0 0 0 1px rgba(31, 39, 51, 0.06);
-}
-html[data-surface="light"] .picker-option:hover { background: rgba(31, 39, 51, 0.06); }
-html[data-surface="light"] .btn-ghost:hover { border-color: rgba(100, 116, 139, 0.45); }

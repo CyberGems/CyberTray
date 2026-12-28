@@ -143,8 +143,8 @@ function applyState(state = {}) {
   document.documentElement.dataset.surface = ['default', 'gray', 'light'].includes(state.surfaceTheme) ? state.surfaceTheme : 'default';
   document.documentElement.lang = currentLang;
   applyBrandPalette(state.brandPalette);
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-  document.documentElement.style.setProperty('--pin-primary-fill', withReadableWhiteText(accent));
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--ct-accent').trim();
+  document.documentElement.style.setProperty('--ct-accent-solid', withReadableWhiteText(accent));
 
   titleEl.textContent = t('title');
   bodyPrefixEl.textContent = t('bodyPrefix');

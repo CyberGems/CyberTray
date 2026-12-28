@@ -70,7 +70,7 @@ const WEBSITE_CANVAS_COLOR = '#070b13';
  * is not composited over the dark canvas. */
 const WEBSITE_CANVAS_COLOR_LIGHT = '#eef1f6';
 
-/** Tray Gray canvas: the end stop of the tray Gray card gradient (--bg-card). */
+/** Tray Gray canvas: the end stop of the tray Gray card gradient (--ct-bg-card). */
 const WEBSITE_CANVAS_COLOR_GRAY = '#09090b';
 
 /**
