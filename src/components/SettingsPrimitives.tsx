@@ -14,7 +14,7 @@ const ICON_TONES = {
   blue: { wrap: 'bg-blue-500/10 border-blue-500/20', icon: 'text-blue-400', toggle: 'bg-blue-500', ring: 'focus-visible:ring-blue-500/50' },
   amber: { wrap: 'bg-amber-500/10 border-amber-500/20', icon: 'text-amber-400', toggle: 'bg-amber-500', ring: 'focus-visible:ring-amber-500/50' },
   purple: { wrap: 'bg-purple-500/10 border-purple-500/20', icon: 'text-purple-400', toggle: 'bg-purple-500', ring: 'focus-visible:ring-purple-500/50' },
-  slate: { wrap: 'bg-slate-500/10 border-slate-500/20', icon: 'text-slate-400', toggle: 'bg-slate-500', ring: 'focus-visible:ring-slate-500/50' },
+  slate: { wrap: 'bg-slate-500/10 border-slate-500/20', icon: 'text-[var(--ct-text-3)]', toggle: 'bg-slate-500', ring: 'focus-visible:ring-slate-500/50' },
   emerald: { wrap: 'bg-emerald-500/10 border-emerald-500/20', icon: 'text-emerald-400', toggle: 'bg-emerald-500', ring: 'focus-visible:ring-emerald-500/50' },
   red: { wrap: 'bg-red-500/10 border-red-500/20', icon: 'text-red-400', toggle: 'bg-red-500', ring: 'focus-visible:ring-red-500/50' },
 } as const;
@@ -48,10 +48,10 @@ export function SectionHead({
         aria-hidden="true"
       />
       <div className="min-w-0">
-        <h4 className={`text-[13px] font-cyber font-bold uppercase tracking-widest ${danger ? 'text-red-400' : 'text-slate-200'}`}>
+        <h4 className={`text-[13px] font-cyber font-bold uppercase tracking-widest ${danger ? 'text-red-400' : 'text-[var(--ct-text-strong)]'}`}>
           {title}
         </h4>
-        {desc && <p className="text-[11.5px] text-slate-400 mt-1 leading-relaxed">{desc}</p>}
+        {desc && <p className="text-[11.5px] text-[var(--ct-text-3)] mt-1 leading-relaxed">{desc}</p>}
       </div>
     </div>
   );
@@ -81,12 +81,12 @@ export function ToggleCard({
   if (hidden) return null;
   const t = ICON_TONES[tone];
   return (
-    <div data-settings-search-unit={searchId} className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-3">
+    <div data-settings-search-unit={searchId} className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)] space-y-3">
       <div className="flex items-start gap-3">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0 flex-1">
-          <h5 className="text-[13px] font-cyber font-bold text-slate-200 tracking-wide leading-tight">{title}</h5>
-          <p id={descId} className="text-[11.5px] text-slate-400 mt-1 leading-snug">{desc}</p>
+          <h5 className="text-[13px] font-cyber font-bold text-[var(--ct-text-strong)] tracking-wide leading-tight">{title}</h5>
+          <p id={descId} className="text-[11.5px] text-[var(--ct-text-3)] mt-1 leading-snug">{desc}</p>
         </div>
         <Toggle
           on={on}
@@ -130,7 +130,7 @@ export function BackgroundPreset({
     >
       <img src={src} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover z-0 group-hover:scale-105 transition-transform duration-300" />
       <div className="preset-overlay absolute inset-0 z-1" aria-hidden="true" />
-      <span className="text-[10px] font-cyber font-extrabold text-white tracking-widest relative z-2">{name}</span>
+      <span className="text-[10px] font-cyber font-extrabold text-[var(--ct-text)] tracking-widest relative z-2">{name}</span>
     </button>
   );
 }
@@ -153,12 +153,12 @@ export function ActionRow({
   const hidden = useSettingsSearchHidden(searchId);
   if (hidden) return null;
   return (
-    <div data-settings-search-unit={searchId} className="flex items-center justify-between gap-4 bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
+    <div data-settings-search-unit={searchId} className="flex items-center justify-between gap-4 bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)]">
       <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0">
-          <h4 className="text-[13px] font-cyber font-bold text-slate-200 tracking-wide leading-tight">{title}</h4>
-          <p className="text-[11.5px] text-slate-400 mt-1 leading-relaxed">{desc}</p>
+          <h4 className="text-[13px] font-cyber font-bold text-[var(--ct-text-strong)] tracking-wide leading-tight">{title}</h4>
+          <p className="text-[11.5px] text-[var(--ct-text-3)] mt-1 leading-relaxed">{desc}</p>
         </div>
       </div>
       {children}

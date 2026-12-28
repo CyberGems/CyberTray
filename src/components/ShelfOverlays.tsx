@@ -179,13 +179,13 @@ export default function ShelfOverlays({
               exit={{ scale: 0.95, opacity: 0 }}
               className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
             >
-              <h3 id="folder-create-title" className="font-ui font-bold text-white text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
+              <h3 id="folder-create-title" className="font-ui font-bold text-[var(--ct-text)] text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
                 {translate('modal_folder_create_title')}
               </h3>
 
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="new-folder-name" className="block text-[9.5px] text-slate-500 mb-1.5 tracking-wider uppercase">{translate('modal_folder_create_label')}</label>
+                  <label htmlFor="new-folder-name" className="block text-[9.5px] text-[var(--ct-text-4)] mb-1.5 tracking-wider uppercase">{translate('modal_folder_create_label')}</label>
                   <input
                     id="new-folder-name"
                     data-autofocus
@@ -194,12 +194,12 @@ export default function ShelfOverlays({
                     onChange={(e) => setNewCatName(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleAddCategory(); }}
                     placeholder={translate('modal_folder_create_placeholder')}
-                    className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs uppercase"
+                    className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-[var(--ct-text)] focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs uppercase"
                   />
                 </div>
 
                 <div>
-                  <span id="new-folder-color-label" className="block text-[9.5px] text-slate-500 mb-1.5 tracking-wider uppercase">{translate('modal_folder_color_label')}</span>
+                  <span id="new-folder-color-label" className="block text-[9.5px] text-[var(--ct-text-4)] mb-1.5 tracking-wider uppercase">{translate('modal_folder_color_label')}</span>
                   <div className="flex gap-2.5" role="group" aria-labelledby="new-folder-color-label">
                     {['#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#10b981', '#ec4899'].map(color => (
                       <button
@@ -219,13 +219,13 @@ export default function ShelfOverlays({
               <div className="flex justify-end gap-2.5 mt-5 pt-3.5 border-t border-slate-900">
                 <button
                   onClick={() => setNewCatModal(false)}
-                  className="py-1.5 px-3 border border-slate-800 text-slate-400 hover:text-white rounded-lg transition-all cursor-pointer"
+                  className="py-1.5 px-3 border border-slate-800 text-[var(--ct-text-3)] hover:text-[var(--ct-text)] rounded-lg transition-all cursor-pointer"
                 >
                   {translate('modal_btn_cancel_short')}
                 </button>
                 <button
                   onClick={handleAddCategory}
-                  className="py-1.5 px-4 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-slate-950 font-cyber font-bold tracking-widest text-[9.5px] rounded-lg border border-[var(--neon-glow-border)] transition-all cursor-pointer"
+                  className="py-1.5 px-4 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)] font-cyber font-bold tracking-widest text-[9.5px] rounded-lg border border-[var(--neon-glow-border)] transition-all cursor-pointer"
                 >
                   {translate('modal_cat_create_btn')}
                 </button>
@@ -260,9 +260,9 @@ export default function ShelfOverlays({
                 playCyberBeep();
               }}
               disabled={categoryMenu.category.id === 'all'}
-              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white disabled:opacity-40 disabled:hover:bg-transparent text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] disabled:opacity-40 disabled:hover:bg-transparent text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
             >
-              <Edit className="w-3.5 h-3.5 text-slate-500" />
+              <Edit className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
               {translate('menu_rename_folder')}
             </button>
             <button 
@@ -302,13 +302,13 @@ export default function ShelfOverlays({
               exit={{ scale: 0.95, opacity: 0 }}
               className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
             >
-              <h3 id="folder-rename-title" className="font-ui font-bold text-white text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
+              <h3 id="folder-rename-title" className="font-ui font-bold text-[var(--ct-text)] text-xs tracking-widest border-b border-slate-900 pb-3 mb-4">
                 {translate('modal_folder_rename_title')}
               </h3>
 
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="rename-folder-name" className="block text-[9.5px] text-slate-500 mb-1.5 tracking-wider uppercase">{translate('modal_folder_rename_label')}</label>
+                  <label htmlFor="rename-folder-name" className="block text-[9.5px] text-[var(--ct-text-4)] mb-1.5 tracking-wider uppercase">{translate('modal_folder_rename_label')}</label>
                   <input
                     id="rename-folder-name"
                     data-autofocus
@@ -317,7 +317,7 @@ export default function ShelfOverlays({
                     onChange={(e) => setRenameCatName(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleRenameCategory(); }}
                     placeholder={translate('modal_folder_rename_placeholder')}
-                    className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs uppercase"
+                    className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-[var(--ct-text)] focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs uppercase"
                   />
                 </div>
               </div>
@@ -325,13 +325,13 @@ export default function ShelfOverlays({
               <div className="flex justify-end gap-2.5 mt-5 pt-3.5 border-t border-slate-900">
                 <button
                   onClick={() => setRenameCatModal({ open: false })}
-                  className="py-1.5 px-3 border border-slate-800 text-slate-400 hover:text-white rounded-lg transition-all cursor-pointer"
+                  className="py-1.5 px-3 border border-slate-800 text-[var(--ct-text-3)] hover:text-[var(--ct-text)] rounded-lg transition-all cursor-pointer"
                 >
                   {translate('modal_btn_cancel_short')}
                 </button>
                 <button
                   onClick={handleRenameCategory}
-                  className="py-1.5 px-4 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-slate-950 font-cyber font-bold tracking-widest text-[9.5px] rounded-lg border border-[var(--neon-glow-border)] transition-all cursor-pointer"
+                  className="py-1.5 px-4 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)] font-cyber font-bold tracking-widest text-[9.5px] rounded-lg border border-[var(--neon-glow-border)] transition-all cursor-pointer"
                 >
                   {translate('modal_btn_save_short')}
                 </button>
@@ -367,9 +367,9 @@ export default function ShelfOverlays({
                 setShortcutMenu(null);
                 handleLaunch(item);
               }}
-              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
             >
-              <Play className="w-3.5 h-3.5 text-slate-500" />
+              <Play className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
               {translate('menu_launch')}
             </button>
             
@@ -379,9 +379,9 @@ export default function ShelfOverlays({
                 setShortcutMenu(null);
                 executeLaunch({ ...item, isAdmin: true });
               }}
-              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
             >
-              <Shield className="w-3.5 h-3.5 text-slate-400" />
+              <Shield className="w-3.5 h-3.5 text-[var(--ct-text-3)]" />
               {translate('shortcut_run_admin')}
             </button>
 
@@ -392,9 +392,9 @@ export default function ShelfOverlays({
                   setShortcutMenu(null);
                   await window.electronAPI!.openFileLocation(item.path);
                 }}
-                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
               >
-                <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
+                <FolderOpen className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
                 {translate('menu_open_location')}
               </button>
             )}
@@ -406,9 +406,9 @@ export default function ShelfOverlays({
                   setShortcutMenu(null);
                   await window.electronAPI!.openFolder(item.path);
                 }}
-                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
               >
-                <Folder className="w-3.5 h-3.5 text-slate-500" />
+                <Folder className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
                 {translate('menu_open_folder')}
               </button>
             )}
@@ -420,9 +420,9 @@ export default function ShelfOverlays({
                   setShortcutMenu(null);
                   await window.electronAPI!.openInTerminal(item.path);
                 }}
-                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
               >
-                <Terminal className="w-3.5 h-3.5 text-slate-500" />
+                <Terminal className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
                 {translate('menu_open_terminal')}
               </button>
             )}
@@ -437,9 +437,9 @@ export default function ShelfOverlays({
                   await handleRefreshIcon(item);
                   setShortcutMenu(null);
                 }}
-                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent disabled:opacity-60 disabled:cursor-default"
+                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent disabled:opacity-60 disabled:cursor-default"
               >
-                <RotateCcw className={`w-3.5 h-3.5 text-slate-500 ${refreshingIconId === shortcutMenu.item.id ? 'animate-spin' : ''}`} />
+                <RotateCcw className={`w-3.5 h-3.5 text-[var(--ct-text-4)] ${refreshingIconId === shortcutMenu.item.id ? 'animate-spin' : ''}`} />
                 {refreshingIconId === shortcutMenu.item.id
                   ? translate('menu_refreshing_icon')
                   : translate('menu_refresh_icon')}
@@ -453,9 +453,9 @@ export default function ShelfOverlays({
                 await window.electronAPI!.copyToClipboard(item.path);
                 showToast?.(translate('menu_copy_path_done'));
               }}
-              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
             >
-              <Copy className="w-3.5 h-3.5 text-slate-500" />
+              <Copy className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
               {translate('menu_copy_path')}
             </button>
 
@@ -465,9 +465,9 @@ export default function ShelfOverlays({
                 setShortcutMenu(null);
                 handleOpenEditModal(item, e);
               }}
-              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
             >
-              <Edit className="w-3.5 h-3.5 text-slate-500" />
+              <Edit className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
               {translate('menu_edit_config')}
             </button>
 
@@ -485,7 +485,7 @@ export default function ShelfOverlays({
                 playCyberBeep();
               }}
               className={`w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 flex items-center gap-2 cursor-pointer border-0 bg-transparent ${
-                shortcutMenu.item.isFavorite ? 'text-amber-400 hover:text-amber-300' : 'text-slate-300 hover:text-white'
+                shortcutMenu.item.isFavorite ? 'text-amber-400 hover:text-amber-300' : 'text-[var(--ct-text-2)] hover:text-[var(--ct-text)]'
               }`}
             >
               <span className="text-[12px]">{shortcutMenu.item.isFavorite ? '★' : '☆'}</span>
@@ -501,9 +501,9 @@ export default function ShelfOverlays({
                 setShortcutMenu(null);
                 onToggleTaskbarPin(item.id);
               }}
-              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+              className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
             >
-              <Pin className="w-3.5 h-3.5 text-slate-500" />
+              <Pin className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
               {taskbarIds.includes(shortcutMenu.item.id)
                 ? translate('unpin_from_taskbar')
                 : translate('pin_to_taskbar')}
@@ -517,13 +517,13 @@ export default function ShelfOverlays({
                 onFocus={() => setMoveMenuOpen(true)}
                 aria-haspopup="menu"
                 aria-expanded={moveMenuOpen}
-                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center justify-between cursor-pointer border-0 bg-transparent"
+                className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center justify-between cursor-pointer border-0 bg-transparent"
               >
                 <span className="flex items-center gap-2">
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[var(--ct-text-4)]" />
                   {translate('menu_move_to')}
                 </span>
-                <span className="text-[9px] text-slate-500 font-sans">▶</span>
+                <span className="text-[9px] text-[var(--ct-text-4)] font-sans">▶</span>
               </button>
 
               <div
@@ -554,7 +554,7 @@ export default function ShelfOverlays({
                         await saveDataToConfig(updatedShortcuts, categories);
                         playCyberBeep();
                       }}
-                      className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-white text-slate-300 flex items-center gap-2 cursor-pointer border-0 bg-transparent"
+                      className="w-full py-1.5 px-3 text-left text-xs rounded hover:bg-slate-900 hover:text-[var(--ct-text)] text-[var(--ct-text-2)] flex items-center gap-2 cursor-pointer border-0 bg-transparent"
                       style={{ color: folder.color || undefined }}
                     >
                       <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: folder.color || 'var(--neon-glow-color)' }} />
@@ -647,10 +647,10 @@ export default function ShelfOverlays({
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 id="confirm-dialog-title" className="font-ui font-bold text-[13px] text-white tracking-widest uppercase truncate">
+                  <h3 id="confirm-dialog-title" className="font-ui font-bold text-[13px] text-[var(--ct-text)] tracking-widest uppercase truncate">
                     {confirmModal.title}
                   </h3>
-                  <p id="confirm-dialog-message" className="text-xs text-slate-400 mt-2 font-mono leading-relaxed">
+                  <p id="confirm-dialog-message" className="text-xs text-[var(--ct-text-3)] mt-2 font-mono leading-relaxed">
                     {confirmModal.message}
                   </p>
                 </div>
@@ -664,7 +664,7 @@ export default function ShelfOverlays({
                       setConfirmModal({ ...confirmModal, open: false });
                       playCyberBeep();
                     }}
-                    className="py-1.5 px-4 bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white text-xs font-cyber font-bold tracking-wider rounded-lg transition-all cursor-pointer"
+                    className="py-1.5 px-4 bg-slate-900 border border-slate-800 hover:border-slate-700 text-[var(--ct-text-3)] hover:text-[var(--ct-text)] text-xs font-cyber font-bold tracking-wider rounded-lg transition-all cursor-pointer"
                   >
                     {translate('confirm_cancel')}
                   </button>
@@ -678,8 +678,8 @@ export default function ShelfOverlays({
                   }}
                   className={`py-1.5 px-4 text-xs font-cyber font-bold tracking-wider rounded-lg transition-all cursor-pointer ${
                     confirmModal.danger
-                      ? 'bg-red-600 border border-red-500 hover:bg-red-500 text-white hover:shadow-[0_0_12px_rgba(239,68,68,0.4)]'
-                      : 'bg-[var(--neon-glow-color-raw)] border border-[var(--neon-glow-border)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-slate-950 hover:shadow-[0_0_10px_var(--neon-glow-color)]'
+                      ? 'bg-red-600 border border-red-500 hover:bg-red-500 text-[var(--ct-on-accent)] hover:shadow-[0_0_12px_rgba(239,68,68,0.4)]'
+                      : 'bg-[var(--neon-glow-color-raw)] border border-[var(--neon-glow-border)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)] hover:shadow-[0_0_10px_var(--neon-glow-color)]'
                   }`}
                 >
                   {confirmModal.isAlert 

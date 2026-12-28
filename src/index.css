@@ -353,8 +353,25 @@ textarea:focus-visible,
   --brand-wordmark-base: #ffffff;
   --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--brand-wordmark-base));
   --ct-text: #ffffff;
-  --ct-text2: #e2e8f0;
-  --ct-text3: #94a3b8;
+  --ct-text-strong: #e2e8f0;
+  --ct-text-2: #cbd5e1;
+  --ct-text-3: #94a3b8;
+  --ct-text-4: #64748b;
+  --ct-text-5: #475569;
+  --ct-on-accent: #ffffff;
+  --ct-on-neon: #020617;
+  --ct-fill-subtle: rgb(255 255 255 / 0.02);
+  --ct-fill-soft: rgb(255 255 255 / 0.04);
+  --ct-fill-1: rgb(255 255 255 / 0.05);
+  --ct-fill-hover: rgb(255 255 255 / 0.08);
+  --ct-fill-2: rgb(255 255 255 / 0.10);
+  --ct-fill-3: rgb(255 255 255 / 0.15);
+  --ct-fill-4: rgb(255 255 255 / 0.20);
+  --ct-border-1: rgb(255 255 255 / 0.05);
+  --ct-border-2: rgb(255 255 255 / 0.10);
+  --ct-border-3: rgb(255 255 255 / 0.15);
+  --ct-border-4: rgb(255 255 255 / 0.20);
+  --ct-border-5: rgb(255 255 255 / 0.25);
   --ct-bg-app: #070b13;
   --ct-bg-app-glass: rgb(7 11 19 / 0.95);
   --ct-bg-panel: rgb(12 18 30 / 0.96);
@@ -379,8 +396,25 @@ textarea:focus-visible,
   --brand-wordmark-base: #ffffff;
   --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--brand-wordmark-base));
   --ct-text: #fafafa;
-  --ct-text2: #d4d4d8;
-  --ct-text3: #a1a1aa;
+  --ct-text-strong: #e2e8f0;
+  --ct-text-2: #d4d4d8;
+  --ct-text-3: #d4d4d8;
+  --ct-text-4: #a1a1aa;
+  --ct-text-5: #a1a1aa;
+  --ct-on-accent: #ffffff;
+  --ct-on-neon: #020617;
+  --ct-fill-subtle: rgb(255 255 255 / 0.02);
+  --ct-fill-soft: rgb(255 255 255 / 0.04);
+  --ct-fill-1: rgb(255 255 255 / 0.05);
+  --ct-fill-hover: rgb(255 255 255 / 0.08);
+  --ct-fill-2: rgb(255 255 255 / 0.10);
+  --ct-fill-3: rgb(255 255 255 / 0.15);
+  --ct-fill-4: rgb(255 255 255 / 0.20);
+  --ct-border-1: rgb(255 255 255 / 0.05);
+  --ct-border-2: rgb(255 255 255 / 0.10);
+  --ct-border-3: rgb(255 255 255 / 0.15);
+  --ct-border-4: rgb(255 255 255 / 0.20);
+  --ct-border-5: rgb(255 255 255 / 0.25);
   --ct-bg-app: #131315;
   --ct-bg-app-glass: #101012;
   --ct-bg-panel: #131315;
@@ -406,8 +440,25 @@ textarea:focus-visible,
   --brand-wordmark-base: #1f2733;
   --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--brand-wordmark-base));
   --ct-text: #1f2733;
-  --ct-text2: #334155;
-  --ct-text3: #475569;
+  --ct-text-strong: #1f2733;
+  --ct-text-2: #334155;
+  --ct-text-3: #334155;
+  --ct-text-4: #475569;
+  --ct-text-5: #475569;
+  --ct-on-accent: #ffffff;
+  --ct-on-neon: #ffffff;
+  --ct-fill-subtle: rgb(100 116 139 / 0.04);
+  --ct-fill-soft: rgb(100 116 139 / 0.04);
+  --ct-fill-1: rgb(100 116 139 / 0.05);
+  --ct-fill-hover: rgb(100 116 139 / 0.08);
+  --ct-fill-2: rgb(100 116 139 / 0.08);
+  --ct-fill-3: rgb(100 116 139 / 0.10);
+  --ct-fill-4: rgb(100 116 139 / 0.12);
+  --ct-border-1: rgb(100 116 139 / 0.10);
+  --ct-border-2: rgb(100 116 139 / 0.16);
+  --ct-border-3: rgb(100 116 139 / 0.20);
+  --ct-border-4: rgb(100 116 139 / 0.24);
+  --ct-border-5: rgb(100 116 139 / 0.28);
   --ct-bg-app: #eef1f6;
   --ct-bg-app-glass: #f7f9fc;
   --ct-bg-panel: #ffffff;
@@ -484,17 +535,6 @@ textarea:focus-visible,
 }
 
 /* Light surface: remap the literal palette to warm light values. */
-[data-surface="light"] .text-white,
-[data-surface="light"] .text-slate-100,
-[data-surface="light"] .text-slate-200 { color: var(--ct-text); }
-[data-surface="light"] .text-slate-300,
-[data-surface="light"] .text-slate-400 { color: var(--ct-text2); }
-[data-surface="light"] .text-slate-500,
-[data-surface="light"] .text-slate-600,
-[data-surface="light"] .text-slate-700 { color: var(--ct-text3); }
-[data-surface="light"] .placeholder\:text-slate-400::placeholder,
-[data-surface="light"] .placeholder\:text-slate-500::placeholder,
-[data-surface="light"] .placeholder\:text-slate-600::placeholder { color: var(--ct-text3); }
 [data-surface="light"] .text-cyan-200,
 [data-surface="light"] .text-cyan-300,
 [data-surface="light"] .text-cyan-400 { color: #0b5f77; }
@@ -510,13 +550,6 @@ textarea:focus-visible,
 [data-surface="light"] .text-red-500 { color: #c81e1e; }
 [data-surface="light"] .text-rose-300,
 [data-surface="light"] .text-rose-400 { color: #be123c; }
-[data-surface="light"] .bg-rose-500.text-white,
-[data-surface="light"] .bg-red-500.text-white,
-[data-surface="light"] .bg-red-600.text-white,
-[data-surface="light"] .bg-emerald-500.text-white,
-[data-surface="light"] .bg-cyan-500.text-white { color: #ffffff; }
-[data-surface="light"] .text-slate-950 { color: #ffffff; }
-[data-surface="light"] .hover\:text-slate-950:hover { color: #ffffff; }
 
 [data-surface="light"] .bg-slate-950 { background-color: #f1f4f9; }
 [data-surface="light"] .bg-slate-900 { background-color: #eef1f6; }
@@ -536,23 +569,11 @@ textarea:focus-visible,
 [data-surface="light"] .bg-slate-950\/75 { background-color: rgb(247 249 252 / 0.95); }
 [data-surface="light"] .bg-slate-950\/80 { background-color: rgb(247 249 252 / 0.96); }
 [data-surface="light"] .bg-slate-950\/90 { background-color: rgb(255 255 255 / 0.97); }
-[data-surface="light"] .bg-white\/5 { background-color: rgb(100 116 139 / 0.05); }
-[data-surface="light"] .bg-white\/10 { background-color: rgb(100 116 139 / 0.08); }
-[data-surface="light"] .bg-white\/15 { background-color: rgb(100 116 139 / 0.1); }
-[data-surface="light"] .bg-white\/20 { background-color: rgb(100 116 139 / 0.12); }
-[data-surface="light"] [class~="bg-white/[0.02]"],
-[data-surface="light"] [class~="bg-white/[0.04]"],
-[data-surface="light"] [class~="bg-white/[0.045]"] { background-color: rgb(100 116 139 / 0.04); }
-[data-surface="light"] .hover\:bg-white\/5:hover { background-color: rgb(100 116 139 / 0.05); }
-[data-surface="light"] .hover\:bg-white\/10:hover { background-color: rgb(100 116 139 / 0.08); }
-[data-surface="light"] .hover\:bg-white\/15:hover { background-color: rgb(100 116 139 / 0.1); }
-[data-surface="light"] .hover\:bg-white\/20:hover { background-color: rgb(100 116 139 / 0.12); }
 [data-surface="light"] .hover\:bg-slate-900\/80:hover { background-color: rgb(238 241 246 / 0.9); }
 
 /* Settings surfaces that would otherwise keep dark blocks or white text on
    the light palette: hover states, tinted action buttons and opacity variants
    that Tailwind emits as separate classes. */
-[data-surface="light"] .hover\:text-white:hover { color: var(--ct-text); }
 [data-surface="light"] .text-amber-400\/80,
 [data-surface="light"] .text-amber-400\/90 { color: #92400e; }
 [data-surface="light"] .text-red-400\/80 { color: #c81e1e; }
@@ -571,7 +592,6 @@ textarea:focus-visible,
 [data-surface="light"] .hover\:border-red-800\/80:hover { border-color: rgb(199 16 53 / 0.45); }
 [data-surface="light"] .hover\:border-slate-900:hover { border-color: rgb(100 116 139 / 0.28); }
 [data-surface="light"] .hover\:border-slate-600:hover { border-color: rgb(100 116 139 / 0.4); }
-[data-surface="light"] .hover\:text-slate-200:hover { color: var(--ct-text); }
 [data-surface="light"] .hover\:text-red-400:hover { color: #c81e1e; }
 [data-surface="light"] .hover\:bg-slate-700:hover { background-color: #ccd4e0; }
 [data-surface="light"] .hover\:bg-slate-800:hover { background-color: #e3e9f1; }
@@ -600,18 +620,9 @@ textarea:focus-visible,
 [data-surface="light"] .focus-visible\:ring-slate-500\/50:focus-visible { --tw-ring-color: rgb(100 116 139 / 0.35); }
 [data-surface="light"] .from-slate-700\/40 { --tw-gradient-from: rgb(100 116 139 / 0.25); }
 [data-surface="light"] .via-slate-800\/10 { --tw-gradient-via: rgb(100 116 139 / 0.08); }
-[data-surface="light"] .group:hover .group-hover\:text-slate-200 { color: var(--ct-text); }
-[data-surface="light"] .group:hover .group-hover\:text-slate-300 { color: var(--ct-text2); }
 [data-surface="light"] .hover\:bg-slate-900\/40:hover { background-color: rgb(238 241 246 / 0.6); }
 [data-surface="light"] .hover\:border-slate-500:hover { border-color: rgb(100 116 139 / 0.4); }
-[data-surface="light"] .hover\:text-slate-300:hover { color: var(--ct-text2); }
-[data-surface="light"] .text-slate-500\/75 { color: var(--ct-text3); }
 
-[data-surface="light"] .border-white\/5 { border-color: rgb(100 116 139 / 0.1); }
-[data-surface="light"] .border-white\/10 { border-color: rgb(100 116 139 / 0.16); }
-[data-surface="light"] .border-white\/15 { border-color: rgb(100 116 139 / 0.2); }
-[data-surface="light"] .border-white\/20 { border-color: rgb(100 116 139 / 0.24); }
-[data-surface="light"] .border-white\/25 { border-color: rgb(100 116 139 / 0.28); }
 [data-surface="light"] .border-slate-700 { border-color: rgb(100 116 139 / 0.35); }
 [data-surface="light"] .border-slate-800 { border-color: rgb(100 116 139 / 0.22); }
 [data-surface="light"] .border-slate-900 { border-color: rgb(100 116 139 / 0.16); }
@@ -621,22 +632,12 @@ textarea:focus-visible,
 [data-surface="light"] .border-slate-900\/80 { border-color: rgb(100 116 139 / 0.16); }
 [data-surface="light"] .border-slate-900\/60 { border-color: rgb(100 116 139 / 0.14); }
 [data-surface="light"] .border-slate-700\/50 { border-color: rgb(100 116 139 / 0.25); }
-[data-surface="light"] .hover\:border-white\/10:hover { border-color: rgb(100 116 139 / 0.16); }
-[data-surface="light"] .hover\:border-white\/15:hover { border-color: rgb(100 116 139 / 0.2); }
 [data-surface="light"] .hover\:border-slate-700:hover { border-color: rgb(100 116 139 / 0.35); }
 [data-surface="light"] .hover\:border-slate-800:hover { border-color: rgb(100 116 139 / 0.22); }
 [data-surface="light"] .custom-scrollbar::-webkit-scrollbar-thumb,
 [data-surface="light"] [data-cyber-scroll]::-webkit-scrollbar-thumb { background: rgb(100 116 139 / 0.35); }
 
 /* Gray surface: same structure, neutral zinc palette instead of slate blue. */
-[data-surface="gray"] .text-slate-300,
-[data-surface="gray"] .text-slate-400 { color: var(--ct-text2); }
-[data-surface="gray"] .text-slate-500,
-[data-surface="gray"] .text-slate-600,
-[data-surface="gray"] .text-slate-700 { color: var(--ct-text3); }
-[data-surface="gray"] .placeholder\:text-slate-400::placeholder,
-[data-surface="gray"] .placeholder\:text-slate-500::placeholder,
-[data-surface="gray"] .placeholder\:text-slate-600::placeholder { color: var(--ct-text3); }
 [data-surface="gray"] .bg-slate-950 { background-color: #0c0c0e; }
 [data-surface="gray"] .bg-slate-900 { background-color: #161618; }
 [data-surface="gray"] .bg-slate-900\/80 { background-color: rgb(22 22 24 / 0.85); }

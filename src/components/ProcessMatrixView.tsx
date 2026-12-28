@@ -127,12 +127,12 @@ export default function ProcessMatrixView({
       {showToolbar && (
         <div className="flex items-center justify-between border-b border-slate-900 pb-2">
           <div>
-            <h4 className="font-ui font-bold text-white text-xs tracking-widest">{translate('tab_process_matrix')}</h4>
-            <p className="text-[10px] text-slate-500 mt-1">
+            <h4 className="font-ui font-bold text-[var(--ct-text)] text-xs tracking-widest">{translate('tab_process_matrix')}</h4>
+            <p className="text-[10px] text-[var(--ct-text-4)] mt-1">
               {translate('process_matrix_desc')}
             </p>
           </div>
-          <div className="text-right text-[10px] text-slate-400">
+          <div className="text-right text-[10px] text-[var(--ct-text-3)]">
             {translate('process_count_label')}{' '}
             <span className="text-emerald-400 font-bold">{sorted.length}</span>
           </div>
@@ -140,7 +140,7 @@ export default function ProcessMatrixView({
       )}
 
       <div className="relative">
-        <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+        <Search className="absolute left-3 top-2.5 w-4 h-4 text-[var(--ct-text-4)]" />
         <input
           type="text"
           data-autofocus
@@ -148,13 +148,13 @@ export default function ProcessMatrixView({
           placeholder={translate('search_process_placeholder')}
           value={processSearchQuery}
           onChange={(e) => setProcessSearchQuery(e.target.value)}
-          className="w-full bg-slate-950/60 border border-slate-900 focus:border-[var(--neon-glow-color)] text-white placeholder:text-slate-600 rounded-lg py-2 pl-9 pr-4 text-xs font-mono transition-all outline-none"
+          className="w-full bg-slate-950/60 border border-slate-900 focus:border-[var(--neon-glow-color)] text-[var(--ct-text)] placeholder:text-[var(--ct-text-5)] rounded-lg py-2 pl-9 pr-4 text-xs font-mono transition-all outline-none"
         />
         {processSearchQuery && (
           <button
             onClick={() => setProcessSearchQuery('')}
             aria-label={translate('clear_search')}
-            className="absolute right-3 top-2.5 text-slate-500 hover:text-white border-0 bg-transparent cursor-pointer"
+            className="absolute right-3 top-2.5 text-[var(--ct-text-4)] hover:text-[var(--ct-text)] border-0 bg-transparent cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -166,14 +166,14 @@ export default function ProcessMatrixView({
           <button
             onClick={() => handleColumnSort('pid')}
             aria-sort={isActiveSort('pid') ? (processSortOrder.endsWith('asc') ? 'ascending' : 'descending') : 'none'}
-            className={`w-12 text-left hover:text-white transition-colors cursor-pointer ${isActiveSort('pid') ? 'text-[var(--neon-glow-color)]' : 'text-slate-500'}`}
+            className={`w-12 text-left hover:text-[var(--ct-text)] transition-colors cursor-pointer ${isActiveSort('pid') ? 'text-[var(--neon-glow-color)]' : 'text-[var(--ct-text-4)]'}`}
           >
             PID{getSortIndicator('pid')}
           </button>
           <button
             onClick={() => handleColumnSort('name')}
             aria-sort={isActiveSort('name') ? (processSortOrder.endsWith('asc') ? 'ascending' : 'descending') : 'none'}
-            className={`text-left hover:text-white transition-colors cursor-pointer ${isActiveSort('name') ? 'text-[var(--neon-glow-color)]' : 'text-slate-500'}`}
+            className={`text-left hover:text-[var(--ct-text)] transition-colors cursor-pointer ${isActiveSort('name') ? 'text-[var(--neon-glow-color)]' : 'text-[var(--ct-text-4)]'}`}
           >
             {translate('process_col_name')}{getSortIndicator('name')}
           </button>
@@ -182,11 +182,11 @@ export default function ProcessMatrixView({
           <button
             onClick={() => handleColumnSort('memory')}
             aria-sort={isActiveSort('memory') ? (processSortOrder.endsWith('asc') ? 'ascending' : 'descending') : 'none'}
-            className={`w-20 text-right hover:text-white transition-colors cursor-pointer ${isActiveSort('memory') ? 'text-[var(--neon-glow-color)]' : 'text-slate-500'}`}
+            className={`w-20 text-right hover:text-[var(--ct-text)] transition-colors cursor-pointer ${isActiveSort('memory') ? 'text-[var(--neon-glow-color)]' : 'text-[var(--ct-text-4)]'}`}
           >
             {translate('process_col_memory')}{getSortIndicator('memory')}
           </button>
-          <span className="w-16 text-center text-slate-500">{translate('process_col_action')}</span>
+          <span className="w-16 text-center text-[var(--ct-text-4)]">{translate('process_col_action')}</span>
         </div>
       </div>
 
@@ -209,7 +209,7 @@ export default function ProcessMatrixView({
               return (
                 <div
                   key={proc.pid}
-                  className="flex items-center justify-between border-b border-slate-900/60 px-4 hover:bg-slate-900/40 font-mono text-xs text-slate-300"
+                  className="flex items-center justify-between border-b border-slate-900/60 px-4 hover:bg-slate-900/40 font-mono text-xs text-[var(--ct-text-2)]"
                   style={{
                     position: 'absolute',
                     top: 0,
@@ -223,14 +223,14 @@ export default function ProcessMatrixView({
                     <span className="text-emerald-500 font-bold w-12 flex-shrink-0">PID {proc.pid}</span>
                     <div className="min-w-0 flex-1">
                       <span
-                        className="text-white font-bold truncate block"
+                        className="text-[var(--ct-text)] font-bold truncate block"
                         onMouseEnter={(e) => showTooltip(e, proc.name)}
                         onMouseLeave={hideTooltip}
                       >
                         {proc.name}
                       </span>
                       <span
-                        className="text-[9px] text-slate-500 truncate block font-sans"
+                        className="text-[9px] text-[var(--ct-text-4)] truncate block font-sans"
                         onMouseEnter={(e) => showTooltip(e, proc.path || translate('process_system_kernel'))}
                         onMouseLeave={hideTooltip}
                       >
@@ -252,7 +252,7 @@ export default function ProcessMatrixView({
             })}
           </div>
         ) : (
-          <div className="py-12 px-6 text-center text-slate-500 text-xs flex flex-col items-center justify-center h-full min-h-[220px] gap-4">
+          <div className="py-12 px-6 text-center text-[var(--ct-text-4)] text-xs flex flex-col items-center justify-center h-full min-h-[220px] gap-4">
             {isScanning ? (
               <div className="flex flex-col items-center gap-3">
                 <RefreshCw className="w-8 h-8 text-[var(--neon-glow-color)] animate-spin" />
@@ -262,24 +262,24 @@ export default function ProcessMatrixView({
               </div>
             ) : runningProcesses.length === 0 ? (
               <div className="flex flex-col items-center gap-3">
-                <RefreshCw className="w-8 h-8 text-slate-700" />
-                <p className="text-slate-400 max-w-xs font-cyber tracking-wider">
+                <RefreshCw className="w-8 h-8 text-[var(--ct-text-5)]" />
+                <p className="text-[var(--ct-text-3)] max-w-xs font-cyber tracking-wider">
                   {translate('process_offline_title')}
                 </p>
-                <p className="text-[10px] text-slate-600 max-w-xs">
+                <p className="text-[10px] text-[var(--ct-text-5)] max-w-xs">
                   {translate('process_offline_desc')}
                 </p>
                 {onScan && (
                   <button
                     onClick={onScan}
-                    className="mt-2 px-4 py-2 border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color)]/10 hover:bg-[var(--neon-glow-color)]/20 text-white font-cyber font-bold tracking-widest text-[10px] rounded-lg transition-all cursor-pointer shadow-[0_0_10px_rgba(59,130,246,0.1)] hover:shadow-[0_0_15px_rgba(59,130,246,0.2)]"
+                    className="mt-2 px-4 py-2 border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color)]/10 hover:bg-[var(--neon-glow-color)]/20 text-[var(--ct-text)] font-cyber font-bold tracking-widest text-[10px] rounded-lg transition-all cursor-pointer shadow-[0_0_10px_rgba(59,130,246,0.1)] hover:shadow-[0_0_15px_rgba(59,130,246,0.2)]"
                   >
                     {translate('process_init_telemetry')}
                   </button>
                 )}
               </div>
             ) : (
-              <span className="font-cyber text-slate-600">
+              <span className="font-cyber text-[var(--ct-text-5)]">
                 {translate('process_none_found')}
               </span>
             )}

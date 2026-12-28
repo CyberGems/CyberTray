@@ -168,7 +168,7 @@ export default function ShortcutFormModal({
                 <div className="px-4 py-4 border-b border-[var(--neon-glow-border)] flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2 min-w-0">
                     <SlidersHorizontal className="w-4 h-4 text-[var(--logo-accent)] shrink-0" />
-                    <h3 className="text-xs font-cyber font-bold text-white tracking-widest truncate">{translate('app_advanced_title')}</h3>
+                    <h3 className="text-xs font-cyber font-bold text-[var(--ct-text)] tracking-widest truncate">{translate('app_advanced_title')}</h3>
                   </div>
                   <button
                     type="button"
@@ -177,59 +177,59 @@ export default function ShortcutFormModal({
                     aria-expanded={advancedOpen}
                     onMouseEnter={(e) => showTooltip(e, translate('app_advanced_hide'))}
                     onMouseLeave={hideTooltip}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-[var(--logo-accent)] hover:bg-cyan-500/10 transition-colors shrink-0 cursor-pointer"
+                    className="p-1.5 rounded-lg text-[var(--ct-text-3)] hover:text-[var(--logo-accent)] hover:bg-cyan-500/10 transition-colors shrink-0 cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-3">
-                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-[var(--ct-border-1)] hover:border-[var(--ct-border-2)] transition-colors">
                     <div className="flex items-start gap-2.5">
                       <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20 shrink-0">
                         <Star className="w-4 h-4 text-blue-400" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-medium text-slate-200 leading-tight mb-1">{translate('app_pin_fav_title')}</h4>
-                        <p className="text-[11px] text-slate-500 leading-snug">{translate('app_pin_fav_desc')}</p>
+                        <h4 className="text-sm font-medium text-[var(--ct-text-strong)] leading-tight mb-1">{translate('app_pin_fav_title')}</h4>
+                        <p className="text-[11px] text-[var(--ct-text-4)] leading-snug">{translate('app_pin_fav_desc')}</p>
                       </div>
                       <Toggle on={formFavorite} onClick={() => setFormFavorite(!formFavorite)} colorClass="bg-blue-500" ringClass="focus-visible:ring-blue-500/50" className="mt-0.5" ariaLabel={translate('app_pin_fav_title')} />
                     </div>
                   </div>
 
-                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-[var(--ct-border-1)] hover:border-[var(--ct-border-2)] transition-colors">
                     <div className="flex items-start gap-2.5">
                       <div className="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/20 shrink-0">
                         <Pin className="w-4 h-4 text-cyan-400" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-medium text-slate-200 leading-tight mb-1">{translate('app_pin_taskbar_title')}</h4>
-                        <p className="text-[11px] text-slate-500 leading-snug">{translate('app_pin_taskbar_desc')}</p>
+                        <h4 className="text-sm font-medium text-[var(--ct-text-strong)] leading-tight mb-1">{translate('app_pin_taskbar_title')}</h4>
+                        <p className="text-[11px] text-[var(--ct-text-4)] leading-snug">{translate('app_pin_taskbar_desc')}</p>
                       </div>
                       <Toggle on={formPinToTaskbar} onClick={() => setFormPinToTaskbar(!formPinToTaskbar)} colorClass="bg-cyan-500" ringClass="focus-visible:ring-cyan-500/50" className="mt-0.5" ariaLabel={translate('app_pin_taskbar_title')} />
                     </div>
                   </div>
 
-                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-[var(--ct-border-1)] hover:border-[var(--ct-border-2)] transition-colors">
                     <div className="flex items-start gap-2.5">
                       <div className="p-2 bg-amber-500/10 rounded-lg border border-amber-500/20 shrink-0">
                         <Lock className="w-4 h-4 text-amber-400" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-medium text-slate-200 leading-tight mb-1">{translate('app_admin_title')}</h4>
-                        <p className="text-[11px] text-slate-500 leading-snug">{translate('app_admin_desc')}</p>
+                        <h4 className="text-sm font-medium text-[var(--ct-text-strong)] leading-tight mb-1">{translate('app_admin_title')}</h4>
+                        <p className="text-[11px] text-[var(--ct-text-4)] leading-snug">{translate('app_admin_desc')}</p>
                       </div>
                       <Toggle on={formAdmin} onClick={() => setFormAdmin(!formAdmin)} colorClass="bg-amber-500" ringClass="focus-visible:ring-amber-500/50" className="mt-0.5" ariaLabel={translate('app_admin_title')} />
                     </div>
                   </div>
 
-                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-[var(--ct-border-1)] hover:border-[var(--ct-border-2)] transition-colors">
                     <div className="flex items-start gap-2.5">
                       <div className="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/20 shrink-0">
                         <Clock className="w-4 h-4 text-cyan-400" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-medium text-slate-200 leading-tight mb-1">{translate('app_delay_title')}</h4>
-                        <p className="text-[11px] text-slate-500 leading-snug">{translate('app_delay_desc')}</p>
+                        <h4 className="text-sm font-medium text-[var(--ct-text-strong)] leading-tight mb-1">{translate('app_delay_title')}</h4>
+                        <p className="text-[11px] text-[var(--ct-text-4)] leading-snug">{translate('app_delay_desc')}</p>
                         <input
                           type="number"
                           aria-label={translate('app_delay_title')}
@@ -238,16 +238,16 @@ export default function ShortcutFormModal({
                           value={formDelay}
                           onChange={(e) => setFormDelay(Math.max(0, parseInt(e.target.value, 10) || 0))}
                           onKeyDown={onEnterSubmit}
-                          className="mt-2 w-full bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
+                          className="mt-2 w-full bg-[var(--ct-surface-2)] border border-[var(--ct-border-2)] rounded-lg px-3 py-1.5 text-sm text-[var(--ct-text)] font-mono focus:outline-none focus:border-cyan-500/50"
                         />
                       </div>
                     </div>
                   </div>
 
                   {!isBatch && (
-                    <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors space-y-2">
-                      <h4 className="text-sm font-medium text-slate-200 leading-tight">{translate('app_args_title')}</h4>
-                      <p className="text-[11px] text-slate-500 leading-snug">{translate('app_args_desc')}</p>
+                    <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-[var(--ct-border-1)] hover:border-[var(--ct-border-2)] transition-colors space-y-2">
+                      <h4 className="text-sm font-medium text-[var(--ct-text-strong)] leading-tight">{translate('app_args_title')}</h4>
+                      <p className="text-[11px] text-[var(--ct-text-4)] leading-snug">{translate('app_args_desc')}</p>
                       <input
                         type="text"
                         aria-label={translate('app_args_title')}
@@ -255,15 +255,15 @@ export default function ShortcutFormModal({
                         onChange={(e) => setFormArgs(e.target.value)}
                         placeholder={translate('app_args_placeholder')}
                         onKeyDown={onEnterSubmit}
-                        className="w-full bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
+                        className="w-full bg-[var(--ct-surface-2)] border border-[var(--ct-border-2)] rounded-lg px-3 py-2 text-sm text-[var(--ct-text)] font-mono focus:outline-none focus:border-cyan-500/50"
                       />
                     </div>
                   )}
 
                   {!isBatch && (
-                    <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors space-y-2">
-                      <h4 className="text-sm font-medium text-slate-200 leading-tight">{translate('app_cwd_title')}</h4>
-                      <p className="text-[11px] text-slate-500 leading-snug">{translate('app_cwd_desc')}</p>
+                    <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-[var(--ct-border-1)] hover:border-[var(--ct-border-2)] transition-colors space-y-2">
+                      <h4 className="text-sm font-medium text-[var(--ct-text-strong)] leading-tight">{translate('app_cwd_title')}</h4>
+                      <p className="text-[11px] text-[var(--ct-text-4)] leading-snug">{translate('app_cwd_desc')}</p>
                       <div className="flex gap-2">
                         <input
                           type="text"
@@ -272,7 +272,7 @@ export default function ShortcutFormModal({
                           onChange={(e) => setFormCwd(e.target.value)}
                           placeholder={translate('app_cwd_placeholder')}
                           onKeyDown={onEnterSubmit}
-                          className="flex-1 min-w-0 bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
+                          className="flex-1 min-w-0 bg-[var(--ct-surface-2)] border border-[var(--ct-border-2)] rounded-lg px-3 py-2 text-sm text-[var(--ct-text)] font-mono focus:outline-none focus:border-cyan-500/50"
                         />
                         {isElectron && (
                           <button
@@ -281,7 +281,7 @@ export default function ShortcutFormModal({
                               const selected = await window.electronAPI!.selectFolder();
                               if (selected) setFormCwd(selected);
                             }}
-                            className="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-slate-300 hover:text-white hover:border-cyan-500/30 transition-all cursor-pointer shrink-0"
+                            className="px-3 py-2 bg-[var(--ct-fill-1)] border border-[var(--ct-border-2)] rounded-lg text-[var(--ct-text-2)] hover:text-[var(--ct-text)] hover:border-cyan-500/30 transition-all cursor-pointer shrink-0"
                             aria-label={translate('app_cwd_browse')}
                           >
                             <FolderOpen className="w-4 h-4" />
@@ -292,15 +292,15 @@ export default function ShortcutFormModal({
                   )}
 
                   {!isBatch && (
-                    <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors space-y-3">
+                    <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-[var(--ct-border-1)] hover:border-[var(--ct-border-2)] transition-colors space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2.5 min-w-0">
                           <div className="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/20 shrink-0">
                             <Keyboard className="w-4 h-4 text-cyan-400" />
                           </div>
                           <div className="min-w-0">
-                            <h4 className="text-sm font-medium text-slate-200 leading-tight mb-1 text-left">{translate('app_shortcut_title')}</h4>
-                            <p className="text-[11px] text-slate-500 text-left leading-snug">{translate('app_shortcut_desc')}</p>
+                            <h4 className="text-sm font-medium text-[var(--ct-text-strong)] leading-tight mb-1 text-left">{translate('app_shortcut_title')}</h4>
+                            <p className="text-[11px] text-[var(--ct-text-4)] text-left leading-snug">{translate('app_shortcut_desc')}</p>
                           </div>
                         </div>
                         {formHotkey && (
@@ -334,7 +334,7 @@ export default function ShortcutFormModal({
                         className={`w-full text-center px-3 py-2.5 rounded-lg text-xs font-mono outline-none transition-all cursor-pointer ${
                           recordingHotkey
                             ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.2)]'
-                            : 'bg-[var(--ct-surface-2)] text-slate-300 hover:bg-white/5 border border-white/10'
+                            : 'bg-[var(--ct-surface-2)] text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)] border border-[var(--ct-border-2)]'
                         }`}
                       >
                         {recordingHotkey ? translate('app_shortcut_recording') : (formHotkey || translate('app_shortcut_none'))}
@@ -358,18 +358,18 @@ export default function ShortcutFormModal({
                     className={`p-1.5 rounded-lg border transition-all shrink-0 focus:outline-none cursor-pointer ${
                       advancedOpen
                         ? 'border-cyan-500/40 text-cyan-400 bg-cyan-500/10'
-                        : 'border-white/10 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/30 hover:bg-cyan-500/10'
+                        : 'border-[var(--ct-border-2)] text-[var(--ct-text-3)] hover:text-cyan-400 hover:border-cyan-500/30 hover:bg-cyan-500/10'
                     }`}
                   >
                     {advancedOpen ? <SlidersHorizontal className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
                   </button>
-                  <h2 className="text-sm font-cyber font-bold text-white tracking-widest truncate">{title}</h2>
+                  <h2 className="text-sm font-cyber font-bold text-[var(--ct-text)] tracking-widest truncate">{title}</h2>
                 </div>
                 <button
                   type="button"
                   onClick={close}
                   aria-label={translate('close_btn')}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none shrink-0 cursor-pointer"
+                  className="p-1.5 rounded-lg text-[var(--ct-text-3)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-2)] transition-colors focus:outline-none shrink-0 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -385,18 +385,18 @@ export default function ShortcutFormModal({
               <div className="p-5 overflow-y-auto custom-scrollbar flex-1 space-y-5">
                 {isBatch && (
                   <div className="space-y-2">
-                    <p className="text-[12px] text-slate-400 leading-relaxed">{translate('app_batch_desc')}</p>
-                    <div className="max-h-40 overflow-y-auto custom-scrollbar rounded-xl border border-white/10 bg-[var(--ct-surface-2)] divide-y divide-white/5">
+                    <p className="text-[12px] text-[var(--ct-text-3)] leading-relaxed">{translate('app_batch_desc')}</p>
+                    <div className="max-h-40 overflow-y-auto custom-scrollbar rounded-xl border border-[var(--ct-border-2)] bg-[var(--ct-surface-2)] divide-y divide-white/5">
                       {batchItems.map((item, index) => (
                         <div key={`${item.path}-${index}`} className="flex items-center gap-2.5 px-3 py-2">
-                          <span className="w-7 h-7 rounded-lg bg-slate-900 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                          <span className="w-7 h-7 rounded-lg bg-slate-900 border border-[var(--ct-border-2)] flex items-center justify-center overflow-hidden shrink-0">
                             {item.iconPath ? (
                               <img src={shortcutIconSrc(item.iconPath)} alt="" className="w-4 h-4 object-contain" />
                             ) : (
                               <ShortcutGlyph className="w-4 h-4 text-[var(--neon-glow-color)]" />
                             )}
                           </span>
-                          <span className="text-[12px] text-slate-200 truncate">{item.name}</span>
+                          <span className="text-[12px] text-[var(--ct-text-strong)] truncate">{item.name}</span>
                         </div>
                       ))}
                     </div>
@@ -406,7 +406,7 @@ export default function ShortcutFormModal({
                 {!isBatch && (
                   <div className="space-y-4">
                     <div>
-                      <label htmlFor="shortcut-form-name" className="text-xs font-bold text-slate-400 tracking-wider mb-2 block">{translate('app_field_name')}</label>
+                      <label htmlFor="shortcut-form-name" className="text-xs font-bold text-[var(--ct-text-3)] tracking-wider mb-2 block">{translate('app_field_name')}</label>
                       <input
                         id="shortcut-form-name"
                         type="text"
@@ -414,12 +414,12 @@ export default function ShortcutFormModal({
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder={translate('app_name_placeholder')}
                         autoFocus={!isEdit}
-                        className="w-full bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-4 py-2 text-sm text-white outline-none focus:outline-none focus:border-cyan-500/50 transition-colors"
+                        className="w-full bg-[var(--ct-surface-2)] border border-[var(--ct-border-2)] rounded-lg px-4 py-2 text-sm text-[var(--ct-text)] outline-none focus:outline-none focus:border-cyan-500/50 transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="shortcut-form-path" className="text-xs font-bold text-slate-400 tracking-wider mb-2 block">{translate('app_field_path')}</label>
+                      <label htmlFor="shortcut-form-path" className="text-xs font-bold text-[var(--ct-text-3)] tracking-wider mb-2 block">{translate('app_field_path')}</label>
                       <div className="flex gap-2">
                         <input
                           id="shortcut-form-path"
@@ -427,7 +427,7 @@ export default function ShortcutFormModal({
                           value={formPath}
                           onChange={(e) => setFormPath(e.target.value)}
                           placeholder={translate('app_path_placeholder')}
-                          className="flex-1 bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-4 py-2 text-sm text-white outline-none focus:outline-none focus:border-cyan-500/50 transition-colors font-mono"
+                          className="flex-1 bg-[var(--ct-surface-2)] border border-[var(--ct-border-2)] rounded-lg px-4 py-2 text-sm text-[var(--ct-text)] outline-none focus:outline-none focus:border-cyan-500/50 transition-colors font-mono"
                         />
                         {isElectron && (
                           <button
@@ -439,7 +439,7 @@ export default function ShortcutFormModal({
                             }}
                             onMouseEnter={(e) => showTooltip(e, translate('app_browse'))}
                             onMouseLeave={hideTooltip}
-                            className="flex items-center justify-center bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors border border-white/5 shrink-0 outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/40"
+                            className="flex items-center justify-center bg-[var(--ct-fill-2)] hover:bg-[var(--ct-fill-4)] text-[var(--ct-text)] px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors border border-[var(--ct-border-1)] shrink-0 outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/40"
                           >
                             <Upload className="w-4 h-4 mr-2" />
                             {translate('app_browse')}
@@ -449,9 +449,9 @@ export default function ShortcutFormModal({
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold text-slate-400 tracking-wider mb-2 block">{translate('app_field_icon')}</label>
+                      <label className="text-xs font-bold text-[var(--ct-text-3)] tracking-wider mb-2 block">{translate('app_field_icon')}</label>
                       <div className="flex gap-3 items-center">
-                        <div className="w-11 h-11 bg-[var(--ct-surface-3)] border border-white/10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
+                        <div className="w-11 h-11 bg-[var(--ct-surface-3)] border border-[var(--ct-border-2)] rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
                           {formIconPath ? (
                             <img src={shortcutIconSrc(formIconPath)} alt="" className="w-8 h-8 object-contain" draggable={false} />
                           ) : (
@@ -459,7 +459,7 @@ export default function ShortcutFormModal({
                           )}
                         </div>
                         <div className="flex-1 flex gap-2 min-w-0">
-                          <div className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm text-slate-300 truncate select-none pointer-events-none">
+                          <div className="flex-1 min-w-0 bg-[var(--ct-fill-1)] border border-[var(--ct-border-2)] rounded-lg px-4 py-2 text-sm text-[var(--ct-text-2)] truncate select-none pointer-events-none">
                             {!formIconPath
                               ? '\u00a0'
                               : formIconPath.startsWith('data:') || formIconPath.startsWith('local-resource:')
@@ -477,7 +477,7 @@ export default function ShortcutFormModal({
                                 onMouseEnter={(e) => showTooltip(e, translate('app_browse'))}
                               onMouseLeave={hideTooltip}
                               aria-label={translate('app_browse')}
-                              className="flex items-center justify-center bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors border border-white/5 shrink-0 outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/40"
+                              className="flex items-center justify-center bg-[var(--ct-fill-2)] hover:bg-[var(--ct-fill-4)] text-[var(--ct-text)] px-3 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors border border-[var(--ct-border-1)] shrink-0 outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/40"
                             >
                               <Upload className="w-4 h-4" />
                             </button>
@@ -489,7 +489,7 @@ export default function ShortcutFormModal({
                 )}
 
                 <div>
-                  <label className="text-xs font-bold text-slate-400 tracking-wider mb-2 block">{translate('app_field_folder')}</label>
+                  <label className="text-xs font-bold text-[var(--ct-text-3)] tracking-wider mb-2 block">{translate('app_field_folder')}</label>
                   <FolderPicker
                     categories={categories}
                     value={formCategory}
@@ -513,7 +513,7 @@ export default function ShortcutFormModal({
                   <button
                     type="button"
                     onClick={close}
-                    className="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 border border-white/10 transition-colors cursor-pointer outline-none focus:outline-none"
+                    className="px-4 py-2.5 rounded-xl text-sm font-medium text-[var(--ct-text-2)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-2)] border border-[var(--ct-border-2)] transition-colors cursor-pointer outline-none focus:outline-none"
                   >
                     {translate('app_cancel')}
                   </button>

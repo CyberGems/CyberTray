@@ -158,9 +158,9 @@ function ShortcutFolderTile({
       ...dragProps,
     };
 
-    const stateClasses = `${isDropTarget ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)]' : 'border-white/5'} ${
+    const stateClasses = `${isDropTarget ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)]' : 'border-[var(--ct-border-1)]'} ${
       isDragging ? 'opacity-40' : ''
-    } ${selectionMode ? 'cursor-default opacity-70' : 'cursor-pointer hover:bg-white/[0.07] hover:border-white/25 hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98]'}`;
+    } ${selectionMode ? 'cursor-default opacity-70' : 'cursor-pointer hover:bg-[var(--ct-fill-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98]'}`;
 
     const iconBox = (size: number) => (
       <div
@@ -192,19 +192,19 @@ function ShortcutFolderTile({
             {iconBox(density.listIconPx)}
             <div className="min-w-0 flex-1 text-left">
               <h4
-                className="font-ui font-bold text-white tracking-wide group-hover:text-[var(--neon-glow-color)]"
+                className="font-ui font-bold text-[var(--ct-text)] tracking-wide group-hover:text-[var(--neon-glow-color)]"
                 style={{ fontSize: `${density.titlePx}px` }}
               >
                 <MarqueeText text={folder.name} />
               </h4>
               <MarqueeText
-                className="font-sans tracking-tight w-full text-slate-500"
+                className="font-sans tracking-tight w-full text-[var(--ct-text-4)]"
                 style={{ fontSize: `${density.pathPx}px` }}
                 text={subtitle}
               />
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-[var(--neon-glow-color)] transition-colors shrink-0" />
+          <ChevronRight className="w-4 h-4 text-[var(--ct-text-5)] group-hover:text-[var(--neon-glow-color)] transition-colors shrink-0" />
         </div>
       );
     }
@@ -223,13 +223,13 @@ function ShortcutFolderTile({
         {iconBox(config.iconSize)}
         <div className={`min-w-0 ${isSmallGrid ? 'w-full text-center flex flex-col items-center' : 'flex-1 text-left'}`}>
           <h4
-            className="font-ui font-bold text-white tracking-wide group-hover:text-[var(--neon-glow-color)]"
+            className="font-ui font-bold text-[var(--ct-text)] tracking-wide group-hover:text-[var(--neon-glow-color)]"
             style={{ fontSize: `${density.titlePx}px`, width: '100%' }}
           >
             <MarqueeText text={folder.name} />
           </h4>
           <MarqueeText
-            className="font-sans tracking-tight w-full text-slate-500"
+            className="font-sans tracking-tight w-full text-[var(--ct-text-4)]"
             style={{ fontSize: `${density.pathPx}px` }}
             text={subtitle}
           />

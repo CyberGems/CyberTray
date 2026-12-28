@@ -130,7 +130,7 @@ export default function ThemePreviewCard({
 
       <span
         className={`mt-2 truncate text-[11.5px] font-cyber font-semibold ${
-          selected ? 'text-white' : 'text-slate-400'
+          selected ? 'text-[var(--ct-text)]' : 'text-[var(--ct-text-3)]'
         }`}
       >
         {caption}

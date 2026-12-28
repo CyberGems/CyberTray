@@ -204,7 +204,7 @@ export default function OnboardingModal({
                 <button
                   onClick={onFinish}
                   disabled={busy}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-slate-900 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded-lg text-[var(--ct-text-4)] hover:text-[var(--ct-text)] hover:bg-slate-900 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   aria-label={translate('onboarding_skip')}
                 >
                   <X className="w-4 h-4" />
@@ -215,10 +215,10 @@ export default function OnboardingModal({
             <div className="px-6 pb-2">
               {step === 0 && (
                 <>
-                  <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-white tracking-wide outline-none">{translate('onboarding_title')}</h2>
-                  <p className="mt-2 text-sm text-slate-400 leading-relaxed">{translate('onboarding_subtitle')}</p>
+                  <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-[var(--ct-text)] tracking-wide outline-none">{translate('onboarding_title')}</h2>
+                  <p className="mt-2 text-sm text-[var(--ct-text-3)] leading-relaxed">{translate('onboarding_subtitle')}</p>
 
-                  <p className="mt-6 text-[10px] font-cyber font-bold text-slate-400 tracking-widest">{translate('onboarding_language')}</p>
+                  <p className="mt-6 text-[10px] font-cyber font-bold text-[var(--ct-text-3)] tracking-widest">{translate('onboarding_language')}</p>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     {LANGUAGE_OPTIONS.map((option) => {
                       const active = getLocale() === option.value;
@@ -227,7 +227,7 @@ export default function OnboardingModal({
                           key={option.value}
                           onClick={() => onSelectLanguage(option.value)}
                           aria-pressed={active}
-                          className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm transition-all cursor-pointer ${active ? 'border-[var(--neon-glow-color)] bg-slate-900 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'}`}
+                          className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm transition-all cursor-pointer ${active ? 'border-[var(--neon-glow-color)] bg-slate-900 text-[var(--ct-text)]' : 'border-slate-800 text-[var(--ct-text-3)] hover:border-slate-700 hover:text-[var(--ct-text-strong)]'}`}
                         >
                           <span>{option.label}</span>
                           {active && <Check className="w-4 h-4 text-[var(--neon-glow-color)]" />}
@@ -240,8 +240,8 @@ export default function OnboardingModal({
 
               {step === 1 && (
                 <>
-                  <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-white tracking-wide outline-none">{translate('onboarding_import_title')}</h2>
-                  <p className="mt-2 text-sm text-slate-400 leading-relaxed">{translate('onboarding_import_desc')}</p>
+                  <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-[var(--ct-text)] tracking-wide outline-none">{translate('onboarding_import_title')}</h2>
+                  <p className="mt-2 text-sm text-[var(--ct-text-3)] leading-relaxed">{translate('onboarding_import_desc')}</p>
 
                   <div className="mt-5 space-y-2">
                     {sourceOptions.map(option => {
@@ -255,12 +255,12 @@ export default function OnboardingModal({
                           disabled={busy}
                           className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-50 ${active ? 'border-cyan-500/50 bg-cyan-500/5' : 'border-slate-800 hover:border-slate-700'}`}
                         >
-                          <span className={`w-9 h-9 rounded-lg flex items-center justify-center border ${active ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300' : 'border-slate-800 bg-slate-900 text-slate-500'}`}>
+                          <span className={`w-9 h-9 rounded-lg flex items-center justify-center border ${active ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300' : 'border-slate-800 bg-slate-900 text-[var(--ct-text-4)]'}`}>
                             <Icon className="w-4 h-4" />
                           </span>
                           <span className="flex-1 min-w-0">
-                            <span className="block text-sm text-slate-200">{option.title}</span>
-                            <span className="block text-[11px] text-slate-500 truncate">{option.desc}</span>
+                            <span className="block text-sm text-[var(--ct-text-strong)]">{option.title}</span>
+                            <span className="block text-[11px] text-[var(--ct-text-4)] truncate">{option.desc}</span>
                           </span>
                           <span className={`w-4 h-4 rounded border flex items-center justify-center ${active ? 'border-cyan-400 bg-cyan-400/20' : 'border-slate-700'}`}>
                             {active && <Check className="w-3 h-3 text-cyan-300" />}
@@ -278,7 +278,7 @@ export default function OnboardingModal({
                           style={{ width: `${progress.total ? Math.min(100, Math.round((progress.completed / progress.total) * 100)) : 5}%` }}
                         />
                       </div>
-                      <p className="mt-2 text-[10px] font-mono text-slate-500 tracking-wide">
+                      <p className="mt-2 text-[10px] font-mono text-[var(--ct-text-4)] tracking-wide">
                         {translate('onboarding_importing')}
                         {progress.total > 0 ? ` · ${translate('import_progress', { completed: String(progress.completed), total: String(progress.total) })}` : ''}
                       </p>
@@ -289,14 +289,14 @@ export default function OnboardingModal({
                     <p role="alert" className="mt-4 text-[11px] text-red-400 font-mono">{error}</p>
                   )}
 
-                  <p className="mt-4 text-[10px] text-slate-600 leading-relaxed">{translate('onboarding_import_note')}</p>
+                  <p className="mt-4 text-[10px] text-[var(--ct-text-5)] leading-relaxed">{translate('onboarding_import_note')}</p>
                 </>
               )}
 
               {step === 2 && (
                 <>
-                  <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-white tracking-wide outline-none">{translate('onboarding_hotkey_title')}</h2>
-                  <p className="mt-2 text-sm text-slate-400 leading-relaxed">{translate('onboarding_hotkey_desc')}</p>
+                  <h2 ref={headingRef} tabIndex={-1} className="text-xl font-cyber font-bold text-[var(--ct-text)] tracking-wide outline-none">{translate('onboarding_hotkey_title')}</h2>
+                  <p className="mt-2 text-sm text-[var(--ct-text-3)] leading-relaxed">{translate('onboarding_hotkey_desc')}</p>
 
                   <div className="mt-5 bg-slate-950/60 border border-slate-800 rounded-xl p-4">
                     <HotkeyInput
@@ -308,7 +308,7 @@ export default function OnboardingModal({
                   </div>
 
                   {result && (
-                    <div className="mt-4 flex items-start gap-2 text-[11px] text-slate-400">
+                    <div className="mt-4 flex items-start gap-2 text-[11px] text-[var(--ct-text-3)]">
                       <Check className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
                       <span>
                         {result.created > 0
@@ -328,7 +328,7 @@ export default function OnboardingModal({
                   <button
                     onClick={() => { setStep(step - 1); playCyberBeep(); }}
                     disabled={busy}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-800 text-xs text-slate-400 hover:text-slate-200 disabled:opacity-40 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-800 text-xs text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] disabled:opacity-40 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     {translate('onboarding_back')}
@@ -352,7 +352,7 @@ export default function OnboardingModal({
                     <button
                       onClick={finishEmpty}
                       disabled={busy}
-                      className="px-3 py-2 rounded-lg border border-slate-800 text-xs text-slate-400 hover:text-slate-200 disabled:opacity-40 cursor-pointer"
+                      className="px-3 py-2 rounded-lg border border-slate-800 text-xs text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] disabled:opacity-40 cursor-pointer"
                     >
                       {translate('onboarding_start_empty')}
                     </button>

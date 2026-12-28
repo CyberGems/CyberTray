@@ -55,7 +55,7 @@ export default function SettingsGeneralTab({
 
       {/* Idioma */}
       {!languageHidden && (
-      <div data-settings-search-unit="general.language" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
+      <div data-settings-search-unit="general.language" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)]">
         <SectionHead icon={Globe} title={translate('general_language')} desc={translate('general_language_desc')} />
         <div className="flex flex-wrap gap-1.5">
           {LANGUAGE_OPTIONS.map((option) => {
@@ -65,7 +65,7 @@ export default function SettingsGeneralTab({
                 key={option.value}
                 onClick={() => handleChangeLanguage(option.value)}
                 aria-pressed={active}
-                className={`px-2.5 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold cursor-pointer ${active ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
+                className={`px-2.5 py-1.5 border rounded-lg transition-all text-xs font-cyber font-bold cursor-pointer ${active ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10' : 'border-slate-800 text-[var(--ct-text-3)] hover:border-slate-700'}`}
               >
                 {option.label}
               </button>
@@ -77,27 +77,27 @@ export default function SettingsGeneralTab({
 
       {/* Monitor de Despliegue */}
       {!monitorHidden && (
-      <div data-settings-search-unit="general.monitor" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
+      <div data-settings-search-unit="general.monitor" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)]">
         <SectionHead icon={Monitor} title={translate('general_monitor')} desc={translate('general_monitor_desc')} />
 
         <div className="space-y-1.5">
           <button
             onClick={() => setMonitor('follow-cursor')}
             aria-pressed={config.monitorId === 'follow-cursor'}
-            className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === 'follow-cursor' ? 'border-[var(--neon-glow-color)] text-white bg-slate-900' : 'border-slate-900 text-slate-400 hover:border-slate-800'}`}
+            className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === 'follow-cursor' ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900' : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'}`}
           >
             <span>{translate('general_monitor_follow')}</span>
             <span className="text-[10px] font-cyber bg-cyan-500/10 text-cyan-400 px-1 py-0.2 rounded">{translate('general_monitor_follow_tag')}</span>
           </button>
           {monitors.length === 0 ? (
-            <span className="text-slate-400 text-xs italic">{translate('general_monitor_loading')}</span>
+            <span className="text-[var(--ct-text-3)] text-xs italic">{translate('general_monitor_loading')}</span>
           ) : (
             monitors.map((mon) => (
               <button
                 key={mon.id}
                 onClick={() => setMonitor(mon.id)}
                 aria-pressed={config.monitorId === mon.id || (mon.isPrimary && !config.monitorId)}
-                className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === mon.id || (mon.isPrimary && !config.monitorId) ? 'border-[var(--neon-glow-color)] text-white bg-slate-900' : 'border-slate-900 text-slate-400 hover:border-slate-800'}`}
+                className={`w-full py-2 px-4 border rounded-lg text-left text-xs font-mono flex items-center justify-between cursor-pointer ${config.monitorId === mon.id || (mon.isPrimary && !config.monitorId) ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900' : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'}`}
               >
                 <span>{mon.label}</span>
                 {mon.isPrimary && <span className="text-[10px] font-cyber bg-cyan-500/10 text-cyan-400 px-1 py-0.2 rounded">{translate('general_monitor_primary')}</span>}
@@ -110,7 +110,7 @@ export default function SettingsGeneralTab({
 
       {/* Atajo de Activación Global */}
       {!shortcutHidden && (
-      <div data-settings-search-unit="general.shortcut" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
+      <div data-settings-search-unit="general.shortcut" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-[var(--ct-border-1)]">
         <SectionHead icon={Keyboard} title={translate('general_shortcut')} desc={translate('general_shortcut_desc')} />
 
         <HotkeyInput
@@ -132,7 +132,7 @@ export default function SettingsGeneralTab({
       >
         <button
           onClick={onOpenOnboarding}
-          className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg transition-colors text-sm font-medium border border-slate-800 shrink-0 cursor-pointer"
+          className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-[var(--ct-text-strong)] rounded-lg transition-colors text-sm font-medium border border-slate-800 shrink-0 cursor-pointer"
         >
           <Sparkles className="w-4 h-4" />
           {translate('onboarding_replay_btn')}

@@ -91,7 +91,7 @@ export default function HotkeyInput({ value, onChange, label, playBeep, classNam
         />
         <button
           onClick={startRecording}
-          className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
+          className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-[var(--ct-text)] rounded-lg text-xs font-bold transition-all cursor-pointer"
         >
           {translate('general_shortcut_record_btn')}
         </button>
@@ -100,7 +100,7 @@ export default function HotkeyInput({ value, onChange, label, playBeep, classNam
           disabled={isDefault}
           title={translate('general_shortcut_reset_desc', { hotkey: DEFAULT_GLOBAL_SHORTCUT })}
           aria-label={translate('general_shortcut_reset')}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-[var(--ct-text-2)] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           {translate('general_shortcut_reset')}
@@ -110,7 +110,7 @@ export default function HotkeyInput({ value, onChange, label, playBeep, classNam
           disabled={!value}
           title={translate('general_shortcut_clear_desc')}
           aria-label={translate('general_shortcut_clear')}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-[var(--ct-text-2)] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <X className="w-3.5 h-3.5" />
           {translate('general_shortcut_clear')}

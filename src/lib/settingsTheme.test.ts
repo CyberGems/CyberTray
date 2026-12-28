@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = process.cwd();
 const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8');
-const lightStart = css.indexOf('[data-surface="light"] .text-white');
+const lightStart = css.indexOf('/* Light surface: remap the literal palette to warm light values. */');
 const lightEnd = css.indexOf('/* Gray surface:');
 const grayEnd = css.indexOf('/* Gray + Silver:');
 const silverEnd = css.indexOf('/* Branding wordmark:');
