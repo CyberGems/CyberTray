@@ -644,7 +644,7 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(var(--ct-accent-rgb), 0.8);
+  color: var(--ct-accent);
   font-family: inherit;
 }
 

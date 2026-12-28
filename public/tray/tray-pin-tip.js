@@ -120,7 +120,7 @@ function parseColorChannels(color) {
 /** Keep the accent hue, darkening only as far as white foreground labels require. */
 function withReadableWhiteText(color) {
   const channels = parseColorChannels(color);
-  if (!channels) return '#0e7490';
+  if (!channels) return null;
   for (let step = 100; step >= 0; step--) {
     const rgb = channels.map((channel) => Math.round((channel * step) / 100));
     const linear = rgb.map((channel) => {
@@ -132,7 +132,7 @@ function withReadableWhiteText(color) {
       return '#' + rgb.map((channel) => channel.toString(16).padStart(2, '0')).join('');
     }
   }
-  return '#000000';
+  return null;
 }
 
 function applyState(state = {}) {
@@ -144,7 +144,12 @@ function applyState(state = {}) {
   document.documentElement.lang = currentLang;
   applyBrandPalette(state.brandPalette);
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--ct-accent').trim();
-  document.documentElement.style.setProperty('--ct-accent-solid', withReadableWhiteText(accent));
+  const accentSolid = withReadableWhiteText(accent);
+  if (accentSolid) {
+    document.documentElement.style.setProperty('--ct-accent-solid', accentSolid);
+  } else {
+    document.documentElement.style.removeProperty('--ct-accent-solid');
+  }
 
   titleEl.textContent = t('title');
   bodyPrefixEl.textContent = t('bodyPrefix');

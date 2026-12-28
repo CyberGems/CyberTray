@@ -64,6 +64,7 @@ function createProfile() {
     __rev: 1,
     language: "en",
     onboardingDone: true,
+    hasSeenTrayPinTip: true,
     theme: "cyan",
     surfaceTheme: "default",
     iconSize: 59,
@@ -165,6 +166,437 @@ const SHORTCUT_NAME = `E2E ${crypto.randomUUID().slice(0, 8)}`;
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const AUX_SURFACES = ['default', 'gray', 'light'];
+const AUX_PANELS = {
+  default: '#0f172a',
+  gray: '#18181b',
+  light: '#eef1f6',
+};
+const AUX_CYAN_ACCENTS = {
+  default: '#22d3ee',
+  gray: '#22d3ee',
+  light: '#0e7490',
+};
+const AUX_CYAN_BRANDS = {
+  default: { base: '#11161f', mid: '#249bb3', bright: '#5fd4e8', tab: '#7bc6d4', line: '#e6e8ec' },
+  gray: { base: '#1c1c20', mid: '#249bb3', bright: '#5fd4e8', tab: '#7bc6d4', line: '#e2e2e6' },
+  light: { base: '#1a2430', mid: '#1f8499', bright: '#1993ad', tab: '#5cb3c4', line: '#f0f3f7' },
+};
+
+function parseCssColor(value) {
+  const text = String(value || '').trim().toLowerCase();
+  if (!text) throw new Error('Empty CSS color');
+  if (text === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+  const hex = text.match(/^#([0-9a-f]{3,8})$/);
+  if (hex) {
+    let digits = hex[1];
+    if (digits.length === 3 || digits.length === 4) {
+      digits = digits.split('').map((digit) => digit + digit).join('');
+    }
+    if (digits.length !== 6 && digits.length !== 8) throw new Error(`Unsupported color: ${value}`);
+    return {
+      r: parseInt(digits.slice(0, 2), 16),
+      g: parseInt(digits.slice(2, 4), 16),
+      b: parseInt(digits.slice(4, 6), 16),
+      a: digits.length === 8 ? parseInt(digits.slice(6, 8), 16) / 255 : 1,
+    };
+  }
+  const rgb = text.match(/^rgba?\(([^)]+)\)$/);
+  if (rgb) {
+    const parts = rgb[1].split(/[,\s/]+/).filter(Boolean);
+    if (parts.length < 3) throw new Error(`Unsupported color: ${value}`);
+    const channel = (part) => Math.max(0, Math.min(255,
+      part.endsWith('%') ? parseFloat(part) * 2.55 : parseFloat(part)));
+    const alpha = parts[3] === undefined ? 1 : (parts[3].endsWith('%')
+      ? parseFloat(parts[3]) / 100
+      : parseFloat(parts[3]));
+    return { r: channel(parts[0]), g: channel(parts[1]), b: channel(parts[2]), a: alpha };
+  }
+  const srgb = text.match(/^color\(srgb\s+([^)]+)\)$/);
+  if (srgb) {
+    const parts = srgb[1].split(/[\s/]+/).filter(Boolean);
+    if (parts.length < 3) throw new Error(`Unsupported color: ${value}`);
+    return {
+      r: Math.round(parseFloat(parts[0]) * 255),
+      g: Math.round(parseFloat(parts[1]) * 255),
+      b: Math.round(parseFloat(parts[2]) * 255),
+      a: parts[3] === undefined ? 1 : parseFloat(parts[3]),
+    };
+  }
+  throw new Error(`Unsupported color: ${value}`);
+}
+
+function compositeCssColor(over, under) {
+  const alpha = over.a;
+  return {
+    r: over.r * alpha + under.r * (1 - alpha),
+    g: over.g * alpha + under.g * (1 - alpha),
+    b: over.b * alpha + under.b * (1 - alpha),
+    a: 1,
+  };
+}
+
+function cssLuminance(color) {
+  const channels = [color.r, color.g, color.b].map((channel) => {
+    const value = channel / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function cssContrast(first, second) {
+  const [light, dark] = [cssLuminance(first), cssLuminance(second)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+function assertCssColor(label, actual, expected) {
+  const left = parseCssColor(actual);
+  const right = parseCssColor(expected);
+  const matches = Math.abs(left.r - right.r) <= 1
+    && Math.abs(left.g - right.g) <= 1
+    && Math.abs(left.b - right.b) <= 1
+    && Math.abs(left.a - right.a) <= 0.02;
+  assert(matches, `${label}: ${actual} does not match ${expected}`);
+}
+
+function assertLayeredContrast(label, foreground, layers, minimum = 4.5) {
+  const resolved = layers.map(parseCssColor);
+  let background = resolved[resolved.length - 1];
+  for (let index = resolved.length - 2; index >= 0; index -= 1) {
+    const layer = resolved[index];
+    background = layer.a < 1 ? compositeCssColor(layer, background) : layer;
+  }
+  const foregroundColor = parseCssColor(foreground);
+  const solidForeground = foregroundColor.a < 1
+    ? compositeCssColor(foregroundColor, background)
+    : foregroundColor;
+  const ratio = cssContrast(solidForeground, background);
+  assert(
+    ratio >= minimum,
+    `${label}: contrast ${ratio.toFixed(2)} is below ${minimum} (${foreground} on ${layers.join(' / ')})`,
+  );
+  return ratio;
+}
+
+function assertCssContrast(label, foreground, background, options = {}) {
+  const layers = [background];
+  if (options.base) layers.push(options.base);
+  return assertLayeredContrast(label, foreground, layers, options.minimum ?? 4.5);
+}
+
+async function readAuxiliaryStyles(page, selectors, pseudoSelectors = {}) {
+  return page.evaluate(({ selectors: elementSelectors, pseudoSelectors: pseudo }) => {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const tokenNames = [
+      '--ct-bg-panel', '--ct-text', '--ct-text-3', '--ct-text-4', '--ct-text-hover',
+      '--ct-accent', '--ct-accent-rgb', '--ct-accent-solid',
+      '--ct-tooltip-bg', '--ct-tooltip-text', '--ct-danger-text', '--ct-danger-solid',
+      '--ct-danger-tint', '--ct-danger-hover-text', '--ct-success-solid',
+      '--ct-bg-popover', '--ct-bg-input', '--ct-warning-text', '--ct-warning-tint',
+      '--ct-anim-cursor-fill', '--ct-anim-cursor-stroke',
+      '--brand-base', '--brand-mid', '--brand-bright', '--brand-tab', '--brand-line',
+    ];
+    const tokens = {};
+    for (const name of tokenNames) tokens[name] = rootStyle.getPropertyValue(name).trim();
+    const read = (selector, pseudoElement) => {
+      const el = document.querySelector(selector);
+      if (!el) return null;
+      const style = getComputedStyle(el, pseudoElement || null);
+      return {
+        color: style.color,
+        backgroundColor: style.backgroundColor,
+        backgroundImage: style.backgroundImage,
+        fill: style.fill,
+        stroke: style.stroke,
+      };
+    };
+    const elements = {};
+    for (const [key, selector] of Object.entries(elementSelectors)) elements[key] = read(selector);
+    for (const [key, [selector, pseudoElement]] of Object.entries(pseudo)) {
+      elements[key] = read(selector, pseudoElement);
+    }
+    return {
+      surface: document.documentElement.dataset.surface || '',
+      theme: document.documentElement.dataset.theme || '',
+      tokens,
+      elements,
+    };
+  }, { selectors, pseudoSelectors });
+}
+
+function requireElements(styles, label, keys) {
+  for (const key of keys) {
+    assert(styles.elements[key], `${label} is missing rendered element: ${key}`);
+  }
+  return styles.elements;
+}
+
+async function auxiliaryPage(app, urlPart, label) {
+  const page = await waitFor(
+    () => app.windows().find((win) => !win.isClosed() && win.url().includes(urlPart)),
+    `${label} window`,
+    15000,
+  );
+  await page.waitForLoadState('domcontentloaded').catch(() => {});
+  return page;
+}
+
+async function hideAuxiliaryWindow(app, hookName, urlPart) {
+  await app.evaluate((_electron, name) => globalThis.__cybertrayShots?.[name]?.(), hookName);
+  await waitFor(
+    () => app.evaluate(({ BrowserWindow }, part) => {
+      const win = BrowserWindow.getAllWindows().find((candidate) => {
+        if (candidate.isDestroyed()) return false;
+        return candidate.webContents.getURL().includes(part);
+      });
+      return !win || !win.isVisible();
+    }, urlPart),
+    `${urlPart} hidden`,
+    5000,
+  );
+}
+
+async function checkTraySurfaceRender(trayPage, surface) {
+  const styles = await readAuxiliaryStyles(trayPage, {
+    card: '#card',
+    statusText: '.status-text',
+    headVer: '.head-ver',
+    itemLabel: '#group button.item .item-label',
+    itemIcon: '#group button.item .item-ico',
+    dangerLabel: '.item-danger .item-label',
+    dangerIcon: '.item-danger .item-ico',
+    sectionLabel: '.section-label',
+    brandBasePath: '.head-logo path:nth-of-type(1)',
+  }, { tooltip: ['#head', '::after'] });
+  const elements = requireElements(styles, `Tray menu ${surface}`, [
+    'card', 'statusText', 'headVer', 'itemLabel', 'itemIcon',
+    'dangerLabel', 'dangerIcon', 'sectionLabel', 'brandBasePath', 'tooltip',
+  ]);
+  assert(styles.surface === surface, `Tray menu surface is ${styles.surface}, expected ${surface}`);
+  assert(styles.theme === 'cyan', `Tray menu theme is ${styles.theme}, expected cyan`);
+  assertCssColor(`tray menu ${surface} panel token`, styles.tokens['--ct-bg-panel'], AUX_PANELS[surface]);
+  assertCssColor(`tray menu ${surface} accent token`, styles.tokens['--ct-accent'], AUX_CYAN_ACCENTS[surface]);
+  assert(
+    (elements.card.backgroundImage || '').includes('gradient'),
+    `Tray menu ${surface} card has no gradient background`,
+  );
+  const panel = AUX_PANELS[surface];
+  assertCssContrast(`tray menu ${surface} status`, elements.statusText.color, panel);
+  assertCssContrast(`tray menu ${surface} version`, elements.headVer.color, panel);
+  assertCssContrast(`tray menu ${surface} item label`, elements.itemLabel.color, panel);
+  assertCssContrast(`tray menu ${surface} item icon`, elements.itemIcon.color, panel);
+  assertCssContrast(`tray menu ${surface} danger label`, elements.dangerLabel.color, panel);
+  assertCssContrast(`tray menu ${surface} danger icon`, elements.dangerIcon.color, panel);
+  assertCssContrast(`tray menu ${surface} section label`, elements.sectionLabel.color, panel);
+  assertCssContrast(
+    `tray menu ${surface} tooltip`,
+    elements.tooltip.color,
+    elements.tooltip.backgroundColor,
+    { base: panel },
+  );
+  assertCssColor(
+    `tray menu ${surface} brand base svg`,
+    elements.brandBasePath.fill,
+    AUX_CYAN_BRANDS[surface].base,
+  );
+}
+
+async function checkPinTipSurfaceRender(app, surface) {
+  await app.evaluate(() => globalThis.__cybertrayShots?.showTrayPinTip());
+  const pinPage = await auxiliaryPage(app, 'tray-pin-tip', 'tray pin tip');
+  await waitFor(
+    () => pinPage.evaluate((expected) => document.documentElement.dataset.surface === expected
+      && (document.querySelector('#title')?.textContent || '').includes('Keep CyberTray'), surface),
+    `tray pin tip state for ${surface}`,
+    10000,
+  );
+  await delay(250);
+  const styles = await readAuxiliaryStyles(pinPage, {
+    card: '.card',
+    title: '.title',
+    body: '.body-text',
+    checkLabel: '.check-label',
+    ghost: '.btn-ghost',
+    accent: '.btn-accent',
+    brandBasePath: '.title-icon path:nth-of-type(1)',
+    brandTabPath: '.title-icon path:nth-of-type(2)',
+    brandBrightPath: '.title-icon path:nth-of-type(3)',
+    brandMidPath: '.title-icon rect:nth-of-type(1)',
+    cursorPath: '.tray-pin-anim-cursor path',
+  });
+  const elements = requireElements(styles, `Tray pin tip ${surface}`, [
+    'card', 'title', 'body', 'checkLabel', 'ghost', 'accent',
+    'brandBasePath', 'brandTabPath', 'brandBrightPath', 'brandMidPath', 'cursorPath',
+  ]);
+  assert(styles.surface === surface, `Tray pin tip surface is ${styles.surface}, expected ${surface}`);
+  assert(styles.theme === 'cyan', `Tray pin tip theme is ${styles.theme}, expected cyan`);
+  assertCssColor(`pin tip ${surface} panel token`, styles.tokens['--ct-bg-panel'], AUX_PANELS[surface]);
+  assertCssColor(`pin tip ${surface} accent token`, styles.tokens['--ct-accent'], AUX_CYAN_ACCENTS[surface]);
+  const brand = AUX_CYAN_BRANDS[surface];
+  for (const [key, value] of Object.entries(brand)) {
+    assertCssColor(`pin tip ${surface} --brand-${key}`, styles.tokens[`--brand-${key}`], value);
+  }
+  assertCssColor(`pin tip ${surface} brand base svg`, elements.brandBasePath.fill, brand.base);
+  assertCssColor(`pin tip ${surface} brand tab svg`, elements.brandTabPath.fill, brand.tab);
+  assertCssColor(`pin tip ${surface} brand bright svg`, elements.brandBrightPath.fill, brand.bright);
+  assertCssColor(`pin tip ${surface} brand mid svg`, elements.brandMidPath.fill, brand.mid);
+  assertCssColor(
+    `pin tip ${surface} cursor fill`,
+    elements.cursorPath.fill,
+    styles.tokens['--ct-anim-cursor-fill'],
+  );
+  assertCssColor(
+    `pin tip ${surface} cursor stroke`,
+    elements.cursorPath.stroke,
+    styles.tokens['--ct-anim-cursor-stroke'],
+  );
+  assert(
+    (elements.card.backgroundImage || '').includes('gradient'),
+    `Tray pin tip ${surface} card has no gradient background`,
+  );
+  const panel = AUX_PANELS[surface];
+  assertCssContrast(`pin tip ${surface} title`, elements.title.color, panel);
+  assertCssContrast(`pin tip ${surface} body`, elements.body.color, panel);
+  assertCssContrast(`pin tip ${surface} checkbox label`, elements.checkLabel.color, panel);
+  assertCssContrast(
+    `pin tip ${surface} ghost button`,
+    elements.ghost.color,
+    elements.ghost.backgroundColor,
+    { base: panel },
+  );
+  const accentSolid = styles.tokens['--ct-accent-solid'];
+  assert(accentSolid, `Pin tip ${surface} has no computed --ct-accent-solid`);
+  assertCssColor(`pin tip ${surface} accent button background`, elements.accent.backgroundColor, accentSolid);
+  assertCssContrast(
+    `pin tip ${surface} accent button label`,
+    elements.accent.color,
+    elements.accent.backgroundColor,
+    { base: panel },
+  );
+}
+
+async function checkWatcherPromptSurfaceRender(app, surface) {
+  await app.evaluate(() => globalThis.__cybertrayShots?.showWatcherPrompt());
+  const watcherPage = await auxiliaryPage(app, 'watcher-prompt', 'watcher prompt');
+  await waitFor(
+    () => watcherPage.evaluate((expected) => document.documentElement.dataset.surface === expected
+      && document.querySelectorAll('#items .item').length === 2
+      && (document.querySelector('#title')?.textContent || '') === 'New items detected', surface),
+    `watcher prompt state for ${surface}`,
+    10000,
+  );
+  await delay(250);
+  const baseStyles = await readAuxiliaryStyles(watcherPage, {
+    card: '.card',
+    title: '.title',
+    countdown: '.countdown',
+    itemName: '.item-name',
+    itemPath: '.item-path',
+    folderLabel: '.folder-label',
+    pickerTrigger: '.picker-trigger',
+    ghost: '.btn-ghost',
+    accent: '.btn-accent',
+  });
+  const base = requireElements(baseStyles, `Watcher ${surface}`, [
+    'card', 'title', 'countdown', 'itemName', 'itemPath',
+    'folderLabel', 'pickerTrigger', 'ghost', 'accent',
+  ]);
+  assert(baseStyles.surface === surface, `Watcher surface is ${baseStyles.surface}, expected ${surface}`);
+  assert(baseStyles.theme === 'cyan', `Watcher theme is ${baseStyles.theme}, expected cyan`);
+  assertCssColor(`watcher ${surface} panel token`, baseStyles.tokens['--ct-bg-panel'], AUX_PANELS[surface]);
+  assertCssColor(`watcher ${surface} accent token`, baseStyles.tokens['--ct-accent'], AUX_CYAN_ACCENTS[surface]);
+  assert(
+    (base.card.backgroundImage || '').includes('gradient'),
+    `Watcher ${surface} card has no gradient background`,
+  );
+  const panel = AUX_PANELS[surface];
+  assertCssContrast(`watcher ${surface} title`, base.title.color, panel);
+  assertCssContrast(`watcher ${surface} countdown`, base.countdown.color, base.countdown.backgroundColor, { base: panel });
+  assertCssContrast(`watcher ${surface} item name`, base.itemName.color, panel);
+  assertCssContrast(`watcher ${surface} item path`, base.itemPath.color, panel);
+  assertCssContrast(`watcher ${surface} folder label`, base.folderLabel.color, panel);
+  assertCssContrast(
+    `watcher ${surface} picker trigger`,
+    base.pickerTrigger.color,
+    base.pickerTrigger.backgroundColor,
+    { base: panel },
+  );
+  assertCssContrast(
+    `watcher ${surface} ghost button`,
+    base.ghost.color,
+    base.ghost.backgroundColor,
+    { base: panel },
+  );
+  assertCssContrast(
+    `watcher ${surface} accent button`,
+    base.accent.color,
+    base.accent.backgroundColor,
+    { base: panel },
+  );
+
+  await watcherPage.click('#folder-button');
+  await watcherPage.waitForSelector('#folder-menu:not([hidden])', { state: 'visible', timeout: 5000 });
+  await delay(180);
+  const expanded = await watcherPage.evaluate(() => document.getElementById('folder-button')?.getAttribute('aria-expanded'));
+  assert(expanded === 'true', `Watcher ${surface} folder picker did not expand`);
+  const menuStyles = await readAuxiliaryStyles(watcherPage, {
+    menu: '.picker-menu',
+    selected: '.picker-option[aria-selected="true"]',
+    idle: '.picker-option:not([aria-selected="true"])',
+  });
+  const menu = requireElements(menuStyles, `Watcher ${surface} picker`, ['menu', 'selected', 'idle']);
+  assertLayeredContrast(
+    `watcher ${surface} picker idle option`,
+    menu.idle.color,
+    [menu.idle.backgroundColor, menu.menu.backgroundColor, panel],
+  );
+  assertLayeredContrast(
+    `watcher ${surface} picker selected option`,
+    menu.selected.color,
+    [menu.selected.backgroundColor, menu.menu.backgroundColor, panel],
+  );
+}
+
+async function checkAuxiliarySurfaceRender(app, page) {
+  const work = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().workArea);
+  const savedCursor = await app.evaluate(({ screen }) => screen.getCursorScreenPoint());
+  let previousTrayPage = null;
+  let checked = 0;
+  try {
+    for (const surface of AUX_SURFACES) {
+      await applyHelpConfig(page, 'en', surface);
+      moveCursor({
+        x: work.x + Math.round(work.width * 0.25),
+        y: work.y + Math.round(work.height * 0.45),
+      });
+      await delay(120);
+      const trayPage = await openTrayMenu(app, previousTrayPage);
+      previousTrayPage = trayPage;
+      try {
+        await checkTraySurfaceRender(trayPage, surface);
+      } finally {
+        await hideTrayMenu(trayPage);
+      }
+      try {
+        await checkPinTipSurfaceRender(app, surface);
+      } finally {
+        await hideAuxiliaryWindow(app, 'hideTrayPinTip', 'tray-pin-tip');
+      }
+      try {
+        await checkWatcherPromptSurfaceRender(app, surface);
+      } finally {
+        await hideAuxiliaryWindow(app, 'hideWatcherPrompt', 'watcher-prompt');
+      }
+      checked += 1;
+    }
+  } finally {
+    moveCursor(savedCursor);
+  }
+  assert(checked === AUX_SURFACES.length, `Checked ${checked} auxiliary surfaces instead of ${AUX_SURFACES.length}`);
+  assert(previousTrayPage?.isClosed(), 'The last auxiliary tray menu window stayed open');
+  console.log(`Auxiliary render matrix checked: ${AUX_SURFACES.join(', ')}`);
+}
+
 /** Moves the OS cursor like the capture harness so the tray menu anchors at a
  * known point outside the card instead of opening under a cursor that happens
  * to sit inside it and fires a spurious mouseleave. */
@@ -239,13 +671,15 @@ async function readMenuMetrics(menu) {
   }));
 }
 
-/** Waits until the menu animation settles before comparing its geometry. */
+/** Waits until the menu scale animation settles before comparing its geometry. */
 async function waitForStableMenu(menu) {
+  const settled = (transform) => transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)';
   let previous = await readMenuMetrics(menu);
   for (let attempt = 0; attempt < 40; attempt += 1) {
     await delay(50);
     const current = await readMenuMetrics(menu);
-    if (Math.abs(current.height - previous.height) <= 0.01
+    if (settled(current.transform)
+      && Math.abs(current.height - previous.height) <= 0.01
       && current.transform === previous.transform) {
       return current;
     }
@@ -629,9 +1063,10 @@ async function main() {
     await checkMoreHelpMatrix(page);
     await checkHelpActions(app, page);
     await checkTrayHelpMatrix(app, page);
+    await checkAuxiliarySurfaceRender(app, page);
 
     console.log(
-      "E2E PASS: isolated profile, real form input, config file row, tile restored after restart, Help tray + More matrix in six languages and three surfaces",
+      "E2E PASS: isolated profile, real form input, config file row, tile restored after restart, Help tray + More matrix in six languages and three surfaces, auxiliary window render matrix in three surfaces",
     );
   } catch (error) {
     await reportFailure(error);
