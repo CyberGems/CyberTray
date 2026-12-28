@@ -42,9 +42,9 @@ export default function SettingsHotspotsSection({
                     <div data-settings-search-unit="general.hotspots" className="space-y-4">
                       <SectionHead icon={MousePointer2} title={translate('general_hotspots')} />
 
-                      <div className="flex flex-col gap-4 bg-black/40 p-4 rounded-xl border border-white/5">
+                      <div className="flex flex-col gap-4 bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
                         <div className="flex flex-col md:flex-row gap-6 items-center">
-                          <div className="relative w-48 h-32 bg-black/40 border-2 border-white/10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+                          <div className="relative w-48 h-32 bg-[var(--ct-surface-3)] border-2 border-white/10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
                             <Monitor className="absolute text-slate-600 w-16 h-16 opacity-50" aria-hidden="true" />
                             {HOTSPOT_CORNERS.map((corner) => {
                               const isActive = config.hotspotCorners?.includes(corner.id) || false;

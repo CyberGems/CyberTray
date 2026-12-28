@@ -144,7 +144,7 @@ export default function ShortcutFormModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={close}
-            className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] bg-[var(--ct-overlay-1)] backdrop-blur-sm"
           />
           <motion.div
             ref={formPanelRef}
@@ -162,7 +162,7 @@ export default function ShortcutFormModal({
               initial={false}
               animate={{ width: advancedOpen ? 300 : 0, opacity: advancedOpen ? 1 : 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className={`h-full overflow-hidden shrink-0 bg-[#070b13]/95 backdrop-blur-2xl ${advancedOpen ? 'border-l border-[var(--neon-glow-border)]' : ''}`}
+              className={`h-full overflow-hidden shrink-0 bg-[var(--ct-bg-app-glass)] backdrop-blur-2xl ${advancedOpen ? 'border-l border-[var(--neon-glow-border)]' : ''}`}
             >
               <div className="w-[300px] h-full flex flex-col overflow-hidden">
                 <div className="px-4 py-4 border-b border-[var(--neon-glow-border)] flex items-center justify-between shrink-0">
@@ -183,7 +183,7 @@ export default function ShortcutFormModal({
                   </button>
                 </div>
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-3">
-                  <div className="bg-black/20 p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
                     <div className="flex items-start gap-2.5">
                       <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20 shrink-0">
                         <Star className="w-4 h-4 text-blue-400" />
@@ -196,7 +196,7 @@ export default function ShortcutFormModal({
                     </div>
                   </div>
 
-                  <div className="bg-black/20 p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
                     <div className="flex items-start gap-2.5">
                       <div className="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/20 shrink-0">
                         <Pin className="w-4 h-4 text-cyan-400" />
@@ -209,7 +209,7 @@ export default function ShortcutFormModal({
                     </div>
                   </div>
 
-                  <div className="bg-black/20 p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
                     <div className="flex items-start gap-2.5">
                       <div className="p-2 bg-amber-500/10 rounded-lg border border-amber-500/20 shrink-0">
                         <Lock className="w-4 h-4 text-amber-400" />
@@ -222,7 +222,7 @@ export default function ShortcutFormModal({
                     </div>
                   </div>
 
-                  <div className="bg-black/20 p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
                     <div className="flex items-start gap-2.5">
                       <div className="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/20 shrink-0">
                         <Clock className="w-4 h-4 text-cyan-400" />
@@ -238,14 +238,14 @@ export default function ShortcutFormModal({
                           value={formDelay}
                           onChange={(e) => setFormDelay(Math.max(0, parseInt(e.target.value, 10) || 0))}
                           onKeyDown={onEnterSubmit}
-                          className="mt-2 w-full bg-black/30 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
+                          className="mt-2 w-full bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
                         />
                       </div>
                     </div>
                   </div>
 
                   {!isBatch && (
-                    <div className="bg-black/20 p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors space-y-2">
+                    <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors space-y-2">
                       <h4 className="text-sm font-medium text-slate-200 leading-tight">{translate('app_args_title')}</h4>
                       <p className="text-[11px] text-slate-500 leading-snug">{translate('app_args_desc')}</p>
                       <input
@@ -255,13 +255,13 @@ export default function ShortcutFormModal({
                         onChange={(e) => setFormArgs(e.target.value)}
                         placeholder={translate('app_args_placeholder')}
                         onKeyDown={onEnterSubmit}
-                        className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
+                        className="w-full bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
                       />
                     </div>
                   )}
 
                   {!isBatch && (
-                    <div className="bg-black/20 p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors space-y-2">
+                    <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors space-y-2">
                       <h4 className="text-sm font-medium text-slate-200 leading-tight">{translate('app_cwd_title')}</h4>
                       <p className="text-[11px] text-slate-500 leading-snug">{translate('app_cwd_desc')}</p>
                       <div className="flex gap-2">
@@ -272,7 +272,7 @@ export default function ShortcutFormModal({
                           onChange={(e) => setFormCwd(e.target.value)}
                           placeholder={translate('app_cwd_placeholder')}
                           onKeyDown={onEnterSubmit}
-                          className="flex-1 min-w-0 bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
+                          className="flex-1 min-w-0 bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
                         />
                         {isElectron && (
                           <button
@@ -292,7 +292,7 @@ export default function ShortcutFormModal({
                   )}
 
                   {!isBatch && (
-                    <div className="bg-black/20 p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors space-y-3">
+                    <div className="bg-[var(--ct-surface-1)] p-3.5 rounded-xl border border-white/5 hover:border-white/10 transition-colors space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2.5 min-w-0">
                           <div className="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/20 shrink-0">
@@ -334,7 +334,7 @@ export default function ShortcutFormModal({
                         className={`w-full text-center px-3 py-2.5 rounded-lg text-xs font-mono outline-none transition-all cursor-pointer ${
                           recordingHotkey
                             ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.2)]'
-                            : 'bg-black/30 text-slate-300 hover:bg-white/5 border border-white/10'
+                            : 'bg-[var(--ct-surface-2)] text-slate-300 hover:bg-white/5 border border-white/10'
                         }`}
                       >
                         {recordingHotkey ? translate('app_shortcut_recording') : (formHotkey || translate('app_shortcut_none'))}
@@ -345,7 +345,7 @@ export default function ShortcutFormModal({
               </div>
             </motion.div>
 
-            <div className="w-[420px] max-w-[100vw] h-full bg-[#070b13]/95 backdrop-blur-2xl border-l border-[var(--neon-glow-border)] flex flex-col overflow-hidden">
+            <div className="w-[420px] max-w-[100vw] h-full bg-[var(--ct-bg-app-glass)] backdrop-blur-2xl border-l border-[var(--neon-glow-border)] flex flex-col overflow-hidden">
               <div className="px-5 py-4 border-b border-[var(--neon-glow-border)] flex items-center justify-between shrink-0 gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <button
@@ -386,7 +386,7 @@ export default function ShortcutFormModal({
                 {isBatch && (
                   <div className="space-y-2">
                     <p className="text-[12px] text-slate-400 leading-relaxed">{translate('app_batch_desc')}</p>
-                    <div className="max-h-40 overflow-y-auto custom-scrollbar rounded-xl border border-white/10 bg-black/30 divide-y divide-white/5">
+                    <div className="max-h-40 overflow-y-auto custom-scrollbar rounded-xl border border-white/10 bg-[var(--ct-surface-2)] divide-y divide-white/5">
                       {batchItems.map((item, index) => (
                         <div key={`${item.path}-${index}`} className="flex items-center gap-2.5 px-3 py-2">
                           <span className="w-7 h-7 rounded-lg bg-slate-900 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
@@ -414,7 +414,7 @@ export default function ShortcutFormModal({
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder={translate('app_name_placeholder')}
                         autoFocus={!isEdit}
-                        className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2 text-sm text-white outline-none focus:outline-none focus:border-cyan-500/50 transition-colors"
+                        className="w-full bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-4 py-2 text-sm text-white outline-none focus:outline-none focus:border-cyan-500/50 transition-colors"
                       />
                     </div>
 
@@ -427,7 +427,7 @@ export default function ShortcutFormModal({
                           value={formPath}
                           onChange={(e) => setFormPath(e.target.value)}
                           placeholder={translate('app_path_placeholder')}
-                          className="flex-1 bg-black/30 border border-white/10 rounded-lg px-4 py-2 text-sm text-white outline-none focus:outline-none focus:border-cyan-500/50 transition-colors font-mono"
+                          className="flex-1 bg-[var(--ct-surface-2)] border border-white/10 rounded-lg px-4 py-2 text-sm text-white outline-none focus:outline-none focus:border-cyan-500/50 transition-colors font-mono"
                         />
                         {isElectron && (
                           <button
@@ -451,7 +451,7 @@ export default function ShortcutFormModal({
                     <div>
                       <label className="text-xs font-bold text-slate-400 tracking-wider mb-2 block">{translate('app_field_icon')}</label>
                       <div className="flex gap-3 items-center">
-                        <div className="w-11 h-11 bg-black/40 border border-white/10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
+                        <div className="w-11 h-11 bg-[var(--ct-surface-3)] border border-white/10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
                           {formIconPath ? (
                             <img src={shortcutIconSrc(formIconPath)} alt="" className="w-8 h-8 object-contain" draggable={false} />
                           ) : (
@@ -498,7 +498,7 @@ export default function ShortcutFormModal({
                 </div>
               </div>
 
-              <div className="px-5 py-4 border-t border-[var(--neon-glow-border)] flex items-center justify-between gap-3 bg-black/20">
+              <div className="px-5 py-4 border-t border-[var(--neon-glow-border)] flex items-center justify-between gap-3 bg-[var(--ct-surface-1)]">
                 {isEdit ? (
                   <button
                     type="button"

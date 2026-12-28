@@ -134,7 +134,7 @@ export default function AboutModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[var(--ct-overlay-3)] backdrop-blur-md"
           onClick={() => setShowAboutModal(false)}
         >
           <motion.div
@@ -259,7 +259,7 @@ export default function AboutModal({
               </section>
             </div>
 
-            <div className="flex items-center justify-between px-6 py-3 border-t border-white/5 bg-black/30 shrink-0">
+            <div className="flex items-center justify-between px-6 py-3 border-t border-white/5 bg-[var(--ct-surface-2)] shrink-0">
               <button
                 type="button"
                 onClick={() => openUrl(WEBSITE_URL)}

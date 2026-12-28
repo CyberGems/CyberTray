@@ -59,7 +59,7 @@ export default function ProcessMatrixModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowProcessMatrixModal(false)}
-            className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-[70] bg-[var(--ct-overlay-2)] backdrop-blur-sm"
           />
           <motion.div
             ref={panelRef}
@@ -70,7 +70,7 @@ export default function ProcessMatrixModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 20 }}
             transition={{ type: 'spring', damping: 24, stiffness: 200 }}
-            className="fixed inset-x-4 top-16 bottom-10 z-[80] bg-[#070b13]/95 border border-[var(--neon-glow-border)] shadow-2xl flex flex-col pt-5 px-5 max-w-3xl mx-auto rounded-xl select-none overflow-hidden font-mono"
+            className="fixed inset-x-4 top-16 bottom-10 z-[80] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl flex flex-col pt-5 px-5 max-w-3xl mx-auto rounded-xl select-none overflow-hidden font-mono"
           >
             <div className="flex items-center justify-between border-b border-slate-900 pb-3 mb-3 shrink-0">
               <div>

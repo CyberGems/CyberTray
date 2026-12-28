@@ -48,6 +48,7 @@ import {
 } from './lib/appUtils';
 import { useTelemetryPolling, type TelemetryFetchers } from './lib/useTelemetryPolling';
 import { useTooltipManager } from './lib/useTooltipManager';
+import { useStableCallback } from './lib/useStableCallback';
 import { buildBackupPayload, parseBackupImport } from './lib/backupTransfer';
 import { dropTargetCategory, ingestDroppedFiles, resolveDropOutcome, type ResolvedDrop } from './lib/dropIngest';
 import { canSaveShortcut, computeSaveMode, saveShortcut } from './lib/shortcutSave';
@@ -2298,6 +2299,28 @@ export default function App() {
     return counts;
   }, [shortcuts]);
 
+  // Stable identities for the grid boundary: profiling showed telemetry polls
+  // and tooltips re-rendering every mounted ShortcutCard. The grid and its
+  // cards are memoized, so these wrappers keep their closures fresh without
+  // changing props on unrelated App renders.
+  const stableTabClick = useStableCallback(handleTabClick);
+  const stableCategoryContextMenu = useStableCallback(handleCategoryContextMenu);
+  const stableCategoryDragStart = useStableCallback(handleCategoryDragStart);
+  const stableCategoryDragEnd = useStableCallback(handleCategoryDragEnd);
+  const stableCategoryDrop = useStableCallback(handleCategoryDrop);
+  const stableOpenAddModal = useStableCallback(handleOpenAddModal);
+  const stableLassoMouseDown = useStableCallback(handleLassoMouseDown);
+  const stableLassoMouseMove = useStableCallback(handleLassoMouseMove);
+  const stableLassoMouseUp = useStableCallback(handleLassoMouseUp);
+  const stableItemSelect = useStableCallback(handleItemSelect);
+  const stableLaunch = useStableCallback(handleLaunch);
+  const stableShortcutContextMenu = useStableCallback(handleShortcutContextMenu);
+  const stableShortcutDragStart = useStableCallback(handleShortcutDragStart);
+  const stableOpenEditModal = useStableCallback(handleOpenEditModal);
+  const stableRequestDeleteShortcut = useStableCallback(handleRequestDeleteShortcut);
+  const clearKindFilter = useCallback(() => setKindFilter('all'), []);
+  const clearSearch = useCallback(() => setSearchQuery(''), []);
+
   // El árbol se mantiene montado aunque el panel esté oculto: desmontarlo
   // obligaba a React a reconstruir toda la UI (iconos incluidos) en cada
   // apertura, y el panel se veía vacío durante los primeros fotogramas.
@@ -2307,7 +2330,7 @@ export default function App() {
     <div 
       data-surface={surfaceTheme}
       style={brandVars as React.CSSProperties}
-      className={`theme-${normalizeAccentTint(config.theme)} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[#070b13] flex flex-col justify-between overflow-hidden shadow-2xl relative select-none`}
+      className={`theme-${normalizeAccentTint(config.theme)} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[var(--ct-bg-app)] flex flex-col justify-between overflow-hidden shadow-2xl relative select-none`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onClick={handleBackgroundClick}
@@ -2674,7 +2697,7 @@ export default function App() {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: -4 }}
                   transition={{ duration: 0.12 }}
-                  className="absolute right-0 top-full mt-1.5 z-50 w-[224px] p-1.5 rounded-xl bg-[#0c121e]/95 backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                  className="absolute right-0 top-full mt-1.5 z-50 w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
                   role="menu"
                 >
                   <button
@@ -2733,7 +2756,7 @@ export default function App() {
                 aria-label={translate('menu_help')}
                 data-surface={surfaceTheme}
                 data-side="left"
-                className="cybertray-help-flyout w-max min-w-[224px] p-1.5 rounded-xl bg-[#0c121e]/95 backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                className="cybertray-help-flyout w-max min-w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
                 style={{ position: 'fixed', left: 0, top: 0, zIndex: 1000 }}
                 onMouseEnter={clearHelpFlyoutTimers}
                 onMouseLeave={scheduleHelpFlyoutClose}
@@ -3088,33 +3111,33 @@ export default function App() {
               filteredShortcutsList={filteredShortcutsList}
               searchQuery={searchQuery}
               kindFilter={kindFilter}
-              onClearKindFilter={() => setKindFilter('all')}
-              onClearSearch={() => setSearchQuery('')}
+              onClearKindFilter={clearKindFilter}
+              onClearSearch={clearSearch}
               viewMode={viewMode}
               iconSortOrder={iconSortOrder}
               config={config}
               categories={categories}
               activeCategory={activeCategory}
               folderShortcutCounts={folderShortcutCounts}
-              onOpenFolder={handleTabClick}
-              onFolderContextMenu={handleCategoryContextMenu}
-              onFolderDragStart={handleCategoryDragStart}
-              onFolderDragEnd={handleCategoryDragEnd}
-              onFolderDrop={handleCategoryDrop}
+              onOpenFolder={stableTabClick}
+              onFolderContextMenu={stableCategoryContextMenu}
+              onFolderDragStart={stableCategoryDragStart}
+              onFolderDragEnd={stableCategoryDragEnd}
+              onFolderDrop={stableCategoryDrop}
               draggingFolderId={draggingCategoryId}
               dropFolderId={dragOverCategoryId}
               onDropFolderChange={setDragOverCategoryId}
-              onCreateShortcut={handleOpenAddModal}
+              onCreateShortcut={stableOpenAddModal}
               selectedIds={selectedIds}
-              handleLassoMouseDown={handleLassoMouseDown}
-              handleLassoMouseMove={handleLassoMouseMove}
-              handleLassoMouseUp={handleLassoMouseUp}
-              handleItemSelect={handleItemSelect}
-              handleLaunch={handleLaunch}
-              handleShortcutContextMenu={handleShortcutContextMenu}
-              handleShortcutDragStart={handleShortcutDragStart}
-              handleOpenEditModal={handleOpenEditModal}
-              handleDeleteShortcut={handleRequestDeleteShortcut}
+              handleLassoMouseDown={stableLassoMouseDown}
+              handleLassoMouseMove={stableLassoMouseMove}
+              handleLassoMouseUp={stableLassoMouseUp}
+              handleItemSelect={stableItemSelect}
+              handleLaunch={stableLaunch}
+              handleShortcutContextMenu={stableShortcutContextMenu}
+              handleShortcutDragStart={stableShortcutDragStart}
+              handleOpenEditModal={stableOpenEditModal}
+              handleDeleteShortcut={stableRequestDeleteShortcut}
               showTooltip={showTooltip}
               hideTooltip={hideTooltip}
             />

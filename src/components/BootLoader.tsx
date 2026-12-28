@@ -22,7 +22,7 @@ export default function BootLoader() {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#070b13]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--ct-bg-app)]"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.28, ease: 'easeOut' }}

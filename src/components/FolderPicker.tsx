@@ -187,7 +187,7 @@ export default function FolderPicker({
         aria-expanded={open}
         aria-label={translate('app_field_folder')}
         onClick={() => setOpen(prev => !prev)}
-        className={`w-full flex items-center justify-between gap-2 bg-black/30 border rounded-lg px-4 py-2 text-sm text-left transition-colors cursor-pointer outline-none focus:outline-none ${
+        className={`w-full flex items-center justify-between gap-2 bg-[var(--ct-surface-2)] border rounded-lg px-4 py-2 text-sm text-left transition-colors cursor-pointer outline-none focus:outline-none ${
           open ? 'border-cyan-500/50' : 'border-white/10 hover:border-white/20'
         }`}
       >
@@ -198,7 +198,7 @@ export default function FolderPicker({
       </button>
 
       {open && (
-        <div className="mt-2 rounded-xl border border-white/10 bg-[#0b1220] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
+        <div className="mt-2 rounded-xl border border-white/10 bg-[var(--ct-bg-solid)] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5">
             <Search className="w-3.5 h-3.5 text-slate-500 shrink-0" />
             <input

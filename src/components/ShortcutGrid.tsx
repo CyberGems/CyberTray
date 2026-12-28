@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ListFilter, Plus, Search, Star } from 'lucide-react';
 import { translate } from '../locales';
@@ -74,7 +74,7 @@ interface ShortcutGridProps {
   onCreateShortcut?: () => void;
 }
 
-export default function ShortcutGrid(props: ShortcutGridProps) {
+function ShortcutGrid(props: ShortcutGridProps) {
   const {
     gridScrollRef,
     selectionMode,
@@ -155,16 +155,16 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const folderRefs = useRef<Map<string, HTMLElement>>(new Map());
 
-  const focusFolder = (folder: CyberFolder | undefined) => {
+  const focusFolder = useCallback((folder: CyberFolder | undefined) => {
     if (!folder) return;
     setActiveFolderId(folder.id);
     folderRefs.current.get(folder.id)?.focus();
-  };
+  }, []);
 
-  const registerFolder = (folderId: string, node: HTMLElement | null) => {
+  const registerFolder = useCallback((folderId: string, node: HTMLElement | null) => {
     if (node) folderRefs.current.set(folderId, node);
     else folderRefs.current.delete(folderId);
-  };
+  }, []);
 
   // Al cambiar de carpeta la franja entera se sustituye: soltar el foco evita
   // quedarse sin ningún punto de tabulación dentro de la nueva lista.
@@ -604,3 +604,5 @@ export default function ShortcutGrid(props: ShortcutGridProps) {
     </main>
   );
 }
+
+export default memo(ShortcutGrid);

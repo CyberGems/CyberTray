@@ -141,7 +141,7 @@ export default function FolderDropdown({
             openAndFocus(true);
           }
         }}
-        className={`min-w-0 flex-1 h-6 flex items-center gap-1 pl-1.5 pr-1 rounded-md border bg-black/40 text-[10px] text-slate-300 outline-none transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default ${
+        className={`min-w-0 flex-1 h-6 flex items-center gap-1 pl-1.5 pr-1 rounded-md border bg-[var(--ct-surface-3)] text-[10px] text-slate-300 outline-none transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default ${
           open ? 'border-cyan-400/50' : 'border-white/10 hover:border-white/25'
         }`}
       >
@@ -160,7 +160,7 @@ export default function FolderDropdown({
           aria-label={ariaLabel}
           onKeyDown={onMenuKeyDown}
           style={{ left: placement.left, top: placement.top, width: placement.width }}
-          className="fixed z-[80] py-1 rounded-lg border border-white/10 bg-[#0b1220]/98 backdrop-blur-xl shadow-[0_12px_28px_rgba(0,0,0,0.85)] overflow-y-auto"
+          className="fixed z-[80] py-1 rounded-lg border border-white/10 bg-[var(--ct-bg-solid)] backdrop-blur-xl shadow-[0_12px_28px_rgba(0,0,0,0.85)] overflow-y-auto"
         >
           {options.length === 0 && (
             <p className="px-2 py-2 text-[11px] text-slate-500">{translate('explorer_no_folders')}</p>

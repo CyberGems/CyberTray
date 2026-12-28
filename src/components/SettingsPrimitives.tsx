@@ -81,7 +81,7 @@ export function ToggleCard({
   if (hidden) return null;
   const t = ICON_TONES[tone];
   return (
-    <div data-settings-search-unit={searchId} className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
+    <div data-settings-search-unit={searchId} className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-3">
       <div className="flex items-start gap-3">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0 flex-1">
@@ -153,7 +153,7 @@ export function ActionRow({
   const hidden = useSettingsSearchHidden(searchId);
   if (hidden) return null;
   return (
-    <div data-settings-search-unit={searchId} className="flex items-center justify-between gap-4 bg-black/40 p-4 rounded-xl border border-white/5">
+    <div data-settings-search-unit={searchId} className="flex items-center justify-between gap-4 bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5">
       <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
         <BadgeIcon icon={icon} tone={tone} />
         <div className="min-w-0">

@@ -201,7 +201,7 @@ export default function BackupPanel({
     <div className="space-y-8 text-xs">
       {/* Interruptor + ajustes */}
       {!backupSettingsHidden && (
-      <div className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-4">
+      <div className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-4">
         {!enableHidden && (
         <div data-settings-search-unit="backups.enable" className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -232,7 +232,7 @@ export default function BackupPanel({
             disabled={!enabled}
             onChange={(event) => { void handleUpdateConfigSetting('autoBackupHours', Number(event.target.value)); }}
             aria-label={translate('backup_frequency')}
-            className="bg-[#0f172a] text-slate-200 text-xs rounded-lg px-3 py-2 border border-white/10 focus:border-[var(--neon-glow-border)] outline-none disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+            className="bg-[var(--ct-field-bg)] text-slate-200 text-xs rounded-lg px-3 py-2 border border-white/10 focus:border-[var(--neon-glow-border)] outline-none disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             {frequencyOptions.map((option) => (
               <option key={option} value={option}>{frequencyLabel(option)}</option>
@@ -255,7 +255,7 @@ export default function BackupPanel({
             disabled={!enabled}
             onChange={(event) => { void handleUpdateConfigSetting('autoBackupKeep', Number(event.target.value)); }}
             aria-label={translate('backup_keep')}
-            className="bg-[#0f172a] text-slate-200 text-xs rounded-lg px-3 py-2 border border-white/10 focus:border-[var(--neon-glow-border)] outline-none disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+            className="bg-[var(--ct-field-bg)] text-slate-200 text-xs rounded-lg px-3 py-2 border border-white/10 focus:border-[var(--neon-glow-border)] outline-none disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             {keepOptions.map((option) => (
               <option key={option} value={option}>{translate('backup_keep_n', { count: String(option) })}</option>
@@ -268,7 +268,7 @@ export default function BackupPanel({
 
       {/* Carpeta de destino */}
       {!folderHidden && (
-      <div data-settings-search-unit="backups.folder" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
+      <div data-settings-search-unit="backups.folder" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-3">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3 min-w-0">
             <HardDriveDownload className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
@@ -286,7 +286,7 @@ export default function BackupPanel({
           </span>
         </div>
 
-        <div className="font-mono text-[11px] text-slate-300 bg-black/60 border border-white/5 rounded-lg px-3 py-2 break-all select-text">
+        <div className="font-mono text-[11px] text-slate-300 bg-[var(--ct-overlay-1)] border border-white/5 rounded-lg px-3 py-2 break-all select-text">
           {effectiveFolder || '—'}
         </div>
 
@@ -328,7 +328,7 @@ export default function BackupPanel({
 
       {/* Última copia + botón */}
       {!lastHidden && (
-      <div data-settings-search-unit="backups.last" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-3">
+      <div data-settings-search-unit="backups.last" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-3">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h4 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight mb-1">{translate('backup_last')}</h4>
@@ -360,7 +360,7 @@ export default function BackupPanel({
 
       {/* Lista */}
       {!listHidden && (
-      <div data-settings-search-unit="backups.list" className="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2">
+      <div data-settings-search-unit="backups.list" className="bg-[var(--ct-surface-3)] p-4 rounded-xl border border-white/5 space-y-2">
         <div className="flex items-center justify-between gap-3">
           <h4 className="text-xs font-cyber font-bold text-slate-300 tracking-wide leading-tight">{translate('backup_list_title')}</h4>
           <span className="text-[10px] font-mono text-slate-400">
@@ -375,7 +375,7 @@ export default function BackupPanel({
             {items.map((item) => (
               <div
                 key={item.file}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/40 border border-white/5 hover:border-white/10 transition-colors"
+                className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--ct-surface-3)] border border-white/5 hover:border-white/10 transition-colors"
               >
                 <div className="min-w-0 flex-1">
                   <div className="font-mono text-[11px] text-slate-300 truncate" title={item.file}>{item.file}</div>
