@@ -14,7 +14,7 @@ import { translate } from '../locales';
  * El icono es el vectorial de `CyberTrayMark`, no el PNG, porque sus cuatro
  * piezas interiores se animan por separado con un zoom escalonado.
  *
- * El fondo coincide con el `backgroundColor` de la BrowserWindow (#070b13), así
+ * El fondo coincide con el `backgroundColor` oscuro de la BrowserWindow, así
  * que la transición desde el primer frame de Chromium no produce destellos.
  */
 export default function BootLoader() {
@@ -37,7 +37,7 @@ export default function BootLoader() {
         aria-hidden="true"
         style={{
           background:
-            'radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--brand-mid, #249bb3) 13%, transparent), transparent 62%)',
+            'radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--brand-mid) 13%, transparent), transparent 62%)',
         }}
       />
 
@@ -59,13 +59,13 @@ export default function BootLoader() {
             aria-hidden="true"
             style={{
               background:
-                'radial-gradient(circle, color-mix(in srgb, var(--brand-bright, #5fd4e8) 16%, transparent), color-mix(in srgb, var(--brand-mid, #249bb3) 5%, transparent) 46%, transparent 68%)',
+                'radial-gradient(circle, color-mix(in srgb, var(--brand-bright) 16%, transparent), color-mix(in srgb, var(--brand-mid) 5%, transparent) 46%, transparent 68%)',
             }}
           />
           <div
             className="relative"
             style={{
-              filter: 'drop-shadow(0 0 26px color-mix(in srgb, var(--brand-tab, #7bc6d4) 22%, transparent))',
+              filter: 'drop-shadow(0 0 26px color-mix(in srgb, var(--brand-tab) 22%, transparent))',
             }}
           >
             <CyberTrayMark

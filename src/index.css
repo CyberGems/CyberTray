@@ -913,3 +913,40 @@ textarea:focus-visible,
   box-shadow: 0 12px 40px rgba(31, 39, 51, 0.18);
 }
 
+
+/* Appearance preview cards: miniature palettes mirror each surface without
+   switching the app surface. Keyed by data-theme-card on ThemePreviewCard. */
+[data-theme-card="default"] {
+  --preview-bg: #070b13;
+  --preview-sidebar: #0c121e;
+  --preview-surface: #0f172a;
+  --preview-text: #f1f5f9;
+  --preview-muted: #94a3b8;
+  --preview-border: #22303f;
+}
+[data-theme-card="gray"] {
+  --preview-bg: #0c0c0e;
+  --preview-sidebar: #161618;
+  --preview-surface: #1b1b1e;
+  --preview-text: #fafafa;
+  --preview-muted: #a1a1aa;
+  --preview-border: #3a3a42;
+}
+[data-theme-card="light"] {
+  --preview-bg: #eef1f6;
+  --preview-sidebar: #f7f9fc;
+  --preview-surface: #ffffff;
+  --preview-text: #1f2733;
+  --preview-muted: #475569;
+  --preview-border: #cbd5e1;
+}
+
+/* Bundled background gradient presets; Light overrides follow the surface. */
+.preset-gradient-1 { background-image: linear-gradient(to bottom right, #061826, #070b13, #042f40); }
+[data-surface="light"] .preset-gradient-1 { background-image: linear-gradient(to bottom right, #d9ecf7, #eef1f6, #c4e2f2); }
+.preset-gradient-2 { background-image: linear-gradient(to bottom right, #12072b, #070b13, #24083b); }
+[data-surface="light"] .preset-gradient-2 { background-image: linear-gradient(to bottom right, #eaddfa, #eef1f6, #d8c6f5); }
+.preset-gradient-3 { background-image: linear-gradient(to bottom right, #1c0d02, #070b13, #3a1a03); }
+[data-surface="light"] .preset-gradient-3 { background-image: linear-gradient(to bottom right, #f9ecca, #eef1f6, #f3dfae); }
+.preset-gradient-4 { background-image: linear-gradient(to bottom right, #1c0202, #070b13, #3d0303); }
+[data-surface="light"] .preset-gradient-4 { background-image: linear-gradient(to bottom right, #f9e2dc, #eef1f6, #f3cec6); }

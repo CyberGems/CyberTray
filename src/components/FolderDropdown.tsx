@@ -184,7 +184,7 @@ export default function FolderDropdown({
               >
                 <span
                   className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: option.color || '#475569' }}
+                  style={{ backgroundColor: option.color || 'var(--ct-text-4)' }}
                 />
                 <span className="truncate flex-1">{option.name}</span>
                 {active && <Check className="w-3 h-3 shrink-0" />}

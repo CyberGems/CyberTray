@@ -34,6 +34,13 @@ function readBlockTokens(selector: string): Map<string, string> {
 
 const sourceFiles = collectSourceFiles(path.join(root, 'src'));
 const PALETTE_PATTERN = /(?<![\w-])((?:[a-z-]+:)*(?:bg|text|border|placeholder|ring|from|via|to|fill|accent)-(?:slate|gray|zinc|neutral|stone|cyan|emerald|blue|purple|amber|red|rose)-\d+(?:\/\d+|\/\[[0-9.]+\])?)/g;
+const HEX_COLOR_PATTERN = /#[0-9a-f]{3,8}\b/gi;
+// Palette and user-data modules are the only places allowed to store raw hex
+// values: accents/brand palettes and persisted folder/category colors.
+const HEX_COLOR_DATA_FILES = new Set([
+  'src/lib/accentTints.ts',
+  'src/lib/appUtils.ts',
+]);
 
 describe('surface theme token coverage', () => {
   it('uses no literal slate or accent palette utilities in the renderer', () => {
@@ -45,6 +52,39 @@ describe('surface theme token coverage', () => {
       }
     }
     expect([...remaining].sort()).toEqual([]);
+  });
+
+  it('keeps arbitrary hex colors out of renderer components', () => {
+    const remaining: Record<string, string[]> = {};
+    for (const file of sourceFiles) {
+      const relative = path.relative(root, file).replace(/\\/g, '/');
+      if (HEX_COLOR_DATA_FILES.has(relative)) continue;
+      const source = fs.readFileSync(file, 'utf8');
+      const matches = [...new Set([...source.matchAll(HEX_COLOR_PATTERN)].map((match) => match[0].toLowerCase()))].sort();
+      if (matches.length) remaining[relative] = matches;
+    }
+    expect(remaining).toEqual({});
+  });
+
+  it('defines and wires the preview palettes and background gradient presets', () => {
+    for (const surface of ['default', 'gray', 'light']) {
+      expect(css).toContain(`[data-theme-card="${surface}"]`);
+    }
+    for (const preset of ['1', '2', '3', '4']) {
+      expect(css).toContain(`.preset-gradient-${preset} `);
+      expect(css).toContain(`[data-surface="light"] .preset-gradient-${preset} `);
+    }
+    const previewSource = fs.readFileSync(path.join(root, 'src', 'components', 'ThemePreviewCard.tsx'), 'utf8');
+    for (const token of ['bg', 'sidebar', 'surface', 'text', 'muted', 'border']) {
+      expect(previewSource).toContain(`var(--preview-${token})`);
+    }
+    expect(previewSource).not.toContain('PREVIEW_PALETTES');
+    const appSource = fs.readFileSync(path.join(root, 'src', 'App.tsx'), 'utf8');
+    const appearanceSource = fs.readFileSync(path.join(root, 'src', 'components', 'SettingsAppearanceTab.tsx'), 'utf8');
+    for (const preset of ['1', '2', '3', '4']) {
+      expect(appSource).toContain(`'preset-gradient-${preset}'`);
+      expect(appearanceSource).toContain(`preset-gradient-${preset}`);
+    }
   });
 
   it('keeps surface overrides on tokens instead of utility selector remaps', () => {

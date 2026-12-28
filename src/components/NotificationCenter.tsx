@@ -177,7 +177,7 @@ function EntryCard({
   const sources = useMemo(() => entrySources(entry), [entry]);
   const folderOptions = useMemo(
     () => [
-      { id: UNCATEGORIZED_ID, name: translate('folder_all'), color: '#64748b' },
+      { id: UNCATEGORIZED_ID, name: translate('folder_all'), color: 'var(--ct-text-3)' },
       ...folders.map(folder => ({ id: folder.id, name: folder.name, color: folder.color })),
     ],
     [folders],
@@ -199,7 +199,7 @@ function EntryCard({
       className={`relative rounded-lg border transition-colors ${
         entry.seen
           ? 'border-[var(--ct-border-1)] bg-[var(--ct-fill-subtle)]'
-          : 'border-[var(--ct-info-400)]/20 bg-[var(--ct-info-400)]/[0.04] shadow-[inset_2px_0_0_0_var(--neon-glow-color,#22d3ee)]'
+          : 'border-[var(--ct-info-400)]/20 bg-[var(--ct-info-400)]/[0.04] shadow-[inset_2px_0_0_0_var(--neon-glow-color)]'
       }`}
     >
       <div className="flex items-center gap-1.5 px-2 pt-1.5">

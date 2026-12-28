@@ -227,7 +227,7 @@ export default function FolderTree({
   const rootFolder = folders.find(folder => folder.id === ROOT_FOLDER_ID) || {
     id: ROOT_FOLDER_ID,
     name: translate('explorer_all'),
-    color: '#a1a1a1',
+    color: 'var(--ct-text-3)',
     parentId: null,
     order: -1,
   };
