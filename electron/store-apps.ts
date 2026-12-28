@@ -127,7 +127,8 @@ export async function listStartAppIds(signal?: AbortSignal): Promise<Array<{ aum
   if (process.platform !== 'win32') return [];
   try {
     const { stdout } = await execFileAsync('powershell.exe', [
-      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', START_APPS_SCRIPT,
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand',
+      Buffer.from(START_APPS_SCRIPT, 'utf16le').toString('base64'),
     ], {
       windowsHide: true,
       timeout: 20_000,
@@ -153,7 +154,8 @@ export async function listStartAppIds(signal?: AbortSignal): Promise<Array<{ aum
 
 export async function scanStoreApps(signal?: AbortSignal): Promise<StoreAppInfo[]> {
   if (process.platform !== 'win32') return [];
-  const tempPath = path.join(os.tmpdir(), `cybertray-store-${process.pid}-${Date.now()}.ps1`);
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cybertray-store-'));
+  const tempPath = path.join(tempDir, 'scan.ps1');
   await fs.promises.writeFile(tempPath, STORE_SCAN_SCRIPT, 'utf8');
   try {
     const { stdout } = await execFileAsync('powershell.exe', [
@@ -186,6 +188,6 @@ export async function scanStoreApps(signal?: AbortSignal): Promise<StoreAppInfo[
     }
     return apps.sort((a, b) => a.name.localeCompare(b.name));
   } finally {
-    await fs.promises.unlink(tempPath).catch(() => undefined);
+    await fs.promises.rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
   }
 }

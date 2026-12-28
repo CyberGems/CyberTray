@@ -11,6 +11,7 @@ import { resolveLanguage } from '../../src/shared/languages';
 import { translateIn } from '../../src/locales';
 import type { IpcContext } from './context';
 import { createIpcRegistrar } from './senderGuard';
+import { withDialogOpen } from './dialogFlag';
 
 export function registerConfigIpc(ctx: IpcContext) {
   const { handleIpc } = createIpcRegistrar(ctx);
@@ -43,14 +44,11 @@ export function registerConfigIpc(ctx: IpcContext) {
   });
 
   handleIpc('export-config', async (_, jsonData) => {
-    ctx.setIsDialogOpen(true);
-    const res = await dialog.showSaveDialog(ctx.getShelfWindow()!, {
+    const res = await withDialogOpen(ctx, () => dialog.showSaveDialog(ctx.getShelfWindow()!, {
       title: translateIn(ctx.getConfig().language, 'dialog_export_title'),
       defaultPath: 'cyber-tray-backup.json',
       filters: [{ name: 'JSON', extensions: ['json'] }]
-    });
-    ctx.setIsDialogOpen(false);
-    ctx.showShelf();
+    }));
     if (!res.canceled && res.filePath) {
       fs.writeFileSync(res.filePath, ctx.embedIconsInBackupPayload(jsonData), 'utf-8');
       return res.filePath;
@@ -59,14 +57,11 @@ export function registerConfigIpc(ctx: IpcContext) {
   });
 
   handleIpc('import-config', async () => {
-    ctx.setIsDialogOpen(true);
-    const res = await dialog.showOpenDialog(ctx.getShelfWindow()!, {
+    const res = await withDialogOpen(ctx, () => dialog.showOpenDialog(ctx.getShelfWindow()!, {
       title: translateIn(ctx.getConfig().language, 'dialog_import_title'),
       filters: [{ name: 'JSON', extensions: ['json'] }],
       properties: ['openFile']
-    });
-    ctx.setIsDialogOpen(false);
-    ctx.showShelf();
+    }));
     if (!res.canceled && res.filePaths.length > 0) {
       return fs.readFileSync(res.filePaths[0], 'utf-8');
     }

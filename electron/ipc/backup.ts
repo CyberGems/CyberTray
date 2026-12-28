@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import { translateIn } from '../../src/locales';
 import type { IpcContext } from './context';
 import { createIpcRegistrar } from './senderGuard';
+import { withDialogOpen } from './dialogFlag';
 
 export function registerBackupIpc(ctx: IpcContext) {
   const { handleIpc } = createIpcRegistrar(ctx);
@@ -30,14 +31,11 @@ export function registerBackupIpc(ctx: IpcContext) {
   });
 
   handleIpc('backup:select-folder', async () => {
-    ctx.setIsDialogOpen(true); // Bypasa el autohide (hideOnBlur) mientras el diálogo tiene el foco
-    const res = await dialog.showOpenDialog(ctx.getShelfWindow()!, {
+    const res = await withDialogOpen(ctx, () => dialog.showOpenDialog(ctx.getShelfWindow()!, {
       title: translateIn(ctx.getConfig().language, 'dialog_backup_folder'),
       defaultPath: ctx.backupService.status().folder,
       properties: ['openDirectory', 'createDirectory'],
-    });
-    ctx.setIsDialogOpen(false);
-    ctx.showShelf();
+    }));
     if (!res.canceled && res.filePaths.length > 0) return res.filePaths[0];
     return null;
   });

@@ -7,7 +7,7 @@
  * the fetchers keep the caches main.ts used to hold inline. Nothing in this
  * module imports `electron`.
  */
-import { exec, execFile } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -138,6 +138,8 @@ export function parseTasklistCsv(stdout: string): ProcessInfo[] {
 
 let vramCache: { data: GpuInfo | null; ts: number } | null = null;
 let isFetchingVram = false;
+let vramFailureAt = 0;
+const VRAM_FAILURE_RETRY_MS = 60_000;
 
 /**
  * VRAM de la GPU.
@@ -152,9 +154,9 @@ export function fetchVramInfoInBackground() {
 
   const storeFallback = () => {
     isFetchingVram = false;
-    if (!vramCache) {
-      vramCache = { data: null, ts: Date.now() };
-    }
+    // Do not cache the failure forever: retry after a short cool-down. A stuck
+    // null cache here kept vram unknown until app restart.
+    if (!vramCache) vramFailureAt = Date.now();
   };
 
   // 1) nvidia-smi: valor real de VRAM.
@@ -166,6 +168,7 @@ export function fetchVramInfoInBackground() {
       const gpu = parseNvidiaSmiOutput(stdout);
       if (gpu) {
         vramCache = { data: gpu, ts: Date.now() };
+        vramFailureAt = 0;
         isFetchingVram = false;
         return;
       }
@@ -173,11 +176,17 @@ export function fetchVramInfoInBackground() {
 
     // 2) Fallback CIM (valor limitado a 4 GB en GPU modernas).
     const psCommand = `Get-CimInstance Win32_VideoController | Where-Object { $_.AdapterRAM -gt 0 } | Select-Object -First 1 Name,@{N='AdapterRAM';E={[math]::Round($_.AdapterRAM / 1GB, 2)}} | ConvertTo-Json`;
-    exec(psCommand, { encoding: 'utf-8', timeout: 8000 }, (psErr, psOut) => {
+    const encoded = Buffer.from(psCommand, 'utf16le').toString('base64');
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], {
+      encoding: 'utf-8',
+      timeout: 8000,
+      windowsHide: true,
+    }, (psErr, psOut) => {
       if (!psErr && psOut) {
         const gpu = parseCimGpuJson(psOut);
         if (gpu) {
           vramCache = { data: gpu, ts: Date.now() };
+          vramFailureAt = 0;
         }
       }
       storeFallback();
@@ -187,7 +196,7 @@ export function fetchVramInfoInBackground() {
 
 /** Kicks the background fetch once and returns whatever is cached (null on first call). */
 export function ensureVramInfo(): GpuInfo | null {
-  if (!vramCache) {
+  if (!vramCache && Date.now() - vramFailureAt >= VRAM_FAILURE_RETRY_MS) {
     fetchVramInfoInBackground();
   }
   return vramCache ? vramCache.data : null;
@@ -225,7 +234,8 @@ export async function listLocalDrives(): Promise<string[]> {
   }
   try {
     const psCommand = `Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Select-Object -ExpandProperty DeviceID`;
-    const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-Command', psCommand], {
+    const encoded = Buffer.from(psCommand, 'utf16le').toString('base64');
+    const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], {
       windowsHide: true,
       timeout: 8000,
       encoding: 'utf-8',

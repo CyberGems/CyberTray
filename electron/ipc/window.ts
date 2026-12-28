@@ -54,24 +54,32 @@ export function registerWindowIpc(ctx: IpcContext) {
   });
 
   handleIpc('set-auto-launch', async (_, enabled) => {
-    ctx.saveConfig({ autoLaunch: enabled });
+    if (!ctx.saveConfig({ autoLaunch: enabled })) {
+      return { success: false, enabled: ctx.getConfig().autoLaunch, error: 'Could not save the configuration.' };
+    }
     ctx.applyAutoLaunchSettings(enabled);
     return { success: true, enabled };
   });
 
   handleIpc('set-hide-on-blur', async (_, enabled) => {
-    ctx.saveConfig({ hideOnBlur: enabled });
+    if (!ctx.saveConfig({ hideOnBlur: enabled })) {
+      return { success: false, enabled: ctx.getConfig().hideOnBlur, error: 'Could not save the configuration.' };
+    }
     return { success: true, enabled };
   });
 
   handleIpc('set-show-taskbar-icon', async (_, enabled) => {
-    ctx.saveConfig({ showTaskbarIcon: enabled });
+    if (!ctx.saveConfig({ showTaskbarIcon: enabled })) {
+      return { success: false, enabled: ctx.getConfig().showTaskbarIcon, error: 'Could not save the configuration.' };
+    }
     ctx.alignWindows();
     return { success: true, enabled };
   });
 
   handleIpc('set-always-on-top', async (_, enabled) => {
-    ctx.saveConfig({ alwaysOnTop: enabled });
+    if (!ctx.saveConfig({ alwaysOnTop: enabled })) {
+      return { success: false, enabled: ctx.getConfig().alwaysOnTop, error: 'Could not save the configuration.' };
+    }
     ctx.alignWindows();
     return { success: true, enabled };
   });

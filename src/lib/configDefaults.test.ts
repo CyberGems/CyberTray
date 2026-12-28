@@ -146,3 +146,21 @@ describe('applyLegacyDefaults', () => {
     expect(applyLegacyDefaults(createDefaultConfig()).changed).toBe(false);
   });
 });
+
+describe('shortcut iconPath sanitizing', () => {
+  it('keeps safe data and local-resource icons and drops traversal paths', () => {
+    const result = sanitizeConfig({
+      shortcutsList: [
+        { name: 'ok', path: 'a.exe', iconPath: 'local-resource:///C:/Users/x/icons/a.png' },
+        { name: 'bad', path: 'b.exe', iconPath: 'local-resource:///C:/Users/x/../secret.png' },
+        { name: 'data', path: 'c.exe', iconPath: 'data:image/png;base64,AAAA' },
+        { name: 'empty', path: 'd.exe', iconPath: 42 },
+      ],
+    });
+    const list = result.shortcutsList as Array<{ iconPath?: unknown }>;
+    expect(list[0].iconPath).toBe('local-resource:///C:/Users/x/icons/a.png');
+    expect(list[1].iconPath).toBe('');
+    expect(list[2].iconPath).toBe('data:image/png;base64,AAAA');
+    expect(list[3].iconPath).toBe('');
+  });
+});

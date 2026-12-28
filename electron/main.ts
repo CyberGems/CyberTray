@@ -62,7 +62,7 @@ const starRepository = createGitHubStarAction(() => shell.openExternal('https://
 
 // Registrar el protocolo antes de que la app esté lista
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'local-resource', privileges: { bypassCSP: true, secure: true, supportFetchAPI: true, allowServiceWorkers: true } }
+  { scheme: 'local-resource', privileges: { secure: true, supportFetchAPI: true } }
 ]);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1034,6 +1034,22 @@ function registerIpcHandlers() {
  * archivos que el usuario haya configurado explícitamente. Es una barrera de
  * defensa por capas junto con el CSP del renderer.
  */
+const LOCAL_RESOURCE_MIME: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.aac': 'audio/aac',
+  '.m4a': 'audio/mp4',
+};
+
+const MAX_LOCAL_RESOURCE_BYTES = 20 * 1024 * 1024;
+
 function isLocalResourceAllowed(targetPath: string): boolean {
   let resolved: string;
   try {
@@ -1042,14 +1058,14 @@ function isLocalResourceAllowed(targetPath: string): boolean {
     return false;
   }
 
+  // Only packaged assets, the app-owned icons directory and files the user
+  // picked as background or sound. A crafted shortcut iconPath cannot widen
+  // this set: its icons are persisted inside the icons directory.
   const allowedRoots: string[] = [
     getIconsDir(),
     getAssetsDir(),
-    app.getAppPath(),
-    path.join(app.getAppPath(), 'public'),
   ];
 
-  // Archivos que el usuario eligió personalmente como fondo o sonido.
   const explicitFiles = [config.bgCustomPath, config.soundPath];
   for (const file of explicitFiles) {
     if (file && file.trim()) {
@@ -1061,20 +1077,7 @@ function isLocalResourceAllowed(targetPath: string): boolean {
     }
   }
 
-  // Iconos que la propia app gestiona en los accesos guardados.
-  const shortcutIcons = Array.isArray(config.shortcutsList)
-    ? config.shortcutsList.map((s: StoredShortcut) => s?.iconPath).filter((p): p is string => typeof p === 'string' && !!p)
-    : [];
-  for (const iconPath of shortcutIcons) {
-    if (!iconPath.startsWith('local-resource:')) continue;
-    try {
-      const decoded = decodeURIComponent(iconPath.replace(/^local-resource:\/\/\/?/i, ''));
-      allowedRoots.push(path.resolve(decoded));
-    } catch {
-      // Ruta inválida: se ignora.
-    }
-  }
-
+  if (!(path.extname(resolved).toLowerCase() in LOCAL_RESOURCE_MIME)) return false;
   return allowedRoots.some((root) => {
     const normalizedRoot = path.resolve(root);
     return resolved === normalizedRoot || resolved.startsWith(normalizedRoot + path.sep);
@@ -1082,7 +1085,7 @@ function isLocalResourceAllowed(targetPath: string): boolean {
 }
 
 function registerLocalResourceProtocol() {
-  protocol.handle('local-resource', (request) => {
+  protocol.handle('local-resource', async (request) => {
     const decodedUrl = decodeURIComponent(request.url);
     const filePath = decodedUrl.replace(/^local-resource:\/\/\/?/i, '');
     
@@ -1099,26 +1102,18 @@ function registerLocalResourceProtocol() {
         console.warn('[local-resource] Ruta no permitida:', normalizedPath);
         return new Response('Forbidden', { status: 403 });
       }
-      if (fs.existsSync(normalizedPath)) {
-        const data = fs.readFileSync(normalizedPath);
-        const ext = path.extname(normalizedPath).toLowerCase();
-        let contentType = 'application/octet-stream';
-        if (ext === '.jpg' || ext === '.jpeg') contentType = 'image/jpeg';
-        else if (ext === '.png') contentType = 'image/png';
-        else if (ext === '.gif') contentType = 'image/gif';
-        else if (ext === '.webp') contentType = 'image/webp';
-        else if (ext === '.svg') contentType = 'image/svg+xml';
-        else if (ext === '.mp3') contentType = 'audio/mpeg';
-        else if (ext === '.wav') contentType = 'audio/wav';
-        else if (ext === '.ogg') contentType = 'audio/ogg';
-        else if (ext === '.aac') contentType = 'audio/aac';
-        else if (ext === '.m4a') contentType = 'audio/mp4';
-        
-        return new Response(data, {
-          headers: { 'Content-Type': contentType }
-        });
+      const stat = await fs.promises.stat(normalizedPath).catch(() => null);
+      if (!stat || !stat.isFile()) {
+        return new Response('File not found', { status: 404 });
       }
-      return new Response('File not found', { status: 404 });
+      if (stat.size > MAX_LOCAL_RESOURCE_BYTES) {
+        return new Response('Too large', { status: 413 });
+      }
+      const data = await fs.promises.readFile(normalizedPath);
+      const ext = path.extname(normalizedPath).toLowerCase();
+      return new Response(data, {
+        headers: { 'Content-Type': LOCAL_RESOURCE_MIME[ext] || 'application/octet-stream' }
+      });
     } catch (err) {
       console.error('Failed to read local resource:', normalizedPath, err);
       return new Response('File not found', { status: 404 });
@@ -1193,7 +1188,11 @@ app.whenReady().then(async () => {
   } else if (typeof config.autoCheckUpdates === 'boolean') {
     bootAutoUpdate = config.autoCheckUpdates;
   }
-  initUpdater({ autoUpdate: bootAutoUpdate, handleIpc: ipcRegistrar.handleIpc });
+  initUpdater({
+    autoUpdate: bootAutoUpdate,
+    handleIpc: ipcRegistrar.handleIpc,
+    saveAutoUpdate: (enabled) => saveConfig({ autoUpdate: enabled }, { broadcastReload: false }),
+  });
 
   // Re-alinear ventanas cuando cambian los monitores (conexión / desconexión / cambio de resolución).
   // Soluciona que, tras reiniciar Windows, el monitor objetivo aún no esté disponible al arrancar

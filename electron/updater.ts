@@ -119,9 +119,10 @@ function connectDownloadCancellation(): void {
   };
 }
 
-export function initUpdater({ autoUpdate, handleIpc }: {
+export function initUpdater({ autoUpdate, handleIpc, saveAutoUpdate }: {
   autoUpdate: boolean;
   handleIpc: (channel: string, handler: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown) => void;
+  saveAutoUpdate: (enabled: boolean) => boolean;
 }): void {
   autoUpdateEnabled = autoUpdate && !isPortable;
   autoUpdater.autoDownload = false;
@@ -134,9 +135,12 @@ export function initUpdater({ autoUpdate, handleIpc }: {
     }
   });
 
-  autoUpdater.on('error', () => {
+  autoUpdater.on('error', (error) => {
+    console.warn('[Updater] autoUpdater error:', error instanceof Error ? error.message : String(error));
     if (currentStatus?.state === 'installing') {
       broadcast({ release: currentStatus.release, state: 'downloaded', installFailed: true });
+    } else if (currentStatus?.state === 'downloading' && !activeDownload?.token.cancelled) {
+      broadcast({ release: currentStatus.release, state: 'available', downloadFailed: true });
     }
   });
 
@@ -158,11 +162,15 @@ export function initUpdater({ autoUpdate, handleIpc }: {
   handleIpc('update:download', async (_event, version: string) => {
     // Let any outstanding check finish selecting its installer first.
     await activeCheck;
+    if (activeDownload) {
+      return { success: false, error: 'A download is already in progress.' };
+    }
     if (isPortable || currentStatus?.state !== 'available' || currentStatus.release.version !== version) return;
 
     const { release } = currentStatus;
     const token = new CancellationToken();
-    activeDownload = { token, requests: new Set() };
+    const download = { token, requests: new Set<Electron.ClientRequest>() };
+    activeDownload = download;
     broadcast({ release, state: 'downloading', percent: 0 });
     try {
       await autoUpdater.downloadUpdate(token);
@@ -175,7 +183,7 @@ export function initUpdater({ autoUpdate, handleIpc }: {
         downloadFailed: !token.cancelled,
       });
     } finally {
-      activeDownload = null;
+      if (activeDownload === download) activeDownload = null;
       token.dispose();
     }
   });
@@ -222,7 +230,12 @@ export function initUpdater({ autoUpdate, handleIpc }: {
   });
 
   handleIpc('set-auto-update', (_event, enabled: boolean) => {
-    autoUpdateEnabled = Boolean(enabled) && !isPortable;
+    const next = Boolean(enabled) && !isPortable;
+    if (!saveAutoUpdate(next)) {
+      return { success: false, enabled: autoUpdateEnabled, error: 'Could not save the auto-update setting.' };
+    }
+    autoUpdateEnabled = next;
+    if (autoUpdateEnabled) void checkForUpdates();
     return { success: true, enabled: autoUpdateEnabled };
   });
 

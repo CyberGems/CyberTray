@@ -8,9 +8,12 @@ import { clipboard, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { cmdFallbackArgs, windowsTerminalArgs } from '../launchGuards';
 import type { IpcContext } from './context';
 import { createIpcRegistrar } from './senderGuard';
+
+const execFileAsync = promisify(execFile);
 
 export function registerFilesIpc(ctx: IpcContext) {
   const { handleIpc } = createIpcRegistrar(ctx);
@@ -64,29 +67,37 @@ export function registerFilesIpc(ctx: IpcContext) {
       if (!fs.existsSync(dir)) {
         return { success: false, error: 'Folder does not exist' };
       }
-      // Windows Terminal si está instalado; si no, la consola clásica. Las
-      // rutas pueden venir de un config importado, así que van como argv
-      // discreto (execFile) o como EncodedCommand: nada se interpola en un
-      // comando de shell.
-      execFile('where.exe', ['wt.exe'], { windowsHide: true }, (err) => {
-        if (!err) {
-          execFile('wt.exe', windowsTerminalArgs(dir), { windowsHide: true }, (spawnErr) => {
-            if (spawnErr) console.warn('[TERMINAL] Windows Terminal launch failed:', spawnErr.message);
-          });
+      // Windows Terminal if installed; otherwise fall back to the classic
+      // console. Paths can come from an imported config, so they travel as
+      // discrete argv (execFile) or EncodedCommand, never interpolated.
+      let hasWindowsTerminal = false;
+      try {
+        await execFileAsync('where.exe', ['wt.exe'], { windowsHide: true });
+        hasWindowsTerminal = true;
+      } catch {
+        hasWindowsTerminal = false;
+      }
+      try {
+        if (hasWindowsTerminal) {
+          await execFileAsync('wt.exe', windowsTerminalArgs(dir), { windowsHide: true });
         } else {
-          execFile('powershell.exe', cmdFallbackArgs(dir), { windowsHide: true }, (spawnErr) => {
-            if (spawnErr) console.warn('[TERMINAL] Console fallback launch failed:', spawnErr.message);
-          });
+          await execFileAsync('powershell.exe', cmdFallbackArgs(dir), { windowsHide: true });
         }
-      });
-      return { success: true };
+        return { success: true };
+      } catch (spawnErr) {
+        const message = spawnErr instanceof Error ? spawnErr.message : String(spawnErr);
+        console.warn('[TERMINAL] Launch failed:', message);
+        return { success: false, error: message };
+      }
     } catch (e) {
       return { success: false, error: e instanceof Error ? e.message : String(e) };
     }
   });
 
   handleIpc('set-hotspots', async (_, corners, delay) => {
-    ctx.saveConfig({ hotspotCorners: corners, hotspotDelay: delay });
+    if (!ctx.saveConfig({ hotspotCorners: corners, hotspotDelay: delay })) {
+      return { success: false, error: 'Could not save the configuration.' };
+    }
     return { success: true };
   });
 }

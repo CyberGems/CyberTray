@@ -44,6 +44,7 @@ export function createWatcherPromptWindow(ctx: WatcherPromptWindowContext) {
   let watcherPromptEntryId: string | null = null;
   /** Elementos totales del lote, aunque el aviso solo muestre unos pocos. */
   let watcherPromptTotal = 0;
+  let revealScheduled = false;
 
   function getWatcherPromptHtmlPath(): string {
     const candidates = [
@@ -144,6 +145,7 @@ export function createWatcherPromptWindow(ctx: WatcherPromptWindowContext) {
 
     watcherPromptWin.on('closed', () => {
       watcherPromptWin = null;
+      revealScheduled = false;
     });
 
     return watcherPromptWin;
@@ -200,6 +202,7 @@ export function createWatcherPromptWindow(ctx: WatcherPromptWindowContext) {
     win.setBounds(watcherPromptBounds(watcherPromptItems.length, hasMore));
 
     const reveal = () => {
+      revealScheduled = false;
       if (!watcherPromptWin || watcherPromptWin.isDestroyed()) return;
       watcherPromptWin.webContents.send('watcher-prompt-state', buildWatcherPromptState());
       watcherPromptWin.showInactive();
@@ -214,7 +217,10 @@ export function createWatcherPromptWindow(ctx: WatcherPromptWindowContext) {
     };
 
     if (win.webContents.isLoading()) {
-      win.webContents.once('did-finish-load', reveal);
+      if (!revealScheduled) {
+        revealScheduled = true;
+        win.webContents.once('did-finish-load', reveal);
+      }
     } else {
       reveal();
     }
