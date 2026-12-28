@@ -264,20 +264,6 @@ const trayMenuWindow = createTrayMenuWindow({
   getShowSuiteRecommendations: () => config.showSuiteRecommendations !== false,
 });
 
-// Capture-only hook (SUITE-CAPTURES): the custom tray menu opens on a tray
-// right-click, which Playwright cannot drive from outside the app. Under an
-// explicit env flag this exposes the same show path, so website captures are
-// pixels the running app produced instead of a staged mock.
-if (process.env.CYBERTRAY_SHOTS_HOOK === '1') {
-  (globalThis as unknown as { __cybertrayShots?: { showTrayMenu: () => void; revealTrayMenu: () => void; showShelf: () => void } }).__cybertrayShots = {
-    showTrayMenu: () => { trayMenuWindow.showCustomTrayMenu(undefined); },
-    // Same call the ready handshake makes: a second push rescues captures
-    // whose tray-menu-show event raced the renderer load.
-    revealTrayMenu: () => { trayMenuWindow.revealTrayMenuWin(); },
-    showShelf: () => { showShelf(); },
-  };
-}
-
 // El aviso del vigilante y el pin tip de la bandeja viven en sus propios
 // módulos de ventana; solo comparten la config viva de main.ts.
 const watcherPromptWindow = createWatcherPromptWindow({ getConfig: () => config });
@@ -289,6 +275,59 @@ const trayPinTipWindow = createTrayPinTipWindow({
 const showWatcherPrompt = watcherPromptWindow.show;
 const hideWatcherPrompt = watcherPromptWindow.hide;
 const scheduleTrayPinTip = trayPinTipWindow.schedule;
+
+// Test-only hook (website captures and desktop e2e): the custom tray menu opens
+// on a tray right-click, which Playwright cannot drive from outside the app.
+// Under an explicit env flag this exposes the same show paths, so captures and
+// assertions exercise pixels and computed styles the running app produced
+// instead of a staged mock.
+if (process.env.CYBERTRAY_SHOTS_HOOK === '1') {
+  let watcherSampleSeq = 0;
+  (globalThis as unknown as {
+    __cybertrayShots?: {
+      showTrayMenu: () => void;
+      revealTrayMenu: () => void;
+      showShelf: () => void;
+      showTrayPinTip: () => void;
+      hideTrayPinTip: () => void;
+      showWatcherPrompt: () => void;
+      hideWatcherPrompt: () => void;
+    };
+  }).__cybertrayShots = {
+    showTrayMenu: () => { trayMenuWindow.showCustomTrayMenu(undefined); },
+    // Same call the ready handshake makes: a second push rescues captures
+    // whose tray-menu-show event raced the renderer load.
+    revealTrayMenu: () => { trayMenuWindow.revealTrayMenuWin(); },
+    showShelf: () => { showShelf(); },
+    showTrayPinTip: () => { trayPinTipWindow.show(); },
+    hideTrayPinTip: () => { trayPinTipWindow.hide(); },
+    showWatcherPrompt: () => {
+      watcherSampleSeq += 1;
+      const stamp = `${Date.now()}-${watcherSampleSeq}`;
+      watcherPromptWindow.show([
+        {
+          key: `shots-watcher-${stamp}-a`,
+          sourceId: 'watch:desktop:user',
+          sourcePath: 'C:\\Users\\Public\\Desktop',
+          name: 'Desktop note',
+          path: 'C:\\Users\\Public\\Desktop\\note.txt',
+          targetCategory: 'uncategorized',
+          exists: true,
+        },
+        {
+          key: `shots-watcher-${stamp}-b`,
+          sourceId: 'watch:store',
+          sourcePath: '',
+          name: 'Store app',
+          path: 'Microsoft.WindowsCalculator_8wekyb3d8bbwe!App',
+          targetCategory: 'uncategorized',
+          exists: true,
+        },
+      ]);
+    },
+    hideWatcherPrompt: () => { hideWatcherPrompt(); },
+  };
+}
 
 let trayRecents: TrayRecentItem[] = [];
 let lastTrayRecentsKey = '';
