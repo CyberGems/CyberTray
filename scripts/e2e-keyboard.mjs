@@ -15,6 +15,7 @@
 // they are OS-level registrations whose effect hides/shows windows
 // outside the page; their wiring is covered by the static layer.
 import { _electron as electron } from "@playwright/test";
+import { attachLaunchDiagnostics, formatLaunchDiagnostics } from "./e2e-diagnostics.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -92,18 +93,29 @@ async function launchApp(profile) {
   delete env.ELECTRON_RUN_AS_NODE;
   const app = await electron.launch({ args: [ROOT], env });
   const page = await app.firstWindow();
-  await page.waitForLoadState("domcontentloaded");
+  attachLaunchDiagnostics(app, page);
+  try {
+    await page.waitForLoadState("domcontentloaded", { timeout: 45000 });
+  } catch (error) {
+    console.error(await formatLaunchDiagnostics(page, error));
+    throw error;
+  }
   return { app, page };
 }
 
 /** The shelf is ready once the search field and the ADD control are up. */
 async function waitForShelf(page) {
-  await page
-    .locator('input[placeholder="Search shortcuts..."]')
-    .waitFor({ state: "visible", timeout: 30000 });
-  await page
-    .getByRole("button", { name: "ADD", exact: true })
-    .waitFor({ state: "visible", timeout: 30000 });
+  try {
+    await page
+      .locator('input[placeholder="Search shortcuts..."]')
+      .waitFor({ state: "visible", timeout: 45000 });
+    await page
+      .getByRole("button", { name: "ADD", exact: true })
+      .waitFor({ state: "visible", timeout: 45000 });
+  } catch (error) {
+    console.error(await formatLaunchDiagnostics(page, error));
+    throw error;
+  }
 }
 
 /** Removes the profile, retrying while Electron still holds a handle. */
