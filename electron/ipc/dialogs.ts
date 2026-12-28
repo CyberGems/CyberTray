@@ -3,11 +3,12 @@
  * dialog-open flag bypasses the shelf auto-hide while a native dialog has
  * the focus; that state lives in main.ts behind the context accessors.
  */
-import { ipcMain, dialog } from 'electron';
+import { dialog } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { translateIn } from '../../src/locales';
 import type { IpcContext } from './context';
+import { createIpcRegistrar } from './senderGuard';
 
 // Allowlist for get-image-data: this channel turns a renderer-supplied path
 // into file contents, so it only serves real image formats. Paths with any
@@ -26,7 +27,8 @@ const IMAGE_MIME_BY_EXT: Record<string, string> = {
 };
 
 export function registerDialogsIpc(ctx: IpcContext) {
-  ipcMain.handle('select-file', async (_, options) => {
+  const { handleIpc } = createIpcRegistrar(ctx);
+  handleIpc('select-file', async (_, options) => {
     ctx.setIsDialogOpen(true);
     const res = await dialog.showOpenDialog(ctx.getShelfWindow()!, {
       properties: ['openFile'],
@@ -44,7 +46,7 @@ export function registerDialogsIpc(ctx: IpcContext) {
     return null;
   });
 
-  ipcMain.handle('select-image', async () => {
+  handleIpc('select-image', async () => {
     ctx.setIsDialogOpen(true);
     const res = await dialog.showOpenDialog(ctx.getShelfWindow()!, {
       title: translateIn(ctx.getConfig().language, 'dialog_select_background'),
@@ -59,7 +61,7 @@ export function registerDialogsIpc(ctx: IpcContext) {
     return null;
   });
 
-  ipcMain.handle('select-audio', async () => {
+  handleIpc('select-audio', async () => {
     ctx.setIsDialogOpen(true);
     const res = await dialog.showOpenDialog(ctx.getShelfWindow()!, {
       title: translateIn(ctx.getConfig().language, 'dialog_select_sound'),
@@ -74,7 +76,7 @@ export function registerDialogsIpc(ctx: IpcContext) {
     return null;
   });
 
-  ipcMain.handle('select-folder', async () => {
+  handleIpc('select-folder', async () => {
     ctx.setIsDialogOpen(true);
     const res = await dialog.showOpenDialog(ctx.getShelfWindow()!, {
       title: translateIn(ctx.getConfig().language, 'dialog_select_folder'),
@@ -88,7 +90,7 @@ export function registerDialogsIpc(ctx: IpcContext) {
     return null;
   });
 
-  ipcMain.handle('get-image-data', async (_, filePath) => {
+  handleIpc('get-image-data', async (_, filePath) => {
     try {
       const ext = path.extname(String(filePath)).toLowerCase();
       const mime = IMAGE_MIME_BY_EXT[ext];

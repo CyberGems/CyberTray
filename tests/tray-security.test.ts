@@ -12,7 +12,7 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 describe('launch-app IPC', () => {
   it('only accepts requests from the shelf window', () => {
     const source = read('electron/ipc/tray.ts');
-    const handler = source.match(/ipcMain\.handle\('launch-app'[\s\S]*?\n  \}\);/)?.[0];
+    const handler = source.match(/(?:ipcMain\.handle|handleIpc)\('launch-app'[\s\S]*?\n  \}\);/)?.[0];
     expect(handler).toBeTruthy();
     expect(handler).toContain('event.sender !== shelf.webContents');
     expect(handler).toContain("error: 'Launch requests only come from the shelf window.'");
@@ -21,6 +21,21 @@ describe('launch-app IPC', () => {
   it('still requires the target to be in the library or recents', () => {
     const source = read('electron/ipc/tray.ts');
     expect(source).toContain('ctx.allowedLaunchTargets().has(ctx.normalizedLaunchTarget(target))');
+  });
+
+  it('routes every domain IPC registration through the sender guard', () => {
+    const ipcDir = path.join(root, 'electron', 'ipc');
+    const domains = fs.readdirSync(ipcDir)
+      .filter((name) => name.endsWith('.ts') && !['context.ts', 'senderGuard.ts'].includes(name));
+    expect(domains.length).toBeGreaterThan(5);
+    for (const name of domains) {
+      const source = read(`electron/ipc/${name}`);
+      expect(source, name).toContain('createIpcRegistrar(ctx)');
+      expect(source, name).not.toMatch(/ipcMain\.(?:handle|on)\(/);
+    }
+    for (const file of ['electron/main.ts', 'electron/updater.ts']) {
+      expect(read(file), file).not.toMatch(/ipcMain\.(?:handle|on)\(/);
+    }
   });
 
   it('keeps security warnings enabled', () => {

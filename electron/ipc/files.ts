@@ -4,15 +4,17 @@
  * discrete argv (execFile) or EncodedCommand: nothing is interpolated into a
  * shell command, because they can come from an imported config.
  */
-import { ipcMain, clipboard, shell } from 'electron';
+import { clipboard, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { execFile } from 'node:child_process';
 import { cmdFallbackArgs, windowsTerminalArgs } from '../launchGuards';
 import type { IpcContext } from './context';
+import { createIpcRegistrar } from './senderGuard';
 
 export function registerFilesIpc(ctx: IpcContext) {
-  ipcMain.handle('open-file-location', async (_, filePath) => {
+  const { handleIpc } = createIpcRegistrar(ctx);
+  handleIpc('open-file-location', async (_, filePath) => {
     try {
       if (fs.existsSync(filePath)) {
         shell.showItemInFolder(filePath);
@@ -24,7 +26,7 @@ export function registerFilesIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.handle('copy-to-clipboard', async (_, text) => {
+  handleIpc('copy-to-clipboard', async (_, text) => {
     try {
       clipboard.writeText(String(text ?? ''));
       return { success: true };
@@ -35,7 +37,7 @@ export function registerFilesIpc(ctx: IpcContext) {
 
   // El menú contextual de campos de texto del renderer lee el portapapeles
   // para saber si Pegar aplica y para insertar su contenido.
-  ipcMain.handle('clipboard:read-text', () => {
+  handleIpc('clipboard:read-text', () => {
     try {
       return { success: true, text: clipboard.readText() };
     } catch (e) {
@@ -43,7 +45,7 @@ export function registerFilesIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.handle('open-folder', async (_, targetPath) => {
+  handleIpc('open-folder', async (_, targetPath) => {
     try {
       const dir = path.dirname(String(targetPath || ''));
       if (!fs.existsSync(dir)) {
@@ -56,7 +58,7 @@ export function registerFilesIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.handle('open-in-terminal', async (_, targetPath) => {
+  handleIpc('open-in-terminal', async (_, targetPath) => {
     try {
       const dir = path.dirname(String(targetPath || ''));
       if (!fs.existsSync(dir)) {
@@ -83,7 +85,7 @@ export function registerFilesIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.handle('set-hotspots', async (_, corners, delay) => {
+  handleIpc('set-hotspots', async (_, corners, delay) => {
     ctx.saveConfig({ hotspotCorners: corners, hotspotDelay: delay });
     return { success: true };
   });

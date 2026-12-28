@@ -4,7 +4,7 @@
  * watcherPrompt/trayPinTip; this file routes the channels and owns the
  * prompt timer through the context (main.ts clears it on hide).
  */
-import { ipcMain, app, shell } from 'electron';
+import { app, shell } from 'electron';
 import { resetDesktopWatcherBaseline, markWatcherItemsHandled } from '../desktop-watcher';
 import { readWatcherSettings } from '../../src/lib/desktopWatcher';
 import { resolvePinTipHeight, shouldRememberDismissal } from '../trayPinTip';
@@ -12,10 +12,12 @@ import { openTaskbarIconSettings } from '../taskbar-settings';
 import { deleteNotificationItems, markNotificationsRead } from '../notification-store';
 import { UNCATEGORIZED_ID } from '../../src/lib/appUtils';
 import type { IpcContext } from './context';
+import { createIpcRegistrar } from './senderGuard';
 
 export function registerWatcherIpc(ctx: IpcContext) {
+  const { handleIpc } = createIpcRegistrar(ctx);
   // --- Vigilante de escritorio y menú Inicio ---
-  ipcMain.handle('watcher:add', (_event, payload: { keys?: unknown; categoryId?: unknown }) => {
+  handleIpc('watcher:add', (_event, payload: { keys?: unknown; categoryId?: unknown }) => {
     const keys = Array.isArray(payload?.keys) ? payload!.keys.filter((key): key is string => typeof key === 'string') : [];
     const categoryId = typeof payload?.categoryId === 'string' ? payload.categoryId : UNCATEGORIZED_ID;
     const chosen = ctx.getWatcherPromptItems().filter(item => keys.includes(item.key));
@@ -25,7 +27,7 @@ export function registerWatcherIpc(ctx: IpcContext) {
     return { success: result.added > 0, added: result.added, folderId: result.folderId };
   });
 
-  ipcMain.handle('watcher:dismiss', () => {
+  handleIpc('watcher:dismiss', () => {
     // "Ahora no" sí es haberlo visto: se queda en el centro, pero sin marcar
     // como pendiente, porque ya se decidió dejarlo para después.
     const entryId = ctx.getWatcherPromptEntryId();
@@ -36,12 +38,12 @@ export function registerWatcherIpc(ctx: IpcContext) {
   });
 
   /** Fuerza un ciclo del vigilante; usado por el botón "Comprobar ahora". */
-  ipcMain.handle('watcher:check-now', () => {
+  handleIpc('watcher:check-now', () => {
     resetDesktopWatcherBaseline();
     return { success: true };
   });
 
-  ipcMain.handle('watcher:status', () => {
+  handleIpc('watcher:status', () => {
     const settings = readWatcherSettings(ctx.getConfig());
     const win = ctx.getWatcherPromptWin();
     return {
@@ -54,7 +56,7 @@ export function registerWatcherIpc(ctx: IpcContext) {
    * Crece o encoge el aviso manteniendo su borde inferior: el desplegable de
    * carpeta necesita sitio hacia arriba y no cabe en el alto original.
    */
-  ipcMain.handle('watcher:resize', (_event, delta: unknown) => {
+  handleIpc('watcher:resize', (_event, delta: unknown) => {
     const win = ctx.getWatcherPromptWin();
     if (!win || win.isDestroyed()) return false;
     const amount = Math.max(-400, Math.min(400, Math.round(Number(delta) || 0)));
@@ -66,7 +68,7 @@ export function registerWatcherIpc(ctx: IpcContext) {
   });
 
   /** Pausa la cuenta regresiva mientras el puntero está sobre el aviso. */
-  ipcMain.handle('watcher:hold', (_event, hold: unknown) => {
+  handleIpc('watcher:hold', (_event, hold: unknown) => {
     const timer = ctx.getWatcherPromptTimer();
     if (timer) { clearTimeout(timer); ctx.setWatcherPromptTimer(null); }
     if (hold === true || ctx.getWatcherPromptItems().length === 0) return true;
@@ -78,7 +80,7 @@ export function registerWatcherIpc(ctx: IpcContext) {
     return true;
   });
 
-  ipcMain.handle('tray-pin-tip:dismiss', (_event, dontShow: unknown) => {
+  handleIpc('tray-pin-tip:dismiss', (_event, dontShow: unknown) => {
     if (shouldRememberDismissal(ctx.isTrayPinTipAutomatic(), dontShow, ctx.getConfig().hasSeenTrayPinTip)) {
       ctx.saveConfig({ hasSeenTrayPinTip: true });
     }
@@ -86,7 +88,7 @@ export function registerWatcherIpc(ctx: IpcContext) {
     return { success: true };
   });
 
-  ipcMain.handle('tray-pin-tip:open-settings', (_event, dontShow: unknown) => {
+  handleIpc('tray-pin-tip:open-settings', (_event, dontShow: unknown) => {
     if (shouldRememberDismissal(ctx.isTrayPinTipAutomatic(), dontShow, ctx.getConfig().hasSeenTrayPinTip)) {
       ctx.saveConfig({ hasSeenTrayPinTip: true });
     }
@@ -101,7 +103,7 @@ export function registerWatcherIpc(ctx: IpcContext) {
     return { success: true };
   });
 
-  ipcMain.handle('tray-pin-tip:resize', (_event, height: unknown) => {
+  handleIpc('tray-pin-tip:resize', (_event, height: unknown) => {
     const win = ctx.getTrayPinTipWin();
     if (!win || win.isDestroyed()) return false;
     const targetH = resolvePinTipHeight(height);

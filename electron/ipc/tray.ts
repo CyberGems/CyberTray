@@ -3,15 +3,17 @@
  * list and the custom tray menu window messages. The mutable tray-menu
  * geometry state lives in main.ts behind the context accessors.
  */
-import { ipcMain, app, shell, clipboard } from 'electron';
+import { app, shell, clipboard } from 'electron';
 import { TRAY_MENU_EST_HEIGHT, TRAY_MENU_WINDOW_WIDTH } from '../trayMenuGeometry';
 import { trayDiagnosticInfo } from '../diagnostics';
 import { resolveLanguage } from '../../src/shared/languages';
 import { WIKI_URL, FAQ_URL, CHANGELOG_URL, ISSUES_URL, WEBSITE_URL, DONATE_URL } from '../../src/lib/helpLinks';
 import type { IpcContext } from './context';
+import { createIpcRegistrar } from './senderGuard';
 
 export function registerTrayIpc(ctx: IpcContext) {
-  ipcMain.handle('launch-app', async (event, appPath, isAdmin, args, cwd) => {
+  const { handleIpc, onIpc } = createIpcRegistrar(ctx);
+  handleIpc('launch-app', async (event, appPath, isAdmin, args, cwd) => {
     // Solo la ventana del estante puede pedir lanzamientos. Cualquier otro
     // webview (menú de bandeja, pin tip, aviso del vigilante) no tiene por
     // qué disparar un proceso, así que se rechaza antes de mirar el destino.
@@ -32,12 +34,12 @@ export function registerTrayIpc(ctx: IpcContext) {
     return ctx.launchAppInternal(target, isAdmin, args, cwd);
   });
 
-  ipcMain.handle('tray:set-recents', (_event, items: unknown) => {
+  handleIpc('tray:set-recents', (_event, items: unknown) => {
     ctx.setTrayRecents(Array.isArray(items) ? items : []);
     return { success: true };
   });
 
-  ipcMain.on('tray-menu-action', (_event, action: string, payload?: unknown) => {
+  onIpc('tray-menu-action', (_event, action: string, payload?: unknown) => {
     ctx.hideCustomTrayMenu();
 
     switch (action) {
@@ -143,11 +145,11 @@ export function registerTrayIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.on('tray-menu-hide', () => {
+  onIpc('tray-menu-hide', () => {
     ctx.hideCustomTrayMenu();
   });
 
-  ipcMain.on('tray-menu-ready', (event, rect) => {
+  onIpc('tray-menu-ready', (event, rect) => {
     const trayMenuWin = ctx.getTrayMenuWin();
     if (!trayMenuWin || trayMenuWin.isDestroyed() || event.sender !== trayMenuWin.webContents || !rect) return;
     const targetW = TRAY_MENU_WINDOW_WIDTH;

@@ -1,6 +1,6 @@
 import electronUpdater from 'electron-updater';
 import { CancellationToken } from 'builder-util-runtime';
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, shell } from 'electron';
 import os from 'node:os';
 import type { ElectronHttpExecutor } from 'electron-updater/out/electronHttpExecutor';
 import type { PendingUpdate, UpdateCheckResult } from '../src/lib/update';
@@ -119,7 +119,10 @@ function connectDownloadCancellation(): void {
   };
 }
 
-export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
+export function initUpdater({ autoUpdate, handleIpc }: {
+  autoUpdate: boolean;
+  handleIpc: (channel: string, handler: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown) => void;
+}): void {
   autoUpdateEnabled = autoUpdate && !isPortable;
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
@@ -137,8 +140,8 @@ export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
     }
   });
 
-  ipcMain.handle('update:get-status', () => currentStatus);
-  ipcMain.handle('update:check', async () => {
+  handleIpc('update:get-status', () => currentStatus);
+  handleIpc('update:check', async () => {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([
@@ -152,7 +155,7 @@ export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
     }
   });
 
-  ipcMain.handle('update:download', async (_event, version: string) => {
+  handleIpc('update:download', async (_event, version: string) => {
     // Let any outstanding check finish selecting its installer first.
     await activeCheck;
     if (isPortable || currentStatus?.state !== 'available' || currentStatus.release.version !== version) return;
@@ -177,7 +180,7 @@ export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
     }
   });
 
-  ipcMain.handle('update:cancel-download', (_event, version: string) => {
+  handleIpc('update:cancel-download', (_event, version: string) => {
     if (currentStatus?.state !== 'downloading' || currentStatus.release.version !== version || !activeDownload) return;
     broadcast({ ...currentStatus, cancelling: true });
     // The updater can reject its promise without closing the HTTP response.
@@ -185,7 +188,7 @@ export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
     for (const request of activeDownload.requests) request.abort();
   });
 
-  ipcMain.handle('update:install', (_event, version: string) => {
+  handleIpc('update:install', (_event, version: string) => {
     if (isPortable || currentStatus?.state !== 'downloaded' || currentStatus.release.version !== version) return;
     const { release } = currentStatus;
     broadcast({ release, state: 'installing' });
@@ -198,7 +201,7 @@ export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
     }
   });
 
-  ipcMain.handle('app:get-versions', () => ({
+  handleIpc('app:get-versions', () => ({
     app: app.getVersion(),
     electron: process.versions.electron,
     chrome: process.versions.chrome,
@@ -210,7 +213,7 @@ export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
     portable: isPortable,
   }));
 
-  ipcMain.handle('open-external', async (_event, url: string) => {
+  handleIpc('open-external', async (_event, url: string) => {
     if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
       await shell.openExternal(url);
       return { success: true };
@@ -218,7 +221,7 @@ export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
     return { success: false, error: 'Invalid URL' };
   });
 
-  ipcMain.handle('set-auto-update', (_event, enabled: boolean) => {
+  handleIpc('set-auto-update', (_event, enabled: boolean) => {
     autoUpdateEnabled = Boolean(enabled) && !isPortable;
     return { success: true, enabled: autoUpdateEnabled };
   });

@@ -3,20 +3,22 @@
  * export/import dialogs, the dynamic save/load pair and the data folder.
  * The config state itself lives in main.ts behind the context accessors.
  */
-import { ipcMain, dialog } from 'electron';
+import { dialog } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createDefaultConfig, type CyberTrayConfig } from '../../src/lib/configDefaults';
 import { resolveLanguage } from '../../src/shared/languages';
 import { translateIn } from '../../src/locales';
 import type { IpcContext } from './context';
+import { createIpcRegistrar } from './senderGuard';
 
 export function registerConfigIpc(ctx: IpcContext) {
+  const { handleIpc } = createIpcRegistrar(ctx);
   // Restablecer a fábrica: nunca es irreversible. Se guarda una copia del
   // estado actual en la carpeta de respaldos antes de escribir los valores
   // por defecto, y se conserva el idioma del usuario: un reinicio de ajustes
   // no debe traducir la interfaz.
-  ipcMain.handle('config:reset', async () => {
+  handleIpc('config:reset', async () => {
     try {
       const backup = ctx.backupService.run('manual');
       const defaults: CyberTrayConfig = {
@@ -40,7 +42,7 @@ export function registerConfigIpc(ctx: IpcContext) {
     }
   });
 
-  ipcMain.handle('export-config', async (_, jsonData) => {
+  handleIpc('export-config', async (_, jsonData) => {
     ctx.setIsDialogOpen(true);
     const res = await dialog.showSaveDialog(ctx.getShelfWindow()!, {
       title: translateIn(ctx.getConfig().language, 'dialog_export_title'),
@@ -56,7 +58,7 @@ export function registerConfigIpc(ctx: IpcContext) {
     return null;
   });
 
-  ipcMain.handle('import-config', async () => {
+  handleIpc('import-config', async () => {
     ctx.setIsDialogOpen(true);
     const res = await dialog.showOpenDialog(ctx.getShelfWindow()!, {
       title: translateIn(ctx.getConfig().language, 'dialog_import_title'),
@@ -72,7 +74,7 @@ export function registerConfigIpc(ctx: IpcContext) {
   });
 
   // --- Almacenamiento Dinámico Independiente ---
-  ipcMain.handle('saveConfig', async (_, newConfig, options?: { broadcastReload?: boolean }) => {
+  handleIpc('saveConfig', async (_, newConfig, options?: { broadcastReload?: boolean }) => {
     const success = ctx.saveConfig(newConfig, options);
     if (success && options?.broadcastReload !== false) {
       ctx.alignWindows();
@@ -80,12 +82,12 @@ export function registerConfigIpc(ctx: IpcContext) {
     return { success, revision: ctx.getConfigRevision() };
   });
 
-  ipcMain.handle('loadConfig', async () => {
+  handleIpc('loadConfig', async () => {
     ctx.loadConfig();
     return ctx.getConfig();
   });
 
-  ipcMain.handle('get-config-path', async () => {
+  handleIpc('get-config-path', async () => {
     return ctx.getConfigFilePath();
   });
 }
