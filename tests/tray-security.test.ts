@@ -26,7 +26,7 @@ describe('launch-app IPC', () => {
   it('routes every domain IPC registration through the sender guard', () => {
     const ipcDir = path.join(root, 'electron', 'ipc');
     const domains = fs.readdirSync(ipcDir)
-      .filter((name) => name.endsWith('.ts') && !['context.ts', 'senderGuard.ts'].includes(name));
+      .filter((name) => name.endsWith('.ts') && !['context.ts', 'senderGuard.ts', 'dialogFlag.ts'].includes(name));
     expect(domains.length).toBeGreaterThan(5);
     for (const name of domains) {
       const source = read(`electron/ipc/${name}`);

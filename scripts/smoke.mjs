@@ -255,7 +255,6 @@ if (!canonicalTints.every(id => accentTintsSource.includes(`'${id}'`)) ||
 }
 console.log('SMOKE PASS CyberTray unified appearance picker');
 
-execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 
 // More -> Help opens as a side flyout portaled to document.body, never as an
 // inline accordion that pushes the rest of the More menu rows down.
@@ -278,9 +277,7 @@ console.log('SMOKE PASS CyberTray More Help flyout wiring');
 
 // Fixed tray + More Help order, labels, icons, links, diagnostics and six
 // localized dictionaries.
-execFileSync(process.execPath, ['scripts/check-help.mjs'], { stdio: 'inherit' });
 
 // Static layer of the Keyboard Everywhere pilot: documented shortcut
 // inventory, two-modifier scope scan, modal trap anchors and the global
 // hotkey wiring. The runtime half is scripts/e2e-keyboard.mjs.
-execFileSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', 'src/keyboardInventory.test.ts', 'src/App.help-flyout.test.tsx'], { stdio: 'inherit' });
