@@ -58,7 +58,7 @@ export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToa
           <div className={`flex gap-3 px-3.5 py-2.5 ${t.detail ? 'items-start' : 'items-center'}`}>
             <div className={`shrink-0 ${t.detail ? 'mt-0.5' : ''}`}>
               {t.type === 'success' && <CheckCircle2 className="w-5 h-5 text-[var(--neon-glow-color)]" />}
-              {t.type === 'error' && <AlertTriangle className="w-5 h-5 text-rose-400" />}
+              {t.type === 'error' && <AlertTriangle className="w-5 h-5 text-[var(--ct-rose-400)]" />}
               {t.type === 'info' && <Info className="w-5 h-5 text-[var(--ct-text-2)]" />}
             </div>
             <div className="flex-1 min-w-0 flex flex-col gap-1">
@@ -73,7 +73,7 @@ export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToa
                   {t.secondaryActionLabel && (
                     <button
                       onClick={(e) => { e.stopPropagation(); t.onSecondaryAction?.(); }}
-                      className="shrink-0 text-[10px] font-cyber font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border border-slate-700 text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)] transition-colors cursor-pointer"
+                      className="shrink-0 text-[10px] font-cyber font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border border-[var(--ct-border-control)] text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)] transition-colors cursor-pointer"
                     >
                       {t.secondaryActionLabel}
                     </button>

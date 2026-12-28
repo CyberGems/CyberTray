@@ -172,7 +172,7 @@ export default function AboutModal({
               <div className="text-[11px] font-digits font-bold text-[var(--ct-text-4)] uppercase tracking-[0.12em] mb-3.5">
                 {t('about_version', { version: appVersion || '…' })}
                 {versions?.portable && (
-                  <span className="ml-2 inline-block align-middle text-[9px] font-cyber font-bold tracking-wider text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.5 rounded normal-case">
+                  <span className="ml-2 inline-block align-middle text-[9px] font-cyber font-bold tracking-wider text-[var(--ct-success-300)] bg-[var(--ct-success-500)]/10 border border-[var(--ct-success-500)]/30 px-1.5 py-0.5 rounded normal-case">
                     {t('about_portable_badge')}
                   </span>
                 )}
@@ -191,7 +191,7 @@ export default function AboutModal({
 
                 {status !== 'idle' && (status === 'latest' ? (
                   <div role="status" className="mb-2.5 text-center">
-                    <div className="text-[11px] font-semibold text-emerald-400">{t('about_up_to_date_headline')}</div>
+                    <div className="text-[11px] font-semibold text-[var(--ct-success-400)]">{t('about_up_to_date_headline')}</div>
                     <div className="mt-1 text-[11px] text-[var(--ct-text-3)]">
                       {t('about_up_to_date_detail', { version: appVersion || '…' })}
                     </div>
@@ -224,7 +224,7 @@ export default function AboutModal({
                     disabled={!versions}
                     className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-cyber font-bold tracking-wider border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       diagCopied
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                        ? 'bg-[var(--ct-success-500)]/10 border-[var(--ct-success-500)]/30 text-[var(--ct-success-300)]'
                         : 'bg-[var(--ct-fill-soft)] hover:bg-[var(--ct-fill-hover)] text-[var(--ct-text-strong)] border-[var(--ct-border-2)]'
                     }`}
                   >

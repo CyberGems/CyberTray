@@ -76,7 +76,7 @@ export default function SettingsHotspotsSection({
                                   <div className={`w-2.5 h-2.5 rounded-full ${
                                     isActive
                                       ? 'bg-[var(--neon-glow-color)] shadow-[0_0_8px_var(--neon-glow-color)]'
-                                      : 'bg-slate-400'
+                                      : 'bg-[var(--ct-bg-subtle)]'
                                   }`} />
                                 </button>
                               );

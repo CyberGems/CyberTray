@@ -85,13 +85,13 @@ export default function HotkeyInput({ value, onChange, label, playBeep, classNam
           onKeyDown={handleKeyDown}
           data-hotkey-recording={isRecording ? 'true' : undefined}
           aria-label={label || translate('general_shortcut')}
-          className={`bg-slate-950 border text-[var(--neon-glow-color)] font-cyber font-bold text-center tracking-widest rounded-lg px-4 py-1.5 focus:outline-none w-48 text-xs ${
-            isRecording ? 'border-[var(--neon-glow-color)]' : 'border-slate-900'
+          className={`bg-[var(--ct-bg-deep)] border text-[var(--neon-glow-color)] font-cyber font-bold text-center tracking-widest rounded-lg px-4 py-1.5 focus:outline-none w-48 text-xs ${
+            isRecording ? 'border-[var(--neon-glow-color)]' : 'border-[var(--ct-border-elevated)]'
           }`}
         />
         <button
           onClick={startRecording}
-          className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-[var(--ct-text)] rounded-lg text-xs font-bold transition-all cursor-pointer"
+          className="px-4 py-1.5 bg-[var(--ct-bg-elevated)] hover:bg-[var(--ct-bg-raised)] border border-[var(--ct-border-raised)] hover:border-[var(--ct-border-control)] text-[var(--ct-text)] rounded-lg text-xs font-bold transition-all cursor-pointer"
         >
           {translate('general_shortcut_record_btn')}
         </button>
@@ -100,7 +100,7 @@ export default function HotkeyInput({ value, onChange, label, playBeep, classNam
           disabled={isDefault}
           title={translate('general_shortcut_reset_desc', { hotkey: DEFAULT_GLOBAL_SHORTCUT })}
           aria-label={translate('general_shortcut_reset')}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-[var(--ct-text-2)] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--ct-bg-elevated)] hover:bg-[var(--ct-bg-raised)] border border-[var(--ct-border-raised)] hover:border-[var(--ct-border-control)] text-[var(--ct-text-2)] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           {translate('general_shortcut_reset')}
@@ -110,19 +110,19 @@ export default function HotkeyInput({ value, onChange, label, playBeep, classNam
           disabled={!value}
           title={translate('general_shortcut_clear_desc')}
           aria-label={translate('general_shortcut_clear')}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-[var(--ct-text-2)] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--ct-bg-elevated)] hover:bg-[var(--ct-bg-raised)] border border-[var(--ct-border-raised)] hover:border-[var(--ct-border-control)] text-[var(--ct-text-2)] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <X className="w-3.5 h-3.5" />
           {translate('general_shortcut_clear')}
         </button>
       </div>
       {!value && !error && (
-        <p className="text-[10px] text-amber-400/80 font-mono mt-2 tracking-wide">
+        <p className="text-[10px] text-[var(--ct-warning-400-muted)] font-mono mt-2 tracking-wide">
           {translate('general_shortcut_cleared_hint')}
         </p>
       )}
       {error && (
-        <p role="alert" className="text-[10px] text-red-400 font-mono mt-2 tracking-wide">
+        <p role="alert" className="text-[10px] text-[var(--ct-danger-400)] font-mono mt-2 tracking-wide">
           {error}
         </p>
       )}

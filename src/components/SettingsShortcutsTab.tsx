@@ -55,7 +55,7 @@ export default function SettingsShortcutsTab({
                       >
                         <button
                           onClick={onOpenImportSync}
-                          className="flex items-center gap-2 px-3 py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 rounded-lg transition-colors text-sm font-medium border border-cyan-500/30 shrink-0 cursor-pointer"
+                          className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ct-info-500)]/10 hover:bg-[var(--ct-info-500)]/20 text-[var(--ct-info-300)] rounded-lg transition-colors text-sm font-medium border border-[var(--ct-info-500)]/30 shrink-0 cursor-pointer"
                         >
                           <Download className="w-4 h-4" />
                           {translate('import_open_btn')}
@@ -86,7 +86,7 @@ export default function SettingsShortcutsTab({
                         >
                           <button
                             onClick={handleExportBackup}
-                            className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-lg transition-colors text-sm font-medium border border-emerald-500/30 shrink-0 cursor-pointer"
+                            className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ct-success-500)]/10 hover:bg-[var(--ct-success-500)]/20 text-[var(--ct-success-400)] rounded-lg transition-colors text-sm font-medium border border-[var(--ct-success-500)]/30 shrink-0 cursor-pointer"
                           >
                             <Download className="w-4 h-4" />
                             {translate('sys_export_btn')}
@@ -101,7 +101,7 @@ export default function SettingsShortcutsTab({
                         >
                           <button
                             onClick={handleImportBackup}
-                            className="flex items-center gap-2 px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 rounded-lg transition-colors text-sm font-medium border border-purple-500/30 shrink-0 cursor-pointer"
+                            className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ct-violet-500)]/10 hover:bg-[var(--ct-violet-500)]/20 text-[var(--ct-violet-400)] rounded-lg transition-colors text-sm font-medium border border-[var(--ct-violet-500)]/30 shrink-0 cursor-pointer"
                           >
                             <Upload className="w-4 h-4" />
                             {translate('sys_import_btn')}
@@ -124,7 +124,7 @@ export default function SettingsShortcutsTab({
                         >
                           <button
                             onClick={() => isElectron && window.electronAPI!.openDataFolder()}
-                            className="flex items-center gap-2 px-3 py-1.5 bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 rounded-lg transition-colors text-sm font-medium border border-cyan-700/50 shrink-0 cursor-pointer"
+                            className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ct-info-deep)] hover:bg-[var(--ct-info-deep-hover)] text-[var(--ct-info-200)] rounded-lg transition-colors text-sm font-medium border border-[var(--ct-info-border-700-strong)] shrink-0 cursor-pointer"
                           >
                             <FolderOpen className="w-4 h-4" />
                             {translate('sys_data_dir_btn')}
@@ -139,7 +139,7 @@ export default function SettingsShortcutsTab({
                         >
                           <button
                             onClick={() => isElectron && window.electronAPI!.openDevTools()}
-                            className="flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-[var(--ct-text-2)] rounded-lg transition-colors text-sm font-medium border border-slate-700 shrink-0 cursor-pointer"
+                            className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ct-bg-raised)] hover:bg-[var(--ct-bg-control)] text-[var(--ct-text-2)] rounded-lg transition-colors text-sm font-medium border border-[var(--ct-border-control)] shrink-0 cursor-pointer"
                           >
                             <Terminal className="w-4 h-4" />
                             {translate('sys_diag_btn')}
@@ -176,7 +176,7 @@ export default function SettingsShortcutsTab({
                               true
                             );
                           }}
-                          className="flex items-center gap-2 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors text-sm font-medium border border-red-500/30 shrink-0 cursor-pointer"
+                          className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ct-danger-500)]/10 hover:bg-[var(--ct-danger-500)]/20 text-[var(--ct-danger-400)] rounded-lg transition-colors text-sm font-medium border border-[var(--ct-danger-500)]/30 shrink-0 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                           {translate('sys_purge_btn')}
@@ -191,7 +191,7 @@ export default function SettingsShortcutsTab({
                       >
                         <button
                           onClick={onFactoryReset}
-                          className="flex items-center gap-2 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors text-sm font-medium border border-red-500/30 shrink-0 cursor-pointer"
+                          className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ct-danger-500)]/10 hover:bg-[var(--ct-danger-500)]/20 text-[var(--ct-danger-400)] rounded-lg transition-colors text-sm font-medium border border-[var(--ct-danger-500)]/30 shrink-0 cursor-pointer"
                         >
                           <RotateCcw className="w-4 h-4" />
                           {translate('reset_btn')}

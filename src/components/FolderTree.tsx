@@ -159,7 +159,7 @@ export default function FolderTree({
           } ${
             selected
               ? 'bg-[var(--neon-glow-color-raw)]/15 border-[var(--neon-glow-border)] text-[var(--ct-text)]'
-              : 'border-transparent text-[var(--ct-text-3)] hover:bg-slate-900/80 hover:text-[var(--ct-text-strong)]'
+              : 'border-transparent text-[var(--ct-text-3)] hover:bg-[var(--ct-bg-elevated-80-hover)] hover:text-[var(--ct-text-strong)]'
           } ${dropFolderId === folder.id ? 'ring-1 ring-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/20' : ''} ${
             draggingFolderId === folder.id ? 'opacity-50' : ''
           }`}
@@ -238,18 +238,18 @@ export default function FolderTree({
     } ${
       active
         ? activeClasses
-        : 'border-transparent text-[var(--ct-text-3)] hover:bg-slate-900/80 hover:text-[var(--ct-text-strong)]'
+        : 'border-transparent text-[var(--ct-text-3)] hover:bg-[var(--ct-bg-elevated-80-hover)] hover:text-[var(--ct-text-strong)]'
     }`;
 
   return (
     <aside
       data-no-dead-zone
-      className={`shrink-0 border-r border-slate-900/80 bg-slate-950/45 flex flex-col gap-1 overflow-y-auto overflow-x-hidden custom-scrollbar transition-[width] duration-200 ease-out ${
+      className={`shrink-0 border-r border-[var(--ct-border-elevated-80)] bg-[var(--ct-bg-deep-45)] flex flex-col gap-1 overflow-y-auto overflow-x-hidden custom-scrollbar transition-[width] duration-200 ease-out ${
         collapsed ? 'p-1.5' : 'p-2.5'
       }`}
       style={{ width: collapsed ? COLLAPSED_WIDTH : density.folderWidth }}
     >
-      <div className={`flex items-center pb-2 border-b border-slate-900/80 ${collapsed ? 'justify-center' : 'justify-between px-2'}`}>
+      <div className={`flex items-center pb-2 border-b border-[var(--ct-border-elevated-80)] ${collapsed ? 'justify-center' : 'justify-between px-2'}`}>
         {!collapsed && (
           <span
             className="font-sidebar font-bold uppercase tracking-widest text-[var(--ct-text-4)]"
@@ -265,7 +265,7 @@ export default function FolderTree({
               onClick={() => { hideTooltip(); onCreateFolder(null); }}
               onMouseEnter={(e) => showTooltip(e, translate('explorer_new_folder'))}
               onMouseLeave={hideTooltip}
-              className="w-6 h-6 flex items-center justify-center rounded-md border border-slate-800 text-[var(--ct-text-4)] hover:text-[var(--neon-glow-color)] hover:border-[var(--neon-glow-border)] cursor-pointer"
+              className="w-6 h-6 flex items-center justify-center rounded-md border border-[var(--ct-border-raised)] text-[var(--ct-text-4)] hover:text-[var(--neon-glow-color)] hover:border-[var(--neon-glow-border)] cursor-pointer"
               aria-label={translate('explorer_new_folder')}
             >
               <FolderPlus style={{ width: density.folderIconPx, height: density.folderIconPx }} />
@@ -276,7 +276,7 @@ export default function FolderTree({
             onClick={() => { hideTooltip(); onToggleCollapsed(); }}
             onMouseEnter={(e) => showTooltip(e, translate(collapsed ? 'explorer_expand_sidebar' : 'explorer_collapse_sidebar'))}
             onMouseLeave={hideTooltip}
-            className="w-6 h-6 flex items-center justify-center rounded-md border border-slate-800 text-[var(--ct-text-4)] hover:text-[var(--neon-glow-color)] hover:border-[var(--neon-glow-border)] cursor-pointer"
+            className="w-6 h-6 flex items-center justify-center rounded-md border border-[var(--ct-border-raised)] text-[var(--ct-text-4)] hover:text-[var(--neon-glow-color)] hover:border-[var(--neon-glow-border)] cursor-pointer"
             aria-label={translate(collapsed ? 'explorer_expand_sidebar' : 'explorer_collapse_sidebar')}
             aria-expanded={!collapsed}
           >
@@ -316,19 +316,19 @@ export default function FolderTree({
         onDrop={onFavoriteDrop}
         onMouseEnter={(e) => collapsed && showTooltip(e, translate('explorer_favorites'))}
         onMouseLeave={collapsed ? hideTooltip : undefined}
-        className={`${railItem(activeFolderId === 'favorites', 'bg-amber-500/10 border-amber-500/30 text-amber-300')} ${
-          dropFolderId === 'favorites' ? 'ring-1 ring-amber-400 bg-amber-500/10' : ''
+        className={`${railItem(activeFolderId === 'favorites', 'bg-[var(--ct-warning-500)]/10 border-[var(--ct-warning-500)]/30 text-[var(--ct-warning-300)]')} ${
+          dropFolderId === 'favorites' ? 'ring-1 ring-[var(--ct-warning-400)] bg-[var(--ct-warning-500)]/10' : ''
         }`}
         style={{ paddingTop: density.folderRowPy + 2, paddingBottom: density.folderRowPy + 2 }}
         aria-label={translate('explorer_favorites')}
         aria-current={activeFolderId === 'favorites' ? true : undefined}
         onClick={() => onSelect('favorites')}
       >
-        <Star className="text-amber-400" style={{ width: iconPx, height: iconPx }} />
+        <Star className="text-[var(--ct-warning-400)]" style={{ width: iconPx, height: iconPx }} />
         {!collapsed && <span className="font-sidebar tracking-wide truncate" style={{ fontSize: `${density.folderLabelPx}px` }}>{translate('explorer_favorites')}</span>}
       </button>
 
-      <div className="border-t border-slate-900/80 my-1" />
+      <div className="border-t border-[var(--ct-border-elevated-80)] my-1" />
       {(childrenByParent.get(null) || []).map(folder => renderFolder(folder, 0))}
       {(childrenByParent.get(null) || []).length === 0 && !collapsed && (
         <p className="px-2 py-3 text-[var(--ct-text-5)] font-mono" style={{ fontSize: `${density.folderHeaderPx}px` }}>{translate('explorer_no_folders')}</p>

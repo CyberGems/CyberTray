@@ -71,7 +71,7 @@ import {
 
 const SKIPPED_UPDATE_KEY = 'cybertray_skipped_update_version';
 const HELP_ITEM_CLASS = 'group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-2)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-2)] transition-colors text-left cursor-pointer whitespace-nowrap';
-const HELP_ICON_CLASS = 'w-3.5 h-3.5 text-[var(--ct-text-3)] group-hover:text-cyan-400 transition-colors shrink-0';
+const HELP_ICON_CLASS = 'w-3.5 h-3.5 text-[var(--ct-text-3)] group-hover:text-[var(--ct-info-400)] transition-colors shrink-0';
 
 async function copyDiagnosticInfoToClipboard(): Promise<void> {
   try {
@@ -2381,7 +2381,7 @@ export default function App() {
       </div>
 
       {/* ── BARRA SUPERIOR ── */}
-      <header data-no-dead-zone className="h-12 shrink-0 border-b border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-3 px-2 sm:px-4 bg-slate-950/75 backdrop-blur-md z-20">
+      <header data-no-dead-zone className="h-12 shrink-0 border-b border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-3 px-2 sm:px-4 bg-[var(--ct-bg-deep-75)] backdrop-blur-md z-20">
         <button
           type="button"
           onClick={() => { setShowAboutModal(true); playCyberBeep(); hideTooltip(); }}
@@ -2399,7 +2399,7 @@ export default function App() {
         {/* La búsqueda ya no vive aquí: comparte barra con el contenido que
             filtra (migas de pan), justo debajo. */}
         <div
-          className="ml-auto hidden lg:flex items-center gap-2 h-8 px-2.5 rounded-lg border border-slate-800/80 bg-slate-950/50 shrink-0"
+          className="ml-auto hidden lg:flex items-center gap-2 h-8 px-2.5 rounded-lg border border-[var(--ct-border-raised-80)] bg-[var(--ct-bg-deep-50)] shrink-0"
           onMouseEnter={(e) => showTooltip(e, translate('tooltip_size_slider'))}
           onMouseLeave={hideTooltip}
         >
@@ -2411,14 +2411,14 @@ export default function App() {
             value={config.iconSize ?? 60}
             onChange={(e) => handleUpdateConfigSetting('iconSize', parseInt(e.target.value, 10))}
             onMouseDown={hideTooltip}
-            className="w-24 accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-full cursor-pointer"
+            className="w-24 accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-bg-elevated)] rounded-full cursor-pointer"
             aria-label={translate('tooltip_size_slider')}
           />
         </div>
 
         {/* Vista: cuadrícula o lista, sin salir de la barra */}
         <div
-          className="flex items-center gap-0.5 h-8 px-1 rounded-lg border border-slate-800/80 bg-slate-950/50 shrink-0"
+          className="flex items-center gap-0.5 h-8 px-1 rounded-lg border border-[var(--ct-border-raised-80)] bg-[var(--ct-bg-deep-50)] shrink-0"
           role="radiogroup"
           aria-label={translate('app_view_mode')}
         >
@@ -2470,8 +2470,8 @@ export default function App() {
           aria-label={translate('watcher_title')}
           className={`h-8 w-8 rounded-lg border hidden md:flex items-center justify-center transition-all cursor-pointer ${
             config.watcherEnabled
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:border-emerald-400 hover:bg-emerald-500/20 shadow-[0_0_8px_rgba(16,185,129,0.25)]'
-              : 'bg-slate-800/40 border-slate-700/50 text-[var(--ct-text-4)] hover:text-[var(--ct-text-2)] hover:border-slate-500'
+              ? 'bg-[var(--ct-success-500)]/10 border-[var(--ct-success-500)]/30 text-[var(--ct-success-400)] hover:border-[var(--ct-success-border-400)] hover:bg-[var(--ct-success-500)]/20 shadow-[0_0_8px_rgba(16,185,129,0.25)]'
+              : 'bg-[var(--ct-bg-raised-40)] border-[var(--ct-border-control-50)] text-[var(--ct-text-4)] hover:text-[var(--ct-text-2)] hover:border-[var(--ct-border-soft-hover)]'
           }`}
         >
           {config.watcherEnabled ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -2483,7 +2483,7 @@ export default function App() {
           onMouseEnter={(e) => showTooltip(e, translate('import_open_title'), translate('import_open_desc'), 'rgba(6,182,212,0.5)')}
           onMouseLeave={hideTooltip}
           aria-label={translate('import_open_title')}
-          className="h-8 w-8 bg-cyan-500/10 border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 rounded-lg hidden lg:flex items-center justify-center transition-all cursor-pointer"
+          className="h-8 w-8 bg-[var(--ct-info-500)]/10 border border-[var(--ct-info-500)]/30 hover:border-[var(--ct-info-border-400)] hover:bg-[var(--ct-info-500)]/20 text-[var(--ct-info-400)] hover:text-[var(--ct-info-300)] rounded-lg hidden lg:flex items-center justify-center transition-all cursor-pointer"
         >
           <Download className="w-4 h-4" />
         </button>
@@ -2496,7 +2496,7 @@ export default function App() {
                 onClick={handleSelectAll}
                 onMouseEnter={(e) => showTooltip(e, translate('select_all'), '', 'rgba(56,189,248,0.5)')}
                 onMouseLeave={hideTooltip}
-                className="h-8 w-8 bg-slate-800/40 border border-slate-700/50 hover:border-[var(--neon-glow-border)] text-[var(--ct-text-2)] hover:text-[var(--neon-glow-color)] rounded-lg flex items-center justify-center transition-all cursor-pointer"
+                className="h-8 w-8 bg-[var(--ct-bg-raised-40)] border border-[var(--ct-border-control-50)] hover:border-[var(--neon-glow-border)] text-[var(--ct-text-2)] hover:text-[var(--neon-glow-color)] rounded-lg flex items-center justify-center transition-all cursor-pointer"
                 aria-label={translate('select_all')}
               >
                 <Check className="w-4 h-4" />
@@ -2506,7 +2506,7 @@ export default function App() {
                 onClick={handleClearSelection}
                 onMouseEnter={(e) => showTooltip(e, translate('unselect_all'), '', 'rgba(148,163,184,0.5)')}
                 onMouseLeave={hideTooltip}
-                className="h-8 w-8 bg-slate-800/40 border border-slate-700/50 hover:border-slate-500 text-[var(--ct-text-2)] hover:text-[var(--ct-text)] rounded-lg flex items-center justify-center transition-all cursor-pointer"
+                className="h-8 w-8 bg-[var(--ct-bg-raised-40)] border border-[var(--ct-border-control-50)] hover:border-[var(--ct-border-soft-hover)] text-[var(--ct-text-2)] hover:text-[var(--ct-text)] rounded-lg flex items-center justify-center transition-all cursor-pointer"
                 aria-label={translate('unselect_all')}
               >
                 <X className="w-4 h-4" />
@@ -2524,7 +2524,7 @@ export default function App() {
                   'rgba(244,63,94,0.5)'
                 )}
                 onMouseLeave={hideTooltip}
-                className="relative h-8 w-8 bg-rose-500/10 border border-rose-500/40 hover:border-rose-400 hover:bg-rose-500/20 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-rose-500/40 disabled:hover:bg-rose-500/10 text-rose-300 hover:text-rose-200 rounded-lg flex items-center justify-center transition-all cursor-pointer"
+                className="relative h-8 w-8 bg-[var(--ct-rose-500)]/10 border border-[var(--ct-rose-500)]/40 hover:border-[var(--ct-rose-400)] hover:bg-[var(--ct-rose-500)]/20 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[var(--ct-rose-500)]/40 disabled:hover:bg-[var(--ct-rose-500)]/10 text-[var(--ct-rose-300)] hover:text-[var(--ct-rose-200)] rounded-lg flex items-center justify-center transition-all cursor-pointer"
                 aria-label={
                   selectedIds.size > 0
                     ? translate('delete_selected_n', { count: String(selectedIds.size) })
@@ -2533,7 +2533,7 @@ export default function App() {
               >
                 <Trash2 className="w-4 h-4" />
                 {selectedIds.size > 0 && (
-                  <span className="absolute -bottom-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-[var(--ct-on-accent)] text-[9px] font-bold leading-4 text-center shadow-[0_0_6px_rgba(244,63,94,0.55)]">
+                  <span className="absolute -bottom-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[var(--ct-rose-solid)] text-[var(--ct-on-accent)] text-[9px] font-bold leading-4 text-center shadow-[0_0_6px_rgba(244,63,94,0.55)]">
                     {selectedIds.size}
                   </span>
                 )}
@@ -2554,7 +2554,7 @@ export default function App() {
             className={`h-8 w-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
               selectionMode
                 ? 'bg-[var(--neon-glow-color-raw)]/15 border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] shadow-[0_0_8px_var(--neon-glow-color-raw)]'
-                : 'bg-slate-800/40 border-slate-700/50 text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] hover:border-slate-500'
+                : 'bg-[var(--ct-bg-raised-40)] border-[var(--ct-border-control-50)] text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] hover:border-[var(--ct-border-soft-hover)]'
             }`}
             aria-label={selectionMode ? translate('selection_exit') : translate('selection_mode')}
             aria-pressed={selectionMode}
@@ -2568,7 +2568,7 @@ export default function App() {
             onMouseLeave={hideTooltip}
             disabled={filteredShortcutsList.length === 0}
             aria-label={translate('toolbar_group_launch')}
-            className="h-8 w-8 bg-emerald-500/15 border border-emerald-500/30 hover:border-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-emerald-400 hover:text-emerald-300 rounded-lg flex items-center justify-center transition-all cursor-pointer"
+            className="h-8 w-8 bg-[var(--ct-success-500)]/15 border border-[var(--ct-success-500)]/30 hover:border-[var(--ct-success-border-400)] hover:bg-[var(--ct-success-500)]/25 disabled:opacity-40 text-[var(--ct-success-400)] hover:text-[var(--ct-success-300)] rounded-lg flex items-center justify-center transition-all cursor-pointer"
           >
             <Play className="w-4 h-4" />
           </button>
@@ -2577,7 +2577,7 @@ export default function App() {
             onClick={() => { setProcessMatrixOpen(true); playCyberBeep(); }}
             onMouseEnter={(e) => showTooltip(e, translate('tab_process_matrix'), translate('tooltip_process_matrix'), 'rgba(239,68,68,0.5)')}
             onMouseLeave={hideTooltip}
-            className="h-8 w-8 bg-red-500/10 border border-red-500/30 hover:border-red-400 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-lg hidden lg:flex items-center justify-center transition-all cursor-pointer"
+            className="h-8 w-8 bg-[var(--ct-danger-500)]/10 border border-[var(--ct-danger-500)]/30 hover:border-[var(--ct-danger-400)] hover:bg-[var(--ct-danger-500)]/20 text-[var(--ct-danger-400)] hover:text-[var(--ct-danger-300)] rounded-lg hidden lg:flex items-center justify-center transition-all cursor-pointer"
             aria-label={translate('tab_process_matrix')}
           >
             <Activity className="w-4 h-4" />
@@ -2640,17 +2640,17 @@ export default function App() {
             onMouseLeave={hideTooltip}
             className={`hidden sm:flex items-center justify-center w-7 h-7 rounded-md transition-all group cursor-pointer ${
               isPinFlashing
-                ? 'bg-red-500/30 text-red-400 border border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.7)] animate-bounce'
+                ? 'bg-[var(--ct-danger-500)]/30 text-[var(--ct-danger-400)] border border-[var(--ct-danger-500)]/50 shadow-[0_0_15px_rgba(239,68,68,0.7)] animate-bounce'
                 : isPinned
-                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shadow-[0_0_8px_rgba(34,211,238,0.4)]'
+                  ? 'bg-[var(--ct-info-500)]/20 text-[var(--ct-info-400)] border border-[var(--ct-info-500)]/30 shadow-[0_0_8px_rgba(34,211,238,0.4)]'
                   : 'hover:bg-[var(--ct-fill-2)] text-[var(--ct-text-3)] hover:text-[var(--ct-text)]'
             }`}
           >
             <Pin className={`w-3.5 h-3.5 transition-transform duration-300 ${
               isPinFlashing
-                ? 'scale-125 text-red-400'
+                ? 'scale-125 text-[var(--ct-danger-400)]'
                 : isPinned
-                  ? 'fill-cyan-400'
+                  ? 'fill-[var(--ct-info-400)]'
                   : 'rotate-45'
             }`} />
           </button>
@@ -2708,7 +2708,7 @@ export default function App() {
                         window.electronAPI.openExternal(DONATE_URL);
                       }
                     }}
-                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-strong)] hover:text-[var(--ct-text)] hover:bg-cyan-500/10 transition-colors text-left cursor-pointer"
+                    className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-strong)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-info-500)]/10 transition-colors text-left cursor-pointer"
                   >
                     <Heart className="w-3.5 h-3.5 text-[#00D8F1] fill-[#00D8F1]/20 group-hover:scale-110 group-hover:drop-shadow-[0_0_6px_rgba(0,216,241,0.8)] transition-transform shrink-0" />
                     <span className="font-semibold text-[#00D8F1]">{translate('more_menu_donate')}</span>
@@ -2742,9 +2742,9 @@ export default function App() {
                     }}
                     className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-2)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-fill-2)] transition-colors text-left cursor-pointer"
                   >
-                    <Power className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                    <Power className="w-3.5 h-3.5 text-[var(--ct-rose-400)] shrink-0" />
                     <span className="flex-1">{translate('more_menu_exit')}</span>
-                    <kbd className="px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-[var(--ct-fill-2)] text-cyan-300 rounded border border-[var(--ct-border-3)] shadow-sm">Alt+F4</kbd>
+                    <kbd className="px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-[var(--ct-fill-2)] text-[var(--ct-info-300)] rounded border border-[var(--ct-border-3)] shadow-sm">Alt+F4</kbd>
                   </button>
                 </motion.div>
               )}
@@ -2775,7 +2775,7 @@ export default function App() {
                 >
                   <Keyboard className={HELP_ICON_CLASS} />
                   <span>{translate('more_menu_shortcuts')}</span>
-                  <kbd className="ml-auto px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-[var(--ct-fill-2)] text-cyan-300 rounded border border-[var(--ct-border-3)] shadow-sm">Ctrl+/</kbd>
+                  <kbd className="ml-auto px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-[var(--ct-fill-2)] text-[var(--ct-info-300)] rounded border border-[var(--ct-border-3)] shadow-sm">Ctrl+/</kbd>
                 </button>
                 <button
                   type="button"
@@ -2983,7 +2983,7 @@ export default function App() {
         />
 
         <main className="min-w-0 flex-1 min-h-0 flex flex-col">
-          <div data-no-dead-zone className="h-11 shrink-0 flex items-center gap-3 px-5 border-b border-slate-900/80 bg-slate-950/25">
+          <div data-no-dead-zone className="h-11 shrink-0 flex items-center gap-3 px-5 border-b border-[var(--ct-border-elevated-80)] bg-[var(--ct-bg-deep-25)]">
             <nav className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto custom-scrollbar" aria-label={translate('explorer_folder_contents')}>
             <span
               className="hidden md:inline text-[var(--ct-text-5)] font-mono uppercase tracking-wider shrink-0"
@@ -3071,7 +3071,7 @@ export default function App() {
           </div>
 
           {recentShortcuts.length > 0 && activeCategory === 'all' && !searchQuery.trim() && (
-            <div className="shrink-0 flex items-center gap-2 px-5 py-2 border-b border-slate-900/60 overflow-x-auto">
+            <div className="shrink-0 flex items-center gap-2 px-5 py-2 border-b border-[var(--ct-border-elevated-60)] overflow-x-auto">
               <span className="flex items-center gap-1.5 text-[var(--ct-text-4)] shrink-0">
                 <History className="w-3.5 h-3.5" />
                 <span className="font-ui tracking-wide uppercase" style={{ fontSize: `${density.childChipPx}px` }}>
@@ -3086,9 +3086,9 @@ export default function App() {
                   onContextMenu={(e) => handleShortcutContextMenu(e, item)}
                   onMouseEnter={(e) => showTooltip(e, item.name, isStoreAppId(item.path) ? translate('store_app_location') : item.path)}
                   onMouseLeave={hideTooltip}
-                  className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-md border border-slate-800 bg-slate-950/40 hover:border-[var(--neon-glow-border)] hover:bg-slate-900/80 text-[var(--ct-text-3)] hover:text-[var(--ct-text)] transition-all cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-md border border-[var(--ct-border-raised)] bg-[var(--ct-bg-deep-40)] hover:border-[var(--neon-glow-border)] hover:bg-[var(--ct-bg-elevated-80-hover)] text-[var(--ct-text-3)] hover:text-[var(--ct-text)] transition-all cursor-pointer shrink-0"
                 >
-                  <span className="w-5 h-5 rounded bg-slate-900/80 border border-[var(--ct-border-1)] flex items-center justify-center overflow-hidden shrink-0">
+                  <span className="w-5 h-5 rounded bg-[var(--ct-bg-elevated-80)] border border-[var(--ct-border-1)] flex items-center justify-center overflow-hidden shrink-0">
                     {item.iconPath ? (
                       <img src={shortcutIconSrc(item.iconPath)} alt="" className="w-3.5 h-3.5 object-contain" draggable={false} />
                     ) : (
@@ -3360,7 +3360,7 @@ export default function App() {
       {globalTooltip.visible && (
         <div
           ref={tooltipNodeRef}
-          className="fixed bg-slate-950 text-[var(--ct-text-2)] text-[10px] font-mono rounded-lg p-2 shadow-2xl z-[999999] pointer-events-none flex flex-col gap-0.5 border w-max text-center"
+          className="fixed bg-[var(--ct-bg-deep)] text-[var(--ct-text-2)] text-[10px] font-mono rounded-lg p-2 shadow-2xl z-[999999] pointer-events-none flex flex-col gap-0.5 border w-max text-center"
           style={{
             borderColor: globalTooltip.borderColor,
             left: `${globalTooltip.x}px`,

@@ -114,7 +114,7 @@ export default function SettingsAppearanceTab({
                       </div>
                       )}
 
-                      {!surfaceHidden && !accentHidden && <div className="h-px bg-slate-900" aria-hidden="true" />}
+                      {!surfaceHidden && !accentHidden && <div className="h-px bg-[var(--ct-bg-elevated)]" aria-hidden="true" />}
 
                       {!accentHidden && (
                       <div data-settings-search-unit="appearance.accent">
@@ -145,7 +145,7 @@ export default function SettingsAppearanceTab({
                                 className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition-all cursor-pointer ${
                                   selected
                                     ? 'border-[var(--neon-glow-color)] ring-2 ring-[var(--neon-glow-color)] shadow-[0_0_10px_var(--neon-glow-color-raw)]'
-                                    : 'border-transparent hover:border-slate-600'
+                                    : 'border-transparent hover:border-[var(--ct-border-muted)]'
                                 }`}
                               >
                                 <span
@@ -181,13 +181,13 @@ export default function SettingsAppearanceTab({
                           value={config.iconSize}
                           aria-label={translate('app_icon_size')}
                           onChange={(e) => handleUpdateConfigSetting('iconSize', parseInt(e.target.value, 10))}
-                          className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-full cursor-pointer"
+                          className="w-full accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-bg-elevated)] rounded-full cursor-pointer"
                         />
                       </div>
                       )}
 
                       {!viewModeHidden && (
-                      <div data-settings-search-unit="appearance.viewMode" className={iconSizeHidden ? '' : 'pt-2 border-t border-slate-900'}>
+                      <div data-settings-search-unit="appearance.viewMode" className={iconSizeHidden ? '' : 'pt-2 border-t border-[var(--ct-border-elevated)]'}>
                         <h5 className="font-cyber font-bold text-[var(--ct-text-strong)] text-[13px] tracking-wider mb-2">{translate('app_view_mode')}</h5>
                         <div className="grid grid-cols-2 gap-2">
                           <button
@@ -196,8 +196,8 @@ export default function SettingsAppearanceTab({
                             aria-pressed={viewMode === 'grid'}
                             className={`py-2 px-3 border rounded-lg text-xs font-cyber font-bold flex items-center justify-center gap-2 cursor-pointer ${
                               viewMode === 'grid'
-                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900'
-                                : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'
+                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-[var(--ct-bg-elevated)]'
+                                : 'border-[var(--ct-border-elevated)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-raised)]'
                             }`}
                           >
                             <Grid className="w-3.5 h-3.5" aria-hidden="true" />
@@ -209,8 +209,8 @@ export default function SettingsAppearanceTab({
                             aria-pressed={viewMode === 'list'}
                             className={`py-2 px-3 border rounded-lg text-xs font-cyber font-bold flex items-center justify-center gap-2 cursor-pointer ${
                               viewMode === 'list'
-                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900'
-                                : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'
+                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-[var(--ct-bg-elevated)]'
+                                : 'border-[var(--ct-border-elevated)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-raised)]'
                             }`}
                           >
                             <ListIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -221,7 +221,7 @@ export default function SettingsAppearanceTab({
                       )}
 
                       {!sortOrderHidden && (
-                      <div data-settings-search-unit="appearance.sortOrder" className={iconSizeHidden && viewModeHidden ? '' : 'pt-2 border-t border-slate-900'}>
+                      <div data-settings-search-unit="appearance.sortOrder" className={iconSizeHidden && viewModeHidden ? '' : 'pt-2 border-t border-[var(--ct-border-elevated)]'}>
                         <h5 className="font-cyber font-bold text-[var(--ct-text-strong)] text-[13px] tracking-wider mb-2">{translate('app_sort_order')}</h5>
                         <div className="grid grid-cols-3 gap-1.5">
                           {([
@@ -242,8 +242,8 @@ export default function SettingsAppearanceTab({
                               onMouseLeave={() => hideTooltip?.()}
                               className={`py-2 px-2 border rounded-lg text-center text-[11.5px] font-cyber font-bold truncate cursor-pointer ${
                                 iconSortOrder === id
-                                  ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900'
-                                  : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'
+                                  ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-[var(--ct-bg-elevated)]'
+                                  : 'border-[var(--ct-border-elevated)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-raised)]'
                               }`}
                             >
                               {translate(key)}
@@ -271,8 +271,8 @@ export default function SettingsAppearanceTab({
                             aria-pressed={config.bgType === type.id}
                             className={`py-2 px-3 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
                               config.bgType === type.id 
-                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-slate-900 shadow-[0_0_8px_var(--neon-glow-color-raw)]'
-                                : 'border-slate-900 text-[var(--ct-text-3)] hover:border-slate-800'
+                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-[var(--ct-bg-elevated)] shadow-[0_0_8px_var(--neon-glow-color-raw)]'
+                                : 'border-[var(--ct-border-elevated)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-raised)]'
                             }`}
                           >
                             <type.icon className="w-3.5 h-3.5" />
@@ -289,10 +289,10 @@ export default function SettingsAppearanceTab({
                         <SectionHead icon={Palette} title={translate('app_bg_gradients')} desc={translate('app_bg_gradients_desc')} />
                         <div className="grid grid-cols-2 gap-3">
                           {[
-                            { id: 'preset-1', name: translate('app_bg_gradient_cyan'), css: 'bg-gradient-to-br from-[#061826] via-[#070b13] to-[#042f40] border-cyan-800', lightCss: 'bg-gradient-to-br from-[#d9ecf7] via-[#eef1f6] to-[#c4e2f2] border-cyan-700/40' },
-                            { id: 'preset-2', name: translate('app_bg_gradient_purple'), css: 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b] border-purple-800', lightCss: 'bg-gradient-to-br from-[#eaddfa] via-[#eef1f6] to-[#d8c6f5] border-purple-700/40' },
-                            { id: 'preset-3', name: translate('app_bg_gradient_amber'), css: 'bg-gradient-to-br from-[#1c0d02] via-[#070b13] to-[#3a1a03] border-amber-800', lightCss: 'bg-gradient-to-br from-[#f9ecca] via-[#eef1f6] to-[#f3dfae] border-amber-700/40' },
-                            { id: 'preset-4', name: translate('app_bg_gradient_crimson'), css: 'bg-gradient-to-br from-[#1c0202] via-[#070b13] to-[#3d0303] border-red-950', lightCss: 'bg-gradient-to-br from-[#f9e2dc] via-[#eef1f6] to-[#f3cec6] border-red-700/40' }
+                            { id: 'preset-1', name: translate('app_bg_gradient_cyan'), css: 'bg-gradient-to-br from-[#061826] via-[#070b13] to-[#042f40] border-[var(--ct-info-border-800)]', lightCss: 'bg-gradient-to-br from-[#d9ecf7] via-[#eef1f6] to-[#c4e2f2] border-[var(--ct-info-border-700)]' },
+                            { id: 'preset-2', name: translate('app_bg_gradient_purple'), css: 'bg-gradient-to-br from-[#12072b] via-[#070b13] to-[#24083b] border-[var(--ct-violet-border-800)]', lightCss: 'bg-gradient-to-br from-[#eaddfa] via-[#eef1f6] to-[#d8c6f5] border-[var(--ct-violet-border-700)]' },
+                            { id: 'preset-3', name: translate('app_bg_gradient_amber'), css: 'bg-gradient-to-br from-[#1c0d02] via-[#070b13] to-[#3a1a03] border-[var(--ct-warning-border-800)]', lightCss: 'bg-gradient-to-br from-[#f9ecca] via-[#eef1f6] to-[#f3dfae] border-[var(--ct-warning-border-700)]' },
+                            { id: 'preset-4', name: translate('app_bg_gradient_crimson'), css: 'bg-gradient-to-br from-[#1c0202] via-[#070b13] to-[#3d0303] border-[var(--ct-danger-border-950)]', lightCss: 'bg-gradient-to-br from-[#f9e2dc] via-[#eef1f6] to-[#f3cec6] border-[var(--ct-danger-border-700)]' }
                           ].map((gradient) => (
                             <button
                               key={gradient.id}
@@ -335,7 +335,7 @@ export default function SettingsAppearanceTab({
                         </div>
 
                         {/* Custom Background Image selection */}
-                        <div className="border-t border-slate-900 pt-3">
+                        <div className="border-t border-[var(--ct-border-elevated)] pt-3">
                           <h5 className="font-cyber font-bold text-[var(--ct-text)] text-[10px] tracking-wider mb-1">{translate('app_bg_custom')}</h5>
                           <p className="text-xs text-[var(--ct-text-3)] mb-2">{translate('app_bg_custom_desc')}</p>
                           
@@ -347,7 +347,7 @@ export default function SettingsAppearanceTab({
                               onChange={(e) => setTempBgPath(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') handleApplyCustomBg(); }}
                               placeholder={translate('app_bg_custom_placeholder')}
-                              className="flex-1 bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-[var(--ct-text)] focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs font-mono"
+                              className="flex-1 bg-[var(--ct-bg-deep)] border border-[var(--ct-border-elevated)] rounded-lg px-3 py-2 text-[var(--ct-text)] focus:outline-none focus:ring-1 focus:ring-[var(--neon-glow-color)] text-xs font-mono"
                             />
                             <button
                               onClick={handleBrowseBgImage}
@@ -385,13 +385,13 @@ export default function SettingsAppearanceTab({
                               value={config.opacity}
                               aria-label={translate('app_opacity')}
                               onChange={(e) => handleUpdateConfigSetting('opacity', parseInt(e.target.value))}
-                              className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-lg cursor-pointer"
+                              className="w-full accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-bg-elevated)] rounded-lg cursor-pointer"
                             />
                           </div>
                         )}
 
                         {!blurHidden && (
-                        <div data-settings-search-unit="appearance.blur" className={config.bgType === 'image' && !opacityHidden ? "border-t border-slate-900 pt-3" : ""}>
+                        <div data-settings-search-unit="appearance.blur" className={config.bgType === 'image' && !opacityHidden ? "border-t border-[var(--ct-border-elevated)] pt-3" : ""}>
                           <div className="flex justify-between items-center mb-1">
                             <h5 className="font-cyber font-bold text-[var(--ct-text)] text-[13px] tracking-wider">{translate('app_blur')}</h5>
                             <span className="text-[var(--neon-glow-color)] font-bold">{config.blurLevel}px</span>
@@ -404,7 +404,7 @@ export default function SettingsAppearanceTab({
                             value={config.blurLevel}
                               aria-label={translate('app_blur')}
                             onChange={(e) => handleUpdateConfigSetting('blurLevel', parseInt(e.target.value))}
-                            className="w-full accent-[var(--neon-glow-color)] h-1 bg-slate-900 rounded-lg cursor-pointer"
+                            className="w-full accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-bg-elevated)] rounded-lg cursor-pointer"
                           />
                         </div>
                         )}

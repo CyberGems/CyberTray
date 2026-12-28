@@ -15,7 +15,7 @@
 // they are OS-level registrations whose effect hides/shows windows
 // outside the page; their wiring is covered by the static layer.
 import { _electron as electron } from "@playwright/test";
-import { attachLaunchDiagnostics, formatLaunchDiagnostics } from "./e2e-diagnostics.mjs";
+import { attachLaunchDiagnostics, formatLaunchDiagnostics, waitForMainWindow, writeFailureArtifacts } from "./e2e-diagnostics.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -25,6 +25,19 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const PROFILE_PREFIX = "cybertray-desktop-e2e-";
 const CONFIG_FILE = "cyber-tray-config.json";
 const keepProfile = process.argv.includes("--keep-profile");
+let activePage = null;
+let failureArtifactsWritten = false;
+
+async function reportFailure(error) {
+  if (failureArtifactsWritten) return;
+  try {
+    const artifact = await writeFailureArtifacts(activePage, 'keyboard-failure', error);
+    failureArtifactsWritten = true;
+    console.error(`[e2e] failure artifacts: ${artifact.reportPath}${artifact.screenshotPath ? `, ${artifact.screenshotPath}` : ''}`);
+  } catch (artifactError) {
+    console.error('[e2e] could not write failure artifacts:', artifactError?.message || artifactError);
+  }
+}
 
 // A run without these tags is a broken checkout, not a test result.
 function assert(condition, message) {
@@ -91,8 +104,10 @@ async function launchApp(profile) {
   );
   const env = { ...process.env, CYBERTRAY_USER_DATA_DIR: profile };
   delete env.ELECTRON_RUN_AS_NODE;
+  activePage = null;
   const app = await electron.launch({ args: [ROOT], env });
-  const page = await app.firstWindow();
+  const page = await waitForMainWindow(app);
+  activePage = page;
   attachLaunchDiagnostics(app, page);
   try {
     await page.waitForLoadState("domcontentloaded", { timeout: 45000 });
@@ -159,6 +174,9 @@ async function setupAddShortcuts(profile) {
       await dialog.getByRole('button', { name: /Add shortcut/i }).click();
       await dialog.waitFor({ state: 'hidden', timeout: 15_000 });
     }
+  } catch (error) {
+    await reportFailure(error);
+    throw error;
   } finally {
     await app.close().catch(() => {});
   }
@@ -361,12 +379,7 @@ async function exerciseKeyboardFlow(profile) {
       document.querySelector('button[aria-pressed="true"][aria-label="Done selecting"]') === null);
     console.log('[keyboard-e2e] Escape exited selection mode');
   } catch (error) {
-    const shot = path.join(ROOT, 'test-results', `keyboard-failure-${Date.now()}.png`);
-    try {
-      fs.mkdirSync(path.dirname(shot), { recursive: true });
-      await page.screenshot({ path: shot });
-      console.error(`Failure screenshot: ${shot}`);
-    } catch {}
+    await reportFailure(error);
     throw error;
   } finally {
     await app.close().catch(() => {});
@@ -388,8 +401,9 @@ async function main() {
 
 const keepAlive = setInterval(() => {}, 1000);
 main()
-  .catch((error) => {
+  .catch(async (error) => {
     console.error('KEYBOARD FAIL:', error?.stack || error?.message || error);
+    await reportFailure(error);
     process.exitCode = 1;
   })
   .finally(() => clearInterval(keepAlive));

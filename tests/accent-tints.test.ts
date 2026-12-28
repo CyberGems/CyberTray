@@ -141,7 +141,9 @@ describe('accent tints standardization', () => {
     const mainCss = read('src/index.css');
     expect(mainCss).toContain('.theme-silver');
     expect(mainCss).toContain('[data-surface="light"].theme-silver');
-    expect(mainCss).toContain('[data-surface="gray"].theme-silver .text-cyan-400');
+    expect(mainCss).toContain('[data-surface="gray"].theme-silver');
+    expect(mainCss).toContain('--ct-info-400: #d4d4d8;');
+    expect(mainCss).toContain('--ct-warning-400: #d4d4d8;');
     expect(mainCss).not.toContain('.theme-purple');
     expect(mainCss).not.toContain('.theme-crimson');
     expect(mainCss).not.toContain('.theme-emerald');
