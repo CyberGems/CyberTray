@@ -38,6 +38,7 @@ const WEBSITE_MAIN_SIZE = { width: 1536, height: 835 };
  * (763x618 DIP), published at 1.25x on a 125% capture machine. */
 export const WEBSITE_PUBLISH = {
   'main': { width: 1920, height: 1043 },
+  'settings': { width: 1920, height: 1043 },
   'appearance': { width: 1920, height: 1043 },
   'tray-menu': { width: 954, height: 773 },
 };
@@ -303,6 +304,7 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
     [`main-${lang}.png`, `main-${lang}.webp`, 'main'],
     [`main-light-${lang}.png`, `main-light-${lang}.webp`, 'main'],
     [`main-gray-${lang}.png`, `main-gray-${lang}.webp`, 'main'],
+    [`settings-${lang}.png`, `settings-${lang}.webp`, 'settings'],
     [`appearance-${lang}.png`, `appearance-${lang}.webp`, 'appearance'],
     [`tray-menu-${lang}.png`, `tray-menu-${lang}.webp`, 'tray-menu'],
     [`tray-menu-light-${lang}.png`, `tray-menu-light-${lang}.webp`, 'tray-menu'],
@@ -496,6 +498,16 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     await capture(page, outDir, `main-gray-${lang}.png`, { lang, view: 'website-main-gray' }, manifest);
     await applyLiveSurface(page, 'default');
 
+    // General Settings panel: the complete Settings drawer with its four tabs,
+    // search field, and General page at the top.
+    await openSettingsGeneral(page);
+    await assertSettingsGeneral(page, lang);
+    await page.waitForTimeout(350);
+    await capture(page, outDir, `settings-${lang}.png`, { lang, view: 'website-settings' }, manifest);
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(300);
+
     // Appearance picker: the shared card with the mini-window theme previews
     // and all ten colour-only accent swatches.
     await openSettingsAppearance(page);
@@ -613,9 +625,12 @@ async function captureWikiLang(lang, opts, outDir, manifest) {
     await page.keyboard.press('Escape');
     await shortcutsSheet.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 2. Corner hotspots section inside Settings (General tab).
-    const settingsBtn = page.locator('button[aria-expanded]:has(svg.lucide-settings)').first();
-    if ((await settingsBtn.getAttribute('aria-expanded')) !== 'true') await settingsBtn.click();
+    // 2. Settings panel on the General tab, at the top, and its corner
+    //    hotspots section lower in the same tab.
+    await openSettingsGeneral(page);
+    await assertSettingsGeneral(page, lang);
+    await page.waitForTimeout(350);
+    await capture(page, outDir, `wiki-settings-general-${lang}.png`, { lang, view: 'wiki-settings-general' }, manifest);
     const hotspotsTitle = lang === 'es' ? 'Hotspots de esquina' : 'Corner hotspots';
     const hotspotsHeading = page.getByText(hotspotsTitle, { exact: true }).first();
     await assertContent(page, hotspotsHeading, hotspotsTitle);
@@ -768,6 +783,36 @@ async function capture(page, outDir, filename, meta, manifest) {
   const stat = fs.statSync(target);
   manifest.push({ file: filename, ...meta, bytes: stat.size });
   console.log(`Captured ${filename} (${Math.round(stat.size / 1024)} KB)`);
+}
+
+async function openSettingsGeneral(page) {
+  const settingsBtn = page.locator('button[aria-expanded]:has(svg.lucide-settings)').first();
+  if ((await settingsBtn.getAttribute('aria-expanded')) !== 'true') {
+    await settingsBtn.evaluate((el) => el.click());
+  }
+  await page.getByRole('tab').first().waitFor({ state: 'visible' });
+  const generalTab = page.locator('#settings-tab-general');
+  if ((await generalTab.getAttribute('aria-selected')) !== 'true') {
+    await generalTab.evaluate((el) => el.click());
+  }
+  await page.locator('#settings-tabpanel').waitFor({ state: 'visible' });
+  await page.locator('#settings-tabpanel').evaluate((el) => { el.scrollTop = 0; });
+}
+
+async function assertSettingsGeneral(page, lang) {
+  const title = lang === 'es' ? 'Ajustes' : 'Settings';
+  if (!(await page.getByRole('dialog', { name: title }).isVisible())) {
+    throw new Error(`Capture assertion failed: the ${title} panel is not visible.`);
+  }
+  if ((await page.locator('#settings-tab-general').getAttribute('aria-selected')) !== 'true') {
+    throw new Error('Capture assertion failed: the General tab is not selected.');
+  }
+  const languageTitle = lang === 'es' ? 'Idioma' : 'Language';
+  await assertContent(page, page.getByText(languageTitle, { exact: true }), `${languageTitle} section in Settings`);
+  const scrollTop = await page.locator('#settings-tabpanel').evaluate((el) => el.scrollTop);
+  if (Math.abs(scrollTop) > 1) {
+    throw new Error(`Capture assertion failed: Settings is scrolled to ${scrollTop}px instead of the top.`);
+  }
 }
 
 async function openSettingsAppearance(page) {
