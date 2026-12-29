@@ -240,6 +240,7 @@ export function createTrayMenuWindow(ctx: TrayMenuWindowContext) {
   function buildTrayMenuState(resetView = false) {
     return buildTrayMenuStatePayload({
       version: ctx.getAppVersion(),
+      dev: !app.isPackaged,
       lang: resolveLanguage(ctx.getLanguage()),
       htmlLang: htmlLang(ctx.getLanguage()),
       isVisible: ctx.isShelfOpen(),

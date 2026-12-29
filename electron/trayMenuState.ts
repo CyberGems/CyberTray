@@ -100,6 +100,8 @@ export interface TrayMenuRecentEntry {
 
 export interface TrayMenuStateInput<TItem> {
   version: string;
+  /** True only in unpackaged dev builds, for the Dev header chip. */
+  dev?: boolean;
   lang: string;
   htmlLang: string;
   isVisible: boolean;
@@ -123,6 +125,7 @@ export interface TrayMenuStateInput<TItem> {
 /** The `tray-menu-state` payload the menu window receives over IPC. */
 export interface TrayMenuState {
   version: string;
+  dev?: boolean;
   lang: string;
   htmlLang: string;
   isVisible: boolean;
@@ -156,6 +159,7 @@ export function buildTrayMenuStatePayload<TItem>(input: TrayMenuStateInput<TItem
   const theme = normalizeAccentTint(input.theme);
   return {
     version: input.version,
+    dev: input.dev === true,
     lang: input.lang,
     htmlLang: input.htmlLang,
     isVisible: input.isVisible,
