@@ -502,6 +502,23 @@ html, body {
   color: var(--ct-text-3);
 }
 
+.head-dev {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 183, 77, 0.4);
+  border-radius: 4px;
+  color: #ffb74d;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+html[data-surface='light'] .head-dev {
+  color: #b45309;
+  border-color: rgba(180, 83, 9, 0.35);
+}
+
 /* Sub-view header (Back button + title) */
 .sub-head {
   display: flex;

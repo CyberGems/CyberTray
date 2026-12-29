@@ -508,7 +508,14 @@ function rebuildTrayMenu(): void {
 // (16 at 100%, 20 at 125%, 24 at 150%, 32 at 200%). Resizing to 16x16 first
 // throws those layers away and looks soft in the tray.
 function getTrayIcon(): Electron.NativeImage {
-  const iconPath = getAppIconPath();
+  let iconPath = getAppIconPath();
+  if (!app.isPackaged) {
+    const devPath = path.join(
+      getAssetsDir(),
+      path.basename(iconPath) === 'icon.png' ? 'icon-dev.png' : 'icon-dev.ico'
+    );
+    if (fs.existsSync(devPath)) iconPath = devPath;
+  }
   if (fs.existsSync(iconPath)) {
     const img = nativeImage.createFromPath(iconPath);
     if (!img.isEmpty()) return img;
