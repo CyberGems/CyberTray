@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 1,
+  "app": "CyberTray",
+  "slug": "cybertray",
+  "harness": {
+    "stack": "Electron · React · TypeScript",
+    "publishMode": "publish-helper",
+    "defaultCommand": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+    "profileIsolation": "Temporary user-data-dir via CYBERTRAY_USER_DATA_DIR with CYBERTRAY_SHOTS_HOOK=1, seeded with 12 nested folders, 36 original vector-icon shortcuts, and 6 recent launches.",
+    "backdrop": {
+      "default": "#070b13",
+      "light": "#eef1f6",
+      "gray": "#09090b"
+    },
+    "technicalNotes": [
+      "All 10 website views publish at 1600x900 desktop-framed scenes with Windows 11 taskbar; raw unframed main-{lang}.png and main-light-{lang}.png feed the diagonal Dark/Light README featured banner.",
+      "Keep WEBSITE_PUBLISH in scripts/capture-shots.mjs synced with _Website/docs/screenshots-log.md and merge _Website PR before CyberTray PR so check-publish-dims.mjs passes.",
+      "Keep the tray flyout alignment assertion (Math.abs(alignment.actual - alignment.expected) <= 2) and flyoutSide === 'right' intact in scripts/capture-shots.mjs."
+    ]
+  },
+  "learned": [
+    {
+      "id": "CYBERTRAY_NO_STRAY_HOVER",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Park the real OS cursor at (0, 0) outside the shelf window (restoring it in finally), move the Playwright pointer to (1, 1), and blur the active element before every screenshot so no shortcut tile (such as CyberWords or Mail Client) or titlebar brand logo renders with an artificial hover highlight.",
+      "reason": "Previous captures showed stray hover highlights on tiles from Playwright or the real OS cursor resting over the centered window.",
+      "enforcedBy": "scripts/capture-shots.mjs captureWebsiteLang() + clearHoverAndFocus()"
+    },
+    {
+      "id": "CYBERTRAY_NO_DEV_BADGE",
+      "date": "2026-12-30",
+      "scope": "tray-menu",
+      "rule": "Remove .head-dev from the tray menu header and assert zero .head-dev elements before capturing tray-menu, tray-menu-light, and tray-menu-gray so unpackaged Electron captures match installed release builds.",
+      "reason": "Commit 4e19938 added a Dev header chip shown only in unpackaged dev builds.",
+      "enforcedBy": "scripts/capture-shots.mjs captureTrayMenuScene()"
+    },
+    {
+      "id": "CYBERTRAY_TRANSPARENT_TRAY",
+      "date": "2026-12-30",
+      "scope": "tray-menu",
+      "rule": "Capture tray menus with omitBackground: true and sharp.trim() (never flatten onto a solid canvas box) so captures.mjs stage composites them cleanly over desktop wallpapers with alignBottom and showTrayIcon.",
+      "reason": "Avoids opaque rectangular boxes behind rounded tray menus on the website gallery.",
+      "enforcedBy": "scripts/capture-shots.mjs captureTrayMenuScene() + captures.mjs stage"
+    },
+    {
+      "id": "CYBERTRAY_TRAY_FLYOUT_ALIGNMENT",
+      "date": "2026-12-30",
+      "scope": "tray-menu",
+      "rule": "Keep flyoutSide === 'right' and Math.abs(alignment.actual - alignment.expected) <= 2 assertions intact in scripts/capture-shots.mjs.",
+      "reason": "Suite standard fixes left main card and right-opening flyout aligned to its trigger row.",
+      "enforcedBy": "scripts/capture-shots.mjs captureTrayMenuScene()"
+    },
+    {
+      "id": "CYBERTRAY_PUBLISH_DIMS_SYNC",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Keep WEBSITE_PUBLISH in scripts/capture-shots.mjs synced at 1600x900 with _Website/docs/screenshots-log.md, and merge _Website PR before CyberTray PR so check-publish-dims.mjs passes.",
+      "reason": "check-publish-dims.mjs compares _Website main docs/screenshots-log.md against WEBSITE_PUBLISH.",
+      "enforcedBy": "scripts/check-publish-dims.mjs"
+    }
+  ],
+  "views": {
+    "main": {
+      "label": {
+        "en": "Main Shelf (Default Dark)",
+        "es": "Principal (Oscuro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-bloom",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "featured": {
+        "preset": "single",
+        "mainSrc": "CyberTray/docs/screenshots/main-{lang}.png",
+        "lightSrc": "CyberTray/docs/screenshots/main-light-{lang}.png"
+      },
+      "seed": "Expanded nested folder sidebar (12 folders), 36 original vector-icon CyberGems shortcuts, search bar and live RAM/CPU/disk metrics footer on Default dark surface",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "main-{lang}.png",
+      "recipe": [
+        "Launch CyberTray with CYBERTRAY_USER_DATA_DIR and CYBERTRAY_SHOTS_HOOK=1 seeded with 12 nested folders and 36 vector-icon shortcuts.",
+        "Resize shelf window to 1360x760, expand sidebar tree, clear hover/focus, and save raw main-{lang}.png.",
+        "Stage onto wave-bloom (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Floating shortcut shelf on the Default dark surface showing the nested folder sidebar, 36 vector-icon shortcuts, toolbar controls and live system telemetry footer over wave-bloom."
+      ],
+      "mustSee": [
+        "Expanded nested folder tree and filled shortcut grid with original vector icons.",
+        "Live RAM, CPU, uptime and disk metrics footer."
+      ],
+      "mustNotSee": [
+        "Stray hover highlight on any tile or titlebar logo."
+      ],
+      "assertions": [
+        "sidebar tree fully expanded",
+        "no stray hover/focus"
+      ]
+    },
+    "main-light": {
+      "label": {
+        "en": "Main Shelf (Light)",
+        "es": "Principal (Claro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "light",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-coast",
+        "taskbar": true,
+        "taskbarTheme": "light"
+      },
+      "seed": "Same seeded 36-shortcut shelf switched live to the Light surface",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "main-light-{lang}.png",
+      "recipe": [
+        "Switch surfaceTheme to 'light' and assert data-surface='light'.",
+        "Clear hover/focus and save raw main-light-{lang}.png (also used for README featured split).",
+        "Stage onto landscape-coast (1600x900) with light taskbar."
+      ],
+      "scene": [
+        "Same seeded shortcut shelf on the warm off-white Light surface with pale tiles and cyan accent highlights over landscape-coast."
+      ],
+      "mustSee": [
+        "Warm off-white Light surface with crisp readable labels and icons."
+      ],
+      "mustNotSee": [
+        "Stray hover highlight or pure-white washed-out text."
+      ],
+      "assertions": [
+        "data-surface === 'light'",
+        "no stray hover/focus"
+      ]
+    },
+    "main-gray": {
+      "label": {
+        "en": "Main Shelf (Gray)",
+        "es": "Principal (Gris)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "gray",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Same seeded 36-shortcut shelf switched live to the sober Gray surface",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "main-gray-{lang}.png",
+      "recipe": [
+        "Switch surfaceTheme to 'gray' and assert data-surface='gray'.",
+        "Clear hover/focus and save raw main-gray-{lang}.png.",
+        "Stage onto landscape-dusk (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Same seeded shortcut shelf on the sober Gray surface keeping the cyan accent on branding over landscape-dusk."
+      ],
+      "mustSee": [
+        "Sober gray panels with softened backdrop and full shortcut grid."
+      ],
+      "mustNotSee": [
+        "Stray hover highlight on any tile."
+      ],
+      "assertions": [
+        "data-surface === 'gray'",
+        "no stray hover/focus"
+      ]
+    },
+    "list-view": {
+      "label": {
+        "en": "List View",
+        "es": "Vista en lista"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Seeded 36-shortcut shelf switched to compact List view via the toolbar radio button",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "list-view-{lang}.png",
+      "recipe": [
+        "Click the toolbar List view radio button (aria-checked -> 'true').",
+        "Verify list rows render cleanly, clear hover/focus, capture, and restore Grid view.",
+        "Stage onto wave-cobalt (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberTray shelf in compact List view displaying crisp rows with app icons, target paths, category badges and launch counts over wave-cobalt."
+      ],
+      "mustSee": [
+        "List radio button selected and structured single-line rows."
+      ],
+      "mustNotSee": [
+        "Grid tiles still displayed or stray hover highlight."
+      ],
+      "assertions": [
+        "list view radio aria-checked === 'true'"
+      ]
+    },
+    "processes": {
+      "label": {
+        "en": "Process Matrix",
+        "es": "Matriz de procesos"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-ribbon",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Process Matrix modal opened from the toolbar Activity button showing live Windows processes with PID, name, memory usage and end-process actions",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "processes-{lang}.png",
+      "recipe": [
+        "Click the Activity button in the toolbar to open ProcessMatrixModal.",
+        "Wait for live process rows (>= 5) to populate with zero loading spinner, clear hover/focus, capture, and close with Escape.",
+        "Stage onto wave-ribbon (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Process Matrix modal layered over the dimmed shelf displaying searchable running processes sorted by memory with PID, RAM usage and terminate actions over wave-ribbon."
+      ],
+      "mustSee": [
+        "Populated process list with PID, name, memory column and search bar."
+      ],
+      "mustNotSee": [
+        "Empty list or loading spinner."
+      ],
+      "assertions": [
+        "process matrix dialog open with >= 5 live process rows"
+      ]
+    },
+    "settings": {
+      "label": {
+        "en": "Settings (General)",
+        "es": "Ajustes (General)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Settings drawer open on the General tab with four-section sidebar, search field, language selector, monitor choices and global hotkey",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "settings-{lang}.png",
+      "recipe": [
+        "Open Settings drawer on the General tab scrolled to top, assert headings, clear hover/focus.",
+        "Stage onto landscape-aurora (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Settings drawer on the General tab showing the four-section sidebar, search bar, language choices, monitor picker, global hotkey and Quick setup control over landscape-aurora."
+      ],
+      "mustSee": [
+        "All 4 sidebar sections, search input, language choices and hotkey controls."
+      ],
+      "mustNotSee": [
+        "Scrolled panel offset or stray hover highlight."
+      ],
+      "assertions": [
+        "settings General tab selected and scrollTop === 0"
+      ]
+    },
+    "appearance": {
+      "label": {
+        "en": "Appearance Settings",
+        "es": "Apariencia"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Unified Interface Theme card showing CyberTray, Gray and Light mini-window previews above ten accent swatches",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "appearance-{lang}.png",
+      "recipe": [
+        "Open Settings -> Appearance tab and assert 3 theme cards and 10 accent swatches.",
+        "Clear hover/focus and save raw appearance-{lang}.png for README; stage onto wave-cobalt (1600x900) for website."
+      ],
+      "scene": [
+        "Appearance tab featuring the unified Interface Theme card with three theme previews and ten accent swatches over wave-cobalt."
+      ],
+      "mustSee": [
+        "All 3 theme preview cards and 10 accent tint swatches."
+      ],
+      "mustNotSee": [
+        "Stray hover tooltip covering swatches."
+      ],
+      "assertions": [
+        "3 [data-theme-card] and 10 [data-tint-id] visible"
+      ]
+    },
+    "tray-menu": {
+      "label": {
+        "en": "System Tray Menu (Dark)",
+        "es": "Menú de bandeja (Oscuro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark",
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "Default dark tray menu anchored left of center with the 6-item Recents flyout open on the right and Dev chip removed",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "tray-menu-{lang}.png",
+      "recipe": [
+        "Reveal tray menu on Default surface with flyoutSide='right', hover Recents trigger, assert alignment <= 2px and zero .head-dev chips.",
+        "Capture transparent trimmed PNG (omitBackground: true) and stage bottom-aligned over landscape-aurora with tray icon."
+      ],
+      "scene": [
+        "Custom themed dark tray menu on the left with the Recents flyout aligned to its right above the Windows 11 taskbar."
+      ],
+      "mustSee": [
+        "Left tray menu card, right Recents flyout with 6 shortcuts, and taskbar tray icon."
+      ],
+      "mustNotSee": [
+        "Opaque rectangle behind rounded corners or Dev chip in header."
+      ],
+      "assertions": [
+        "flyoutSide === 'right'",
+        "flyout alignment delta <= 2px",
+        "zero .head-dev elements"
+      ]
+    },
+    "tray-menu-light": {
+      "label": {
+        "en": "System Tray Menu (Light)",
+        "es": "Menú de bandeja (Claro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "light",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-coast",
+        "taskbar": true,
+        "taskbarTheme": "light",
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "Light-surface tray menu with the 6-item Recents flyout open on the right and Dev chip removed",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "tray-menu-light-{lang}.png",
+      "recipe": [
+        "Switch surfaceTheme to 'light', capture transparent trimmed tray menu with zero .head-dev chips.",
+        "Stage bottom-aligned over landscape-coast with light taskbar and tray icon."
+      ],
+      "scene": [
+        "Light-surface tray menu and right-aligned Recents flyout floating cleanly above the light Windows 11 taskbar over landscape-coast."
+      ],
+      "mustSee": [
+        "Pale cards, dark readable labels and right-aligned Recents flyout."
+      ],
+      "mustNotSee": [
+        "Opaque box behind rounded corners or Dev chip."
+      ],
+      "assertions": [
+        "flyoutSide === 'right'",
+        "flyout alignment delta <= 2px",
+        "zero .head-dev elements"
+      ]
+    },
+    "tray-menu-gray": {
+      "label": {
+        "en": "System Tray Menu (Gray)",
+        "es": "Menú de bandeja (Gris)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "gray",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark",
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "Gray-surface tray menu with the 6-item Recents flyout open on the right and Dev chip removed",
+      "command": "node scripts/capture-shots.mjs --seed --langs {lang} --out \"{outDir}\"",
+      "outPattern": "tray-menu-gray-{lang}.png",
+      "recipe": [
+        "Switch surfaceTheme to 'gray', capture transparent trimmed tray menu with zero .head-dev chips.",
+        "Stage bottom-aligned over landscape-dusk with dark taskbar and tray icon."
+      ],
+      "scene": [
+        "Sober Gray-surface tray menu and right-aligned Recents flyout floating cleanly above the dark Windows 11 taskbar over landscape-dusk."
+      ],
+      "mustSee": [
+        "Sober gray cards, light labels and right-aligned Recents flyout."
+      ],
+      "mustNotSee": [
+        "Opaque box behind rounded corners or Dev chip."
+      ],
+      "assertions": [
+        "flyoutSide === 'right'",
+        "flyout alignment delta <= 2px",
+        "zero .head-dev elements"
+      ]
+    }
+  }
+}
