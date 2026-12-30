@@ -32,35 +32,36 @@ const THEMES = ['cyan', 'blue', 'violet', 'pink', 'rose', 'red', 'coral', 'amber
  * per language: folder contents, corner hotspots, the Appearance panel in Light
  * and the tray flyout.
  */
-const WEBSITE_MAIN_SIZE = { width: 1536, height: 835 };
-/** Published gallery dimensions; the PNGs are resized to these exactly.
- * The tray pair uses the app's own window geometry with the flyout open
- * (763x618 DIP), published at 1.25x on a 125% capture machine. */
+const WEBSITE_MAIN_SIZE = { width: 1360, height: 760 };
+/** Published gallery dimensions; all desktop-framed scenes publish at 1600x900. */
 export const WEBSITE_PUBLISH = {
-  'main': { width: 1920, height: 1043 },
-  'settings': { width: 1920, height: 1043 },
-  'appearance': { width: 1920, height: 1043 },
-  'tray-menu': { width: 954, height: 773 },
+  'main': { width: 1600, height: 900 },
+  'list-view': { width: 1600, height: 900 },
+  'processes': { width: 1600, height: 900 },
+  'settings': { width: 1600, height: 900 },
+  'appearance': { width: 1600, height: 900 },
+  'tray-menu': { width: 1600, height: 900 },
 };
 
-/** Tray "recent shortcuts" feed the flyout; the app stores them via IPC. */
+/** Tray "recent shortcuts" feed the flyout; paths MUST match websiteSampleData
+ * because electron/main.ts filters recents against the library allowlist. */
 const WEBSITE_RECENTS = [
-  { name: 'Visual Studio Code', path: 'C:\\Program Files\\Microsoft VS Code\\Code.exe' },
-  { name: 'File Explorer', path: 'C:\\Windows\\explorer.exe' },
-  { name: 'Chrome', path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' },
-  { name: 'Windows Terminal', path: 'C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\WindowsTerminal.exe' },
-  { name: 'Steam', path: 'C:\\Program Files (x86)\\Steam\\steam.exe' },
+  { name: 'Code Editor', path: 'C:\\Program Files\\Microsoft VS Code\\Code.exe' },
+  { name: 'Terminal', path: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe' },
   { name: 'CyberNotes', path: 'C:\\Program Files\\CyberGems\\CyberNotes\\CyberNotes.exe' },
+  { name: 'CyberSnap', path: 'C:\\Program Files\\CyberGems\\CyberSnap\\CyberSnap.exe' },
+  { name: 'CyberPaste', path: 'C:\\Program Files\\CyberGems\\CyberPaste\\CyberPaste.exe' },
+  { name: 'CyberClock', path: 'C:\\Program Files\\CyberGems\\CyberClock\\CyberClock.exe' },
 ];
 
 /** Vector icons for the recents, in WEBSITE_RECENTS order. */
 const WEBSITE_RECENT_ICONS = [
   { from: '#3b82f6', to: '#1d4ed8', glyph: 'code' },
-  { from: '#f59e0b', to: '#d97706', glyph: 'folder' },
-  { from: '#38bdf8', to: '#0284c7', glyph: 'globe' },
   { from: '#475569', to: '#1e293b', glyph: 'terminal' },
-  { from: '#1e3a8a', to: '#0f172a', glyph: 'gamepad' },
   { from: '#a78bfa', to: '#7c3aed', glyph: 'note' },
+  { from: '#ec4899', to: '#be185d', glyph: 'camera' },
+  { from: '#34d399', to: '#059669', glyph: 'clipboard' },
+  { from: '#22d3ee', to: '#0891b2', glyph: 'clock' },
 ];
 
 /** The app's own dark canvas (BootLoader background); the tray window is
@@ -304,6 +305,8 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
     [`main-${lang}.png`, `main-${lang}.webp`, 'main'],
     [`main-light-${lang}.png`, `main-light-${lang}.webp`, 'main'],
     [`main-gray-${lang}.png`, `main-gray-${lang}.webp`, 'main'],
+    [`list-view-${lang}.png`, `list-view-${lang}.webp`, 'list-view'],
+    [`processes-${lang}.png`, `processes-${lang}.webp`, 'processes'],
     [`settings-${lang}.png`, `settings-${lang}.webp`, 'settings'],
     [`appearance-${lang}.png`, `appearance-${lang}.webp`, 'appearance'],
     [`tray-menu-${lang}.png`, `tray-menu-${lang}.webp`, 'tray-menu'],
@@ -402,14 +405,21 @@ async function captureTrayMenuScene(app, page, seed, lang, outDir, manifest, fil
     if (!alignment || Math.abs(alignment.actual - alignment.expected) > 2) {
       throw new Error(`Capture assertion failed: tray flyout is not aligned with its trigger row (top ${alignment?.actual}px, expected ${alignment?.expected}px).`);
     }
-    // The tray window is transparent and setBackgroundColor is ignored on
-    // transparent windows, so a raw screenshot lets the desktop shine through.
-    // Capture with alpha and composite over the app's own canvas token.
+    // Strip the unpackaged-dev header chip so gallery captures match installed builds.
+    await trayPage.evaluate(() => {
+      document.querySelectorAll('.head-dev').forEach((el) => el.remove());
+    });
+    const devChips = await trayPage.locator('.head-dev').count();
+    if (devChips !== 0) {
+      throw new Error(`Capture assertion failed: tray header still shows ${devChips} Dev chip(s).`);
+    }
+    // Capture with alpha and trim outer padding so captures.mjs stage places
+    // the rounded tray cards directly over the desktop wallpaper with zero box.
     const alphaPath = path.join(outDir, `.tray-alpha-${lang}.png`);
     await trayPage.screenshot({ path: alphaPath, omitBackground: true });
     const sharp = (await import('sharp')).default;
     const finalPath = path.join(outDir, filename);
-    await sharp(alphaPath).flatten({ background: canvas }).png().toFile(finalPath);
+    await sharp(alphaPath).trim().png().toFile(finalPath);
     fs.rmSync(alphaPath, { force: true });
     const stat = fs.statSync(finalPath);
     manifest.push({ file: filename, lang, view, bytes: stat.size });
@@ -458,6 +468,7 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), `cybertray-site-${lang}-`));
   const seed = await writeWebsiteSeedConfig(dataDir, lang);
   let app;
+  let savedShelfCursor = null;
 
   try {
     const env = { ...process.env, CYBERTRAY_USER_DATA_DIR: dataDir, CYBERTRAY_SHOTS_HOOK: '1' };
@@ -467,6 +478,7 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
       args: [path.resolve(import.meta.dirname, '..')],
       env,
     });
+    savedShelfCursor = await app.evaluate(({ screen }) => screen.getCursorScreenPoint());
 
     const page = await waitForMainWindow(app);
     // A seeded profile skips the wizard; guard in case the flag ever moves.
@@ -477,6 +489,7 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     }
     await app.evaluate(() => globalThis.__cybertrayShots?.showShelf());
     await configureBounds(app, WEBSITE_MAIN_SIZE.width, WEBSITE_MAIN_SIZE.height);
+    moveCursor({ x: 0, y: 0 });
 
     // The boot overlay covers the shelf until the renderer finishes loading;
     // wait for it to unmount plus one settled frame before capturing.
@@ -497,6 +510,52 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     await applyLiveSurface(page, 'gray');
     await capture(page, outDir, `main-gray-${lang}.png`, { lang, view: 'website-main-gray' }, manifest);
     await applyLiveSurface(page, 'default');
+
+    // List view: compact horizontal rows across the same seeded shelf.
+    const listRadio = page.locator('button[role="radio"]:has(svg.lucide-list)').first();
+    const gridRadio = page.locator('button[role="radio"]:has(svg.lucide-layout-grid)').first();
+    await listRadio.evaluate((el) => el.click());
+    await page.waitForFunction(
+      () => document.querySelector('button[role="radio"] svg.lucide-list')?.closest('button')?.getAttribute('aria-checked') === 'true',
+      undefined,
+      { timeout: 5000 },
+    );
+    await page.waitForTimeout(350);
+    await capture(page, outDir, `list-view-${lang}.png`, { lang, view: 'website-list-view' }, manifest);
+    await gridRadio.evaluate((el) => el.click());
+    await page.waitForFunction(
+      () => document.querySelector('button[role="radio"] svg.lucide-layout-grid')?.closest('button')?.getAttribute('aria-checked') === 'true',
+      undefined,
+      { timeout: 5000 },
+    );
+    await page.waitForTimeout(250);
+
+    // Process Matrix modal: click scan so live running processes populate cleanly.
+    const procBtn = page.locator('button:has(svg.lucide-activity)').first();
+    await procBtn.evaluate((el) => el.click());
+    const procDialog = page.getByRole('dialog').first();
+    await procDialog.waitFor({ state: 'visible', timeout: 8000 });
+    const scanBtn = procDialog.locator('button:has(svg.lucide-refresh-cw)').first();
+    await scanBtn.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(200);
+    if (await scanBtn.isEnabled().catch(() => false)) {
+      await scanBtn.evaluate((el) => el.click());
+    }
+    await page.waitForFunction(
+      () => {
+        const dialog = document.querySelector('[role="dialog"]');
+        if (!dialog) return false;
+        const pidMatches = (dialog.textContent || '').match(/PID\s+\d+/g) || [];
+        return pidMatches.length >= 5;
+      },
+      undefined,
+      { timeout: 25000 },
+    );
+    await page.waitForTimeout(450);
+    await capture(page, outDir, `processes-${lang}.png`, { lang, view: 'website-processes' }, manifest);
+    await page.keyboard.press('Escape');
+    await procDialog.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(300);
 
     // General Settings panel: the complete Settings drawer with its four tabs,
     // search field, and General page at the top.
@@ -548,6 +607,7 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
 
     if (webpOut) await exportWebsiteWebp(outDir, webpOut, lang);
   } finally {
+    if (savedShelfCursor) moveCursor(savedShelfCursor);
     if (app) await app.close();
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
@@ -776,8 +836,18 @@ async function assertContent(page, locator, what) {
   }
 }
 
+async function clearHoverAndFocus(page) {
+  await page.mouse.move(1, 1).catch(() => {});
+  await page.evaluate(() => {
+    const el = document.activeElement;
+    if (el && typeof el.blur === 'function') el.blur();
+  }).catch(() => {});
+  await page.waitForTimeout(200);
+}
+
 async function capture(page, outDir, filename, meta, manifest) {
   const target = path.join(outDir, filename);
+  await clearHoverAndFocus(page);
   await page.waitForTimeout(250);
   await page.screenshot({ path: target });
   const stat = fs.statSync(target);
@@ -927,7 +997,7 @@ async function main() {
   console.log(`Done: ${manifest.length} screenshots written to ${outDir}`);
 }
 
-const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href;
 if (isDirectRun) {
   main().catch((err) => {
     console.error(err);
