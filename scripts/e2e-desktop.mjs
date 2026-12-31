@@ -657,6 +657,11 @@ async function checkAuxiliaryAccentMatrix(app, page) {
         } finally {
           await hideAuxiliaryWindow(app, 'hideTrayPinTip', 'tray-pin-tip');
         }
+        try {
+          await checkWatcherPromptSurfaceRender(app, expected);
+        } finally {
+          await hideAuxiliaryWindow(app, 'hideWatcherPrompt', 'watcher-prompt');
+        }
         checked += 1;
       }
     }
@@ -666,7 +671,7 @@ async function checkAuxiliaryAccentMatrix(app, page) {
   assert(checked === AUX_SURFACES.length * AUX_TINTS.length,
     `Checked ${checked} auxiliary accent combinations instead of ${AUX_SURFACES.length * AUX_TINTS.length}`);
   assert(previousTrayPage?.isClosed(), 'The last auxiliary tray menu window stayed open');
-  console.log(`Auxiliary accent matrix checked: ${AUX_TINTS.length} tints across ${AUX_SURFACES.length} surfaces`);
+  console.log(`Auxiliary accent matrix checked: ${AUX_TINTS.length} tints across ${AUX_SURFACES.length} surfaces (tray menu, pin tip, watcher prompt)`);
 }
 
 /** Moves the OS cursor like the capture harness so the tray menu anchors at a
@@ -1139,7 +1144,7 @@ async function main() {
     await checkAuxiliaryAccentMatrix(app, page);
 
     console.log(
-      "E2E PASS: isolated profile, real form input, config file row, tile restored after restart, Help tray + More matrix in six languages and three surfaces, auxiliary render matrix in three surfaces and ten accents",
+      "E2E PASS: isolated profile, real form input, config file row, tile restored after restart, Help tray + More matrix in six languages and three surfaces, auxiliary render matrix (tray, pin tip, watcher) in three surfaces and ten accents",
     );
   } catch (error) {
     await reportFailure(error);
