@@ -34,6 +34,39 @@ export interface TrayPinTipWindowContext {
 export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
 
   let trayPinTipWin: BrowserWindow | null = null;
+  const PIN_TIP_BLEED = 44;
+  let pinTipHoverTimer: ReturnType<typeof setInterval> | null = null;
+  let pinTipInteractive = false;
+
+  // The 44 px transparent bleed only carries the card shadow. Electron
+  // hit-tests the whole window, so the bleed would block the tray icons below
+  // the card. Watch the cursor while the tip is visible: inside the card the
+  // tip takes the mouse, outside clicks pass through to the windows below.
+  function stopPinTipHoverWatch(): void {
+    if (pinTipHoverTimer) { clearInterval(pinTipHoverTimer); pinTipHoverTimer = null; }
+    pinTipInteractive = false;
+  }
+
+  function updatePinTipHover(): void {
+    const win = trayPinTipWin;
+    if (!win || win.isDestroyed() || !win.isVisible()) return;
+    const b = win.getBounds();
+    const p = screen.getCursorScreenPoint();
+    const inside =
+      p.x >= b.x + PIN_TIP_BLEED && p.x <= b.x + b.width - PIN_TIP_BLEED &&
+      p.y >= b.y + PIN_TIP_BLEED && p.y <= b.y + b.height - PIN_TIP_BLEED;
+    if (inside === pinTipInteractive) return;
+    pinTipInteractive = inside;
+    win.setIgnoreMouseEvents(!inside, { forward: true });
+  }
+
+  function startPinTipHoverWatch(win: BrowserWindow): void {
+    if (!win || win.isDestroyed()) return;
+    pinTipInteractive = false;
+    win.setIgnoreMouseEvents(true, { forward: true });
+    if (!pinTipHoverTimer) pinTipHoverTimer = setInterval(updatePinTipHover, 60);
+  }
+
   let trayPinTipTimer: NodeJS.Timeout | null = null;
   let trayPinTipAutomatic = true;
 
@@ -99,12 +132,14 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
     });
 
     trayPinTipWin.setAlwaysOnTop(true, 'pop-up-menu');
+    trayPinTipWin.setIgnoreMouseEvents(true, { forward: true });
     lockNavigation(trayPinTipWin);
     trayPinTipWin.loadFile(getTrayPinTipHtmlPath()).catch((error) => {
       console.error('[PIN-TIP] the tray pin tip failed to load:', error);
     });
 
     trayPinTipWin.on('closed', () => {
+      stopPinTipHoverWatch();
       trayPinTipWin = null;
     });
 
@@ -136,6 +171,7 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
         automatic: trayPinTipAutomatic,
       };
       trayPinTipWin.webContents.send('tray-pin-tip-state', state);
+      startPinTipHoverWatch(trayPinTipWin);
       trayPinTipWin.showInactive();
     };
 
@@ -163,6 +199,7 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
   }
 
   function hideTrayPinTip(): void {
+    stopPinTipHoverWatch();
     if (trayPinTipWin && !trayPinTipWin.isDestroyed() && trayPinTipWin.isVisible()) {
       trayPinTipWin.hide();
     }
@@ -192,6 +229,7 @@ export function createTrayPinTipWindow(ctx: TrayPinTipWindowContext) {
     isAutomatic: () => trayPinTipAutomatic,
     bounds: trayPinTipBounds,
     dispose: () => {
+      stopPinTipHoverWatch();
       if (trayPinTipTimer) { clearTimeout(trayPinTipTimer); trayPinTipTimer = null; }
       if (trayPinTipWin && !trayPinTipWin.isDestroyed()) {
         try { trayPinTipWin.destroy(); } catch { /* ignore */ }
