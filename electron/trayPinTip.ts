@@ -7,7 +7,7 @@
 import type { BrandIconPalette } from '../src/lib/accentTints';
 
 export const TRAY_PIN_TIP_HEIGHT = 360;
-export const TRAY_PIN_TIP_WIDTH = 380;
+export const TRAY_PIN_TIP_WIDTH = 456;
 export const TRAY_PIN_TIP_MARGIN = 12;
 /** The tip never shrinks below this height. */
 export const TRAY_PIN_TIP_MIN_HEIGHT = 260;

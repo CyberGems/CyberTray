@@ -70,6 +70,36 @@ const gotItBtn = document.getElementById('gotIt');
 const openSettingsBtn = document.getElementById('openSettings');
 const closeBtn = document.getElementById('close');
 const cardEl = document.querySelector('.card');
+const stageEl = document.querySelector('.tray-pin-anim-stage');
+
+/** Transparent bleed around the card in tray-pin-tip.css; the window height
+    is the card height plus this bleed on both sides. */
+const SHELL_PADDING = 44;
+const STAGE_ICON_SRC = '../icon.png';
+
+/** Hold the choreography until the app icon is decoded, then let it start
+    from the top so the first run never shows an empty source cell. */
+function warmAnimationIcon() {
+  if (!stageEl) return;
+  let settled = false;
+  const markReady = () => {
+    if (settled) return;
+    settled = true;
+    stageEl.classList.add('is-ready');
+  };
+  if (typeof Image === 'undefined') {
+    markReady();
+    return;
+  }
+  const probe = new Image();
+  probe.onload = markReady;
+  probe.onerror = markReady;
+  probe.src = STAGE_ICON_SRC;
+  if (typeof probe.decode === 'function') {
+    probe.decode().then(markReady).catch(markReady);
+  }
+  setTimeout(markReady, 1500);
+}
 
 function t(key) {
   const dict = I18N[currentLang] || I18N.en;
@@ -84,7 +114,7 @@ function measureAndResize() {
   const api = getApi();
   if (!api || !api.resize || !cardEl) return;
   requestAnimationFrame(() => {
-    const height = Math.ceil(cardEl.getBoundingClientRect().height) + 12;
+    const height = Math.ceil(cardEl.getBoundingClientRect().height) + SHELL_PADDING * 2;
     if (height > 0) api.resize(height);
   });
 }
@@ -199,4 +229,5 @@ if (api && api.onState) {
   api.onState((state) => applyState(state));
 }
 
+warmAnimationIcon();
 applyState({ lang: currentLang, automatic: true });

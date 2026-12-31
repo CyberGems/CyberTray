@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   clampPinTipHeight,
@@ -96,5 +98,29 @@ describe('pickTrayPinTipAnchor', () => {
       .toEqual({ x: 500, y: 600 });
     expect(pickTrayPinTipAnchor(null, { x: 500, y: 600 })).toEqual({ x: 500, y: 600 });
     expect(pickTrayPinTipAnchor(undefined, undefined)).toBeNull();
+  });
+});
+
+describe('tray pin tip contract', () => {
+  const read = (rel: string) => fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+  const css = read('public/tray/tray-pin-tip.css');
+  const html = read('public/tray/tray-pin-tip.html');
+  const js = read('public/tray/tray-pin-tip.js');
+
+  it('keeps a shadow bleed, no source highlight and the top-row pickup', () => {
+    expect(css).toMatch(/\.shell\s*\{[^}]*padding:\s*44px/);
+    expect(css).toMatch(/\.tray-pin-anim-stage:not\(\.is-ready\)/);
+    expect(css).toMatch(/\.tray-pin-anim-tile\.is-source\s*\{[^}]*background:\s*transparent/);
+    expect(css).toMatch(/\.tray-pin-anim-drag\s*\{[^}]*bottom:\s*72px/);
+    expect(css).toMatch(/@keyframes trayPinDrag[\s\S]*?translate\(23px, 67px\)/);
+    expect(css).toMatch(/@keyframes trayPinCursor[\s\S]*?translate\(1px, -66px\)/);
+  });
+
+  it('waits for the decoded icon and picks from the second flyout tile', () => {
+    expect(js).toContain('SHELL_PADDING');
+    expect(js).toContain("classList.add('is-ready')");
+    const sourceIndex = html.indexOf('is-source');
+    const plainBefore = (html.slice(0, sourceIndex).match(/class="tray-pin-anim-tile"/g) ?? []).length;
+    expect(plainBefore).toBe(1);
   });
 });
