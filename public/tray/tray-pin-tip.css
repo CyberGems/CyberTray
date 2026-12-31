@@ -28,6 +28,11 @@
   --ct-anim-stage: radial-gradient(circle at 64% 34%, rgba(var(--ct-accent-rgb), 0.12), transparent 60%), linear-gradient(180deg, rgba(13, 20, 36, 0.92) 0%, rgba(7, 11, 20, 0.98) 100%);
   --ct-anim-grid: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   --ct-anim-flyout-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  --ct-card-shadow:
+    0 10px 32px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(0, 0, 0, 0.16),
+    0 0 18px rgba(var(--ct-accent-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --ct-anim-placeholder: rgba(255, 255, 255, 0.16);
   --ct-anim-taskbar-bg: rgba(10, 15, 27, 0.98);
   --ct-anim-cursor-fill: #f8fafc;
@@ -128,6 +133,11 @@ html[data-surface="gray"] {
   --ct-anim-stage: radial-gradient(circle at 64% 34%, rgba(var(--ct-accent-rgb), 0.12), transparent 60%), linear-gradient(180deg, rgba(24, 24, 27, 0.92) 0%, rgba(9, 9, 11, 0.98) 100%);
   --ct-anim-grid: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   --ct-anim-flyout-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  --ct-card-shadow:
+    0 10px 32px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(0, 0, 0, 0.16),
+    0 0 18px rgba(var(--ct-accent-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --ct-anim-placeholder: rgba(255, 255, 255, 0.16);
   --ct-anim-taskbar-bg: rgba(12, 12, 14, 0.98);
   --ct-anim-cursor-fill: #f8fafc;
@@ -160,6 +170,10 @@ html[data-surface="light"] {
   --ct-anim-stage: radial-gradient(circle at 64% 34%, rgba(var(--ct-accent-rgb), 0.14), transparent 60%), linear-gradient(180deg, #f4f7fb 0%, #e6edf5 100%);
   --ct-anim-grid: radial-gradient(rgba(31, 39, 51, 0.07) 1px, transparent 1px);
   --ct-anim-flyout-shadow: 0 8px 20px rgba(31, 39, 51, 0.18);
+  --ct-card-shadow:
+    0 10px 32px rgba(30, 34, 48, 0.22),
+    0 0 12px rgba(30, 34, 48, 0.08),
+    0 0 18px rgba(var(--ct-accent-rgb), 0.1);
   --ct-anim-placeholder: rgba(31, 39, 51, 0.22);
   --ct-anim-taskbar-bg: rgba(255, 255, 255, 0.92);
   --ct-anim-cursor-fill: #1f2733;
@@ -254,7 +268,9 @@ html, body {
   height: 100%;
   display: flex;
   align-items: flex-end;
-  padding: 6px;
+  /* Transparent bleed around the card so the drop shadow fades out instead of
+     being clipped by the window edge. */
+  padding: 44px;
   background: transparent;
 }
 
@@ -263,10 +279,7 @@ html, body {
   border-radius: 14px;
   background: var(--ct-bg-card);
   border: 1px solid var(--ct-accent-border);
-  box-shadow:
-    0 12px 28px -6px rgba(0, 0, 0, 0.72),
-    0 0 18px rgba(var(--ct-accent-rgb), 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--ct-card-shadow);
   overflow: hidden;
 }
 
@@ -514,8 +527,11 @@ html, body {
 }
 
 .tray-pin-anim-tile.is-source {
-  background: rgba(var(--ct-accent-rgb), 0.15);
-  border: 1px solid rgba(var(--ct-accent-rgb), 0.34);
+  /* No tinted tile behind the source icon: the highlight read as a badge
+     before the icon was picked up. The 1px transparent border keeps the
+     tile size stable. */
+  background: transparent;
+  border: 1px solid transparent;
   animation: trayPinSource 5.2s ease-in-out infinite;
 }
 
@@ -610,15 +626,15 @@ html, body {
 .tray-pin-anim-drag {
   position: absolute;
   right: 99px;
-  bottom: 47px;
+  bottom: 72px;
   width: 20px;
   height: 20px;
   border-radius: 5px;
   display: grid;
   place-items: center;
-  background: var(--ct-bg-popover);
-  border: 1px solid rgba(var(--ct-accent-rgb), 0.75);
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.48), 0 0 8px rgba(var(--ct-accent-rgb), 0.32);
+  /* No tile or accent glow behind the dragged icon: it read as a badge that
+     fought with the icon itself. The lift shadow lives in the keyframes so it
+     only shows while the icon is held. */
   opacity: 0;
   pointer-events: none;
   animation: trayPinDrag 5.2s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
@@ -642,6 +658,16 @@ html, body {
   animation: trayPinCursor 5.2s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
 }
 
+/* Hold the choreography until the app icon is decoded, then start it from the
+   top so the first run never shows an empty source cell. */
+.tray-pin-anim-stage:not(.is-ready) {
+  visibility: hidden;
+}
+
+.tray-pin-anim-stage:not(.is-ready) * {
+  animation-play-state: paused;
+}
+
 @keyframes trayPinFlyout {
   0%, 10%   { opacity: 0; transform: translateY(6px) scale(0.92); }
   17%, 57%  { opacity: 1; transform: translateY(0) scale(1); }
@@ -654,10 +680,11 @@ html, body {
 }
 
 @keyframes trayPinDrag {
-  0%, 31%   { opacity: 0; transform: translate(0, 0) scale(0.9); }
-  33%       { opacity: 1; transform: translate(0, -2px) scale(1.08); }
-  56%       { opacity: 1; transform: translate(23px, 42px) scale(1.06); }
-  61%, 100% { opacity: 0; transform: translate(23px, 42px) scale(0.92); }
+  0%, 31%   { opacity: 0; transform: translate(0, 0) scale(0.9); filter: none; }
+  33%       { opacity: 1; transform: translate(0, -2px) scale(1.08); filter: none; }
+  37%       { opacity: 1; transform: translate(0, -2px) scale(1.08); filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); }
+  56%       { opacity: 1; transform: translate(23px, 67px) scale(1.06); filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); }
+  61%, 100% { opacity: 0; transform: translate(23px, 67px) scale(0.92); filter: none; }
 }
 
 @keyframes trayPinTarget {
@@ -684,8 +711,8 @@ html, body {
   8%        { opacity: 1; transform: translate(0, 0); }
   14%       { transform: translate(0, 1px) scale(0.92); }
   20%       { transform: translate(0, 0) scale(1); }
-  29%       { transform: translate(1px, -40px); }
-  33%       { transform: translate(1px, -40px) scale(0.9); }
+  29%       { transform: translate(1px, -66px); }
+  33%       { transform: translate(1px, -66px) scale(0.9); }
   56%       { transform: translate(24px, 2px) scale(0.9); }
   62%, 82%  { opacity: 1; transform: translate(24px, 2px) scale(1); }
   92%, 100% { opacity: 0; transform: translate(24px, 2px); }
