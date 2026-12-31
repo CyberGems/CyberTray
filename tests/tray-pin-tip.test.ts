@@ -9,6 +9,7 @@ import {
   resolvePinTipHeight,
   shouldRememberDismissal,
   shouldShowAutomaticPinTip,
+  TRAY_PIN_TIP_BLEED,
   TRAY_PIN_TIP_HEIGHT,
   TRAY_PIN_TIP_WIDTH,
 } from '../electron/trayPinTip';
@@ -71,20 +72,20 @@ describe('computeTrayPinTipBounds', () => {
     const bounds = computeTrayPinTipBounds(work);
     expect(bounds.width).toBe(TRAY_PIN_TIP_WIDTH);
     expect(bounds.height).toBe(TRAY_PIN_TIP_HEIGHT);
-    expect(bounds.x).toBe(1920 - TRAY_PIN_TIP_WIDTH - 12);
-    expect(bounds.y).toBe(1040 - TRAY_PIN_TIP_HEIGHT - 12);
+    expect(bounds.x).toBe(1920 - TRAY_PIN_TIP_WIDTH - 12 + TRAY_PIN_TIP_BLEED);
+    expect(bounds.y).toBe(1040 - TRAY_PIN_TIP_HEIGHT - 12 + TRAY_PIN_TIP_BLEED);
   });
 
   it('follows the work area offset', () => {
     const bounds = computeTrayPinTipBounds({ x: 100, y: 50, width: 1280, height: 720 }, 300);
-    expect(bounds.x).toBe(100 + 1280 - TRAY_PIN_TIP_WIDTH - 12);
-    expect(bounds.y).toBe(50 + 720 - 300 - 12);
+    expect(bounds.x).toBe(100 + 1280 - TRAY_PIN_TIP_WIDTH - 12 + TRAY_PIN_TIP_BLEED);
+    expect(bounds.y).toBe(50 + 720 - 300 - 12 + TRAY_PIN_TIP_BLEED);
   });
 
   it('clamps oversized heights to the work area', () => {
     const bounds = computeTrayPinTipBounds(work, 5000);
     expect(bounds.height).toBe(1040 - 24);
-    expect(bounds.y).toBe(1040 - bounds.height - 12);
+    expect(bounds.y).toBe(1040 - bounds.height - 12 + TRAY_PIN_TIP_BLEED);
   });
 });
 describe('pickTrayPinTipAnchor', () => {
