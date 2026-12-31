@@ -296,6 +296,7 @@ export default function SettingsAppearanceTab({
                           ].map((gradient) => (
                             <button
                               key={gradient.id}
+                              data-bg-gradient={gradient.id}
                               onClick={() => { handleUpdateConfigSetting('bgGradient', gradient.id); playCyberBeep(); }}
                               aria-pressed={config.bgGradient === gradient.id}
                               className={`h-16 rounded-xl border flex flex-col justify-end p-2.5 text-left transition-all relative overflow-hidden cursor-pointer group ${surfaceTheme === 'light' ? gradient.lightCss : gradient.css} ${
