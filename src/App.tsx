@@ -2336,7 +2336,7 @@ export default function App() {
       {/* ── CAPA DE FONDO PERSONALIZADO (Gradient / Image) ── */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
         {bgType === 'gradient' && (
-          <div className={`w-full h-full transition-all duration-300 ${gradientClasses[bgGradient] ?? gradientClasses['preset-1']}`} />
+          <div data-app-background="gradient" className={`w-full h-full transition-all duration-300 ${gradientClasses[bgGradient] ?? gradientClasses['preset-1']}`} />
         )}
         {bgType === 'image' && (
           <div

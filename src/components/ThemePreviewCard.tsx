@@ -41,15 +41,18 @@ export default function ThemePreviewCard({
     >
       <span
         aria-hidden="true"
+        data-preview-part="bg"
         className="relative block w-full overflow-hidden rounded-md border"
         style={{ aspectRatio: '16 / 9', backgroundColor: 'var(--preview-bg)', borderColor: 'var(--preview-border)' }}
       >
         <span
+          data-preview-part="sidebar"
           className="absolute inset-y-0 left-0 flex flex-col gap-1 p-1.5"
           style={{ width: '24%', backgroundColor: 'var(--preview-sidebar)' }}
         >
-          <span className="block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accent }} />
+          <span data-preview-part="accent" className="block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accent }} />
           <span
+            data-preview-part="muted"
             className="block h-[3px] w-[80%] rounded-full"
             style={{ backgroundColor: 'var(--preview-muted)', opacity: 0.8 }}
           />
@@ -61,6 +64,7 @@ export default function ThemePreviewCard({
 
         <span className="absolute inset-y-0 left-[24%] right-[40%] flex flex-col justify-center gap-1 px-1.5">
           <span
+            data-preview-part="text"
             className="block h-[4px] w-[80%] rounded-full"
             style={{ backgroundColor: 'var(--preview-text)', opacity: 0.95 }}
           />
@@ -73,12 +77,14 @@ export default function ThemePreviewCard({
             style={{ backgroundColor: 'var(--preview-muted)', opacity: 0.48 }}
           />
           <span
+            data-preview-part="accent"
             className="mt-0.5 block h-[5px] w-[26%] rounded-full"
             style={{ backgroundColor: accent }}
           />
         </span>
 
         <span
+          data-preview-part="surface"
           className="absolute inset-y-0 right-0 flex flex-col gap-1 border-t-[3px] p-1.5"
           style={{ width: '40%', backgroundColor: 'var(--preview-surface)', borderColor: accent }}
         >

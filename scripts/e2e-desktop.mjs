@@ -173,6 +173,50 @@ const AUX_PANELS = {
   gray: '#18181b',
   light: '#eef1f6',
 };
+const APPEARANCE_PREVIEW_PALETTES = {
+  default: {
+    bg: '#070b13',
+    sidebar: '#0c121e',
+    surface: '#0f172a',
+    text: '#f1f5f9',
+    muted: '#94a3b8',
+    border: '#22303f',
+  },
+  gray: {
+    bg: '#0c0c0e',
+    sidebar: '#161618',
+    surface: '#1b1b1e',
+    text: '#fafafa',
+    muted: '#a1a1aa',
+    border: '#3a3a42',
+  },
+  light: {
+    bg: '#eef1f6',
+    sidebar: '#f7f9fc',
+    surface: '#ffffff',
+    text: '#1f2733',
+    muted: '#475569',
+    border: '#cbd5e1',
+  },
+};
+const APPEARANCE_GRADIENT_STOPS = {
+  'preset-1': {
+    dark: ['#061826', '#070b13', '#042f40'],
+    light: ['#d9ecf7', '#eef1f6', '#c4e2f2'],
+  },
+  'preset-2': {
+    dark: ['#12072b', '#070b13', '#24083b'],
+    light: ['#eaddfa', '#eef1f6', '#d8c6f5'],
+  },
+  'preset-3': {
+    dark: ['#1c0d02', '#070b13', '#3a1a03'],
+    light: ['#f9ecca', '#eef1f6', '#f3dfae'],
+  },
+  'preset-4': {
+    dark: ['#1c0202', '#070b13', '#3d0303'],
+    light: ['#f9e2dc', '#eef1f6', '#f3cec6'],
+  },
+};
 
 function parseCssColor(value) {
   const text = String(value || '').trim().toLowerCase();
@@ -674,6 +718,142 @@ async function checkAuxiliaryAccentMatrix(app, page) {
   console.log(`Auxiliary accent matrix checked: ${AUX_TINTS.length} tints across ${AUX_SURFACES.length} surfaces (tray menu, pin tip, watcher prompt)`);
 }
 
+function extractGradientStops(backgroundImage) {
+  const text = String(backgroundImage || '');
+  assert(text.includes('linear-gradient'), `Background is not a linear gradient: ${text}`);
+  const stops = [...text.matchAll(/rgba?\([^)]+\)|color\(srgb [^)]+\)/gi)].map((match) => match[0]);
+  assert(stops.length > 0, `No gradient stops parsed from: ${text}`);
+  return stops;
+}
+
+function assertGradientMatches(label, backgroundImage, expectedStops) {
+  const stops = extractGradientStops(backgroundImage);
+  assert(stops.length === expectedStops.length,
+    `${label}: expected ${expectedStops.length} stops, got ${stops.length} (${backgroundImage})`);
+  expectedStops.forEach((stop, index) => {
+    assertCssColor(`${label} stop ${index + 1}`, stops[index], stop);
+  });
+}
+
+async function checkAppearanceSurfaceRender(app, page, profile) {
+  const configuredGradient = readConfig(profile).bgGradient;
+  const defaultGradient = APPEARANCE_GRADIENT_STOPS[configuredGradient] ? configuredGradient : 'preset-1';
+  const opener = page.locator('header button[aria-label="Settings"][aria-expanded]');
+  let completed = false;
+  try {
+    await opener.waitFor({ state: 'visible', timeout: 15000 });
+    await opener.click();
+    const dialog = page.locator('[role="dialog"][aria-label="Settings"]');
+    await dialog.waitFor({ state: 'visible', timeout: 15000 });
+    await page.locator('#settings-tab-appearance').click();
+    await page.locator('[data-settings-search-unit="appearance.surface"]').waitFor({ state: 'visible', timeout: 15000 });
+    await page.locator('[data-settings-search-unit="appearance.bgGradients"]').waitFor({ state: 'visible', timeout: 15000 });
+    await delay(250);
+
+    for (const surface of AUX_SURFACES) {
+      await applyAuxiliaryConfig(page, surface, 'cyan');
+      await waitFor(async () => page.evaluate(({ expectedSurface }) => {
+        const cards = [...document.querySelectorAll('[data-theme-card]')];
+        const gradients = [...document.querySelectorAll('[data-bg-gradient]')];
+        return document.querySelector('[data-surface]')?.getAttribute('data-surface') === expectedSurface
+          && cards.length === 3
+          && gradients.length === 4
+          && Boolean(document.querySelector('[data-app-background]'));
+      }, { expectedSurface: surface }), `appearance controls for ${surface}`);
+      await delay(350);
+
+      const rendered = await page.evaluate(() => {
+        const readPart = (card, part) => {
+          const element = card.querySelector(`[data-preview-part="${part}"]`);
+          if (!element) return null;
+          const style = getComputedStyle(element);
+          return {
+            backgroundColor: style.backgroundColor,
+            borderTopColor: style.borderTopColor,
+          };
+        };
+        const cards = [...document.querySelectorAll('[data-theme-card]')].map((card) => {
+          const parts = {};
+          for (const part of ['bg', 'sidebar', 'surface', 'text', 'muted']) {
+            parts[part] = readPart(card, part);
+          }
+          const surfacePart = card.querySelector('[data-preview-part="surface"]');
+          return {
+            id: card.getAttribute('data-theme-card'),
+            selected: card.getAttribute('aria-checked') === 'true',
+            accent: card.getAttribute('data-preview-accent'),
+            parts,
+            accents: [...card.querySelectorAll('[data-preview-part="accent"]')]
+              .map((element) => getComputedStyle(element).backgroundColor),
+            surfaceBorder: surfacePart ? getComputedStyle(surfacePart).borderTopColor : null,
+          };
+        });
+        const gradients = [...document.querySelectorAll('[data-bg-gradient]')].map((button) => ({
+          id: button.getAttribute('data-bg-gradient'),
+          backgroundImage: getComputedStyle(button).backgroundImage,
+          borderColor: getComputedStyle(button).borderTopColor,
+        }));
+        const background = document.querySelector('[data-app-background]');
+        return {
+          cards,
+          gradients,
+          appBackground: background ? getComputedStyle(background).backgroundImage : null,
+        };
+      });
+
+      const cardsById = Object.fromEntries(rendered.cards.map((card) => [card.id, card]));
+      assert(Object.keys(cardsById).sort().join(',') === 'default,gray,light',
+        `Appearance preview cards on ${surface}: ${rendered.cards.map((card) => card.id).join(', ')}`);
+      const selected = rendered.cards.filter((card) => card.selected).map((card) => card.id);
+      assert(selected.length === 1 && selected[0] === surface,
+        `Selected appearance preview on ${surface}: ${selected.join(', ') || 'none'}`);
+
+      for (const preview of AUX_SURFACES) {
+        const card = cardsById[preview];
+        const expected = APPEARANCE_PREVIEW_PALETTES[preview];
+        const label = `Appearance preview ${preview} on ${surface}`;
+        assert(card.accent && /^#[0-9a-f]{6}$/i.test(card.accent), `${label}: missing accent attribute`);
+        for (const part of ['bg', 'sidebar', 'surface', 'text', 'muted']) {
+          assert(card.parts[part], `${label}: missing ${part} part`);
+          assertCssColor(`${label} ${part}`, card.parts[part].backgroundColor, expected[part]);
+        }
+        assertCssColor(`${label} bg border`, card.parts.bg.borderTopColor, expected.border);
+        assert(card.accents.length >= 2, `${label}: expected accent swatches, found ${card.accents.length}`);
+        for (const accent of card.accents) {
+          assertCssColor(`${label} accent swatch`, accent, card.accent);
+        }
+        assertCssColor(`${label} surface border`, card.surfaceBorder, card.accent);
+      }
+
+      const gradientsById = Object.fromEntries(rendered.gradients.map((gradient) => [gradient.id, gradient]));
+      assert(Object.keys(gradientsById).sort().join(',') === 'preset-1,preset-2,preset-3,preset-4',
+        `Appearance gradient presets on ${surface}: ${rendered.gradients.map((gradient) => gradient.id).join(', ')}`);
+      const mode = surface === 'light' ? 'light' : 'dark';
+      for (const [id, expected] of Object.entries(APPEARANCE_GRADIENT_STOPS)) {
+        const gradient = gradientsById[id];
+        assert(gradient, `Appearance gradient ${id} missing on ${surface}`);
+        assertGradientMatches(`Appearance gradient ${id} on ${surface}`, gradient.backgroundImage, expected[mode]);
+        const border = parseCssColor(gradient.borderColor);
+        assert(border.a > 0, `Appearance gradient ${id} on ${surface} has a transparent border`);
+      }
+      assert(rendered.appBackground, `App background gradient layer missing on ${surface}`);
+      assertGradientMatches(`App background ${defaultGradient} on ${surface}`,
+        rendered.appBackground, APPEARANCE_GRADIENT_STOPS[defaultGradient][mode]);
+    }
+    completed = true;
+  } finally {
+    const dialog = page.locator('[role="dialog"][aria-label="Settings"]');
+    if (await dialog.isVisible().catch(() => false)) {
+      await dialog.getByRole('button', { name: 'Close', exact: true }).click().catch(() => {});
+    }
+  }
+  if (completed) {
+    await waitFor(async () => !(await page.locator('[role="dialog"][aria-label="Settings"]').isVisible().catch(() => false)),
+      'settings dialog closed');
+  }
+  console.log(`Appearance render matrix checked: previews, gradient presets and app background across ${AUX_SURFACES.join(', ')}`);
+}
+
 /** Moves the OS cursor like the capture harness so the tray menu anchors at a
  * known point outside the card instead of opening under a cursor that happens
  * to sit inside it and fires a spurious mouseleave. */
@@ -1142,9 +1322,10 @@ async function main() {
     await checkTrayHelpMatrix(app, page);
     await checkAuxiliarySurfaceRender(app, page);
     await checkAuxiliaryAccentMatrix(app, page);
+    await checkAppearanceSurfaceRender(app, page, profile);
 
     console.log(
-      "E2E PASS: isolated profile, real form input, config file row, tile restored after restart, Help tray + More matrix in six languages and three surfaces, auxiliary render matrix (tray, pin tip, watcher) in three surfaces and ten accents",
+      "E2E PASS: isolated profile, real form input, config file row, tile restored after restart, Help tray + More matrix in six languages and three surfaces, auxiliary render matrix (tray, pin tip, watcher) in three surfaces and ten accents, appearance previews and gradients in three surfaces",
     );
   } catch (error) {
     await reportFailure(error);

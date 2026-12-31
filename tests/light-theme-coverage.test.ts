@@ -79,8 +79,13 @@ describe('surface theme token coverage', () => {
       expect(previewSource).toContain(`var(--preview-${token})`);
     }
     expect(previewSource).not.toContain('PREVIEW_PALETTES');
+    for (const part of ['bg', 'sidebar', 'surface', 'text', 'muted', 'accent']) {
+      expect(previewSource).toContain(`data-preview-part="${part}"`);
+    }
     const appSource = fs.readFileSync(path.join(root, 'src', 'App.tsx'), 'utf8');
+    expect(appSource).toContain('data-app-background="gradient"');
     const appearanceSource = fs.readFileSync(path.join(root, 'src', 'components', 'SettingsAppearanceTab.tsx'), 'utf8');
+    expect(appearanceSource).toContain('data-bg-gradient={gradient.id}');
     for (const preset of ['1', '2', '3', '4']) {
       expect(appSource).toContain(`'preset-gradient-${preset}'`);
       expect(appearanceSource).toContain(`preset-gradient-${preset}`);
