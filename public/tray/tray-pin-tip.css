@@ -28,6 +28,11 @@
   --ct-anim-stage: radial-gradient(circle at 64% 34%, rgba(var(--ct-accent-rgb), 0.12), transparent 60%), linear-gradient(180deg, rgba(13, 20, 36, 0.92) 0%, rgba(7, 11, 20, 0.98) 100%);
   --ct-anim-grid: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   --ct-anim-flyout-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  --ct-card-shadow:
+    0 10px 32px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(0, 0, 0, 0.16),
+    0 0 18px rgba(var(--ct-accent-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --ct-anim-placeholder: rgba(255, 255, 255, 0.16);
   --ct-anim-taskbar-bg: rgba(10, 15, 27, 0.98);
   --ct-anim-cursor-fill: #f8fafc;
@@ -128,6 +133,11 @@ html[data-surface="gray"] {
   --ct-anim-stage: radial-gradient(circle at 64% 34%, rgba(var(--ct-accent-rgb), 0.12), transparent 60%), linear-gradient(180deg, rgba(24, 24, 27, 0.92) 0%, rgba(9, 9, 11, 0.98) 100%);
   --ct-anim-grid: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   --ct-anim-flyout-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  --ct-card-shadow:
+    0 10px 32px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(0, 0, 0, 0.16),
+    0 0 18px rgba(var(--ct-accent-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --ct-anim-placeholder: rgba(255, 255, 255, 0.16);
   --ct-anim-taskbar-bg: rgba(12, 12, 14, 0.98);
   --ct-anim-cursor-fill: #f8fafc;
@@ -160,6 +170,10 @@ html[data-surface="light"] {
   --ct-anim-stage: radial-gradient(circle at 64% 34%, rgba(var(--ct-accent-rgb), 0.14), transparent 60%), linear-gradient(180deg, #f4f7fb 0%, #e6edf5 100%);
   --ct-anim-grid: radial-gradient(rgba(31, 39, 51, 0.07) 1px, transparent 1px);
   --ct-anim-flyout-shadow: 0 8px 20px rgba(31, 39, 51, 0.18);
+  --ct-card-shadow:
+    0 10px 32px rgba(30, 34, 48, 0.22),
+    0 0 12px rgba(30, 34, 48, 0.08),
+    0 0 18px rgba(var(--ct-accent-rgb), 0.1);
   --ct-anim-placeholder: rgba(31, 39, 51, 0.22);
   --ct-anim-taskbar-bg: rgba(255, 255, 255, 0.92);
   --ct-anim-cursor-fill: #1f2733;
@@ -265,18 +279,8 @@ html, body {
   border-radius: 14px;
   background: var(--ct-bg-card);
   border: 1px solid var(--ct-accent-border);
-  box-shadow:
-    0 10px 32px rgba(0, 0, 0, 0.45),
-    0 0 12px rgba(0, 0, 0, 0.16),
-    0 0 18px rgba(var(--ct-accent-rgb), 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--ct-card-shadow);
   overflow: hidden;
-}
-
-html[data-surface="light"] .card {
-  box-shadow:
-    0 10px 32px rgba(30, 34, 48, 0.22),
-    0 0 12px rgba(30, 34, 48, 0.08);
 }
 
 .head {
