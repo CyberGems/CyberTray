@@ -124,4 +124,35 @@ describe('tray pin tip contract', () => {
     const plainBefore = (html.slice(0, sourceIndex).match(/class="tray-pin-anim-tile"/g) ?? []).length;
     expect(plainBefore).toBe(1);
   });
+
+  it('keeps both action buttons on one row, dismiss primary on the right', () => {
+    expect(TRAY_PIN_TIP_WIDTH).toBe(468);
+    expect(css).toMatch(/\.card\s*\{[^}]*width:\s*380px/);
+    expect(css).toMatch(/\.actions\s*\{[^}]*flex-wrap:\s*nowrap/);
+    expect(css).toMatch(/\.btn\s*\{[^}]*white-space:\s*nowrap[^}]*flex-shrink:\s*0/);
+    expect(css).toMatch(/\.btn-icon\s*\{[^}]*width:\s*12px[^}]*height:\s*12px/);
+    const settingsIndex = html.indexOf('id="openSettings"');
+    const gotItIndex = html.indexOf('id="gotIt"');
+    expect(settingsIndex).toBeGreaterThan(-1);
+    expect(gotItIndex).toBeGreaterThan(settingsIndex);
+    expect(html.slice(settingsIndex, gotItIndex)).toContain('class="btn btn-ghost"');
+    const settingsMarkup = html.slice(settingsIndex, html.indexOf('id="openSettingsLabel"'));
+    expect(settingsMarkup).toContain('class="btn-icon"');
+    expect(settingsMarkup).toContain('<circle cx="12" cy="12" r="3"');
+    expect(settingsMarkup).not.toContain('M18 13v6');
+    const gotItMarkup = html.slice(gotItIndex, html.indexOf('id="gotItLabel"'));
+    expect(gotItMarkup).toContain('class="btn-icon"');
+    expect(gotItMarkup).toContain('class="btn btn-accent"');
+    expect(gotItMarkup).toContain('M7 10v12');
+    expect(js).toContain("const gotItLabel = document.getElementById('gotItLabel');");
+    expect(js).toContain("gotItLabel.textContent = t('gotIt');");
+    expect(js).toContain("openSettingsLabel.textContent = t('openSettings');");
+  });
+
+  it('fades the slot highlight out fully before it collapses', () => {
+    const keyframes = css.slice(css.indexOf('@keyframes trayPinSlotGlow'));
+    expect(keyframes).toMatch(/^@keyframes trayPinSlotGlow\s*\{\s*0%,\s*35%\s*\{[^}]*border-color:\s*transparent[^}]*opacity:\s*0/);
+    expect(keyframes).toMatch(/93%\s*\{\s*width:\s*24px[^}]*opacity:\s*0/);
+    expect(keyframes).toMatch(/97%,\s*100%\s*\{[^}]*width:\s*0[^}]*border-color:\s*transparent[^}]*opacity:\s*0/);
+  });
 });
