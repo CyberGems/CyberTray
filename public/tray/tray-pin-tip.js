@@ -68,6 +68,8 @@ const dontShowInputEl = document.getElementById('dontShowInput');
 const dontShowTextEl = document.getElementById('dontShowText');
 const gotItBtn = document.getElementById('gotIt');
 const openSettingsBtn = document.getElementById('openSettings');
+const gotItLabel = document.getElementById('gotItLabel');
+const openSettingsLabel = document.getElementById('openSettingsLabel');
 const closeBtn = document.getElementById('close');
 const cardEl = document.querySelector('.card');
 const stageEl = document.querySelector('.tray-pin-anim-stage');
@@ -185,8 +187,8 @@ function applyState(state = {}) {
   bodyPrefixEl.textContent = t('bodyPrefix');
   bodySuffixEl.textContent = t('bodySuffix');
   dontShowTextEl.textContent = t('dontShow');
-  gotItBtn.textContent = t('gotIt');
-  openSettingsBtn.textContent = t('openSettings');
+  gotItLabel.textContent = t('gotIt');
+  openSettingsLabel.textContent = t('openSettings');
   closeBtn.setAttribute('aria-label', t('close'));
 
   if (dontShowRowEl) {

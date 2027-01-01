@@ -7,7 +7,9 @@
 import type { BrandIconPalette } from '../src/lib/accentTints';
 
 export const TRAY_PIN_TIP_HEIGHT = 360;
-export const TRAY_PIN_TIP_WIDTH = 456;
+/** Window width: the 380 px card plus the 44 px transparent bleed on each
+    side (a single row of both action buttons at any locale). */
+export const TRAY_PIN_TIP_WIDTH = 468;
 export const TRAY_PIN_TIP_MARGIN = 12;
 /** Transparent shadow bleed on every side of the card inside the window. */
 export const TRAY_PIN_TIP_BLEED = 44;
