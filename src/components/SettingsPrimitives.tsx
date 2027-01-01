@@ -109,17 +109,22 @@ export function BackgroundPreset({
   path,
   selected,
   onSelect,
+  onPreview,
 }: {
   id: string;
   name: string;
   path: string;
   selected: boolean;
   onSelect: () => void;
+  onPreview?: (target: HTMLElement) => void;
 } & Attributes) {
   const src = useBundledAssetUrl(path);
   return (
     <button
-      onClick={onSelect}
+      onClick={(event) => {
+        onPreview?.(event.currentTarget);
+        onSelect();
+      }}
       aria-pressed={selected}
       data-preset={id}
       className={`h-20 rounded-xl border relative overflow-hidden transition-all text-left flex flex-col justify-end p-2 cursor-pointer group ${

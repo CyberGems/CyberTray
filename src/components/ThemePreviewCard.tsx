@@ -7,6 +7,7 @@ interface ThemePreviewCardProps {
   activeTint: string;
   selected: boolean;
   onSelect: () => void;
+  onPreview?: (target: HTMLElement) => void;
 }
 
 /**
@@ -20,6 +21,7 @@ export default function ThemePreviewCard({
   activeTint,
   selected,
   onSelect,
+  onPreview,
 }: ThemePreviewCardProps) {
   const accent = accentTintColor(activeTint, id);
 
@@ -32,7 +34,10 @@ export default function ThemePreviewCard({
       tabIndex={selected ? 0 : -1}
       data-theme-card={id}
       data-preview-accent={accent}
-      onClick={onSelect}
+      onClick={(event) => {
+        onPreview?.(event.currentTarget);
+        onSelect();
+      }}
       className={`group flex min-w-0 flex-col items-stretch rounded-xl border p-2.5 text-center transition-all cursor-pointer ${
         selected
           ? 'border-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)] shadow-[0_0_12px_var(--neon-glow-color-raw)]'
