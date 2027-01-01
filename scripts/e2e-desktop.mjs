@@ -750,6 +750,30 @@ async function checkAppearanceSurfaceRender(app, page, profile) {
     await page.locator('[data-settings-search-unit="appearance.bgGradients"]').waitFor({ state: 'visible', timeout: 15000 });
     await delay(250);
 
+    // Dragging a live appearance slider must keep the dim layer transparent
+    // past the idle window until the pointer is released.
+    const overlay = page.locator('.settings-overlay');
+    const sizeSlider = page.locator('[data-settings-search-unit="appearance.iconSize"] input[type="range"]');
+    await sizeSlider.waitFor({ state: 'visible', timeout: 15000 });
+    await sizeSlider.scrollIntoViewIfNeeded();
+    const sizeBox = await sizeSlider.boundingBox();
+    assert(sizeBox, 'Appearance icon size slider has no bounding box');
+    await page.mouse.move(sizeBox.x + sizeBox.width * 0.3, sizeBox.y + sizeBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(sizeBox.x + sizeBox.width * 0.65, sizeBox.y + sizeBox.height / 2, { steps: 5 });
+    await page.waitForTimeout(1500);
+    assert(
+      await overlay.evaluate((el) => el.classList.contains('is-peeking')),
+      'CyberTray backdrop stays hidden while an appearance slider is held past the idle timeout',
+    );
+    await page.mouse.up();
+    await page.waitForTimeout(220);
+    assert(
+      !(await overlay.evaluate((el) => el.classList.contains('is-peeking'))),
+      'CyberTray releasing the appearance slider restores the backdrop',
+    );
+    console.log('Appearance peek: slider drag stays revealed past the idle window and restores on release');
+
     for (const surface of AUX_SURFACES) {
       await applyAuxiliaryConfig(page, surface, 'cyan');
       await waitFor(async () => page.evaluate(({ expectedSurface }) => {

@@ -38,6 +38,20 @@ export function createAppearancePeek(): AppearancePeekController {
   let detachPointerHold: (() => void) | null = null
   let holding = false
 
+  // Settings renders the dim layer as a sibling before the dialog, so the
+  // slider is not inside the overlay element. Resolve it through the dialog
+  // when there is no ancestor overlay, then fall back to the active overlay.
+  const resolveOverlay = (target: HTMLElement): HTMLElement | null => {
+    const ancestor = target.closest('.settings-overlay')
+    if (ancestor) return ancestor as HTMLElement
+    const dialog = target.closest('[role="dialog"]')
+    const sibling = dialog?.previousElementSibling
+    if (sibling instanceof HTMLElement && sibling.classList.contains('settings-overlay')) {
+      return sibling
+    }
+    return document.querySelector<HTMLElement>('.settings-overlay')
+  }
+
   const clearIdleTimer = (): void => {
     if (idleTimer) {
       clearTimeout(idleTimer)
@@ -73,7 +87,7 @@ export function createAppearancePeek(): AppearancePeekController {
   }
 
   const start: AppearancePeekController['start'] = (target, options = {}) => {
-    const overlay = target.closest('.settings-overlay') as HTMLElement | null
+    const overlay = resolveOverlay(target)
     if (!overlay) return
     if (holding) return
 
@@ -109,7 +123,7 @@ export function createAppearancePeek(): AppearancePeekController {
     detach()
     holding = false
     if (target) {
-      removeFrom(target.closest('.settings-overlay') as HTMLElement | null)
+      removeFrom(resolveOverlay(target))
       return
     }
     document

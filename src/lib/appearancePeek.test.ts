@@ -17,10 +17,13 @@ describe('appearance peek', () => {
     vi.useFakeTimers();
     const overlay = document.createElement('div');
     overlay.className = 'settings-overlay';
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
     const slider = document.createElement('input');
     slider.type = 'range';
-    overlay.appendChild(slider);
+    dialog.appendChild(slider);
     document.body.appendChild(overlay);
+    document.body.appendChild(dialog);
     const peek = createAppearancePeek();
     const handlers = sliderPeekHandlers(peek);
 
