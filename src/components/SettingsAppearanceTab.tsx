@@ -13,6 +13,7 @@ import { ACCENT_TINTS, accentTintColor, normalizeAccentTint } from '../lib/accen
 import { rovingTargetId } from '../lib/rovingKeyboard';
 import ThemePreviewCard from './ThemePreviewCard';
 import type { TooltipAnchorEvent } from '../lib/useTooltipManager';
+import type { SliderPeekHandlers } from '../lib/appearancePeek';
 
 interface SettingsAppearanceTabProps {
   config: CyberTrayConfig;
@@ -28,6 +29,8 @@ interface SettingsAppearanceTabProps {
   handleBrowseBgImage: () => void;
   showTooltip?: (event: TooltipAnchorEvent, text: string, subText?: string, borderColor?: string) => void;
   hideTooltip?: () => void;
+  onPreview?: (target: HTMLElement) => void;
+  peekHandlers?: SliderPeekHandlers;
 }
 
 
@@ -69,6 +72,8 @@ export default function SettingsAppearanceTab({
   handleBrowseBgImage,
   showTooltip,
   hideTooltip,
+  onPreview,
+  peekHandlers,
 }: SettingsAppearanceTabProps) {
   const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
   const activeTint = normalizeAccentTint(config.theme);
@@ -108,6 +113,7 @@ export default function SettingsAppearanceTab({
                               activeTint={activeTint}
                               selected={surfaceTheme === id}
                               onSelect={() => handleUpdateConfigSetting('surfaceTheme', id)}
+                              onPreview={onPreview}
                             />
                           ))}
                         </div>
@@ -137,7 +143,7 @@ export default function SettingsAppearanceTab({
                                 aria-label={label}
                                 tabIndex={selected ? 0 : -1}
                                 data-tint-id={tint.id}
-                                onClick={() => { handleUpdateConfigSetting('theme', tint.id); hideTooltip?.(); }}
+                                onClick={(event) => { onPreview?.(event.currentTarget); handleUpdateConfigSetting('theme', tint.id); hideTooltip?.(); }}
                                 onMouseEnter={(e) => showTooltip?.(e, label)}
                                 onMouseLeave={() => hideTooltip?.()}
                                 onFocus={(e) => showTooltip?.(e, label)}
@@ -180,6 +186,7 @@ export default function SettingsAppearanceTab({
                           max={90}
                           value={config.iconSize}
                           aria-label={translate('app_icon_size')}
+                          {...peekHandlers}
                           onChange={(e) => handleUpdateConfigSetting('iconSize', parseInt(e.target.value, 10))}
                           className="w-full accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-bg-elevated)] rounded-full cursor-pointer"
                         />
@@ -267,7 +274,7 @@ export default function SettingsAppearanceTab({
                         ].map((type) => (
                           <button
                             key={type.id}
-                            onClick={() => { handleUpdateConfigSetting('bgType', type.id); playCyberBeep(); }}
+                            onClick={(event) => { onPreview?.(event.currentTarget); handleUpdateConfigSetting('bgType', type.id); playCyberBeep(); }}
                             aria-pressed={config.bgType === type.id}
                             className={`py-2 px-3 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
                               config.bgType === type.id 
@@ -297,7 +304,7 @@ export default function SettingsAppearanceTab({
                             <button
                               key={gradient.id}
                               data-bg-gradient={gradient.id}
-                              onClick={() => { handleUpdateConfigSetting('bgGradient', gradient.id); playCyberBeep(); }}
+                              onClick={(event) => { onPreview?.(event.currentTarget); handleUpdateConfigSetting('bgGradient', gradient.id); playCyberBeep(); }}
                               aria-pressed={config.bgGradient === gradient.id}
                               className={`h-16 rounded-xl border flex flex-col justify-end p-2.5 text-left transition-all relative overflow-hidden cursor-pointer group ${surfaceTheme === 'light' ? gradient.lightCss : gradient.css} ${
                                 config.bgGradient === gradient.id 
@@ -331,6 +338,7 @@ export default function SettingsAppearanceTab({
                               path={img.path}
                               selected={config.bgImage === img.id}
                               onSelect={() => { handleUpdateConfigSetting('bgImage', img.id); playCyberBeep(); }}
+                              onPreview={onPreview}
                             />
                           ))}
                         </div>
@@ -385,6 +393,7 @@ export default function SettingsAppearanceTab({
                               max="100"
                               value={config.opacity}
                               aria-label={translate('app_opacity')}
+                              {...peekHandlers}
                               onChange={(e) => handleUpdateConfigSetting('opacity', parseInt(e.target.value))}
                               className="w-full accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-bg-elevated)] rounded-lg cursor-pointer"
                             />
@@ -404,6 +413,7 @@ export default function SettingsAppearanceTab({
                             max="40"
                             value={config.blurLevel}
                               aria-label={translate('app_blur')}
+                            {...peekHandlers}
                             onChange={(e) => handleUpdateConfigSetting('blurLevel', parseInt(e.target.value))}
                             className="w-full accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-bg-elevated)] rounded-lg cursor-pointer"
                           />

@@ -22,6 +22,7 @@ import { SettingsSearchProvider } from './SettingsSearchContext';
 import SettingsShortcutsTab from './SettingsShortcutsTab';
 
 import { useModalAccessibility } from '../lib/useModalAccessibility';
+import { createAppearancePeek, sliderPeekHandlers } from '../lib/appearancePeek';
 import BackupPanel from './BackupPanel';
 
 export type SettingsTab = 'general' | 'appearance' | 'shortcuts' | 'backups';
@@ -102,6 +103,11 @@ export default function SettingsPanel({
   const settingsPanelRef = useRef<HTMLDivElement>(null);
   const settingsContentRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [appearancePeek] = useState(() => createAppearancePeek());
+  useEffect(() => () => appearancePeek.dispose(), [appearancePeek]);
+  useEffect(() => {
+    if (!showSettings || settingsTab !== 'appearance') appearancePeek.stop();
+  }, [showSettings, settingsTab, appearancePeek]);
   const [searchQuery, setSearchQuery] = useState('');
   const [supportsUpdateNotifications, setSupportsUpdateNotifications] = useState(false);
   useEffect(() => {
@@ -216,6 +222,8 @@ export default function SettingsPanel({
             handleBrowseBgImage={handleBrowseBgImage}
             showTooltip={showTooltip}
             hideTooltip={hideTooltip}
+            onPreview={target => appearancePeek.start(target)}
+            peekHandlers={sliderPeekHandlers(appearancePeek)}
           />
         );
       case 'shortcuts':
@@ -260,7 +268,7 @@ export default function SettingsPanel({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowSettings(false)}
-              className="fixed inset-0 z-40 bg-[var(--ct-overlay-1)] backdrop-blur-sm"
+              className="settings-overlay fixed inset-0 z-40 bg-[var(--ct-overlay-1)] backdrop-blur-sm"
             />
             <motion.div
               ref={settingsPanelRef}
