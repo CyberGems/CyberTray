@@ -111,10 +111,10 @@ export function estimateRowSize(
   iconSize: number,
   iconOnly = false,
 ): number {
-  if (row.kind === 'header') return 64;
+  if (row.kind === 'header') return viewMode === 'list' ? 48 : 64;
   if (iconOnly && viewMode === 'grid') return iconSize + 24;
-  // Icon-only list rows drop the text block; the tile is a single icon high.
-  if (iconOnly && viewMode === 'list') return row.kind === 'folders' ? 56 : 60;
-  if (row.kind === 'folders') return viewMode === 'list' ? 76 : iconSize + 28;
-  return viewMode === 'list' ? 76 : iconSize + 76;
+  // List rows are denser: 10px row gap, tighter card padding and alphabet heads.
+  if (iconOnly && viewMode === 'list') return row.kind === 'folders' ? 50 : 54;
+  if (row.kind === 'folders') return viewMode === 'list' ? 68 : iconSize + 28;
+  return viewMode === 'list' ? 68 : iconSize + 76;
 }

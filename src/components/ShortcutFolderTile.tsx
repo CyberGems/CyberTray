@@ -188,7 +188,7 @@ function ShortcutFolderTile({
           key={folder.id}
           {...sharedProps}
           ref={(node) => registerFolder(folder.id, node)}
-          className={`ct-card rounded-xl p-2.5 flex items-center justify-between gap-3 relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-[var(--ct-card-shadow)] transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses}`}
+          className={`ct-card rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-3 relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-[var(--ct-card-shadow)] transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses}`}
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {iconBox(density.listIconPx)}

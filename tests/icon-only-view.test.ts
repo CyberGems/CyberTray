@@ -119,9 +119,22 @@ describe('icon-only view mode', () => {
     const itemRow = { kind: 'items' as const, key: 'items-1', items: [] };
     const itemRowWithItem = { kind: 'items' as const, key: 'items-1', items: [{ item: { id: 1, name: 'x', path: '' } as never, index: 0 }] };
     expect(estimateRowSize(itemRowWithItem, 'grid', 60, true)).toBeLessThan(estimateRowSize(itemRowWithItem, 'grid', 60, false));
-    expect(estimateRowSize(itemRowWithItem, 'list', 60, true)).toBe(60);
-    expect(estimateRowSize(itemRowWithItem, 'list', 60, false)).toBe(76);
+    expect(estimateRowSize(itemRowWithItem, 'list', 60, true)).toBe(54);
+    expect(estimateRowSize(itemRowWithItem, 'list', 60, false)).toBe(68);
     expect(estimateRowSize(itemRow, 'grid', 60)).toBe(136);
+  });
+});
+
+describe('denser list view', () => {
+  it('tightens the list row gap, card padding and alphabet headers', () => {
+    const grid = read('src/components/ShortcutGrid.tsx');
+    expect(grid).toContain('const LIST_ROW_GAP = 10;');
+    expect(grid).toContain("viewMode === 'list' ? LIST_ROW_GAP : ROW_GAP");
+    expect(grid).toContain('col-span-full mt-2 mb-1');
+    const card = read('src/components/ShortcutCard.tsx');
+    expect(card).toContain('rounded-xl px-2.5 py-1.5 flex items-center justify-between');
+    const folder = read('src/components/ShortcutFolderTile.tsx');
+    expect(folder).toContain('rounded-xl px-2.5 py-1.5 flex items-center justify-between');
   });
 });
 
@@ -135,8 +148,14 @@ describe('marquee triggers and speed', () => {
     expect(marquee).not.toContain('auto');
     // Hover-only trigger lives in the CSS.
     const css = read('src/index.css');
-    expect(css).toMatch(/\.group:hover \.ct-marquee-run\s*\{[^}]*animation:\s*ct-marquee-slide/s);
+    expect(css).toMatch(/\.group:hover \.ct-marquee-run[^{]*\{[^}]*animation:\s*ct-marquee-slide/s);
     expect(css).not.toContain('ct-marquee-auto');
+  });
+
+  it('also triggers the marquee with keyboard focus (focus-visible)', () => {
+    const css = read('src/index.css');
+    expect(css).toMatch(/\.group:hover \.ct-marquee-run,\s*\n\.group:has\(:focus-visible\) \.ct-marquee-run\s*\{[^}]*animation:\s*ct-marquee-slide/s);
+    expect(css).toMatch(/\.group:hover \.ct-marquee,\s*\n\.group:has\(:focus-visible\) \.ct-marquee\s*\{[^}]*mask-image:\s*none/s);
   });
 
   it('slides slower than the old 26 px/s pace', () => {

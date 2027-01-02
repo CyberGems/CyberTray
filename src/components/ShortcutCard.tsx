@@ -94,7 +94,7 @@ function ShortcutCard({
             onDragStart={(e) => onDragStart(e, item)}
             onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
             onMouseLeave={hideTooltip}
-            className={`ct-card rounded-xl p-2.5 flex items-center justify-between gap-3 cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-[var(--ct-card-shadow)] transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-[var(--ct-card-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[var(--ct-card-shadow-hover)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+            className={`ct-card rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-3 cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-[var(--ct-card-shadow)] transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-[var(--ct-card-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[var(--ct-card-shadow-hover)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
               selected
                 ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
                 : 'border-[var(--ct-border-1)]'

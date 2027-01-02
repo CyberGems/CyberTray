@@ -119,11 +119,12 @@ describe('buildRowIndexMap / estimateRowSize', () => {
   it('estimates each row kind per view mode', () => {
     const header = rows.find(row => row.kind === 'header') ?? { kind: 'header' as const, key: 'k', letter: 'A' };
     expect(estimateRowSize(header, 'grid', 60)).toBe(64);
+    expect(estimateRowSize(header, 'list', 60)).toBe(48);
     const folders = { kind: 'folders' as const, key: 'k', folders: [TOOLS] };
     expect(estimateRowSize(folders, 'grid', 60)).toBe(88);
-    expect(estimateRowSize(folders, 'list', 60)).toBe(76);
+    expect(estimateRowSize(folders, 'list', 60)).toBe(68);
     const items = rows[0];
     expect(estimateRowSize(items, 'grid', 60)).toBe(136);
-    expect(estimateRowSize(items, 'list', 60)).toBe(76);
+    expect(estimateRowSize(items, 'list', 60)).toBe(68);
   });
 });
