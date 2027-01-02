@@ -711,8 +711,8 @@ html, body {
   0%, 31%   { opacity: 0; transform: translate(0, 0) scale(0.9); filter: none; }
   33%       { opacity: 1; transform: translate(0, -2px) scale(1.08); filter: none; }
   37%       { opacity: 1; transform: translate(0, -2px) scale(1.08); filter: var(--ct-drag-shadow); }
-  56%       { opacity: 1; transform: translate(23px, 67px) scale(1.06); filter: var(--ct-drag-shadow); }
-  61%, 100% { opacity: 0; transform: translate(23px, 67px) scale(0.92); filter: none; }
+  56%       { opacity: 1; transform: translate(var(--ct-anim-drag-end-x, 23px), var(--ct-anim-drag-end-y, 67px)) scale(1.06); filter: var(--ct-drag-shadow); }
+  61%, 100% { opacity: 0; transform: translate(var(--ct-anim-drag-end-x, 23px), var(--ct-anim-drag-end-y, 67px)) scale(0.92); filter: none; }
 }
 
 @keyframes trayPinTarget {
@@ -737,15 +737,15 @@ html, body {
 }
 
 @keyframes trayPinCursor {
-  0%        { opacity: 0; transform: translate(24px, -18px); }
-  8%        { opacity: 1; transform: translate(0, 0); }
-  14%       { transform: translate(0, 1px) scale(0.92); }
-  20%       { transform: translate(0, 0) scale(1); }
-  29%       { transform: translate(1px, -66px); }
-  33%       { transform: translate(1px, -66px) scale(0.9); }
-  56%       { transform: translate(24px, 2px) scale(0.9); }
-  62%, 82%  { opacity: 1; transform: translate(24px, 2px) scale(1); }
-  92%, 100% { opacity: 0; transform: translate(24px, 2px); }
+  0%        { opacity: 0; transform: translate(calc(var(--ct-anim-cursor-chev-x, 0px) + 24px), calc(var(--ct-anim-cursor-chev-y, 0px) - 18px)); }
+  8%        { opacity: 1; transform: translate(var(--ct-anim-cursor-chev-x, 0px), var(--ct-anim-cursor-chev-y, 0px)); }
+  14%       { transform: translate(var(--ct-anim-cursor-chev-x, 0px), calc(var(--ct-anim-cursor-chev-y, 0px) + 1px)) scale(0.92); }
+  20%       { transform: translate(var(--ct-anim-cursor-chev-x, 0px), var(--ct-anim-cursor-chev-y, 0px)) scale(1); }
+  29%       { transform: translate(var(--ct-anim-cursor-pick-x, 1px), var(--ct-anim-cursor-pick-y, -66px)); }
+  33%       { transform: translate(var(--ct-anim-cursor-pick-x, 1px), var(--ct-anim-cursor-pick-y, -66px)) scale(0.9); }
+  56%       { transform: translate(var(--ct-anim-cursor-drop-x, 24px), var(--ct-anim-cursor-drop-y, 2px)) scale(0.9); }
+  62%, 82%  { opacity: 1; transform: translate(var(--ct-anim-cursor-drop-x, 24px), var(--ct-anim-cursor-drop-y, 2px)) scale(1); }
+  92%, 100% { opacity: 0; transform: translate(var(--ct-anim-cursor-drop-x, 24px), var(--ct-anim-cursor-drop-y, 2px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
