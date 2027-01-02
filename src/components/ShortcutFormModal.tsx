@@ -156,7 +156,7 @@ export default function ShortcutFormModal({
             exit={{ x: '100%', opacity: 0.9 }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             onClick={(e) => e.stopPropagation()}
-            className="fixed right-0 top-0 bottom-0 z-[60] flex shadow-2xl"
+            className="ct-modal fixed right-0 top-0 bottom-0 z-[60] flex shadow-2xl"
           >
             <motion.div
               initial={false}
@@ -333,7 +333,7 @@ export default function ShortcutFormModal({
                         data-hotkey-recording={recordingHotkey ? 'true' : undefined}
                         className={`w-full text-center px-3 py-2.5 rounded-lg text-xs font-mono outline-none transition-all cursor-pointer ${
                           recordingHotkey
-                            ? 'bg-[var(--ct-info-500)]/20 text-[var(--ct-info-300)] border border-[var(--ct-info-500)]/50 shadow-[0_0_10px_rgba(6,182,212,0.2)]'
+                            ? 'bg-[var(--ct-info-500)]/20 text-[var(--ct-info-300)] border border-[var(--ct-info-500)]/50 ct-glow shadow-[0_0_10px_rgba(6,182,212,0.2)]'
                             : 'bg-[var(--ct-surface-2)] text-[var(--ct-text-2)] hover:bg-[var(--ct-fill-1)] border border-[var(--ct-border-2)]'
                         }`}
                       >
@@ -520,7 +520,7 @@ export default function ShortcutFormModal({
                   <button
                     type="submit"
                     disabled={!canSave}
-                    className="px-4 py-2.5 bg-[var(--ct-info-500)]/20 hover:bg-[var(--ct-info-500)]/30 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--ct-info-300)] border border-[var(--ct-info-500)]/40 rounded-xl font-cyber font-bold text-sm shadow-[0_0_15px_rgba(34,211,238,0.2)] transition-all inline-flex items-center gap-1.5 cursor-pointer outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ct-info-400)]/50"
+                    className="px-4 py-2.5 bg-[var(--ct-info-500)]/20 hover:bg-[var(--ct-info-500)]/30 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--ct-info-300)] border border-[var(--ct-info-500)]/40 rounded-xl font-cyber font-bold text-sm ct-glow shadow-[0_0_15px_rgba(34,211,238,0.2)] transition-all inline-flex items-center gap-1.5 cursor-pointer outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ct-info-400)]/50"
                   >
                     <span>{submitLabel}</span>
                     <CornerDownLeft className="w-3.5 h-3.5 opacity-70" />

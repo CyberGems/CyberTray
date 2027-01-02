@@ -62,7 +62,7 @@ export default function SettingsHotspotsSection({
                                   }}
                                   className={`absolute w-10 h-10 flex items-center justify-center transition-all focus:outline-none cursor-pointer ${
                                     isActive
-                                      ? 'bg-[var(--neon-glow-color-raw)]/30 border-[var(--neon-glow-color)] shadow-[0_0_15px_var(--neon-glow-color-raw)] z-10'
+                                      ? 'bg-[var(--neon-glow-color-raw)]/30 border-[var(--neon-glow-color)] ct-glow shadow-[0_0_15px_var(--neon-glow-color-raw)] z-10'
                                       : 'bg-[var(--ct-fill-1)] border-[var(--ct-border-4)] hover:bg-[var(--ct-fill-2)]'
                                   } ${
                                     corner.id === 'top-left' ? 'top-0 left-0 rounded-br-2xl border-b border-r' :
@@ -75,7 +75,7 @@ export default function SettingsHotspotsSection({
                                 >
                                   <div className={`w-2.5 h-2.5 rounded-full ${
                                     isActive
-                                      ? 'bg-[var(--neon-glow-color)] shadow-[0_0_8px_var(--neon-glow-color)]'
+                                      ? 'bg-[var(--neon-glow-color)] ct-glow shadow-[0_0_8px_var(--neon-glow-color)]'
                                       : 'bg-[var(--ct-bg-subtle)]'
                                   }`} />
                                 </button>
@@ -116,7 +116,7 @@ export default function SettingsHotspotsSection({
                                     }
                                   }, 300);
                                 }}
-                                className="w-full accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-fill-2)] rounded-full appearance-none outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[var(--neon-glow-color)] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-[0_0_10px_var(--neon-glow-color-raw)] cursor-pointer mt-3"
+                                className="w-full accent-[var(--neon-glow-color)] h-1 bg-[var(--ct-fill-2)] rounded-full appearance-none outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[var(--neon-glow-color)] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:ct-glow shadow-[0_0_10px_var(--neon-glow-color-raw)] cursor-pointer mt-3"
                               />
                               <p className="text-[10px] text-[var(--ct-text-3)] text-right mt-1">{translate('general_hotspots_delay_desc')}</p>
                             </div>

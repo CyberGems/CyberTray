@@ -275,17 +275,17 @@ export default function SettingsPanel({
               role="dialog"
               aria-modal="true"
               aria-label={translate('settings_title')}
-              initial={{ x: '100%', opacity: 0.9 }}
+              initial={{ x: '100%' }}
               animate={{ x: 0, opacity: 1 }}
-              exit={{ x: '100%', opacity: 0.9 }}
+              exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed right-0 top-0 bottom-0 w-[840px] max-w-[100vw] z-50 bg-[var(--ct-bg-app-glass)] backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-2xl flex flex-col select-none overflow-hidden font-sans"
+              className="fixed right-0 top-0 bottom-0 ct-modal w-[840px] max-w-[100vw] z-50 bg-[var(--ct-bg-app-glass)] backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-2xl flex flex-col select-none overflow-hidden font-sans"
             >
               {/* Cabecera: mismo patrón que CyberLauncher */}
               <div className="px-6 py-4 border-b border-[var(--neon-glow-border)] flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3 shrink-0">
                   <Settings className="w-5 h-5 text-[var(--neon-glow-color)]" />
-                  <h2 className="text-base font-cyber font-bold text-[var(--ct-text)] tracking-widest text-left">{translate('settings_title')}</h2>
+                  <h2 className="ct-heading text-base font-cyber font-bold text-[var(--ct-text)] tracking-widest text-left">{translate('settings_title')}</h2>
                 </div>
                 <button
                   onClick={() => setShowSettings(false)}
@@ -303,7 +303,7 @@ export default function SettingsPanel({
                     {/* Mismo resaltado que el buscador del panel principal:
                         sin anillo, el borde se desvanece y el acento lo dibuja
                         un subrayado que se abre desde el centro. */}
-                    <div className="group relative flex items-center w-full h-8 rounded-lg bg-[var(--ct-fill-subtle)] border border-[var(--ct-border-1)] transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-[var(--ct-border-3)] hover:bg-[var(--ct-fill-soft)] focus-within:border-[var(--ct-border-2)] focus-within:bg-[var(--ct-fill-soft)] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+                    <div className="group relative flex items-center w-full h-8 rounded-lg bg-[var(--ct-fill-subtle)] border border-[var(--ct-border-1)] transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-[var(--ct-border-3)] hover:bg-[var(--ct-fill-soft)] focus-within:border-[var(--ct-border-2)] focus-within:bg-[var(--ct-fill-soft)] ct-glow focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
                       <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--ct-text-3)] pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]" aria-hidden="true" />
                       <input
                         ref={searchInputRef}
@@ -332,7 +332,7 @@ export default function SettingsPanel({
                       )}
                       <span
                         aria-hidden="true"
-                        className="search-underline pointer-events-none absolute -bottom-px left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,transparent,var(--neon-glow-color)_14%,var(--neon-glow-color)_86%,transparent)] opacity-0 scale-x-0 shadow-[0_2px_12px_-2px_var(--neon-glow-color)] transition-all duration-300 ease-out group-focus-within:opacity-100 group-focus-within:scale-x-100"
+                        className="search-underline pointer-events-none absolute -bottom-px left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,transparent,var(--neon-glow-color)_14%,var(--neon-glow-color)_86%,transparent)] opacity-0 scale-x-0 ct-glow shadow-[0_2px_12px_-2px_var(--neon-glow-color)] transition-all duration-300 ease-out group-focus-within:opacity-100 group-focus-within:scale-x-100"
                       />
                     </div>
                   </div>
@@ -357,7 +357,7 @@ export default function SettingsPanel({
                         aria-controls="settings-tabpanel"
                         aria-label={label}
                         tabIndex={settingsTab === id ? 0 : -1}
-                        className={`flex items-center gap-2.5 min-w-0 px-4 py-3.5 text-[13px] font-cyber font-semibold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
+                        className={`ct-tab flex items-center gap-2.5 min-w-0 px-4 py-3.5 text-[13px] font-cyber font-semibold transition-all text-left border-l-2 shrink-0 group cursor-pointer ${
                           settingsTab === id
                             ? 'border-[var(--neon-glow-color)] text-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
                             : 'border-transparent text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] hover:bg-[var(--ct-fill-subtle)]'
@@ -385,7 +385,7 @@ export default function SettingsPanel({
                           className="w-1.5 h-1.5 rounded-full"
                           style={{
                             backgroundColor: 'var(--neon-glow-color)',
-                            boxShadow: '0 0 6px var(--neon-glow-color)',
+                            boxShadow: 'var(--settings-saved-shadow, 0 0 6px var(--neon-glow-color))',
                           }}
                         />
                         <span>{translate('settings_saved')}</span>

@@ -40,7 +40,7 @@ export default function ThemePreviewCard({
       }}
       className={`group flex min-w-0 flex-col items-stretch rounded-xl border p-2.5 text-center transition-all cursor-pointer ${
         selected
-          ? 'border-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)] shadow-[0_0_12px_var(--neon-glow-color-raw)]'
+          ? 'border-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)] ct-glow shadow-[0_0_12px_var(--neon-glow-color-raw)]'
           : 'border-[var(--ct-border-raised-80)] bg-[var(--ct-bg-deep-40)] hover:border-[var(--ct-border-control)]'
       }`}
     >

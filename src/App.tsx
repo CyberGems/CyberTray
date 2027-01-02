@@ -2324,7 +2324,7 @@ export default function App() {
     <div 
       data-surface={surfaceTheme}
       style={brandVars as React.CSSProperties}
-      className={`theme-${normalizeAccentTint(config.theme)} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[var(--ct-bg-app)] flex flex-col justify-between overflow-hidden shadow-2xl relative select-none`}
+      className={`theme-${normalizeAccentTint(config.theme)} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[var(--ct-bg-app)] flex flex-col justify-between ct-modal overflow-hidden shadow-2xl relative select-none`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onClick={handleBackgroundClick}
@@ -2375,7 +2375,7 @@ export default function App() {
       </div>
 
       {/* ── BARRA SUPERIOR ── */}
-      <header data-no-dead-zone className="h-12 shrink-0 border-b border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-3 px-2 sm:px-4 bg-[var(--ct-bg-deep-75)] backdrop-blur-md z-20">
+      <header data-no-dead-zone className="ct-heading h-12 shrink-0 border-b border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-3 px-2 sm:px-4 bg-[var(--ct-bg-deep-75)] backdrop-blur-md z-20">
         <button
           type="button"
           onClick={() => { setShowAboutModal(true); playCyberBeep(); hideTooltip(); }}
@@ -2464,7 +2464,7 @@ export default function App() {
           aria-label={translate('watcher_title')}
           className={`h-8 w-8 rounded-lg border hidden md:flex items-center justify-center transition-all cursor-pointer ${
             config.watcherEnabled
-              ? 'bg-[var(--ct-success-500)]/10 border-[var(--ct-success-500)]/30 text-[var(--ct-success-400)] hover:border-[var(--ct-success-border-400)] hover:bg-[var(--ct-success-500)]/20 shadow-[0_0_8px_rgba(16,185,129,0.25)]'
+              ? 'bg-[var(--ct-success-500)]/10 border-[var(--ct-success-500)]/30 text-[var(--ct-success-400)] hover:border-[var(--ct-success-border-400)] hover:bg-[var(--ct-success-500)]/20 ct-glow shadow-[0_0_8px_rgba(16,185,129,0.25)]'
               : 'bg-[var(--ct-bg-raised-40)] border-[var(--ct-border-control-50)] text-[var(--ct-text-4)] hover:text-[var(--ct-text-2)] hover:border-[var(--ct-border-soft-hover)]'
           }`}
         >
@@ -2527,7 +2527,7 @@ export default function App() {
               >
                 <Trash2 className="w-4 h-4" />
                 {selectedIds.size > 0 && (
-                  <span className="absolute -bottom-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[var(--ct-rose-solid)] text-[var(--ct-on-accent)] text-[9px] font-bold leading-4 text-center shadow-[0_0_6px_rgba(244,63,94,0.55)]">
+                  <span className="absolute -bottom-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[var(--ct-rose-solid)] text-[var(--ct-on-accent)] text-[9px] font-bold leading-4 text-center ct-badge ct-glow shadow-[0_0_6px_rgba(244,63,94,0.55)]">
                     {selectedIds.size}
                   </span>
                 )}
@@ -2547,7 +2547,7 @@ export default function App() {
             onMouseLeave={hideTooltip}
             className={`h-8 w-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
               selectionMode
-                ? 'bg-[var(--neon-glow-color-raw)]/15 border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] shadow-[0_0_8px_var(--neon-glow-color-raw)]'
+                ? 'bg-[var(--neon-glow-color-raw)]/15 border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] ct-glow shadow-[0_0_8px_var(--neon-glow-color-raw)]'
                 : 'bg-[var(--ct-bg-raised-40)] border-[var(--ct-border-control-50)] text-[var(--ct-text-3)] hover:text-[var(--ct-text-strong)] hover:border-[var(--ct-border-soft-hover)]'
             }`}
             aria-label={selectionMode ? translate('selection_exit') : translate('selection_mode')}
@@ -2582,7 +2582,7 @@ export default function App() {
             onMouseEnter={(e) => showTooltip(e, translate('app_add_title'), translate('tooltip_add_shortcut'))}
             onMouseLeave={hideTooltip}
             aria-label={translate('add_btn')}
-            className="h-8 px-3 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)] font-cyber font-bold tracking-widest text-[10px] rounded-lg border border-[var(--neon-glow-border)] hover:shadow-[0_0_10px_var(--neon-glow-color)] transition-all flex items-center gap-1 cursor-pointer"
+            className="h-8 px-3 bg-[var(--neon-glow-color-raw)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)] font-cyber font-bold tracking-widest text-[10px] rounded-lg border border-[var(--neon-glow-border)] ct-glow-hover hover:shadow-[0_0_10px_var(--neon-glow-color)] transition-all flex items-center gap-1 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{translate('add_btn')}</span>
@@ -2634,9 +2634,9 @@ export default function App() {
             onMouseLeave={hideTooltip}
             className={`hidden sm:flex items-center justify-center w-7 h-7 rounded-md transition-all group cursor-pointer ${
               isPinFlashing
-                ? 'bg-[var(--ct-danger-500)]/30 text-[var(--ct-danger-400)] border border-[var(--ct-danger-500)]/50 shadow-[0_0_15px_rgba(239,68,68,0.7)] animate-bounce'
+                ? 'bg-[var(--ct-danger-500)]/30 text-[var(--ct-danger-400)] border border-[var(--ct-danger-500)]/50 ct-glow shadow-[0_0_15px_rgba(239,68,68,0.7)] animate-bounce'
                 : isPinned
-                  ? 'bg-[var(--ct-info-500)]/20 text-[var(--ct-info-400)] border border-[var(--ct-info-500)]/30 shadow-[0_0_8px_rgba(34,211,238,0.4)]'
+                  ? 'bg-[var(--ct-info-500)]/20 text-[var(--ct-info-400)] border border-[var(--ct-info-500)]/30 ct-glow shadow-[0_0_8px_rgba(34,211,238,0.4)]'
                   : 'hover:bg-[var(--ct-fill-2)] text-[var(--ct-text-3)] hover:text-[var(--ct-text)]'
             }`}
           >
@@ -2691,7 +2691,7 @@ export default function App() {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: -4 }}
                   transition={{ duration: 0.12 }}
-                  className="absolute right-0 top-full mt-1.5 z-50 w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                  className="absolute right-0 top-full mt-1.5 z-50 ct-menu w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
                   role="menu"
                 >
                   <button
@@ -2704,7 +2704,7 @@ export default function App() {
                     }}
                     className="group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ct-text-strong)] hover:text-[var(--ct-text)] hover:bg-[var(--ct-info-500)]/10 transition-colors text-left cursor-pointer"
                   >
-                    <Heart className="w-3.5 h-3.5 text-[var(--ct-info-400)] group-hover:scale-110 group-hover:drop-shadow-[0_0_6px_var(--neon-glow-color-raw)] transition-transform shrink-0" fill="currentColor" fillOpacity={0.2} />
+                    <Heart className="w-3.5 h-3.5 text-[var(--ct-info-400)] group-hover:scale-110 ct-icon-glow group-hover:drop-shadow-[0_0_6px_var(--neon-glow-color-raw)] transition-transform shrink-0" fill="currentColor" fillOpacity={0.2} />
                     <span className="font-semibold text-[var(--ct-info-400)]">{translate('more_menu_donate')}</span>
                   </button>
 
@@ -2750,7 +2750,7 @@ export default function App() {
                 aria-label={translate('menu_help')}
                 data-surface={surfaceTheme}
                 data-side="left"
-                className="cybertray-help-flyout w-max min-w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                className="cybertray-help-flyout ct-menu w-max min-w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
                 style={{ position: 'fixed', left: 0, top: 0, zIndex: 1000 }}
                 onMouseEnter={clearHelpFlyoutTimers}
                 onMouseLeave={scheduleHelpFlyoutClose}
@@ -3009,7 +3009,7 @@ export default function App() {
                 contenido al que filtra. El foco no dibuja una caja: el borde se
                 desvanece, la superficie sube un punto y el acento lo lleva un
                 subrayado que se abre desde el centro. */}
-            <div className="group relative flex items-center shrink-0 h-8 w-[clamp(150px,24vw,300px)] focus-within:w-[min(220px,42vw)] sm:focus-within:w-[clamp(200px,27vw,340px)] rounded-lg bg-[var(--ct-fill-subtle)] border border-[var(--ct-border-1)] transition-[width,background-color,border-color,box-shadow] duration-300 ease-out hover:border-[var(--ct-border-3)] hover:bg-[var(--ct-fill-soft)] focus-within:border-[var(--ct-border-2)] focus-within:bg-[var(--ct-fill-soft)] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+            <div className="group relative flex items-center shrink-0 h-8 w-[clamp(150px,24vw,300px)] focus-within:w-[min(220px,42vw)] sm:focus-within:w-[clamp(200px,27vw,340px)] rounded-lg bg-[var(--ct-fill-subtle)] border border-[var(--ct-border-1)] transition-[width,background-color,border-color,box-shadow] duration-300 ease-out hover:border-[var(--ct-border-3)] hover:bg-[var(--ct-fill-soft)] focus-within:border-[var(--ct-border-2)] focus-within:bg-[var(--ct-fill-soft)] ct-glow focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--ct-text-4)] pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]" />
               <input
                 ref={searchInputRef}
@@ -3050,7 +3050,7 @@ export default function App() {
               )}
               <span
                 aria-hidden
-                className="search-underline pointer-events-none absolute -bottom-px left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,transparent,var(--neon-glow-color)_14%,var(--neon-glow-color)_86%,transparent)] opacity-0 scale-x-0 shadow-[0_2px_12px_-2px_var(--neon-glow-color)] transition-all duration-300 ease-out group-focus-within:opacity-100 group-focus-within:scale-x-100"
+                className="search-underline pointer-events-none absolute -bottom-px left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,transparent,var(--neon-glow-color)_14%,var(--neon-glow-color)_86%,transparent)] opacity-0 scale-x-0 ct-glow shadow-[0_2px_12px_-2px_var(--neon-glow-color)] transition-all duration-300 ease-out group-focus-within:opacity-100 group-focus-within:scale-x-100"
               />
             </div>
 
@@ -3354,7 +3354,7 @@ export default function App() {
       {globalTooltip.visible && (
         <div
           ref={tooltipNodeRef}
-          className="fixed bg-[var(--ct-bg-deep)] text-[var(--ct-text-2)] text-[10px] font-mono rounded-lg p-2 shadow-2xl z-[999999] pointer-events-none flex flex-col gap-0.5 border w-max text-center"
+          className="fixed bg-[var(--ct-bg-deep)] text-[var(--ct-text-2)] text-[10px] font-mono ct-modal rounded-lg p-2 shadow-2xl z-[999999] pointer-events-none flex flex-col gap-0.5 border w-max text-center"
           style={{
             borderColor: globalTooltip.borderColor,
             left: `${globalTooltip.x}px`,

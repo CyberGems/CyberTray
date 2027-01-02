@@ -194,11 +194,11 @@ export default function FolderPicker({
         <span className={`truncate ${value ? 'text-[var(--ct-text)]' : 'text-[var(--ct-text-4)]'}`}>
           {displayPath(categories, value)}
         </span>
-        <ChevronDown className={`w-4 h-4 text-[var(--ct-text-3)] shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`ct-chevron w-4 h-4 text-[var(--ct-text-3)] shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
-        <div className="mt-2 rounded-xl border border-[var(--ct-border-2)] bg-[var(--ct-bg-solid)] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
+        <div className="ct-menu-solid mt-2 rounded-xl border border-[var(--ct-border-2)] bg-[var(--ct-bg-solid)] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--ct-border-1)]">
             <Search className="w-3.5 h-3.5 text-[var(--ct-text-4)] shrink-0" />
             <input

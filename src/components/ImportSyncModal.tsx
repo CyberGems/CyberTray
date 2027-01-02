@@ -212,7 +212,7 @@ export default function ImportSyncModal({ open, onClose, categories, initialSour
           <motion.div className="fixed inset-0 z-[65] bg-[var(--ct-overlay-2)] backdrop-blur-xs" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={requestClose} />
           <motion.div
             ref={modalRef}
-            className="fixed inset-x-6 top-[5%] bottom-[6%] z-[70] max-w-6xl mx-auto bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            className="ct-modal fixed inset-x-6 top-[5%] bottom-[6%] z-[70] max-w-6xl mx-auto bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
             role="dialog" aria-modal="true" aria-label={translate('import_title')}
           >

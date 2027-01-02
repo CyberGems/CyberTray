@@ -91,7 +91,7 @@ function ShortcutCard({
             onDragStart={(e) => onDragStart(e, item)}
             onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
             onMouseLeave={hideTooltip}
-            className={`rounded-xl p-2.5 flex items-center justify-between gap-3 cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-[var(--ct-fill-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+            className={`ct-card rounded-xl p-2.5 flex items-center justify-between gap-3 cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-[var(--ct-card-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.005] active:scale-[0.995] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
               selected
                 ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10'
                 : 'border-[var(--ct-border-1)]'
@@ -116,7 +116,7 @@ function ShortcutCard({
               {item.iconPath ? (
                 <img src={shortcutIconSrc(item.iconPath)} alt={item.name} className="w-[85%] h-[85%] object-contain" />
               ) : (
-                <ShortcutGlyph className="w-[58%] h-[58%] text-[var(--neon-glow-color)] opacity-90 transition-opacity group-hover:opacity-100" />
+                <ShortcutGlyph className="w-[58%] h-[58%] ct-icon text-[var(--neon-glow-color)] opacity-90 transition-opacity group-hover:opacity-100" />
               )}
             </div>
 
@@ -200,7 +200,7 @@ function ShortcutCard({
           onDragStart={(e) => onDragStart(e, item)}
           onMouseEnter={(e) => showTooltip(e, item.name, tooltipTarget(item))}
           onMouseLeave={hideTooltip}
-          className={`rounded-2xl cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-[var(--ct-fill-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+          className={`ct-card rounded-2xl cursor-pointer relative bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:bg-[var(--ct-card-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
             selected
               ? 'border-[var(--neon-glow-color)] bg-[var(--neon-glow-color-raw)]/10 ring-1 ring-[var(--neon-glow-color)]'
               : 'border-[var(--ct-border-1)]'
@@ -228,12 +228,12 @@ function ShortcutCard({
           {item.iconPath ? (
             <img src={shortcutIconSrc(item.iconPath)} alt={item.name} className="w-[85%] h-[85%] object-contain" />
           ) : (
-            <ShortcutGlyph className="w-[58%] h-[58%] text-[var(--neon-glow-color)] opacity-90 transition-opacity group-hover:opacity-100" />
+            <ShortcutGlyph className="w-[58%] h-[58%] ct-icon text-[var(--neon-glow-color)] opacity-90 transition-opacity group-hover:opacity-100" />
           )}
 
           {item.isFavorite && isSmallGrid && (
             <span
-              className="absolute -top-0.5 -right-0.5 text-[9px] text-[var(--ct-warning-400)] bg-[var(--ct-bg-deep-90)] border border-[var(--ct-warning-500)]/30 rounded-full w-3.5 h-3.5 flex items-center justify-center shadow-[0_0_4px_rgba(251,191,36,0.5)] z-10 font-sans"
+              className="absolute -top-0.5 -right-0.5 text-[9px] text-[var(--ct-warning-400)] bg-[var(--ct-bg-deep-90)] border border-[var(--ct-warning-500)]/30 rounded-full w-3.5 h-3.5 flex items-center justify-center ct-glow shadow-[0_0_4px_rgba(251,191,36,0.5)] z-10 font-sans"
               onMouseEnter={(e) => showTooltip(e, translate('favorite_badge'))}
               onMouseLeave={hideTooltip}
             >
@@ -295,7 +295,7 @@ function ShortcutCard({
 
         {item.isFavorite && !isSmallGrid && (
           <span
-            className="absolute right-2 top-2 text-[10px] text-[var(--ct-warning-400)] drop-shadow-[0_0_4px_rgba(251,191,36,0.6)] z-10"
+            className="absolute right-2 top-2 text-[10px] text-[var(--ct-warning-400)] ct-icon-glow drop-shadow-[0_0_4px_rgba(251,191,36,0.6)] z-10"
             onMouseEnter={(e) => showTooltip(e, translate('favorite_badge'))}
             onMouseLeave={hideTooltip}
           >

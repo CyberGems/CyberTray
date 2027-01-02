@@ -272,7 +272,7 @@ export default function ProcessMatrixView({
                 {onScan && (
                   <button
                     onClick={onScan}
-                    className="mt-2 px-4 py-2 border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color)]/10 hover:bg-[var(--neon-glow-color)]/20 text-[var(--ct-text)] font-cyber font-bold tracking-widest text-[10px] rounded-lg transition-all cursor-pointer shadow-[0_0_10px_rgba(59,130,246,0.1)] hover:shadow-[0_0_15px_rgba(59,130,246,0.2)]"
+                    className="mt-2 px-4 py-2 border border-[var(--neon-glow-border)] bg-[var(--neon-glow-color)]/10 hover:bg-[var(--neon-glow-color)]/20 text-[var(--ct-text)] font-cyber font-bold tracking-widest text-[10px] rounded-lg transition-all cursor-pointer ct-glow shadow-[0_0_10px_rgba(59,130,246,0.1)] hover:ct-glow-hover shadow-[0_0_15px_rgba(59,130,246,0.2)]"
                   >
                     {translate('process_init_telemetry')}
                   </button>

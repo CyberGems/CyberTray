@@ -247,14 +247,37 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover,
-[data-cyber-scroll]::-webkit-scrollbar-thumb:hover {
+[data-cyber-scroll]::-webkit-scrollbar-thumb:hover,
+.custom-scrollbar::-webkit-scrollbar-thumb:active,
+[data-cyber-scroll]::-webkit-scrollbar-thumb:active {
   background: var(--ct-scrollbar-thumb-hover);
+}
+
+.custom-scrollbar::-webkit-scrollbar-corner,
+[data-cyber-scroll]::-webkit-scrollbar-corner {
+  background: var(--ct-scrollbar-corner);
 }
 
 .custom-scrollbar,
 [data-cyber-scroll] {
   scrollbar-width: thin;
   scrollbar-color: var(--ct-scrollbar-rail) transparent;
+}
+
+/* Light keeps the scrollbar readable: a darker slate thumb over a pale rail
+   cap so the bar reads against the off-white surface. */
+[data-surface="light"] .custom-scrollbar.scrollbar-active,
+[data-surface="light"] .custom-scrollbar.scrolling {
+  scrollbar-color: var(--ct-scrollbar-thumb) var(--ct-scrollbar-rail);
+}
+[data-surface="light"] .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--ct-scrollbar-thumb);
+  box-shadow: none;
+}
+[data-surface="light"] .custom-scrollbar::-webkit-scrollbar-thumb:hover,
+[data-surface="light"] .custom-scrollbar::-webkit-scrollbar-thumb:active {
+  background: var(--ct-scrollbar-thumb-hover);
+  box-shadow: none;
 }
 
 /* El foco nunca debe desaparecer: sin esto la app es inusable con teclado.
@@ -363,6 +386,7 @@ textarea:focus-visible,
   --ct-fill-soft: rgb(255 255 255 / 0.04);
   --ct-fill-1: rgb(255 255 255 / 0.05);
   --ct-fill-hover: rgb(255 255 255 / 0.08);
+  --ct-card-hover: rgb(255 255 255 / 0.08);
   --ct-fill-2: rgb(255 255 255 / 0.10);
   --ct-fill-3: rgb(255 255 255 / 0.15);
   --ct-fill-4: rgb(255 255 255 / 0.20);
@@ -424,9 +448,14 @@ textarea:focus-visible,
   --ct-ring-neutral: rgb(100 116 139 / 0.50);
   --ct-gradient-from: rgb(51 65 85 / 0.40);
   --ct-gradient-via: rgb(30 41 59 / 0.10);
+  --ct-card-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.30), 0 4px 6px -4px rgb(0 0 0 / 0.30);
+  --ct-card-shadow-hover: 0 4px 14px rgb(0 0 0 / 0.40);
+  --ct-menu-shadow: 0 12px 32px rgb(0 0 0 / 0.80), 0 0 15px rgb(34 211 238 / 0.10);
+  --ct-toast-shadow: 0 4px 24px rgb(0 0 0 / 0.55);
   --ct-scrollbar-thumb: rgb(148 163 184 / 0.22);
   --ct-scrollbar-thumb-hover: rgb(148 163 184 / 0.42);
   --ct-scrollbar-rail: rgb(148 163 184 / 0.28);
+  --ct-scrollbar-corner: rgb(7 11 19 / 0.92);
   --ct-info-200: #a5f3fc;
   --ct-info-300: #67e8f9;
   --ct-info-300-muted: rgb(103 232 249 / 0.80);
@@ -503,6 +532,7 @@ textarea:focus-visible,
   --ct-fill-soft: rgb(255 255 255 / 0.04);
   --ct-fill-1: rgb(255 255 255 / 0.05);
   --ct-fill-hover: rgb(255 255 255 / 0.08);
+  --ct-card-hover: rgb(255 255 255 / 0.08);
   --ct-fill-2: rgb(255 255 255 / 0.10);
   --ct-fill-3: rgb(255 255 255 / 0.15);
   --ct-fill-4: rgb(255 255 255 / 0.20);
@@ -564,9 +594,14 @@ textarea:focus-visible,
   --ct-ring-neutral: rgb(161 161 170 / 0.40);
   --ct-gradient-from: rgb(63 63 70 / 0.40);
   --ct-gradient-via: rgb(39 39 42 / 0.10);
+  --ct-card-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.30), 0 4px 6px -4px rgb(0 0 0 / 0.30);
+  --ct-card-shadow-hover: 0 4px 14px rgb(0 0 0 / 0.40);
+  --ct-menu-shadow: 0 12px 32px rgb(0 0 0 / 0.80), 0 0 15px rgb(34 211 238 / 0.10);
+  --ct-toast-shadow: 0 4px 24px rgb(0 0 0 / 0.55);
   --ct-scrollbar-thumb: rgb(161 161 170 / 0.22);
   --ct-scrollbar-thumb-hover: rgb(161 161 170 / 0.42);
   --ct-scrollbar-rail: rgb(161 161 170 / 0.28);
+  --ct-scrollbar-corner: rgb(19 19 21 / 0.92);
   --ct-info-200: #a5f3fc;
   --ct-info-300: #67e8f9;
   --ct-info-300-muted: rgb(103 232 249 / 0.80);
@@ -644,6 +679,7 @@ textarea:focus-visible,
   --ct-fill-soft: rgb(100 116 139 / 0.04);
   --ct-fill-1: rgb(100 116 139 / 0.05);
   --ct-fill-hover: rgb(100 116 139 / 0.08);
+  --ct-card-hover: rgb(255 255 255 / 0.72);
   --ct-fill-2: rgb(100 116 139 / 0.08);
   --ct-fill-3: rgb(100 116 139 / 0.10);
   --ct-fill-4: rgb(100 116 139 / 0.12);
@@ -705,9 +741,14 @@ textarea:focus-visible,
   --ct-ring-neutral: rgb(100 116 139 / 0.35);
   --ct-gradient-from: rgb(100 116 139 / 0.25);
   --ct-gradient-via: rgb(100 116 139 / 0.08);
-  --ct-scrollbar-thumb: rgb(100 116 139 / 0.35);
-  --ct-scrollbar-thumb-hover: rgb(100 116 139 / 0.50);
-  --ct-scrollbar-rail: rgb(100 116 139 / 0.35);
+  --ct-card-shadow: 0 1px 2px rgb(31 41 51 / 0.06), 0 4px 12px rgb(31 41 51 / 0.08);
+  --ct-card-shadow-hover: 0 2px 6px rgb(31 41 51 / 0.08), 0 8px 20px rgb(31 41 51 / 0.10);
+  --ct-menu-shadow: 0 10px 24px rgb(31 41 51 / 0.14), 0 2px 6px rgb(31 41 51 / 0.08);
+  --ct-toast-shadow: 0 4px 16px rgb(31 41 51 / 0.12), 0 1px 3px rgb(31 41 51 / 0.08);
+  --ct-scrollbar-thumb: rgb(71 85 105 / 0.68);
+  --ct-scrollbar-thumb-hover: rgb(71 85 105 / 0.95);
+  --ct-scrollbar-rail: rgb(71 85 105 / 0.30);
+  --ct-scrollbar-corner: rgb(238 241 246 / 0.92);
   --ct-info-200: #0a566b;
   --ct-info-300: #0a566b;
   --ct-info-300-muted: #0a566b;
@@ -960,4 +1001,71 @@ textarea:focus-visible,
 }
 .settings-overlay.is-peeking + [role="dialog"] {
   box-shadow: -10px 0 36px rgba(0, 0, 0, 0.72) !important;
+}
+/* Light peeking: the panel keeps its own neutral edge shadow and the scrim
+   projects no black smudge over the live app behind it. */
+[data-surface="light"] .settings-overlay.is-peeking + [role="dialog"] {
+  box-shadow: 0 10px 30px rgb(31 41 51 / 0.14) !important;
+}
+
+/* ── Light surface polish (suite standard, mirrors CyberLauncher) ──
+   Default and Gray keep their neon glows and black shadows. On Light the
+   markers below swap them for neutral token shadows, lift cards with a
+   bright wash, drop decorative glows and keep headers and chevrons in AA
+   dark neutral ink. */
+[data-surface="light"] .ct-card {
+  box-shadow: var(--ct-card-shadow) !important;
+}
+[data-surface="light"] .ct-card:hover {
+  box-shadow: var(--ct-card-shadow-hover) !important;
+}
+/* No drop shadow or colored halo behind icons and status dots. */
+[data-surface="light"] .ct-icon-glow {
+  filter: none !important;
+}
+[data-surface="light"] .ct-icon {
+  filter: none !important;
+  box-shadow: none !important;
+}
+[data-surface="light"] .ct-glow,
+[data-surface="light"] .ct-glow:hover,
+[data-surface="light"] .ct-glow-hover:hover {
+  box-shadow: none !important;
+}
+/* Menus, dropdowns, popovers and modals: soft neutral shadow, no blur. */
+[data-surface="light"] .ct-menu {
+  box-shadow: var(--ct-menu-shadow) !important;
+  backdrop-filter: none !important;
+}
+[data-surface="light"] .ct-menu-solid {
+  box-shadow: var(--ct-toast-shadow) !important;
+}
+[data-surface="light"] .ct-modal {
+  box-shadow: 0 14px 38px rgb(31 41 51 / 0.18) !important;
+}
+/* Toasts: neutral token shadow and a flat progress bar. */
+[data-surface="light"] .ct-toast {
+  box-shadow: var(--ct-toast-shadow) !important;
+  backdrop-filter: none !important;
+}
+[data-surface="light"] .ct-toast-progress {
+  box-shadow: none !important;
+}
+/* Status badges soften a touch on Light while keeping AA ink. */
+[data-surface="light"] .ct-badge {
+  opacity: 0.82;
+}
+/* Saved indicator dot: no halo on Light, accent glow kept on Default/Gray. */
+[data-surface="light"] {
+  --settings-saved-shadow: none;
+}
+/* Headers, tabs and chevrons keep neutral dark ink with AA contrast. */
+[data-surface="light"] .ct-heading,
+[data-surface="light"] .ct-heading svg,
+[data-surface="light"] .ct-chevron {
+  color: var(--ct-text-2) !important;
+}
+[data-surface="light"] .ct-tab[aria-selected="true"],
+[data-surface="light"] .ct-tab[aria-selected="true"] svg {
+  color: var(--ct-text) !important;
 }

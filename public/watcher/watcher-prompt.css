@@ -25,6 +25,12 @@
   --ct-scrollbar-thumb: rgba(255, 255, 255, 0.14);
   --ct-warning-text: #fbbf24;
   --ct-warning-tint: rgba(251, 191, 36, 0.12);
+  --ct-card-shadow:
+    0 12px 28px -6px rgba(0, 0, 0, 0.7),
+    0 0 18px rgba(var(--ct-accent-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ct-dot-shadow: 0 0 8px rgba(var(--ct-accent-rgb), 0.85);
+  --ct-meter-shadow: 0 0 8px rgba(var(--ct-accent-rgb), 0.6);
 }
 
 html[data-theme="cyan"] {
@@ -112,6 +118,12 @@ html[data-surface="gray"] {
   --ct-scrollbar-thumb: rgba(255, 255, 255, 0.14);
   --ct-warning-text: #fbbf24;
   --ct-warning-tint: rgba(251, 191, 36, 0.12);
+  --ct-card-shadow:
+    0 12px 28px -6px rgba(0, 0, 0, 0.7),
+    0 0 18px rgba(var(--ct-accent-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ct-dot-shadow: 0 0 8px rgba(var(--ct-accent-rgb), 0.85);
+  --ct-meter-shadow: 0 0 8px rgba(var(--ct-accent-rgb), 0.6);
 }
 
 html[data-surface="light"] {
@@ -135,9 +147,14 @@ html[data-surface="light"] {
   --ct-bg-input: rgba(100, 116, 139, 0.08);
   --ct-shadow-color: rgba(31, 39, 51, 0.18);
   --ct-popover-ring: rgba(31, 39, 51, 0.06);
-  --ct-scrollbar-thumb: rgba(31, 39, 51, 0.25);
+  --ct-scrollbar-thumb: rgba(71, 85, 105, 0.55);
   --ct-warning-text: #92400e;
   --ct-warning-tint: rgba(146, 64, 14, 0.12);
+  --ct-card-shadow:
+    0 1px 2px rgba(31, 41, 51, 0.08),
+    0 12px 28px rgba(31, 41, 51, 0.16);
+  --ct-dot-shadow: none;
+  --ct-meter-shadow: none;
 }
 
 html[data-surface="light"][data-theme="cyan"] {
@@ -227,10 +244,7 @@ html, body {
   border-radius: 14px;
   background: var(--ct-bg-card);
   border: 1px solid var(--ct-accent-border);
-  box-shadow:
-    0 12px 28px -6px rgba(0, 0, 0, 0.7),
-    0 0 18px rgba(var(--ct-accent-rgb), 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--ct-card-shadow);
   /* Sin recorte: el desplegable de carpeta sube por encima de la tarjeta. */
   overflow: visible;
 }
@@ -249,7 +263,7 @@ html, body {
   height: 7px;
   border-radius: 50%;
   background: var(--ct-accent);
-  box-shadow: 0 0 8px rgba(var(--ct-accent-rgb), 0.85);
+  box-shadow: var(--ct-dot-shadow);
   flex: 0 0 auto;
 }
 
@@ -317,7 +331,7 @@ html, body {
   width: 100%;
   transform-origin: left center;
   background: linear-gradient(90deg, rgba(var(--ct-accent-rgb), 0.55), var(--ct-accent));
-  box-shadow: 0 0 8px rgba(var(--ct-accent-rgb), 0.6);
+  box-shadow: var(--ct-meter-shadow);
 }
 
 /* Lista de elementos detectados */

@@ -129,7 +129,7 @@ export function BackgroundPreset({
       data-preset={id}
       className={`h-20 rounded-xl border relative overflow-hidden transition-all text-left flex flex-col justify-end p-2 cursor-pointer group ${
         selected
-          ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] scale-[1.02] shadow-[0_0_10px_var(--neon-glow-color-raw)]'
+          ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)] scale-[1.02] ct-glow shadow-[0_0_10px_var(--neon-glow-color-raw)]'
           : 'border-[var(--ct-border-deep)] hover:border-[var(--ct-border-elevated-hover)]'
       }`}
     >

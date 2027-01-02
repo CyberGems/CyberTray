@@ -134,7 +134,7 @@ export default function TypeFilterMenu({ value, counts, total, onChange, showToo
         {ActiveIcon ? <ActiveIcon className="w-3.5 h-3.5 shrink-0" /> : <ListFilter className="w-3.5 h-3.5 shrink-0" />}
         {active && <span className="truncate max-w-24">{activeLabel}</span>}
         {active && <span className="font-mono text-[10px] text-[var(--ct-text-4)]">{counts[value as ShortcutKind]}</span>}
-        <ChevronDown className={`w-3 h-3 shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`ct-chevron w-3 h-3 shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
       </button>
 
       <AnimatePresence>
@@ -147,7 +147,7 @@ export default function TypeFilterMenu({ value, counts, total, onChange, showToo
             role="menu"
             aria-label={translate('filter_type_tooltip')}
             onKeyDown={onMenuKeyDown}
-            className="absolute right-0 top-full mt-1.5 z-50 w-[236px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+            className="ct-menu absolute right-0 top-full mt-1.5 z-50 w-[236px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
           >
             <FilterRow
               icon={ListFilter}

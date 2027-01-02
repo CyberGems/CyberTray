@@ -70,7 +70,7 @@ export default function ProcessMatrixModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 20 }}
             transition={{ type: 'spring', damping: 24, stiffness: 200 }}
-            className="fixed inset-x-4 top-16 bottom-10 z-[80] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl flex flex-col pt-5 px-5 max-w-3xl mx-auto rounded-xl select-none overflow-hidden font-mono"
+            className="ct-modal fixed inset-x-4 top-16 bottom-10 z-[80] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl flex flex-col pt-5 px-5 max-w-3xl mx-auto rounded-xl select-none overflow-hidden font-mono"
           >
             <div className="flex items-center justify-between border-b border-[var(--ct-border-elevated)] pb-3 mb-3 shrink-0">
               <div>
@@ -147,7 +147,7 @@ export default function ProcessMatrixModal({
                 <span className="text-[9px] font-mono text-[var(--neon-glow-color)] tracking-widest uppercase font-bold flex-shrink-0">RAM</span>
                 <div className="flex-1 h-2 bg-[var(--ct-bg-elevated)] rounded-full overflow-hidden relative">
                   <div
-                    className="h-full bg-[var(--neon-glow-color)] rounded-full transition-all duration-500 shadow-[0_0_8px_var(--neon-glow-color)]"
+                    className="h-full bg-[var(--neon-glow-color)] rounded-full transition-all duration-500 ct-glow shadow-[0_0_8px_var(--neon-glow-color)]"
                     style={{ width: `${Math.min(100, systemInfo.memory.percent)}%` }}
                   />
                 </div>
