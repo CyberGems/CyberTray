@@ -38,14 +38,15 @@ export default function MarqueeText({ text, className = '', style }: MarqueeText
     return () => observer.disconnect();
   }, [text]);
 
-  // 26 px/s: más lento se hace eterno, más rápido no da tiempo a leerlo.
-  const duration = Math.min(14, Math.max(3.2, shift / 26)).toFixed(2);
+  // 18 px/s: más lento se hace eterno, más rápido no da tiempo a leerlo.
+  const duration = Math.min(18, Math.max(3.2, shift / 18)).toFixed(2);
 
   return (
     <span
       ref={viewportRef}
       className={`block overflow-hidden whitespace-nowrap ${shift ? 'ct-marquee' : ''} ${className}`}
       style={style}
+      data-marquee={shift ? 'overflow' : undefined}
     >
       <span
         ref={contentRef}

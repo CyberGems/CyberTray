@@ -56,7 +56,7 @@ import { canSaveShortcut, computeSaveMode, saveShortcut } from './lib/shortcutSa
 import { useAppSounds } from './lib/useAppSounds';
 import { lassoIntersects } from './lib/gridSelection';
 import type { DiskInfo, MonitorInfo, SystemInfo } from './lib/systemInfo';
-import { createDefaultConfig, normalizeSurfaceTheme, type CyberTrayConfig } from './lib/configDefaults';
+import { createDefaultConfig, normalizeSurfaceTheme, resolveIconOnly, type CyberTrayConfig } from './lib/configDefaults';
 import { brandCssVars, normalizeAccentTint } from './lib/accentTints';
 import { normalizeLoadedConfig } from './lib/loadedConfig';
 import { localResourceUrl, shortcutIconSrc } from './lib/iconSrc';
@@ -2093,23 +2093,6 @@ export default function App() {
     settingsSavedTimerRef.current = setTimeout(() => setSettingsSaved(false), 2000);
   };
 
-  // Local shortcut for the compact icon-only view (Ctrl+I): same guards as the
-  // reference sheet shortcut above.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
-      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'i') {
-        const target = event.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-        if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-        event.preventDefault();
-        handleUpdateConfigSetting('iconOnly', !configRef.current.iconOnly);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
   const handleAutoUpdateChange = (enabled: boolean) => {
     handleUpdateConfigSetting('autoUpdate', enabled);
     if (isElectron) {
@@ -2268,6 +2251,34 @@ export default function App() {
   // Variables defensivas contra configuraciones anteriores (fallback defaults)
   const bgType = config.bgType === 'image' ? 'image' : 'gradient';
   const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
+  // Solo-iconos se recuerda por superficie: cada tema mantiene su propio estado.
+  const iconOnly = resolveIconOnly(config);
+  const setIconOnlyForSurface = useCallback((next: boolean) => {
+    const current = configRef.current;
+    const surface = normalizeSurfaceTheme(current.surfaceTheme);
+    void handleUpdateConfigSetting({
+      iconOnly: next,
+      iconOnlyBySurface: { ...(current.iconOnlyBySurface || {}), [surface]: next },
+    });
+  }, []);
+
+  // Local shortcut for the compact icon-only view (Ctrl+I): same guards as the
+  // reference sheet shortcut above.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'i') {
+        const target = event.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+        if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+        event.preventDefault();
+        setIconOnlyForSurface(!resolveIconOnly(configRef.current));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [setIconOnlyForSurface]);
+
   const brandVars = useMemo(() => brandCssVars(config.theme, surfaceTheme), [config.theme, surfaceTheme]);
   useEffect(() => {
     const rootStyle = document.documentElement.style;
@@ -2471,18 +2482,18 @@ export default function App() {
               no se lean dos modos de vista activos a la vez. */}
           <button
             type="button"
-            onClick={() => { handleUpdateConfigSetting('iconOnly', !config.iconOnly); playCyberBeep(); }}
+            onClick={() => { setIconOnlyForSurface(!iconOnly); playCyberBeep(); }}
             onMouseEnter={(e) => showTooltip(
               e,
               translate('view_mode_icons'),
-              translate('view_mode_icons_tooltip'),
+              `${translate('view_mode_icons_tooltip')} (Ctrl+I)`,
             )}
             onMouseLeave={hideTooltip}
-            aria-pressed={!!config.iconOnly}
+            aria-pressed={iconOnly}
             aria-label={translate('view_mode_icons')}
             aria-keyshortcuts="Control+I"
             className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
-              config.iconOnly
+              iconOnly
                 ? 'border-[var(--neon-glow-border)] bg-[var(--ct-bg-raised-40)] text-[var(--neon-glow-color)]'
                 : 'border-[var(--ct-border-raised-80)] bg-[var(--ct-bg-deep-50)] text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:border-[var(--ct-border-control-50)]'
             }`}

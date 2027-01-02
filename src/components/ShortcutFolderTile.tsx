@@ -7,7 +7,7 @@ import { memo } from 'react';
 import { translate, translatePlural } from '../locales';
 import { ChevronRight, Folder } from 'lucide-react';
 import { densityFromIconSize, getFolderPath, type CyberFolder } from '../lib/appUtils';
-import type { CyberTrayConfig } from '../lib/configDefaults';
+import { resolveIconOnly, type CyberTrayConfig } from '../lib/configDefaults';
 import MarqueeText from './MarqueeText';
 import type { DragEvent as ReactDragEvent, MouseEvent as ReactMouseEvent } from 'react';
 
@@ -66,7 +66,7 @@ function ShortcutFolderTile({
 }: ShortcutFolderTileProps) {
   const density = densityFromIconSize(config.iconSize);
   // Icon-only hides the label column; the name stays in the tooltip and aria-label.
-  const hideText = Boolean(config.iconOnly);
+  const hideText = resolveIconOnly(config);
   const folderSubtitle = (folder: CyberFolder): string => {
     const shortcutCount = folderShortcutCounts?.get(folder.id) || 0;
     const childCount = categories.filter((candidate: CyberFolder) => candidate.parentId === folder.id).length;

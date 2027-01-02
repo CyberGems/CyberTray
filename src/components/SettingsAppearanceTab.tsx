@@ -9,7 +9,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { translate } from '../locales';
 import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
 import { useSettingsSearchGroupHidden, useSettingsSearchHidden } from './SettingsSearchContext';
-import { normalizeSurfaceTheme, type CyberTrayConfig } from '../lib/configDefaults';
+import { normalizeSurfaceTheme, resolveIconOnly, type CyberTrayConfig } from '../lib/configDefaults';
 import { ACCENT_TINTS, accentTintColor, normalizeAccentTint } from '../lib/accentTints';
 import { rovingTargetId } from '../lib/rovingKeyboard';
 import ThemePreviewCard from './ThemePreviewCard';
@@ -77,6 +77,7 @@ export default function SettingsAppearanceTab({
   peekHandlers,
 }: SettingsAppearanceTabProps) {
   const surfaceTheme = normalizeSurfaceTheme(config.surfaceTheme);
+  const iconOnlyState = resolveIconOnly(config);
   const activeTint = normalizeAccentTint(config.theme);
   const surfaceHidden = useSettingsSearchHidden('appearance.surface');
   const layoutHidden = useSettingsSearchGroupHidden(['appearance.iconSize', 'appearance.viewMode', 'appearance.sortOrder']);
@@ -237,8 +238,15 @@ export default function SettingsAppearanceTab({
                           <span className="block text-[10.5px] text-[var(--ct-text-3)] leading-snug">{translate('view_mode_icons_tooltip')}</span>
                         </div>
                         <Toggle
-                          on={!!config.iconOnly}
-                          onClick={() => { handleUpdateConfigSetting('iconOnly', !config.iconOnly); playCyberBeep(); }}
+                          on={iconOnlyState}
+                          onClick={() => {
+                            const next = !iconOnlyState;
+                            handleUpdateConfigSetting({
+                              iconOnly: next,
+                              iconOnlyBySurface: { ...(config.iconOnlyBySurface || {}), [surfaceTheme]: next },
+                            });
+                            playCyberBeep();
+                          }}
                           colorClass="bg-[var(--neon-glow-color)]"
                           ringClass="ring-[var(--neon-glow-color)]"
                           ariaLabel={translate('view_mode_icons')}
