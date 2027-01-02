@@ -160,7 +160,7 @@ function ShortcutFolderTile({
 
     const stateClasses = `${isDropTarget ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)]' : 'border-[var(--ct-border-1)]'} ${
       isDragging ? 'opacity-40' : ''
-    } ${selectionMode ? 'cursor-default opacity-70' : 'cursor-pointer hover:bg-[var(--ct-fill-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98]'}`;
+    } ${selectionMode ? 'cursor-default opacity-70' : 'cursor-pointer hover:bg-[var(--ct-card-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98]'}`;
 
     const iconBox = (size: number) => (
       <div
@@ -186,7 +186,7 @@ function ShortcutFolderTile({
           key={folder.id}
           {...sharedProps}
           ref={(node) => registerFolder(folder.id, node)}
-          className={`rounded-xl p-2.5 flex items-center justify-between gap-3 relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses}`}
+          className={`ct-card rounded-xl p-2.5 flex items-center justify-between gap-3 relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses}`}
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {iconBox(density.listIconPx)}
@@ -204,7 +204,7 @@ function ShortcutFolderTile({
               />
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-[var(--ct-text-5)] group-hover:text-[var(--neon-glow-color)] transition-colors shrink-0" />
+          <ChevronRight className="ct-chevron w-4 h-4 text-[var(--ct-text-5)] group-hover:text-[var(--neon-glow-color)] transition-colors shrink-0" />
         </div>
       );
     }
@@ -214,7 +214,7 @@ function ShortcutFolderTile({
         key={folder.id}
         {...sharedProps}
         ref={(node) => registerFolder(folder.id, node)}
-        className={`rounded-2xl relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses} ${
+        className={`ct-card rounded-2xl relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses} ${
           isSmallGrid
             ? 'p-2 flex flex-col items-center justify-center gap-1.5 text-center'
             : 'p-3 flex items-center gap-3.5 text-left'

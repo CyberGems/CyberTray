@@ -199,12 +199,12 @@ function EntryCard({
       className={`relative rounded-lg border transition-colors ${
         entry.seen
           ? 'border-[var(--ct-border-1)] bg-[var(--ct-fill-subtle)]'
-          : 'border-[var(--ct-info-400)]/20 bg-[var(--ct-info-400)]/[0.04] shadow-[inset_2px_0_0_0_var(--neon-glow-color)]'
+          : 'border-[var(--ct-info-400)]/20 bg-[var(--ct-info-400)]/[0.04] ct-glow-inset shadow-[inset_2px_0_0_0_var(--neon-glow-color)]'
       }`}
     >
       <div className="flex items-center gap-1.5 px-2 pt-1.5">
         {!entry.seen && (
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--ct-info-400)] shadow-[0_0_6px_rgba(34,211,238,0.9)] shrink-0" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--ct-info-400)] ct-glow shadow-[0_0_6px_rgba(34,211,238,0.9)] shrink-0" />
         )}
         <span className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-[var(--ct-text-4)]">
           {sources.map((source) => {
@@ -392,7 +392,7 @@ export default function NotificationCenter({
       >
         <Bell className="w-3.5 h-3.5" />
         {unseen > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[13px] h-[13px] px-1 rounded-full bg-[var(--ct-info-400)] text-[8px] font-bold text-[var(--ct-on-neon)] flex items-center justify-center shadow-[0_0_8px_rgba(34,211,238,0.8)]">
+          <span className="absolute -top-0.5 -right-0.5 ct-badge min-w-[13px] h-[13px] px-1 rounded-full bg-[var(--ct-info-400)] text-[8px] font-bold text-[var(--ct-on-neon)] flex items-center justify-center ct-glow shadow-[0_0_8px_rgba(34,211,238,0.8)]">
             {unseen > 9 ? '9+' : unseen}
           </span>
         )}
@@ -409,7 +409,7 @@ export default function NotificationCenter({
             transition={{ duration: 0.12 }}
             role="dialog"
             aria-label={translate('notifications_title')}
-            className="absolute right-0 top-full mt-1.5 z-50 w-[352px] max-h-[min(520px,calc(100vh-84px))] rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_15px_rgba(34,211,238,0.08)] flex flex-col overflow-hidden focus:outline-none"
+            className="absolute right-0 top-full mt-1.5 z-50 ct-menu w-[352px] max-h-[min(520px,calc(100vh-84px))] rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_15px_rgba(34,211,238,0.08)] flex flex-col overflow-hidden focus:outline-none"
           >
             <div className="shrink-0 flex items-center gap-2 px-2.5 h-8 border-b border-[var(--ct-border-1)]">
               <Bell className="w-3 h-3 text-[var(--ct-info-400)] shrink-0" />

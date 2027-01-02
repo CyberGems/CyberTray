@@ -410,7 +410,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
         >
           <Plus
             aria-hidden="true"
-            className="h-16 w-16 text-[var(--neon-glow-color)] transition-[transform,filter] duration-200 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_var(--neon-glow-color-raw)] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="h-16 w-16 text-[var(--neon-glow-color)] transition-[transform,filter] duration-200 group-hover:scale-110 ct-icon-glow group-hover:drop-shadow-[0_0_12px_var(--neon-glow-color-raw)] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             strokeWidth={1.25}
           />
           <span className="font-ui text-[16px] font-medium tracking-wide">

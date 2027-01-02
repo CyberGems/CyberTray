@@ -40,7 +40,7 @@ export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToa
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node)) resumeToast?.(t.id);
           }}
-          className={`group pointer-events-auto relative overflow-hidden rounded-xl border bg-[var(--ct-toast-bg)] backdrop-blur-md shadow-[0_4px_24px_rgba(0,0,0,0.55)] animate-toast-in ${
+          className={`ct-toast group pointer-events-auto relative overflow-hidden rounded-xl border bg-[var(--ct-toast-bg)] backdrop-blur-md shadow-[0_4px_24px_rgba(0,0,0,0.55)] animate-toast-in ${
             t.onBodyClick ? 'cursor-pointer hover:brightness-110' : ''
           }`}
           style={{
@@ -99,7 +99,7 @@ export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToa
           </div>
           <div className="absolute bottom-0 left-0 h-[2.5px] w-full bg-[var(--ct-fill-1)]">
             <div
-              className="h-full w-full origin-left group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
+              className="ct-toast-progress h-full w-full origin-left group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
               style={{
                 animation: `toast-shrink ${t.duration}ms linear forwards`,
                 background:

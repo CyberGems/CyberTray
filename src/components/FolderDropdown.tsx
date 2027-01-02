@@ -149,7 +149,7 @@ export default function FolderDropdown({
           <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: current.color }} />
         )}
         <span className="truncate flex-1 text-left">{current?.name ?? fallbackLabel}</span>
-        <ChevronDown className={`w-3 h-3 shrink-0 text-[var(--ct-text-4)] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`ct-chevron w-3 h-3 shrink-0 text-[var(--ct-text-4)] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && placement && createPortal(
@@ -160,7 +160,7 @@ export default function FolderDropdown({
           aria-label={ariaLabel}
           onKeyDown={onMenuKeyDown}
           style={{ left: placement.left, top: placement.top, width: placement.width }}
-          className="fixed z-[80] py-1 rounded-lg border border-[var(--ct-border-2)] bg-[var(--ct-bg-solid)] backdrop-blur-xl shadow-[0_12px_28px_rgba(0,0,0,0.85)] overflow-y-auto"
+          className="ct-menu fixed z-[80] py-1 rounded-lg border border-[var(--ct-border-2)] bg-[var(--ct-bg-solid)] backdrop-blur-xl shadow-[0_12px_28px_rgba(0,0,0,0.85)] overflow-y-auto"
         >
           {options.length === 0 && (
             <p className="px-2 py-2 text-[11px] text-[var(--ct-text-4)]">{translate('explorer_no_folders')}</p>

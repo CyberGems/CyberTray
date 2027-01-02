@@ -132,7 +132,7 @@ export default function TelemetryBar({
   };
 
   return (
-    <footer data-no-dead-zone className="h-12 shrink-0 border-t border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-4 px-3 sm:px-5 bg-[var(--ct-bg-deep-80)] z-10 overflow-x-hidden">
+    <footer data-no-dead-zone className="ct-heading h-12 shrink-0 border-t border-[var(--neon-glow-border)] flex items-center gap-2 sm:gap-4 px-3 sm:px-5 bg-[var(--ct-bg-deep-80)] z-10 overflow-x-hidden">
       <div
         className="flex items-center gap-2 min-w-0 flex-1"
         onDragOver={acceptDrop}
@@ -198,7 +198,7 @@ export default function TelemetryBar({
                   <ShortcutGlyph className="w-4 h-4 text-[var(--neon-glow-color)]" />
                 )}
               </span>
-              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-3.5 h-0.5 rounded-full bg-[var(--logo-accent)] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-[0_0_8px_var(--logo-accent)]" />
+              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-3.5 h-0.5 rounded-full bg-[var(--logo-accent)] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none ct-glow shadow-[0_0_8px_var(--logo-accent)]" />
             </button>
           ))}
         </div>

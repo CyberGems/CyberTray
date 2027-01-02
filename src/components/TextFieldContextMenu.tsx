@@ -314,7 +314,7 @@ export default function TextFieldContextMenu() {
         role="menu"
         tabIndex={-1}
         onKeyDown={handleMenuKeyDown}
-        className="fixed z-[70] bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 text-left font-mono w-44 focus:outline-none"
+        className="ct-modal fixed z-[70] bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 text-left font-mono w-44 focus:outline-none"
         style={{ left, top }}
       >
         {items.map((item, index) =>

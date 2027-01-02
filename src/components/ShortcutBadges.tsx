@@ -30,7 +30,7 @@ export default function ShortcutBadges({
     <>
       {item.isFavorite && isList && (
         <span
-          className="text-[10px] text-[var(--ct-warning-400)] drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+          className="text-[10px] text-[var(--ct-warning-400)] ct-icon-glow drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]"
           onMouseEnter={(e) => showTooltip(e, translate('favorite_badge'))}
           onMouseLeave={hideTooltip}
         >★</span>

@@ -177,7 +177,7 @@ export default function ShelfOverlays({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] ct-modal z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
             >
               <h3 id="folder-create-title" className="font-ui font-bold text-[var(--ct-text)] text-xs tracking-widest border-b border-[var(--ct-border-elevated)] pb-3 mb-4">
                 {translate('modal_folder_create_title')}
@@ -244,7 +244,7 @@ export default function ShelfOverlays({
             onContextMenu={(e) => { e.preventDefault(); setCategoryMenu(null); }}
           />
           <div 
-            className="fixed bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 z-50 text-left font-mono w-40"
+            className="ct-menu fixed bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 z-50 text-left font-mono w-40"
             style={{ 
               left: Math.min(window.innerWidth - 170, categoryMenu.x), 
               top: Math.min(window.innerHeight - 100, categoryMenu.y) 
@@ -300,7 +300,7 @@ export default function ShelfOverlays({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] ct-modal z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
             >
               <h3 id="folder-rename-title" className="font-ui font-bold text-[var(--ct-text)] text-xs tracking-widest border-b border-[var(--ct-border-elevated)] pb-3 mb-4">
                 {translate('modal_folder_rename_title')}
@@ -353,7 +353,7 @@ export default function ShelfOverlays({
             ref={shortcutMenuRef}
             role="menu"
             aria-label={translate('menu_shortcut_actions')}
-            className="fixed bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 z-50 text-left font-mono w-56"
+            className="ct-menu fixed bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 z-50 text-left font-mono w-56"
             style={{
               left: menuBox ? menuBox.left : Math.min(window.innerWidth - 232, shortcutMenu.x),
               top: menuBox ? menuBox.top : Math.min(window.innerHeight - 180, shortcutMenu.y),
@@ -528,7 +528,7 @@ export default function ShelfOverlays({
 
               <div
                 role="menu"
-                className={`absolute hidden group-hover:block bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 w-52 z-50 ${
+                className={`ct-menu absolute hidden group-hover:block bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 w-52 z-50 ${
                   moveMenuOpen ? '!block' : ''
                 } ${
                   menuFlipped ? 'bottom-0' : 'top-0'
@@ -628,7 +628,7 @@ export default function ShelfOverlays({
               exit={{ opacity: 0, scale: 0.92, y: 15 }}
               transition={{ type: 'spring', damping: 26, stiffness: 330 }}
               className={`w-[380px] bg-[var(--ct-bg-deep-95)] border ${
-                confirmModal.danger ? 'border-[var(--ct-danger-500)]/40 shadow-[0_0_20px_rgba(239,68,68,0.15)]' : 'border-[var(--neon-glow-border)] shadow-[0_0_20px_var(--neon-glow-color-raw)]'
+                confirmModal.danger ? 'border-[var(--ct-danger-500)]/40 ct-glow shadow-[0_0_20px_rgba(239,68,68,0.15)]' : 'border-[var(--neon-glow-border)] ct-glow shadow-[0_0_20px_var(--neon-glow-color-raw)]'
               } rounded-xl p-6 flex flex-col gap-5`}
               onClick={e => e.stopPropagation()}
             >
@@ -636,7 +636,7 @@ export default function ShelfOverlays({
                 <div 
                   className={`w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0 ${
                     confirmModal.danger 
-                      ? 'bg-[var(--ct-danger-500)]/10 border-[var(--ct-danger-500)]/30 text-[var(--ct-danger-500)] shadow-[0_0_10px_rgba(239,68,68,0.1)]'                      : 'bg-[var(--neon-glow-color-raw)]/10 border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] shadow-[0_0_10px_var(--neon-glow-color-raw)]'
+                      ? 'bg-[var(--ct-danger-500)]/10 border-[var(--ct-danger-500)]/30 text-[var(--ct-danger-500)] ct-glow shadow-[0_0_10px_rgba(239,68,68,0.1)]'                      : 'bg-[var(--neon-glow-color-raw)]/10 border-[var(--neon-glow-border)] text-[var(--neon-glow-color)] ct-glow shadow-[0_0_10px_var(--neon-glow-color-raw)]'
                   }`}
                 >
                   {confirmModal.danger ? (
@@ -677,8 +677,8 @@ export default function ShelfOverlays({
                   }}
                   className={`py-1.5 px-4 text-xs font-cyber font-bold tracking-wider rounded-lg transition-all cursor-pointer ${
                     confirmModal.danger
-                      ? 'bg-[var(--ct-danger-solid-strong)] border border-[var(--ct-danger-500)] hover:bg-[var(--ct-danger-solid)] text-[var(--ct-on-accent)] hover:shadow-[0_0_12px_rgba(239,68,68,0.4)]'
-                      : 'bg-[var(--neon-glow-color-raw)] border border-[var(--neon-glow-border)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)] hover:shadow-[0_0_10px_var(--neon-glow-color)]'
+                      ? 'bg-[var(--ct-danger-solid-strong)] border border-[var(--ct-danger-500)] hover:bg-[var(--ct-danger-solid)] text-[var(--ct-on-accent)] ct-glow-hover hover:shadow-[0_0_12px_rgba(239,68,68,0.4)]'
+                      : 'bg-[var(--neon-glow-color-raw)] border border-[var(--neon-glow-border)] hover:bg-[var(--neon-glow-color)] text-[var(--neon-glow-color)] hover:text-[var(--ct-on-neon)] ct-glow-hover hover:shadow-[0_0_10px_var(--neon-glow-color)]'
                   }`}
                 >
                   {confirmModal.isAlert 

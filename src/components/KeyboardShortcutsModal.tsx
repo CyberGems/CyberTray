@@ -166,7 +166,7 @@ export default function KeyboardShortcutsModal({
         aria-labelledby={titleId}
         data-dialog-open="true"
         onClick={(event) => event.stopPropagation()}
-        className="relative flex max-h-[86vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-[var(--neon-glow-border)] bg-[var(--ct-bg-app-glass)] text-left shadow-2xl backdrop-blur-2xl"
+        className="ct-modal relative flex max-h-[86vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-[var(--neon-glow-border)] bg-[var(--ct-bg-app-glass)] text-left shadow-2xl backdrop-blur-2xl"
       >
         <div className="flex shrink-0 items-start gap-3 border-b border-[var(--ct-border-2)] px-5 pb-3 pt-4">
           <span
@@ -197,7 +197,7 @@ export default function KeyboardShortcutsModal({
           {/* Mismo resaltado que la búsqueda principal y la de ajustes: el borde
               se desvanece, la superficie sube un punto y el acento lo dibuja un
               subrayado que se abre desde el centro. */}
-          <div className="group relative flex items-center h-8 rounded-lg bg-[var(--ct-fill-subtle)] border border-[var(--ct-border-1)] transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-[var(--ct-border-3)] hover:bg-[var(--ct-fill-soft)] focus-within:border-[var(--ct-border-2)] focus-within:bg-[var(--ct-fill-soft)] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+          <div className="group relative flex items-center h-8 rounded-lg bg-[var(--ct-fill-subtle)] border border-[var(--ct-border-1)] transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-[var(--ct-border-3)] hover:bg-[var(--ct-fill-soft)] focus-within:border-[var(--ct-border-2)] focus-within:bg-[var(--ct-fill-soft)] ct-glow focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
             <Search
               className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--ct-text-3)] pointer-events-none transition-colors duration-200 group-focus-within:text-[var(--neon-glow-color)]"
               aria-hidden="true"
@@ -231,7 +231,7 @@ export default function KeyboardShortcutsModal({
             )}
             <span
               aria-hidden="true"
-              className="search-underline pointer-events-none absolute -bottom-px left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,transparent,var(--neon-glow-color)_14%,var(--neon-glow-color)_86%,transparent)] opacity-0 scale-x-0 shadow-[0_2px_12px_-2px_var(--neon-glow-color)] transition-all duration-300 ease-out group-focus-within:opacity-100 group-focus-within:scale-x-100"
+              className="search-underline pointer-events-none absolute -bottom-px left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,transparent,var(--neon-glow-color)_14%,var(--neon-glow-color)_86%,transparent)] opacity-0 scale-x-0 ct-glow shadow-[0_2px_12px_-2px_var(--neon-glow-color)] transition-all duration-300 ease-out group-focus-within:opacity-100 group-focus-within:scale-x-100"
             />
           </div>
         </div>

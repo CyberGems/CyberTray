@@ -150,7 +150,7 @@ export default function SettingsAppearanceTab({
                                 onBlur={() => hideTooltip?.()}
                                 className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition-all cursor-pointer ${
                                   selected
-                                    ? 'border-[var(--neon-glow-color)] ring-2 ring-[var(--neon-glow-color)] shadow-[0_0_10px_var(--neon-glow-color-raw)]'
+                                    ? 'border-[var(--neon-glow-color)] ring-2 ring-[var(--neon-glow-color)] ct-glow shadow-[0_0_10px_var(--neon-glow-color-raw)]'
                                     : 'border-transparent hover:border-[var(--ct-border-muted)]'
                                 }`}
                               >
@@ -278,7 +278,7 @@ export default function SettingsAppearanceTab({
                             aria-pressed={config.bgType === type.id}
                             className={`py-2 px-3 border rounded-lg text-center text-xs font-cyber font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
                               config.bgType === type.id 
-                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-[var(--ct-bg-elevated)] shadow-[0_0_8px_var(--neon-glow-color-raw)]'
+                                ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-[var(--ct-bg-elevated)] ct-glow shadow-[0_0_8px_var(--neon-glow-color-raw)]'
                                 : 'border-[var(--ct-border-elevated)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-raised)]'
                             }`}
                           >
@@ -308,7 +308,7 @@ export default function SettingsAppearanceTab({
                               aria-pressed={config.bgGradient === gradient.id}
                               className={`h-16 rounded-xl border flex flex-col justify-end p-2.5 text-left transition-all relative overflow-hidden cursor-pointer group ${surfaceTheme === 'light' ? gradient.lightCss : gradient.css} ${
                                 config.bgGradient === gradient.id 
-                                  ? 'ring-2 ring-[var(--neon-glow-color)] border-white scale-[1.02] shadow-[0_0_10px_var(--neon-glow-color-raw)]' 
+                                  ? 'ring-2 ring-[var(--neon-glow-color)] border-white scale-[1.02] ct-glow shadow-[0_0_10px_var(--neon-glow-color-raw)]' 
                                   : 'hover:scale-[1.01]'
                               }`}
                             >
