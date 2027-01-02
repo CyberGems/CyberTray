@@ -67,7 +67,7 @@ import {
   Pin, Play, ArrowDown, Shrink, MoreHorizontal, Power,
   Check, Activity,
   CheckSquare, Star, ChevronRight, Heart, BookOpen, HelpCircle, Tag, Gem, Sliders, History,
-  LayoutGrid, List, Download, Eye, EyeOff, Keyboard, Bug, ClipboardCopy, RefreshCw
+  LayoutGrid, List, Grid2X2, Download, Eye, EyeOff, Keyboard, Bug, ClipboardCopy, RefreshCw
 } from 'lucide-react';
 
 const SKIPPED_UPDATE_KEY = 'cybertray_skipped_update_version';
@@ -2324,7 +2324,7 @@ export default function App() {
     <div 
       data-surface={surfaceTheme}
       style={brandVars as React.CSSProperties}
-      className={`theme-${normalizeAccentTint(config.theme)} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[var(--ct-bg-app)] flex flex-col justify-between ct-modal overflow-hidden shadow-2xl relative select-none`}
+      className={`theme-${normalizeAccentTint(config.theme)} ${isShelfVisible && bgType !== 'image' ? 'cyber-scanlines' : ''} w-full h-screen bg-[var(--ct-bg-app)] flex flex-col justify-between ct-modal overflow-hidden shadow-[var(--ct-modal-shadow)] relative select-none`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onClick={handleBackgroundClick}
@@ -2447,6 +2447,25 @@ export default function App() {
             }`}
           >
             <List className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => { handleUpdateConfigSetting('iconOnly', !config.iconOnly); playCyberBeep(); }}
+            onMouseEnter={(e) => showTooltip(
+              e,
+              translate('view_mode_icons'),
+              translate('view_mode_icons_tooltip'),
+            )}
+            onMouseLeave={hideTooltip}
+            aria-pressed={!!config.iconOnly}
+            aria-label={translate('view_mode_icons')}
+            className={`h-6 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer ${
+              config.iconOnly
+                ? 'bg-[var(--neon-glow-color-raw)]/15 border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)]'
+                : 'border border-transparent text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:bg-[var(--ct-fill-1)]'
+            }`}
+          >
+            <Grid2X2 className="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -2691,7 +2710,7 @@ export default function App() {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: -4 }}
                   transition={{ duration: 0.12 }}
-                  className="absolute right-0 top-full mt-1.5 z-50 ct-menu w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                  className="absolute right-0 top-full mt-1.5 z-50 ct-menu w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[var(--ct-menu-shadow)] flex flex-col gap-0.5 select-none"
                   role="menu"
                 >
                   <button
@@ -2750,7 +2769,7 @@ export default function App() {
                 aria-label={translate('menu_help')}
                 data-surface={surfaceTheme}
                 data-side="left"
-                className="cybertray-help-flyout ct-menu w-max min-w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                className="cybertray-help-flyout ct-menu w-max min-w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[var(--ct-menu-shadow)] flex flex-col gap-0.5 select-none"
                 style={{ position: 'fixed', left: 0, top: 0, zIndex: 1000 }}
                 onMouseEnter={clearHelpFlyoutTimers}
                 onMouseLeave={scheduleHelpFlyoutClose}
@@ -3354,7 +3373,7 @@ export default function App() {
       {globalTooltip.visible && (
         <div
           ref={tooltipNodeRef}
-          className="fixed bg-[var(--ct-bg-deep)] text-[var(--ct-text-2)] text-[10px] font-mono ct-modal rounded-lg p-2 shadow-2xl z-[999999] pointer-events-none flex flex-col gap-0.5 border w-max text-center"
+          className="fixed bg-[var(--ct-bg-deep)] text-[var(--ct-text-2)] text-[10px] font-mono ct-modal rounded-lg p-2 shadow-[var(--ct-modal-shadow)] z-[999999] pointer-events-none flex flex-col gap-0.5 border w-max text-center"
           style={{
             borderColor: globalTooltip.borderColor,
             left: `${globalTooltip.x}px`,

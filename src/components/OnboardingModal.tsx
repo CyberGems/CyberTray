@@ -185,7 +185,7 @@ export default function OnboardingModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-            className="ct-modal w-full max-w-2xl bg-[var(--ct-bg-deep)] border border-[var(--ct-border-raised)] rounded-2xl shadow-2xl overflow-hidden"
+            className="ct-modal w-full max-w-2xl bg-[var(--ct-bg-deep)] border border-[var(--ct-border-raised)] rounded-2xl shadow-[var(--ct-modal-shadow)] overflow-hidden"
           >
             <div className="flex items-center justify-between px-6 pt-5 pb-3">
               <div className="flex items-center gap-2 text-[var(--neon-glow-color)]">

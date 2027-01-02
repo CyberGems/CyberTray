@@ -166,7 +166,7 @@ export default function KeyboardShortcutsModal({
         aria-labelledby={titleId}
         data-dialog-open="true"
         onClick={(event) => event.stopPropagation()}
-        className="ct-modal relative flex max-h-[86vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-[var(--neon-glow-border)] bg-[var(--ct-bg-app-glass)] text-left shadow-2xl backdrop-blur-2xl"
+        className="ct-modal relative flex max-h-[86vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-[var(--neon-glow-border)] bg-[var(--ct-bg-app-glass)] text-left shadow-[var(--ct-modal-shadow)] backdrop-blur-2xl"
       >
         <div className="flex shrink-0 items-start gap-3 border-b border-[var(--ct-border-2)] px-5 pb-3 pt-4">
           <span

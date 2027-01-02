@@ -70,7 +70,7 @@ export default function ProcessMatrixModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 20 }}
             transition={{ type: 'spring', damping: 24, stiffness: 200 }}
-            className="ct-modal fixed inset-x-4 top-16 bottom-10 z-[80] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl flex flex-col pt-5 px-5 max-w-3xl mx-auto rounded-xl select-none overflow-hidden font-mono"
+            className="ct-modal fixed inset-x-4 top-16 bottom-10 z-[80] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-[var(--ct-modal-shadow)] flex flex-col pt-5 px-5 max-w-3xl mx-auto rounded-xl select-none overflow-hidden font-mono"
           >
             <div className="flex items-center justify-between border-b border-[var(--ct-border-elevated)] pb-3 mb-3 shrink-0">
               <div>

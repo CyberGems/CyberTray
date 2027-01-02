@@ -197,7 +197,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     id: 'appearance.viewMode',
     tab: 'appearance',
     labelKey: 'app_view_mode',
-    extraKeys: ['view_mode_grid', 'view_mode_list', 'app_layout', 'app_layout_desc'],
+    extraKeys: ['view_mode_grid', 'view_mode_list', 'view_mode_icons', 'view_mode_icons_tooltip', 'app_layout', 'app_layout_desc'],
   },
   {
     id: 'appearance.sortOrder',

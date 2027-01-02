@@ -656,5 +656,7 @@
   "shortcuts_sheet_dialog_submit": "Submit a dialog form",
   "shortcuts_sheet_settings_search": "Focus the Settings search",
   "shortcuts_sheet_settings_clear": "Clear the search before closing",
-  "shortcuts_sheet_toggle_shelf": "Show or hide CyberTray"
+  "shortcuts_sheet_toggle_shelf": "Show or hide CyberTray",
+  "view_mode_icons": "Icon Only",
+  "view_mode_icons_tooltip": "Show only icons, names on hover"
 }

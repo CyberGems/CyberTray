@@ -663,5 +663,7 @@
   "shortcuts_sheet_dialog_submit": "Enviar um formulário de diálogo",
   "shortcuts_sheet_settings_search": "Focar a pesquisa das configurações",
   "shortcuts_sheet_settings_clear": "Limpar a pesquisa antes de fechar",
-  "shortcuts_sheet_toggle_shelf": "Mostrar ou ocultar o CyberTray"
+  "shortcuts_sheet_toggle_shelf": "Mostrar ou ocultar o CyberTray",
+  "view_mode_icons": "Apenas ícones",
+  "view_mode_icons_tooltip": "Mostrar apenas ícones, nomes ao passar o mouse"
 }

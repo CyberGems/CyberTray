@@ -65,6 +65,8 @@ function ShortcutFolderTile({
   registerFolder,
 }: ShortcutFolderTileProps) {
   const density = densityFromIconSize(config.iconSize);
+  // Icon-only hides the label column; the name stays in the tooltip and aria-label.
+  const hideText = Boolean(config.iconOnly) && viewMode === 'grid';
   const folderSubtitle = (folder: CyberFolder): string => {
     const shortcutCount = folderShortcutCounts?.get(folder.id) || 0;
     const childCount = categories.filter((candidate: CyberFolder) => candidate.parentId === folder.id).length;
@@ -160,7 +162,7 @@ function ShortcutFolderTile({
 
     const stateClasses = `${isDropTarget ? 'border-[var(--neon-glow-color)] ring-1 ring-[var(--neon-glow-color)]' : 'border-[var(--ct-border-1)]'} ${
       isDragging ? 'opacity-40' : ''
-    } ${selectionMode ? 'cursor-default opacity-70' : 'cursor-pointer hover:bg-[var(--ct-card-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98]'}`;
+    } ${selectionMode ? 'cursor-default opacity-70' : 'cursor-pointer hover:bg-[var(--ct-card-hover)] hover:border-[var(--ct-border-5)] hover:shadow-[var(--ct-card-shadow-hover)] hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.98]'}`;
 
     const iconBox = (size: number) => (
       <div
@@ -186,7 +188,7 @@ function ShortcutFolderTile({
           key={folder.id}
           {...sharedProps}
           ref={(node) => registerFolder(folder.id, node)}
-          className={`ct-card rounded-xl p-2.5 flex items-center justify-between gap-3 relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-lg shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses}`}
+          className={`ct-card rounded-xl p-2.5 flex items-center justify-between gap-3 relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-[var(--ct-card-shadow)] transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses}`}
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {iconBox(density.listIconPx)}
@@ -214,13 +216,16 @@ function ShortcutFolderTile({
         key={folder.id}
         {...sharedProps}
         ref={(node) => registerFolder(folder.id, node)}
-        className={`ct-card rounded-2xl relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-xl shadow-black/30 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses} ${
-          isSmallGrid
-            ? 'p-2 flex flex-col items-center justify-center gap-1.5 text-center'
-            : 'p-3 flex items-center gap-3.5 text-left'
+        className={`ct-card rounded-2xl relative group bg-[var(--ct-surface-1)] backdrop-blur-xl border shadow-[var(--ct-card-shadow-lg)] transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--neon-glow-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${stateClasses} ${
+          hideText
+            ? 'p-2 flex items-center justify-center'
+            : isSmallGrid
+              ? 'p-2 flex flex-col items-center justify-center gap-1.5 text-center'
+              : 'p-3 flex items-center gap-3.5 text-left'
         }`}
       >
         {iconBox(config.iconSize)}
+        {!hideText && (
         <div className={`min-w-0 ${isSmallGrid ? 'w-full text-center flex flex-col items-center' : 'flex-1 text-left'}`}>
           <h4
             className="font-ui font-bold text-[var(--ct-text)] tracking-wide group-hover:text-[var(--neon-glow-color)]"
@@ -234,6 +239,7 @@ function ShortcutFolderTile({
             text={subtitle}
           />
         </div>
+        )}
       </div>
     );
   };
