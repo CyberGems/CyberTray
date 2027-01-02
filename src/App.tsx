@@ -2098,13 +2098,13 @@ export default function App() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
-      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-      if (event.key.toLowerCase() !== 'i') return;
-      const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-      event.preventDefault();
-      handleUpdateConfigSetting('iconOnly', !configRef.current.iconOnly);
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'i') {
+        const target = event.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+        if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+        event.preventDefault();
+        handleUpdateConfigSetting('iconOnly', !configRef.current.iconOnly);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -2480,6 +2480,7 @@ export default function App() {
             onMouseLeave={hideTooltip}
             aria-pressed={!!config.iconOnly}
             aria-label={translate('view_mode_icons')}
+            aria-keyshortcuts="Control+I"
             className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
               config.iconOnly
                 ? 'border-[var(--neon-glow-border)] bg-[var(--ct-bg-raised-40)] text-[var(--neon-glow-color)]'

@@ -85,7 +85,7 @@ describe('icon-only view mode', () => {
 
   it('toggles icon-only from the keyboard (Ctrl+I) and lists the chord in the sheet', () => {
     const app = read('src/App.tsx');
-    expect(app).toContain("event.key.toLowerCase() !== 'i'");
+    expect(app).toContain("event.key.toLowerCase() === 'i'");
     expect(app).toContain("handleUpdateConfigSetting('iconOnly', !configRef.current.iconOnly)");
     const sheet = read('src/lib/keyboardShortcutsSheet.ts');
     expect(sheet).toContain("export const KEYBOARD_SHORTCUTS_ICON_ONLY = 'Ctrl+I';");
