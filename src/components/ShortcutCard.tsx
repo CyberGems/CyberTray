@@ -13,7 +13,7 @@ import ShortcutGlyph from './ShortcutGlyph';
 import ShortcutBadges from './ShortcutBadges';
 import { translate } from '../locales';
 import { isStoreAppId } from '../lib/shortcutKind';
-import type { CyberTrayConfig } from '../lib/configDefaults';
+import { resolveIconOnly, type CyberTrayConfig } from '../lib/configDefaults';
 import type { CyberFolder, LibraryShortcut } from '../lib/appUtils';
 import type { MouseEvent as ReactMouseEvent, DragEvent as ReactDragEvent } from 'react';
 
@@ -69,7 +69,7 @@ function ShortcutCard({
   const isSmallGrid = config.iconSize < 48;
   // Icon-only hides the text column and badges; the name stays in the tooltip
   // (the card's onMouseEnter already passes item.name) and in aria-label.
-  const hideText = Boolean(config.iconOnly);
+  const hideText = resolveIconOnly(config);
 
     if (viewMode === 'list') {
       return (
@@ -126,10 +126,10 @@ function ShortcutCard({
             {!hideText && (
             <div className="min-w-0 flex-1 text-left">
               <h4
-                className="font-ui font-bold text-[var(--ct-text)] truncate tracking-wide group-hover:text-[var(--neon-glow-color)] flex items-center gap-1"
+                className="font-ui font-bold text-[var(--ct-text)] tracking-wide group-hover:text-[var(--neon-glow-color)] flex items-center gap-1 min-w-0"
                 style={{ fontSize: `${density.titlePx}px` }}
               >
-                <span className="truncate">{item.name}</span>
+                <MarqueeText text={item.name} className="min-w-0 flex-1" />
               </h4>
               <MarqueeText
                 className="font-sans tracking-tight w-full text-[var(--ct-text-4)]"
@@ -140,7 +140,8 @@ function ShortcutCard({
             )}
           </div>
 
-          <div className={`flex items-center gap-1.5 flex-shrink-0 z-10 ${hideText ? 'opacity-0 pointer-events-none' : ''}`}>
+          {!hideText && (
+          <div className="flex items-center gap-1.5 flex-shrink-0 z-10">
             {activeCategory === 'all' && (() => {
               const catObj = categories.find((c: CyberFolder) => c.id === item.category);
               if (!catObj) return null;
@@ -166,8 +167,11 @@ function ShortcutCard({
 
             {!selectionMode && <span className="h-5 w-5 shrink-0" aria-hidden="true" />}
           </div>
+          )}
           </div>
-          {!selectionMode && (
+          {/* En solo-iconos la fila no lleva botón de editar: sin él no queda
+              un hueco reservado que se lea como un placeholder vacío. */}
+          {!selectionMode && !hideText && (
             <button
               type="button"
               onClick={(e) => onOpenEditModal(item, e)}
@@ -252,14 +256,14 @@ function ShortcutCard({
         {!hideText && (
         <div className={`min-w-0 ${isSmallGrid ? 'w-full text-center flex flex-col items-center' : 'flex-1 text-left'}`}>
           <h4
-            className="font-ui font-bold text-[var(--ct-text)] truncate tracking-wide group-hover:text-[var(--neon-glow-color)] flex items-center gap-1"
+            className="font-ui font-bold text-[var(--ct-text)] tracking-wide group-hover:text-[var(--neon-glow-color)] flex items-center gap-1 min-w-0"
             style={{
               fontSize: `${density.titlePx}px`,
               justifyContent: isSmallGrid ? 'center' : 'flex-start',
               width: '100%'
             }}
           >
-            <span className="truncate">{item.name}</span>
+            <MarqueeText text={item.name} className="min-w-0 flex-1" />
           </h4>
 
           {!isSmallGrid && (
@@ -313,7 +317,9 @@ function ShortcutCard({
         )}
 
         </div>
-        {!selectionMode && (
+        {/* La edición sigue disponible con clic derecho; en solo-iconos el
+            botón flotante tampoco se pinta. */}
+        {!selectionMode && !hideText && (
           <button
             type="button"
             onClick={(e) => onOpenEditModal(item, e)}

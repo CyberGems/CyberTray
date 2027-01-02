@@ -25,7 +25,7 @@ import {
 } from '../lib/gridSelection';
 import ShortcutCard from './ShortcutCard';
 import ShortcutFolderTile from './ShortcutFolderTile';
-import type { CyberTrayConfig } from '../lib/configDefaults';
+import { resolveIconOnly, type CyberTrayConfig } from '../lib/configDefaults';
 
 type ShowTooltipFn = (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
 
@@ -132,7 +132,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
 
   // Icon-only: the tile holds just the icon, so columns can be narrower in
   // both grid and list mode.
-  const minColumnWidth = config.iconOnly
+  const minColumnWidth = resolveIconOnly(config)
     ? config.iconSize + 24
     : viewMode === 'list'
       ? 280
@@ -215,7 +215,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => gridScrollRef.current,
-    estimateSize: (index) => estimateRowSize(rows[index], viewMode, config.iconSize, !!config.iconOnly),
+    estimateSize: (index) => estimateRowSize(rows[index], viewMode, config.iconSize, !!resolveIconOnly(config)),
     getItemKey: (index) => rows[index].key,
     overscan: 8,
     enabled: !selectionMode,
@@ -457,7 +457,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
           onKeyDown={handleGridKeyDown}
           className={selectionMode ? 'grid gap-4 transition-all focus:outline-none' : 'relative transition-all focus:outline-none'}
           style={selectionMode ? {
-            gridTemplateColumns: config.iconOnly
+            gridTemplateColumns: resolveIconOnly(config)
               ? `repeat(auto-fill, minmax(${config.iconSize + 24}px, 1fr))`
               : viewMode === 'list'
                 ? 'repeat(auto-fill, minmax(280px, 1fr))'

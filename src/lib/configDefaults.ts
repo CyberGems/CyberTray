@@ -106,6 +106,19 @@ export interface CyberTrayConfig {
   showSuiteRecommendations?: boolean;
   /** Vista compacta: las tarjetas muestran solo el icono, el nombre vive en el tooltip. */
   iconOnly?: boolean;
+  /** Estado de la vista compacta recordado por superficie (default, gray, light). */
+  iconOnlyBySurface?: Partial<Record<SurfaceTheme, boolean>>;
+}
+
+/** Estado efectivo de solo-iconos para la superficie activa. */
+export function resolveIconOnly(config: {
+  iconOnly?: boolean;
+  iconOnlyBySurface?: Partial<Record<SurfaceTheme, boolean>>;
+  surfaceTheme?: SurfaceTheme;
+}): boolean {
+  const surface = normalizeSurfaceTheme(config.surfaceTheme);
+  const remembered = config.iconOnlyBySurface?.[surface];
+  return typeof remembered === 'boolean' ? remembered : Boolean(config.iconOnly);
 }
 
 export type SurfaceTheme = 'default' | 'gray' | 'light';
@@ -167,6 +180,7 @@ const KNOWN_CONFIG_KEYS = new Set<keyof CyberTrayConfig>([
   'hasSeenTrayPinTip',
   'showSuiteRecommendations',
   'iconOnly',
+  'iconOnlyBySurface',
 ]);
 
 /** Devuelve la configuración sin las claves desconocidas. */
@@ -302,6 +316,15 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
   setIfPresent('hasSeenTrayPinTip', (v) => keepBoolean(v, false));
   setIfPresent('showSuiteRecommendations', (v) => keepBoolean(v, true));
   setIfPresent('iconOnly', (v) => keepBoolean(v, false));
+  setIfPresent('iconOnlyBySurface', (v) => {
+    if (!v || typeof v !== 'object') return {};
+    const source = v as Record<string, unknown>;
+    const result: Partial<Record<SurfaceTheme, boolean>> = {};
+    for (const surface of ['default', 'gray', 'light'] as const) {
+      if (typeof source[surface] === 'boolean') result[surface] = source[surface] as boolean;
+    }
+    return result;
+  });
 
   for (const [key, value] of Object.entries(out)) {
     if (value === undefined) delete out[key];
@@ -361,5 +384,6 @@ export function createDefaultConfig(): CyberTrayConfig {
     hasSeenTrayPinTip: false,
     showSuiteRecommendations: true,
     iconOnly: false,
+    iconOnlyBySurface: {},
   };
 }
