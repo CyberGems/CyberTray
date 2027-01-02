@@ -23,13 +23,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - name: Refresh About icons from official app repositories
-        uses: CyberGems/CyberSnap/.github/actions/sync-suite-icons@f2d1d8996030ae8a4edc269c20634fd5a005ac2e
+        uses: CyberGems/CyberSnap/.github/actions/sync-suite-icons@a1a65d4f4ba86ea200a06bbc4f8043725833ab8c
         with:
           config: .github/about-icons.json
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
