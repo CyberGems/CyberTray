@@ -120,7 +120,7 @@ describe('tray pin tip contract', () => {
 
   it('measures the slot, chevron and pointer boxes before starting', () => {
     expect(js).toContain('function measureChoreography()');
-    expect(js).toContain("measureChoreography();\n    stageEl.classList.add('is-ready');");
+    expect(js.replace(/\r\n/g, '\n')).toContain("measureChoreography();\n    stageEl.classList.add('is-ready');");
     expect(js).toMatch(/set\('drag-end'/);
     expect(js).toMatch(/set\('cursor-chev'/);
     expect(js).toMatch(/set\('cursor-pick'/);
