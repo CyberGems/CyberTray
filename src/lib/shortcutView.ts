@@ -103,9 +103,16 @@ export function buildRowIndexMap(rows: ShortcutRow[]): Map<number, number> {
   return indexes;
 }
 
-/** Virtualizer estimate per row kind, view mode and icon size. */
-export function estimateRowSize(row: ShortcutRow, viewMode: 'grid' | 'list', iconSize: number): number {
+/** Virtualizer estimate per row kind, view mode and icon size. In the
+ * icon-only grid the text column is gone, so rows are a tile plus its padding. */
+export function estimateRowSize(
+  row: ShortcutRow,
+  viewMode: 'grid' | 'list',
+  iconSize: number,
+  iconOnly = false,
+): number {
   if (row.kind === 'header') return 64;
+  if (iconOnly && viewMode === 'grid') return iconSize + 24;
   if (row.kind === 'folders') return viewMode === 'list' ? 76 : iconSize + 28;
   return viewMode === 'list' ? 76 : iconSize + 76;
 }

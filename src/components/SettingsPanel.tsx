@@ -279,7 +279,7 @@ export default function SettingsPanel({
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed right-0 top-0 bottom-0 ct-modal w-[840px] max-w-[100vw] z-50 bg-[var(--ct-bg-app-glass)] backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-2xl flex flex-col select-none overflow-hidden font-sans"
+              className="fixed right-0 top-0 bottom-0 ct-modal w-[840px] max-w-[100vw] z-50 bg-[var(--ct-bg-app-glass)] backdrop-blur-2xl border-l border-[var(--neon-glow-border)] shadow-[var(--ct-modal-shadow)] flex flex-col select-none overflow-hidden font-sans"
             >
               {/* Cabecera: mismo patrón que CyberLauncher */}
               <div className="px-6 py-4 border-b border-[var(--neon-glow-border)] flex items-center justify-between shrink-0">

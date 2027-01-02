@@ -37,6 +37,7 @@ const WEBSITE_MAIN_SIZE = { width: 1360, height: 760 };
 export const WEBSITE_PUBLISH = {
   'main': { width: 1600, height: 900 },
   'list-view': { width: 1600, height: 900 },
+  'list-view-light': { width: 1600, height: 900 },
   'processes': { width: 1600, height: 900 },
   'settings': { width: 1600, height: 900 },
   'appearance': { width: 1600, height: 900 },
@@ -306,6 +307,7 @@ async function exportWebsiteWebp(outDir, webpOut, lang) {
     [`main-light-${lang}.png`, `main-light-${lang}.webp`, 'main'],
     [`main-gray-${lang}.png`, `main-gray-${lang}.webp`, 'main'],
     [`list-view-${lang}.png`, `list-view-${lang}.webp`, 'list-view'],
+    [`list-view-light-${lang}.png`, `list-view-light-${lang}.webp`, 'list-view-light'],
     [`processes-${lang}.png`, `processes-${lang}.webp`, 'processes'],
     [`settings-${lang}.png`, `settings-${lang}.webp`, 'settings'],
     [`appearance-${lang}.png`, `appearance-${lang}.webp`, 'appearance'],
@@ -522,6 +524,11 @@ async function captureWebsiteLang(lang, opts, outDir, manifest, webpOut) {
     );
     await page.waitForTimeout(350);
     await capture(page, outDir, `list-view-${lang}.png`, { lang, view: 'website-list-view' }, manifest);
+    // Light twin of the list view: the Light surface shows the neutral row
+    // shadows and AA ink of the list layout too.
+    await applyLiveSurface(page, 'light');
+    await capture(page, outDir, `list-view-light-${lang}.png`, { lang, view: 'website-list-view-light' }, manifest);
+    await applyLiveSurface(page, 'default');
     await gridRadio.evaluate((el) => el.click());
     await page.waitForFunction(
       () => document.querySelector('button[role="radio"] svg.lucide-layout-grid')?.closest('button')?.getAttribute('aria-checked') === 'true',

@@ -3,7 +3,7 @@
  * background presets and the launch sound. Pure presentation: every
  * change flows through the config handlers the panel passes in.
  */
-import { Check, Grid, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
+import { Check, Grid, Grid2X2, Image as ImageIcon, Layers, LayoutGrid, List as ListIcon, Palette, Upload } from 'lucide-react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { translate } from '../locales';
 import { BackgroundPreset, SectionHead } from './SettingsPrimitives';
@@ -224,6 +224,21 @@ export default function SettingsAppearanceTab({
                             {translate('view_mode_list')}
                           </button>
                         </div>
+                        {/* Vista de solo iconos: oculta el texto de las tarjetas de la
+                            cuadrícula; el nombre queda en el tooltip. */}
+                        <button
+                          type="button"
+                          onClick={() => { handleUpdateConfigSetting('iconOnly', !config.iconOnly); playCyberBeep(); }}
+                          aria-pressed={!!config.iconOnly}
+                          className={`mt-2 w-full py-2 px-3 border rounded-lg text-xs font-cyber font-bold flex items-center justify-center gap-2 cursor-pointer ${
+                            config.iconOnly
+                              ? 'border-[var(--neon-glow-color)] text-[var(--ct-text)] bg-[var(--ct-bg-elevated)]'
+                              : 'border-[var(--ct-border-elevated)] text-[var(--ct-text-3)] hover:border-[var(--ct-border-raised)]'
+                          }`}
+                        >
+                          <Grid2X2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          {translate('view_mode_icons')}
+                        </button>
                       </div>
                       )}
 

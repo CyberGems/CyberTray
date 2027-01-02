@@ -66,7 +66,7 @@ export default function UpdateNotice({
       aria-live="polite"
       aria-labelledby="update-notice-heading update-notice-version"
       data-no-dead-zone
-      className="ct-modal update-notice custom-scrollbar fixed bottom-5 right-5 z-[70] flex max-h-[calc(100%-2.5rem)] w-[510px] max-w-[calc(100%-2.5rem)] flex-col gap-3 overflow-auto rounded-xl border border-[var(--neon-glow-border)] bg-[var(--ct-bg-deep)] px-4 py-3.5 text-[var(--ct-text-strong)] shadow-2xl"
+      className="ct-modal update-notice custom-scrollbar fixed bottom-5 right-5 z-[70] flex max-h-[calc(100%-2.5rem)] w-[510px] max-w-[calc(100%-2.5rem)] flex-col gap-3 overflow-auto rounded-xl border border-[var(--neon-glow-border)] bg-[var(--ct-bg-deep)] px-4 py-3.5 text-[var(--ct-text-strong)] shadow-[var(--ct-modal-shadow)]"
       onKeyDown={event => {
         if (event.key === 'Escape') {
           event.preventDefault();

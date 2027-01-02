@@ -177,7 +177,7 @@ export default function ShelfOverlays({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] ct-modal z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] ct-modal z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-[var(--ct-modal-shadow)] rounded-2xl p-5 font-mono text-xs text-left"
             >
               <h3 id="folder-create-title" className="font-ui font-bold text-[var(--ct-text)] text-xs tracking-widest border-b border-[var(--ct-border-elevated)] pb-3 mb-4">
                 {translate('modal_folder_create_title')}
@@ -244,7 +244,7 @@ export default function ShelfOverlays({
             onContextMenu={(e) => { e.preventDefault(); setCategoryMenu(null); }}
           />
           <div 
-            className="ct-menu fixed bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 z-50 text-left font-mono w-40"
+            className="ct-menu fixed bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-[var(--ct-modal-shadow)] p-1 z-50 text-left font-mono w-40"
             style={{ 
               left: Math.min(window.innerWidth - 170, categoryMenu.x), 
               top: Math.min(window.innerHeight - 100, categoryMenu.y) 
@@ -300,7 +300,7 @@ export default function ShelfOverlays({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] ct-modal z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-2xl rounded-2xl p-5 font-mono text-xs text-left"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] ct-modal z-[60] bg-[var(--ct-bg-app-glass)] border border-[var(--neon-glow-border)] shadow-[var(--ct-modal-shadow)] rounded-2xl p-5 font-mono text-xs text-left"
             >
               <h3 id="folder-rename-title" className="font-ui font-bold text-[var(--ct-text)] text-xs tracking-widest border-b border-[var(--ct-border-elevated)] pb-3 mb-4">
                 {translate('modal_folder_rename_title')}
@@ -353,7 +353,7 @@ export default function ShelfOverlays({
             ref={shortcutMenuRef}
             role="menu"
             aria-label={translate('menu_shortcut_actions')}
-            className="ct-menu fixed bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 z-50 text-left font-mono w-56"
+            className="ct-menu fixed bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-[var(--ct-modal-shadow)] p-1 z-50 text-left font-mono w-56"
             style={{
               left: menuBox ? menuBox.left : Math.min(window.innerWidth - 232, shortcutMenu.x),
               top: menuBox ? menuBox.top : Math.min(window.innerHeight - 180, shortcutMenu.y),
@@ -528,7 +528,7 @@ export default function ShelfOverlays({
 
               <div
                 role="menu"
-                className={`ct-menu absolute hidden group-hover:block bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-2xl p-1 w-52 z-50 ${
+                className={`ct-menu absolute hidden group-hover:block bg-[var(--ct-bg-deep)] border border-[var(--neon-glow-border)] rounded-lg shadow-[var(--ct-modal-shadow)] p-1 w-52 z-50 ${
                   moveMenuOpen ? '!block' : ''
                 } ${
                   menuFlipped ? 'bottom-0' : 'top-0'

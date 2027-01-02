@@ -656,5 +656,7 @@
   "shortcuts_sheet_dialog_submit": "Dialogformular absenden",
   "shortcuts_sheet_settings_search": "Suche in den Einstellungen fokussieren",
   "shortcuts_sheet_settings_clear": "Suche vor dem Schließen leeren",
-  "shortcuts_sheet_toggle_shelf": "CyberTray ein- oder ausblenden"
+  "shortcuts_sheet_toggle_shelf": "CyberTray ein- oder ausblenden",
+  "view_mode_icons": "Nur Symbole",
+  "view_mode_icons_tooltip": "Nur Symbole anzeigen, Namen beim Überfahren"
 }

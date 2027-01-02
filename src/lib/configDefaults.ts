@@ -104,6 +104,8 @@ export interface CyberTrayConfig {
   hasSeenTrayPinTip?: boolean;
   /** Mostrar el flyout de apps hermanas de CyberGems en el menú de bandeja. */
   showSuiteRecommendations?: boolean;
+  /** Vista compacta: las tarjetas muestran solo el icono, el nombre vive en el tooltip. */
+  iconOnly?: boolean;
 }
 
 export type SurfaceTheme = 'default' | 'gray' | 'light';
@@ -164,6 +166,7 @@ const KNOWN_CONFIG_KEYS = new Set<keyof CyberTrayConfig>([
   'watcherPromptSeconds',
   'hasSeenTrayPinTip',
   'showSuiteRecommendations',
+  'iconOnly',
 ]);
 
 /** Devuelve la configuración sin las claves desconocidas. */
@@ -298,6 +301,7 @@ function normalizeConfigValues(config: Record<string, unknown>): Record<string, 
   setIfPresent('watcherPromptSeconds', (v) => clampNumber(v, 3, 120, DEFAULT_WATCHER_PROMPT_SECONDS));
   setIfPresent('hasSeenTrayPinTip', (v) => keepBoolean(v, false));
   setIfPresent('showSuiteRecommendations', (v) => keepBoolean(v, true));
+  setIfPresent('iconOnly', (v) => keepBoolean(v, false));
 
   for (const [key, value] of Object.entries(out)) {
     if (value === undefined) delete out[key];
@@ -356,5 +360,6 @@ export function createDefaultConfig(): CyberTrayConfig {
     watcherPromptSeconds: DEFAULT_WATCHER_PROMPT_SECONDS,
     hasSeenTrayPinTip: false,
     showSuiteRecommendations: true,
+    iconOnly: false,
   };
 }

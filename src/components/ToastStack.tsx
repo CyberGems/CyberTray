@@ -40,7 +40,7 @@ export default function ToastStack({ toasts, dismissToast, pauseToast, resumeToa
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node)) resumeToast?.(t.id);
           }}
-          className={`ct-toast group pointer-events-auto relative overflow-hidden rounded-xl border bg-[var(--ct-toast-bg)] backdrop-blur-md shadow-[0_4px_24px_rgba(0,0,0,0.55)] animate-toast-in ${
+          className={`ct-toast group pointer-events-auto relative overflow-hidden rounded-xl border bg-[var(--ct-toast-bg)] backdrop-blur-md shadow-[var(--ct-toast-shadow)] animate-toast-in ${
             t.onBodyClick ? 'cursor-pointer hover:brightness-110' : ''
           }`}
           style={{

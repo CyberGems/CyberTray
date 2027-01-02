@@ -156,7 +156,7 @@ export default function ShortcutFormModal({
             exit={{ x: '100%', opacity: 0.9 }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             onClick={(e) => e.stopPropagation()}
-            className="ct-modal fixed right-0 top-0 bottom-0 z-[60] flex shadow-2xl"
+            className="ct-modal fixed right-0 top-0 bottom-0 z-[60] flex shadow-[var(--ct-modal-shadow)]"
           >
             <motion.div
               initial={false}
