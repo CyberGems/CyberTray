@@ -25,7 +25,7 @@
 
 <div align="center">
 
-### Ten apps, archivos y enlaces favoritos a un gesto sin saturar la barra de tareas.
+### Ten aplicaciones, archivos y enlaces favoritos a un gesto sin saturar la barra de tareas.
 
 </div>
 
