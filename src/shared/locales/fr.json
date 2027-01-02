@@ -665,5 +665,6 @@
   "shortcuts_sheet_settings_clear": "Effacer la recherche avant de fermer",
   "shortcuts_sheet_toggle_shelf": "Afficher ou masquer CyberTray",
   "view_mode_icons": "Icônes seules",
-  "view_mode_icons_tooltip": "Afficher seulement les icônes, noms au survol"
+  "view_mode_icons_tooltip": "Afficher seulement les icônes, noms au survol",
+  "shortcuts_sheet_toggle_icons": "Basculer la vue icônes seules"
 }

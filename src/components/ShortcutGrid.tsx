@@ -130,11 +130,12 @@ function ShortcutGrid(props: ShortcutGridProps) {
     else itemRefs.current.delete(id);
   }, []);
 
-  // Icon-only grid: the tile holds just the icon, so columns can be narrower.
-  const minColumnWidth = viewMode === 'list'
-    ? 280
-    : config.iconOnly
-      ? config.iconSize + 24
+  // Icon-only: the tile holds just the icon, so columns can be narrower in
+  // both grid and list mode.
+  const minColumnWidth = config.iconOnly
+    ? config.iconSize + 24
+    : viewMode === 'list'
+      ? 280
       : config.iconSize * 2.8;
   const columnCount = Math.max(1, Math.floor((gridWidth + ROW_GAP) / (minColumnWidth + ROW_GAP)));
   const gridTemplateColumns = `repeat(${columnCount}, minmax(${minColumnWidth}px, 1fr))`;
@@ -456,9 +457,11 @@ function ShortcutGrid(props: ShortcutGridProps) {
           onKeyDown={handleGridKeyDown}
           className={selectionMode ? 'grid gap-4 transition-all focus:outline-none' : 'relative transition-all focus:outline-none'}
           style={selectionMode ? {
-            gridTemplateColumns: viewMode === 'list'
-              ? 'repeat(auto-fill, minmax(280px, 1fr))'
-              : `repeat(auto-fill, minmax(${config.iconOnly ? config.iconSize + 24 : config.iconSize * 2.8}px, 1fr))`
+            gridTemplateColumns: config.iconOnly
+              ? `repeat(auto-fill, minmax(${config.iconSize + 24}px, 1fr))`
+              : viewMode === 'list'
+                ? 'repeat(auto-fill, minmax(280px, 1fr))'
+                : `repeat(auto-fill, minmax(${config.iconSize * 2.8}px, 1fr))`
           } : {
             height: rowVirtualizer.getTotalSize(),
           }}

@@ -113,6 +113,8 @@ export function estimateRowSize(
 ): number {
   if (row.kind === 'header') return 64;
   if (iconOnly && viewMode === 'grid') return iconSize + 24;
+  // Icon-only list rows drop the text block; the tile is a single icon high.
+  if (iconOnly && viewMode === 'list') return row.kind === 'folders' ? 56 : 60;
   if (row.kind === 'folders') return viewMode === 'list' ? 76 : iconSize + 28;
   return viewMode === 'list' ? 76 : iconSize + 76;
 }

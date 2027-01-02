@@ -665,5 +665,6 @@
   "shortcuts_sheet_settings_clear": "Cancella la ricerca prima di chiudere",
   "shortcuts_sheet_toggle_shelf": "Mostra o nascondi CyberTray",
   "view_mode_icons": "Solo icone",
-  "view_mode_icons_tooltip": "Mostra solo icone, nomi al passaggio del mouse"
+  "view_mode_icons_tooltip": "Mostra solo icone, nomi al passaggio del mouse",
+  "shortcuts_sheet_toggle_icons": "Attiva/disattiva vista solo icone"
 }

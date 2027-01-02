@@ -32,6 +32,7 @@ const LOCAL_SHORTCUTS: Array<{ chord: string; scope: string; source: string; anc
   { chord: 'Ctrl+A (selection mode)', scope: 'select all filtered shortcuts', source: appSource, anchors: ['selectionActionsRef.current.handleSelectAll()'] },
   { chord: 'Delete/Backspace (selection mode)', scope: 'delete selected shortcuts', source: appSource, anchors: ['selectionActionsRef.current.handleDeleteSelected()'] },
   { chord: 'Ctrl+/', scope: 'open keyboard shortcuts sheet', source: appSource, anchors: ["if (event.key !== '/') return;", 'openKeyboardShortcuts();'] },
+  { chord: 'Ctrl+I', scope: 'toggle icon-only view', source: appSource, anchors: ["event.key.toLowerCase() !== 'i'", "handleUpdateConfigSetting('iconOnly', !configRef.current.iconOnly)"] },
   { chord: 'Arrows/Home/End', scope: 'shortcut grid navigation', source: shortcutGrid, anchors: ['onKeyDown={handleGridKeyDown}', "case 'ArrowRight':"] },
   { chord: 'Typeahead letters', scope: 'grid jump-to-letter', source: shortcutGrid, anchors: ['resolveTypeaheadMatch'] },
   { chord: 'Enter/Space (card)', scope: 'card activation via native button semantics', source: shortcutCard, anchors: ['tabIndex={tabbable ? 0 : -1}'] },
