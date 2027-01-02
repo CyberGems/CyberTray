@@ -2750,7 +2750,7 @@ export default function App() {
                 aria-label={translate('menu_help')}
                 data-surface={surfaceTheme}
                 data-side="left"
-                className="ct-menu cybertray-help-flyout w-max min-w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
+                className="cybertray-help-flyout ct-menu w-max min-w-[224px] p-1.5 rounded-xl bg-[var(--ct-bg-panel)] backdrop-blur-xl border border-[var(--ct-border-2)] shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none"
                 style={{ position: 'fixed', left: 0, top: 0, zIndex: 1000 }}
                 onMouseEnter={clearHelpFlyoutTimers}
                 onMouseLeave={scheduleHelpFlyoutClose}
