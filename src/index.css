@@ -340,7 +340,8 @@ textarea:focus-visible,
   mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
 }
 
-.group:hover .ct-marquee {
+.group:hover .ct-marquee,
+.group:has(:focus-visible) .ct-marquee {
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -351,7 +352,8 @@ textarea:focus-visible,
   94%, 100% { transform: translateX(0); }
 }
 
-.group:hover .ct-marquee-run {
+.group:hover .ct-marquee-run,
+.group:has(:focus-visible) .ct-marquee-run {
   animation: ct-marquee-slide var(--ct-marquee-duration, 6s) ease-in-out infinite;
 }
 

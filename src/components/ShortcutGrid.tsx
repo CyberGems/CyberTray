@@ -30,6 +30,8 @@ import { resolveIconOnly, type CyberTrayConfig } from '../lib/configDefaults';
 type ShowTooltipFn = (e: React.MouseEvent, text: string, subText?: string, borderColor?: string) => void;
 
 const ROW_GAP = 16;
+/** Denser vertical rhythm for list rows. */
+const LIST_ROW_GAP = 10;
 
 
 
@@ -330,7 +332,7 @@ function ShortcutGrid(props: ShortcutGridProps) {
   const renderAlphaHeader = (letter: string) => (
     <div
       key={`header-list-${letter}`}
-      className="col-span-full mt-4 mb-2 flex items-center gap-3 opacity-60 text-left select-none"
+      className="col-span-full mt-2 mb-1 flex items-center gap-3 opacity-60 text-left select-none"
       style={{ gridColumn: '1 / -1' }}
     >
       <span className="text-[13px] font-cyber font-bold text-[var(--ct-text-3)] w-6 pl-1 tracking-wider">{letter}</span>
@@ -540,7 +542,9 @@ function ShortcutGrid(props: ShortcutGridProps) {
                 className="absolute top-0 left-0 w-full"
                 style={{
                   transform: `translateY(${virtualRow.start}px)`,
-                  paddingBottom: virtualRow.index === rows.length - 1 ? 0 : ROW_GAP,
+                  paddingBottom: virtualRow.index === rows.length - 1
+                    ? 0
+                    : viewMode === 'list' ? LIST_ROW_GAP : ROW_GAP,
                 }}
               >
                 {row.kind === 'header' ? renderAlphaHeader(row.letter) : row.kind === 'folders' ? (
