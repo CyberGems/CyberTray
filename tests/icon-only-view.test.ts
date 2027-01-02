@@ -17,7 +17,7 @@ describe('icon-only view mode', () => {
     expect(defaults).toContain('iconOnly?: boolean;');
     expect(defaults).toContain("'iconOnly',");
     expect(defaults).toContain("setIfPresent('iconOnly', (v) => keepBoolean(v, false));");
-    expect(defaults).toMatch(/showSuiteRecommendations: true,\n\s*iconOnly: false,/);
+    expect(defaults).toMatch(/showSuiteRecommendations: true,\s*iconOnly: false,/);
   });
 
   it('hides the card text only in the grid and keeps it in the list view or aria', () => {
