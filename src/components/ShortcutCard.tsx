@@ -69,7 +69,7 @@ function ShortcutCard({
   const isSmallGrid = config.iconSize < 48;
   // Icon-only hides the text column and badges; the name stays in the tooltip
   // (the card's onMouseEnter already passes item.name) and in aria-label.
-  const hideText = Boolean(config.iconOnly) && viewMode === 'grid';
+  const hideText = Boolean(config.iconOnly);
 
     if (viewMode === 'list') {
       return (
@@ -123,6 +123,7 @@ function ShortcutCard({
               )}
             </div>
 
+            {!hideText && (
             <div className="min-w-0 flex-1 text-left">
               <h4
                 className="font-ui font-bold text-[var(--ct-text)] truncate tracking-wide group-hover:text-[var(--neon-glow-color)] flex items-center gap-1"
@@ -136,9 +137,10 @@ function ShortcutCard({
                 text={displayTarget(item)}
               />
             </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-1.5 flex-shrink-0 z-10">
+          <div className={`flex items-center gap-1.5 flex-shrink-0 z-10 ${hideText ? 'opacity-0 pointer-events-none' : ''}`}>
             {activeCategory === 'all' && (() => {
               const catObj = categories.find((c: CyberFolder) => c.id === item.category);
               if (!catObj) return null;

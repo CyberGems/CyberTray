@@ -66,7 +66,7 @@ function ShortcutFolderTile({
 }: ShortcutFolderTileProps) {
   const density = densityFromIconSize(config.iconSize);
   // Icon-only hides the label column; the name stays in the tooltip and aria-label.
-  const hideText = Boolean(config.iconOnly) && viewMode === 'grid';
+  const hideText = Boolean(config.iconOnly);
   const folderSubtitle = (folder: CyberFolder): string => {
     const shortcutCount = folderShortcutCounts?.get(folder.id) || 0;
     const childCount = categories.filter((candidate: CyberFolder) => candidate.parentId === folder.id).length;
@@ -192,6 +192,7 @@ function ShortcutFolderTile({
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {iconBox(density.listIconPx)}
+            {!hideText && (
             <div className="min-w-0 flex-1 text-left">
               <h4
                 className="font-ui font-bold text-[var(--ct-text)] tracking-wide group-hover:text-[var(--neon-glow-color)]"
@@ -205,8 +206,11 @@ function ShortcutFolderTile({
                 text={subtitle}
               />
             </div>
+            )}
           </div>
+          {!hideText && (
           <ChevronRight className="ct-chevron w-4 h-4 text-[var(--ct-text-5)] group-hover:text-[var(--neon-glow-color)] transition-colors shrink-0" />
+          )}
         </div>
       );
     }

@@ -2093,6 +2093,23 @@ export default function App() {
     settingsSavedTimerRef.current = setTimeout(() => setSettingsSaved(false), 2000);
   };
 
+  // Local shortcut for the compact icon-only view (Ctrl+I): same guards as the
+  // reference sheet shortcut above.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'i') {
+        const target = event.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+        if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+        event.preventDefault();
+        handleUpdateConfigSetting('iconOnly', !configRef.current.iconOnly);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const handleAutoUpdateChange = (enabled: boolean) => {
     handleUpdateConfigSetting('autoUpdate', enabled);
     if (isElectron) {
@@ -2411,43 +2428,47 @@ export default function App() {
         </div>
 
         {/* Vista: cuadrícula o lista, sin salir de la barra */}
-        <div
-          className="flex items-center gap-0.5 h-8 px-1 rounded-lg border border-[var(--ct-border-raised-80)] bg-[var(--ct-bg-deep-50)] shrink-0"
-          role="radiogroup"
-          aria-label={translate('app_view_mode')}
-        >
-          <button
-            type="button"
-            onClick={() => { setViewMode('grid'); playCyberBeep(); }}
-            onMouseEnter={(e) => showTooltip(e, translate('view_mode_grid'))}
-            onMouseLeave={hideTooltip}
-            role="radio"
-            aria-checked={viewMode === 'grid'}
-            aria-label={translate('view_mode_grid')}
-            className={`h-6 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === 'grid'
-                ? 'bg-[var(--neon-glow-color-raw)]/15 border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)]'
-                : 'border border-transparent text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:bg-[var(--ct-fill-1)]'
-            }`}
+        <div className="flex items-center gap-1 shrink-0">
+          <div
+            className="flex items-center gap-0.5 h-8 px-1 rounded-lg border border-[var(--ct-border-raised-80)] bg-[var(--ct-bg-deep-50)]"
+            role="radiogroup"
+            aria-label={translate('app_view_mode')}
           >
-            <LayoutGrid className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => { setViewMode('list'); playCyberBeep(); }}
-            onMouseEnter={(e) => showTooltip(e, translate('view_mode_list'))}
-            onMouseLeave={hideTooltip}
-            role="radio"
-            aria-checked={viewMode === 'list'}
-            aria-label={translate('view_mode_list')}
-            className={`h-6 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === 'list'
-                ? 'bg-[var(--neon-glow-color-raw)]/15 border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)]'
-                : 'border border-transparent text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:bg-[var(--ct-fill-1)]'
-            }`}
-          >
-            <List className="w-3.5 h-3.5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => { setViewMode('grid'); playCyberBeep(); }}
+              onMouseEnter={(e) => showTooltip(e, translate('view_mode_grid'))}
+              onMouseLeave={hideTooltip}
+              role="radio"
+              aria-checked={viewMode === 'grid'}
+              aria-label={translate('view_mode_grid')}
+              className={`h-6 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-[var(--neon-glow-color-raw)]/15 border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)]'
+                  : 'border border-transparent text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:bg-[var(--ct-fill-1)]'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => { setViewMode('list'); playCyberBeep(); }}
+              onMouseEnter={(e) => showTooltip(e, translate('view_mode_list'))}
+              onMouseLeave={hideTooltip}
+              role="radio"
+              aria-checked={viewMode === 'list'}
+              aria-label={translate('view_mode_list')}
+              className={`h-6 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer ${
+                viewMode === 'list'
+                  ? 'bg-[var(--neon-glow-color-raw)]/15 border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)]'
+                  : 'border border-transparent text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:bg-[var(--ct-fill-1)]'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          {/* Modo compacto: interruptor aparte del selector de vista, para que
+              no se lean dos modos de vista activos a la vez. */}
           <button
             type="button"
             onClick={() => { handleUpdateConfigSetting('iconOnly', !config.iconOnly); playCyberBeep(); }}
@@ -2459,10 +2480,11 @@ export default function App() {
             onMouseLeave={hideTooltip}
             aria-pressed={!!config.iconOnly}
             aria-label={translate('view_mode_icons')}
-            className={`h-6 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer ${
+            aria-keyshortcuts="Control+I"
+            className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
               config.iconOnly
-                ? 'bg-[var(--neon-glow-color-raw)]/15 border border-[var(--neon-glow-border)] text-[var(--neon-glow-color)]'
-                : 'border border-transparent text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:bg-[var(--ct-fill-1)]'
+                ? 'border-[var(--neon-glow-border)] bg-[var(--ct-bg-raised-40)] text-[var(--neon-glow-color)]'
+                : 'border-[var(--ct-border-raised-80)] bg-[var(--ct-bg-deep-50)] text-[var(--ct-text-4)] hover:text-[var(--ct-text-strong)] hover:border-[var(--ct-border-control-50)]'
             }`}
           >
             <Grid2X2 className="w-3.5 h-3.5" />

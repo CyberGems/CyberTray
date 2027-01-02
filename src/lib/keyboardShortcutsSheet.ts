@@ -24,6 +24,8 @@ export interface KeyboardShortcutsSheetGroup {
 
 /** Local opening shortcut for this sheet; handled in App.tsx. */
 export const KEYBOARD_SHORTCUTS_OPEN = 'Ctrl+/';
+/** Local toggle for the compact icon-only view; handled in App.tsx. */
+export const KEYBOARD_SHORTCUTS_ICON_ONLY = 'Ctrl+I';
 
 export const KEYBOARD_SHORTCUTS_SHEET: KeyboardShortcutsSheetGroup[] = [
   {
@@ -44,6 +46,7 @@ export const KEYBOARD_SHORTCUTS_SHEET: KeyboardShortcutsSheetGroup[] = [
       { id: 'delete', labelKey: 'shortcuts_sheet_grid_delete', chords: ['Delete', 'Backspace'] },
       { id: 'typeahead', labelKey: 'shortcuts_sheet_grid_typeahead', chords: ['A–Z'] },
       { id: 'focus', labelKey: 'shortcuts_sheet_focus_grid', chords: ['Esc', '↓'] },
+      { id: 'icons', labelKey: 'shortcuts_sheet_toggle_icons', chords: [KEYBOARD_SHORTCUTS_ICON_ONLY] },
     ],
   },
   {
