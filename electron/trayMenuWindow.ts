@@ -49,6 +49,7 @@ const SUITE_FALLBACK: { slug: string; name: string; site: string }[] = [
   { slug: 'cybermanager', name: 'CyberManager', site: 'https://cybergems.org/apps/cybermanager/' },
   { slug: 'cybernotes', name: 'CyberNotes', site: 'https://cybergems.org/apps/cybernotes/' },
   { slug: 'cyberpaste', name: 'CyberPaste', site: 'https://cybergems.org/apps/cyberpaste/' },
+  { slug: 'cyberpdf', name: 'CyberPDF', site: 'https://cybergems.org/apps/cyberpdf/' },
   { slug: 'cybersnap', name: 'CyberSnap', site: 'https://cybergems.org/apps/cybersnap/' },
   { slug: 'cyberviewer', name: 'CyberViewer', site: 'https://cybergems.org/apps/cyberviewer/' },
   { slug: 'cyberwall', name: 'CyberWall', site: 'https://cybergems.org/apps/cyberwall/' },
