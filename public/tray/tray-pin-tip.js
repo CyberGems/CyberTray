@@ -79,6 +79,90 @@ const stageEl = document.querySelector('.tray-pin-anim-stage');
 const SHELL_PADDING = 44;
 const STAGE_ICON_SRC = '../icon.png';
 
+/** Arrow tip inside the cursor SVG viewBox (18x22) and the hold offset: how
+    far the tip sits above-left of the icon centre while the pointer carries it. */
+const CURSOR_TIP = { x: 2.2, y: 1.8, viewW: 18, viewH: 22 };
+const CURSOR_HOLD = { x: -6, y: -5 };
+
+/** Read the real boxes (with the choreography parked at its first frame) and
+    feed the drop and pointer targets to the keyframes through CSS variables,
+    so the dragged icon lands on the open slot centre and each click lands on
+    its target even when the language or the font moves the taskbar items. */
+function measureChoreography() {
+  if (!stageEl) return;
+  const slotTarget = stageEl.querySelector('.tray-pin-anim-slot-target');
+  const chevron = stageEl.querySelector('.tray-pin-anim-chevron');
+  const drag = stageEl.querySelector('.tray-pin-anim-drag');
+  const cursor = stageEl.querySelector('.tray-pin-anim-cursor');
+  if (!slotTarget || !chevron || !drag || !cursor) return;
+
+  const tracks = typeof stageEl.getAnimations === 'function'
+    ? stageEl.getAnimations({ subtree: true })
+    : [];
+  const parked = tracks
+    .filter((track) => typeof track.currentTime === 'number')
+    .map((track) => ({ track, at: track.currentTime, running: track.playState === 'running' }));
+  for (const item of parked) {
+    try {
+      item.track.pause();
+      item.track.currentTime = 0;
+    } catch (error) { /* keep the unfinished frame */ }
+  }
+
+  try {
+    const stageBox = stageEl.getBoundingClientRect();
+    const originX = stageBox.left + stageEl.clientLeft;
+    const originY = stageBox.top + stageEl.clientTop;
+    const slotBox = slotTarget.getBoundingClientRect();
+    const chevronBox = chevron.getBoundingClientRect();
+    // At width 0 the slot keeps its right edge where the open slot ends,
+    // and the chevron is back beside it (the closed position).
+    const slotCenter = {
+      x: slotBox.right - originX - 12,
+      y: slotBox.top - originY + slotBox.height / 2,
+    };
+    const chevronCenter = {
+      x: chevronBox.left - originX + chevronBox.width / 2,
+      y: chevronBox.top - originY + chevronBox.height / 2,
+    };
+    const dragCenter = {
+      x: drag.offsetLeft + drag.offsetWidth / 2,
+      y: drag.offsetTop + drag.offsetHeight / 2,
+    };
+    const cursorBox = {
+      x: cursor.offsetLeft,
+      y: cursor.offsetTop,
+      w: cursor.offsetWidth,
+      h: cursor.offsetHeight,
+    };
+    const glyph = Math.min(cursorBox.w / CURSOR_TIP.viewW, cursorBox.h / CURSOR_TIP.viewH);
+    const tip = {
+      x: cursorBox.x + (cursorBox.w - CURSOR_TIP.viewW * glyph) / 2 + CURSOR_TIP.x * glyph,
+      y: cursorBox.y + (cursorBox.h - CURSOR_TIP.viewH * glyph) / 2 + CURSOR_TIP.y * glyph,
+    };
+    const round = (value) => Math.round(value * 100) / 100;
+    const set = (name, point) => {
+      stageEl.style.setProperty(`--ct-anim-${name}-x`, `${round(point.x)}px`);
+      stageEl.style.setProperty(`--ct-anim-${name}-y`, `${round(point.y)}px`);
+    };
+    const aim = (target) => ({
+      x: target.x + CURSOR_HOLD.x - tip.x,
+      y: target.y + CURSOR_HOLD.y - tip.y,
+    });
+    set('drag-end', { x: slotCenter.x - dragCenter.x, y: slotCenter.y - dragCenter.y });
+    set('cursor-chev', { x: chevronCenter.x - tip.x, y: chevronCenter.y - tip.y });
+    set('cursor-pick', aim(dragCenter));
+    set('cursor-drop', aim(slotCenter));
+  } finally {
+    for (const item of parked) {
+      try {
+        item.track.currentTime = item.at;
+        if (item.running) item.track.play();
+      } catch (error) { /* restore the best state we can */ }
+    }
+  }
+}
+
 /** Hold the choreography until the app icon is decoded, then let it start
     from the top so the first run never shows an empty source cell. */
 function warmAnimationIcon() {
@@ -87,6 +171,7 @@ function warmAnimationIcon() {
   const markReady = () => {
     if (settled) return;
     settled = true;
+    measureChoreography();
     stageEl.classList.add('is-ready');
   };
   if (typeof Image === 'undefined') {
@@ -233,3 +318,10 @@ if (api && api.onState) {
 
 warmAnimationIcon();
 applyState({ lang: currentLang, automatic: true });
+
+if (stageEl && typeof ResizeObserver === 'function') {
+  new ResizeObserver(() => measureChoreography()).observe(stageEl);
+}
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => measureChoreography()).catch(() => {});
+}

@@ -113,8 +113,19 @@ describe('tray pin tip contract', () => {
     expect(css).toMatch(/\.tray-pin-anim-stage:not\(\.is-ready\)/);
     expect(css).toMatch(/\.tray-pin-anim-tile\.is-source\s*\{[^}]*background:\s*transparent/);
     expect(css).toMatch(/\.tray-pin-anim-drag\s*\{[^}]*bottom:\s*72px/);
-    expect(css).toMatch(/@keyframes trayPinDrag[\s\S]*?translate\(23px, 67px\)/);
-    expect(css).toMatch(/@keyframes trayPinCursor[\s\S]*?translate\(1px, -66px\)/);
+    expect(css).toMatch(/@keyframes trayPinDrag[\s\S]*?translate\(var\(--ct-anim-drag-end-x, 23px\), var\(--ct-anim-drag-end-y, 67px\)\)/);
+    expect(css).toMatch(/14%\s*\{[^}]*translate\(var\(--ct-anim-cursor-chev-x, 0px\), calc\(var\(--ct-anim-cursor-chev-y, 0px\) \+ 1px\)\) scale\(0\.92\)/);
+    expect(css).toMatch(/@keyframes trayPinCursor[\s\S]*?translate\(var\(--ct-anim-cursor-pick-x, 1px\), var\(--ct-anim-cursor-pick-y, -66px\)\)/);
+  });
+
+  it('measures the slot, chevron and pointer boxes before starting', () => {
+    expect(js).toContain('function measureChoreography()');
+    expect(js).toContain("measureChoreography();\n    stageEl.classList.add('is-ready');");
+    expect(js).toMatch(/set\('drag-end'/);
+    expect(js).toMatch(/set\('cursor-chev'/);
+    expect(js).toMatch(/set\('cursor-pick'/);
+    expect(js).toMatch(/set\('cursor-drop'/);
+    expect(js).toContain('--ct-anim-${name}-x');
   });
 
   it('waits for the decoded icon and picks from the second flyout tile', () => {
